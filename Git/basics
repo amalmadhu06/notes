@@ -1,0 +1,12 @@
+| Git Command    | Example                                      | Usage                                                                                                                           |
+| -------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `git init`     | `git init my-repo`                           | Initializes a new Git repository in a directory called `my-repo`.                                                               |
+| `git clone`    | `git clone https://github.com/user/repo.git` | Creates a local copy of a remote Git repository located at the URL `https://github.com/user/repo.git`.                          |
+| `git add`      | `git add myfile.txt`                         | Adds the file `myfile.txt` to the Git staging area, ready to be committed.                                                      |
+| `git commit`   | `git commit -m "Added a new feature"`        | Commits the changes in the Git staging area with the commit message "Added a new feature".                                      |
+| `git status`   | `git status`                                 | Shows the current state of the Git repository, including any files that have been changed or added.                             |
+| `git push`     | `git push origin master`                     | Pushes the changes in the local Git repository to the remote repository named `origin` on the `master` branch.                  |
+| `git pull`     | `git pull origin master`                     | Fetches the changes from the remote repository named `origin` on the `master` branch and merges them into the local repository. |
+| `git branch`   | `git branch my-branch`                       | Creates a new branch called `my-branch`.                                                                                        |
+| `git checkout` | `git checkout my-branch`                     | Switches to the branch called `my-branch`.                                                                                      |
+| `git merge`    | `git merge my-branch`                        | Merges the changes from the branch called `my-branch` into the current branch.                                                  |
