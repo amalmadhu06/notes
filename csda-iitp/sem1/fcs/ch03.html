@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCS Ch3 – Pipelining</title>
+<link rel="stylesheet" href="../../../assets/notes.css"><link rel="stylesheet" href="../../../assets/web.css">
+</head><body data-quiz="csda-iitp/sem1/fcs/ch03"><nav class="topnav"><a href="../../../index.html">Home</a><a href="index.html">FCS chapters</a><a href="ch02.html">← Chapter 2</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch04.html">Chapter 4 →</a></nav><!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+<div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ECS 5102</div>
+<h1>Foundations of Computer Systems</h1>
+<div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 3: Pipelining and Parallel Processing</b></div>
+<div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">How a CPU works on many instructions at once, what slows it down, and how designers fight back</div>
+<div>
+<span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+<span class="pill">Exam traps</span><span class="pill">Numericals</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+</div>
+<h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+<svg height="130" viewbox="0 0 680 130" width="680">
+<g font-size="10.5" text-anchor="middle">
+<text fill="#a05e00" font-size="11" font-weight="bold" x="160" y="14">COMPUTER ARCHITECTURE</text>
+<text fill="#1b7f4b" font-size="11" font-weight="bold" x="530" y="14">OPERATING SYSTEMS</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="5" y="24"></rect><text x="41" y="44">Ch 1</text><text x="41" y="60">CPU core ✓</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="82" y="24"></rect><text x="118" y="44">Ch 2</text><text x="118" y="60">Control unit ✓</text>
+<rect fill="#1f5fbf" height="48" rx="6" width="72" x="159" y="24"></rect><text fill="#fff" font-weight="bold" x="195" y="44">Ch 3</text><text fill="#fff" font-weight="bold" x="195" y="60">Pipelining</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="236" y="24"></rect><text x="272" y="44">Ch 4</text><text x="272" y="60">Memory &amp; I/O</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="64" x="333" y="24"></rect><text x="365" y="44">Ch 5</text><text x="365" y="60">Processes</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="64" x="402" y="24"></rect><text x="434" y="44">Ch 6</text><text x="434" y="60">Scheduling</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="64" x="471" y="24"></rect><text x="503" y="44">Ch 7</text><text x="503" y="60">Sync</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="64" x="540" y="24"></rect><text x="572" y="44">Ch 8</text><text x="572" y="60">Deadlock</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="66" x="609" y="24"></rect><text x="642" y="44">Ch 9</text><text x="642" y="60">Memory mgmt</text>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="320" x2="320" y1="22" y2="76"></line>
+<text fill="#5b6575" font-size="10.5" x="340" y="98">Syllabus Unit 3: Pipelining and parallel processing, pipeline performance measures, pipeline architecture,</text>
+<text fill="#5b6575" font-size="10.5" x="340" y="114">stalls due to instruction and data dependency, methods to reduce stalls</text>
+</g>
+</svg>
+<div class="box oneline" style="margin-top:14px;">
+<b class="lbl">What you will be able to answer after this chapter</b>
+<ul>
+<li>Why pipelining raises <b>throughput</b> but does <b>not</b> shorten each instruction’s <b>latency</b> (your quiz asked this).</li>
+<li>How to draw the 5-stage IF–ID–EX–MEM–WB space-time diagram and count cycles.</li>
+<li>The numericals: cycle time from stage delays, time for <i>n</i> instructions, speedup, efficiency, throughput.</li>
+<li>Structural, data (RAW, WAR, WAW) and control hazards, and the fixes: forwarding, reordering, branch prediction, delayed branch, flushing.</li>
+<li>CPI with stalls and branch-penalty numericals, plus Flynn’s SISD / SIMD / MISD / MIMD.</li>
+</ul>
+</div>
+<h3>What is inside</h3>
+<ol class="toc" style="columns:2;">
+<li>The big idea – an assembly line</li>
+<li>Throughput vs latency</li>
+<li>The five-stage pipeline</li>
+<li>The space-time diagram</li>
+<li>Performance measures and formulas</li>
+<li>Hazards – why the ideal is not reached</li>
+<li>Data hazards and stalls</li>
+<li>Reducing data stalls</li>
+<li>Control hazards and branches</li>
+<li>CPI with stalls – numericals</li>
+<li>Parallel processing and Flynn</li>
+<li>Revision sheet</li>
+<li>Workbook and answer key</li>
+</ol>
+</section>
+<!-- ============================ 1. BIG IDEA ============================ -->
+<section class="page-break">
+<h2>1. The big idea – an assembly line</h2>
+<p>In Chapter 2 we saw that every instruction goes through steps: fetch, decode, execute and so on. A simple CPU finishes <b>all</b> the steps of one instruction before it starts the next one. Most of the hardware sits idle most of the time: while the ALU is adding, the fetch unit is doing nothing.</p>
+<p><b>Pipelining</b> fixes this. We split the work into <b>stages</b>, put a small register (a <b>latch</b>) between stages, and let a <b>different instruction</b> sit in each stage at the same time. As soon as instruction 1 moves from fetch to decode, instruction 2 can be fetched.</p>
+<figure>
+<svg height="130" viewbox="0 0 658 130" width="658">
+<text fill="#5b6575" font-size="10" text-anchor="end" x="102" y="20">30-min slot →</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="140.0" y="20">1</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="200.0" y="20">2</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="260.0" y="20">3</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="320.0" y="20">4</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="380.0" y="20">5</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="440.0" y="20">6</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="500.0" y="20">7</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="560.0" y="20">8</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="620.0" y="20">9</text>
+<text font-size="11" text-anchor="end" x="102" y="47.0">Load A</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="58" x="111.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="140.0" y="46.8">Wash</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="58" x="171.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="200.0" y="46.8">Dry</text>
+<rect fill="#a05e00" height="26" rx="4" width="58" x="231.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="260.0" y="46.8">Iron</text>
+<text font-size="11" text-anchor="end" x="102" y="79.0">Load B</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="58" x="291.0" y="62"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="320.0" y="78.8">Wash</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="58" x="351.0" y="62"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="380.0" y="78.8">Dry</text>
+<rect fill="#a05e00" height="26" rx="4" width="58" x="411.0" y="62"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="440.0" y="78.8">Iron</text>
+<text font-size="11" text-anchor="end" x="102" y="111.0">Load C</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="58" x="471.0" y="94"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="500.0" y="110.8">Wash</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="58" x="531.0" y="94"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="560.0" y="110.8">Dry</text>
+<rect fill="#a05e00" height="26" rx="4" width="58" x="591.0" y="94"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="620.0" y="110.8">Iron</text>
+</svg>
+<figcaption>Figure 1.1a – Without pipelining: the dhobi finishes load A completely before touching load B. 3 loads × 3 slots = 9 slots = 270 minutes.</figcaption>
+</figure>
+<figure>
+<svg height="130" viewbox="0 0 658 130" width="658">
+<text fill="#5b6575" font-size="10" text-anchor="end" x="102" y="20">30-min slot →</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="140.0" y="20">1</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="200.0" y="20">2</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="260.0" y="20">3</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="320.0" y="20">4</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="380.0" y="20">5</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="440.0" y="20">6</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="500.0" y="20">7</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="560.0" y="20">8</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="620.0" y="20">9</text>
+<text font-size="11" text-anchor="end" x="102" y="47.0">Load A</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="58" x="111.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="140.0" y="46.8">Wash</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="58" x="171.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="200.0" y="46.8">Dry</text>
+<rect fill="#a05e00" height="26" rx="4" width="58" x="231.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="260.0" y="46.8">Iron</text>
+<text font-size="11" text-anchor="end" x="102" y="79.0">Load B</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="58" x="171.0" y="62"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="200.0" y="78.8">Wash</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="58" x="231.0" y="62"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="260.0" y="78.8">Dry</text>
+<rect fill="#a05e00" height="26" rx="4" width="58" x="291.0" y="62"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="320.0" y="78.8">Iron</text>
+<text font-size="11" text-anchor="end" x="102" y="111.0">Load C</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="58" x="231.0" y="94"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="260.0" y="110.8">Wash</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="58" x="291.0" y="94"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="320.0" y="110.8">Dry</text>
+<rect fill="#a05e00" height="26" rx="4" width="58" x="351.0" y="94"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="380.0" y="110.8">Iron</text>
+<text fill="#1b7f4b" font-size="11" font-weight="bold" x="418" y="79.0">done after 5 slots</text>
+<text fill="#1b7f4b" font-size="11" font-weight="bold" x="418" y="95.0">= 150 min</text>
+</svg>
+<figcaption>Figure 1.1b – With pipelining: while A is drying, B is being washed. Same 3 loads now need only 3 + 3 − 1 = 5 slots = 150 minutes.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A tiffin-packing line in an office canteen. Person 1 puts rice, person 2 adds dal, person 3 adds sabzi, person 4 closes the lid. Each tiffin still passes through all four people, so one tiffin takes just as long as before. But once the line is full, a <b>finished tiffin comes out every few seconds</b>, because four tiffins are being worked on at the same time.</div>
+<div class="box oneline"><b class="lbl">In one line</b>
+Pipelining = overlap the stages of many instructions, like an assembly line. Each instruction still visits every stage; we just keep every stage busy.</div>
+</section>
+<!-- ============================ 2. THROUGHPUT VS LATENCY ============================ -->
+<section>
+<h2>2. Throughput vs latency – the most important distinction</h2>
+<table>
+<tr><th style="width:18%">Term</th><th>Meaning in plain words</th><th style="width:30%">Effect of pipelining</th></tr>
+<tr><td><b>Latency</b></td><td>Time for <b>one</b> instruction to go from start to finish.</td><td><b>Same, or slightly longer</b> (latch delay, slowest stage sets the beat)</td></tr>
+<tr><td><b>Throughput</b></td><td>How many instructions <b>finish per unit time</b>.</td><td><b>Goes up</b> – ideally one instruction finishes every cycle</td></tr>
+</table>
+<figure>
+<svg height="216" viewbox="0 0 594 216" width="594">
+<defs><marker id="mlt" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"></path></marker></defs><defs><marker id="mlg" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"></path></marker></defs>
+<text fill="#5b6575" font-size="10" text-anchor="end" x="82" y="38">clock cycle →</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="121.0" y="38">1</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="183.0" y="38">2</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="245.0" y="38">3</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="307.0" y="38">4</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="369.0" y="38">5</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="431.0" y="38">6</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="493.0" y="38">7</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="555.0" y="38">8</text>
+<text font-size="11" text-anchor="end" x="82" y="65.0">I1</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="60" x="91.0" y="48"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="121.0" y="64.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="60" x="153.0" y="48"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="183.0" y="64.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="60" x="215.0" y="48"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="245.0" y="64.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="60" x="277.0" y="48"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="307.0" y="64.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="60" x="339.0" y="48"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="369.0" y="64.8">WB</text>
+<text font-size="11" text-anchor="end" x="82" y="97.0">I2</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="60" x="153.0" y="80"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="183.0" y="96.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="60" x="215.0" y="80"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="245.0" y="96.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="60" x="277.0" y="80"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="307.0" y="96.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="60" x="339.0" y="80"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="369.0" y="96.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="60" x="401.0" y="80"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="431.0" y="96.8">WB</text>
+<text font-size="11" text-anchor="end" x="82" y="129.0">I3</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="60" x="215.0" y="112"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="245.0" y="128.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="60" x="277.0" y="112"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="307.0" y="128.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="60" x="339.0" y="112"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="369.0" y="128.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="60" x="401.0" y="112"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="431.0" y="128.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="60" x="463.0" y="112"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="493.0" y="128.8">WB</text>
+<text font-size="11" text-anchor="end" x="82" y="161.0">I4</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="60" x="277.0" y="144"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="307.0" y="160.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="60" x="339.0" y="144"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="369.0" y="160.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="60" x="401.0" y="144"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="431.0" y="160.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="60" x="463.0" y="144"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="493.0" y="160.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="60" x="525.0" y="144"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="555.0" y="160.8">WB</text>
+<line marker-end="url(#mlt)" stroke="#b3261e" stroke-width="2" x1="90" x2="400" y1="22" y2="22"></line>
+<text fill="#b3261e" font-size="11" font-weight="bold" text-anchor="middle" x="245.0" y="16">latency of I1 = 5 cycles (unchanged)</text>
+<line marker-end="url(#mlg)" stroke="#1b7f4b" stroke-width="2" x1="369.0" x2="369.0" y1="208" y2="188"></line>
+<line marker-end="url(#mlg)" stroke="#1b7f4b" stroke-width="2" x1="431.0" x2="431.0" y1="208" y2="188"></line>
+<line marker-end="url(#mlg)" stroke="#1b7f4b" stroke-width="2" x1="493.0" x2="493.0" y1="208" y2="188"></line>
+<line marker-end="url(#mlg)" stroke="#1b7f4b" stroke-width="2" x1="555.0" x2="555.0" y1="208" y2="188"></line>
+<text fill="#1b7f4b" font-size="11" font-weight="bold" text-anchor="end" x="332" y="206">throughput: one instruction finishes every cycle</text>
+</svg>
+<figcaption>Figure 2.1 – I1 still needs all 5 cycles (latency). But from cycle 5 onwards, one instruction completes in every cycle (throughput).</figcaption>
+</figure>
+<p>Why can latency get <b>worse</b>? Two reasons. First, each latch adds a small delay. Second, every stage must use the <b>same clock</b>, set by the <b>slowest</b> stage. A fast stage has to wait for the beat, so the instruction spends more time in it than it really needs. You will see a worked example in Section 5.</p>
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“Pipelining makes each instruction finish <i>k</i> times faster.” <b>Wrong.</b> Pipelining improves <b>throughput</b> (instructions completed per second). Each instruction’s own <b>latency stays the same or increases slightly</b> because of latch overhead and unequal stages. The program as a whole finishes sooner because many instructions overlap.</div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A railway line with more trains. Adding trains on the Mumbai–Pune route does not make the journey shorter (latency is still about 3 hours), but many more passengers reach Pune every hour (throughput).</div>
+</section>
+<!-- ============================ 3. FIVE STAGES ============================ -->
+<section>
+<h2>3. The five-stage instruction pipeline</h2>
+<p>The classic RISC pipeline (used in most textbooks, based on MIPS) has five stages. Each takes one clock cycle.</p>
+<figure>
+<svg height="200" viewbox="0 0 680 200" width="680">
+<defs><marker id="m3a" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">
+<rect fill="#1f5fbf" height="50" rx="8" width="100" x="10" y="30"></rect><text x="60" y="60">IF</text>
+<rect fill="#4a7fd1" height="50" rx="8" width="100" x="148" y="30"></rect><text x="198" y="60">ID</text>
+<rect fill="#1b7f4b" height="50" rx="8" width="100" x="286" y="30"></rect><text x="336" y="60">EX</text>
+<rect fill="#a05e00" height="50" rx="8" width="100" x="424" y="30"></rect><text x="474" y="60">MEM</text>
+<rect fill="#7a8699" height="50" rx="8" width="100" x="562" y="30"></rect><text x="612" y="60">WB</text>
+</g>
+<g fill="#1d2430">
+<rect fill="#1d2430" height="66" width="10" x="124" y="22"></rect><rect height="66" width="10" x="262" y="22"></rect>
+<rect height="66" width="10" x="400" y="22"></rect><rect height="66" width="10" x="538" y="22"></rect>
+</g>
+<g fill="#5b6575" font-size="9.5" text-anchor="middle">
+<text x="129" y="16">IF/ID</text><text x="267" y="16">ID/EX</text><text x="405" y="16">EX/MEM</text><text x="543" y="16">MEM/WB</text>
+</g>
+<g font-size="10.5" text-anchor="middle">
+<text font-weight="bold" x="60" y="104">Instruction Fetch</text><text x="60" y="120">read instruction</text><text x="60" y="134">at PC; PC ← PC + 4</text>
+<text font-weight="bold" x="198" y="104">Instr. Decode</text><text x="198" y="120">decode opcode,</text><text x="198" y="134">read registers</text>
+<text font-weight="bold" x="336" y="104">Execute</text><text x="336" y="120">ALU work, or</text><text x="336" y="134">compute address</text>
+<text font-weight="bold" x="474" y="104">Memory access</text><text x="474" y="120">load / store data</text><text x="474" y="134">(others pass)</text>
+<text font-weight="bold" x="612" y="104">Write Back</text><text x="612" y="120">write result into</text><text x="612" y="134">register file</text>
+</g>
+<line marker-end="url(#m3a)" stroke="#5b6575" stroke-width="2" x1="40" x2="640" y1="168" y2="168"></line>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="340" y="190">black bars = pipeline latches (registers) that hold each instruction’s partial work between stages</text>
+</svg>
+<figcaption>Figure 3.1 – The five stages and the four latches between them. On every clock tick, every instruction moves one stage to the right.</figcaption>
+</figure>
+<table>
+<tr><th style="width:22%">Instruction</th><th>What it does in EX</th><th>MEM</th><th>WB</th></tr>
+<tr><td><code>ADD R1, R2, R3</code></td><td>R2 + R3</td><td>nothing (passes through)</td><td>writes R1</td></tr>
+<tr><td><code>LW R1, 8(R2)</code></td><td>address = R2 + 8</td><td>reads memory</td><td>writes R1</td></tr>
+<tr><td><code>SW R1, 8(R2)</code></td><td>address = R2 + 8</td><td>writes memory</td><td>nothing</td></tr>
+<tr><td><code>BEQ R1, R2, L</code></td><td>compare R1, R2; target address</td><td>nothing</td><td>nothing</td></tr>
+</table>
+<div class="box tip"><b class="lbl">Exam tip</b>
+Learn the order <b>IF → ID → EX → MEM → WB</b> by heart. A load reads memory in <b>MEM</b> (stage 4) and its value reaches the register only in <b>WB</b> (stage 5). This one fact explains the load-use hazard in Section 8.</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+“The latches are wasted hardware.” No – without latches, the stages would overwrite each other’s data. The latches are what allow different instructions to be in different stages. Their cost is a small <b>latch delay</b> added to every cycle.</div>
+</section>
+<!-- ============================ 4. SPACE TIME ============================ -->
+<section>
+<div class="avoid">
+<h2>4. The space-time (Gantt) diagram</h2>
+<p>The standard way to show a pipeline is a grid: <b>instructions down the side</b>, <b>clock cycles across the top</b>. Each row is shifted one cycle to the right of the row above it.</p>
+<figure>
+<svg height="234" viewbox="0 0 640 234" width="640">
+<rect fill="#fff3dc" height="166" stroke="#a05e00" stroke-dasharray="4 3" width="60" x="341" y="26"></rect>
+<text fill="#5b6575" font-size="10" text-anchor="end" x="102" y="20">clock cycle →</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="139.0" y="20">1</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="197.0" y="20">2</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="255.0" y="20">3</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="313.0" y="20">4</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="371.0" y="20">5</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="429.0" y="20">6</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="487.0" y="20">7</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="545.0" y="20">8</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="603.0" y="20">9</text>
+<text font-size="11" text-anchor="end" x="102" y="47.0">I1</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="56" x="111.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="139.0" y="46.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="56" x="169.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="197.0" y="46.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="56" x="227.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="255.0" y="46.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="56" x="285.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="313.0" y="46.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="56" x="343.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="371.0" y="46.8">WB</text>
+<text font-size="11" text-anchor="end" x="102" y="79.0">I2</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="56" x="169.0" y="62"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="197.0" y="78.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="56" x="227.0" y="62"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="255.0" y="78.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="56" x="285.0" y="62"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="313.0" y="78.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="56" x="343.0" y="62"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="371.0" y="78.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="56" x="401.0" y="62"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="429.0" y="78.8">WB</text>
+<text font-size="11" text-anchor="end" x="102" y="111.0">I3</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="56" x="227.0" y="94"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="255.0" y="110.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="56" x="285.0" y="94"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="313.0" y="110.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="56" x="343.0" y="94"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="371.0" y="110.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="56" x="401.0" y="94"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="429.0" y="110.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="56" x="459.0" y="94"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="487.0" y="110.8">WB</text>
+<text font-size="11" text-anchor="end" x="102" y="143.0">I4</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="56" x="285.0" y="126"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="313.0" y="142.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="56" x="343.0" y="126"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="371.0" y="142.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="56" x="401.0" y="126"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="429.0" y="142.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="56" x="459.0" y="126"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="487.0" y="142.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="56" x="517.0" y="126"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="545.0" y="142.8">WB</text>
+<text font-size="11" text-anchor="end" x="102" y="175.0">I5</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="56" x="343.0" y="158"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="371.0" y="174.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="56" x="401.0" y="158"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="429.0" y="174.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="56" x="459.0" y="158"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="487.0" y="174.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="56" x="517.0" y="158"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="545.0" y="174.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="56" x="575.0" y="158"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="603.0" y="174.8">WB</text>
+<text fill="#a05e00" font-size="10.5" font-weight="bold" text-anchor="middle" x="371.0" y="208">cycle 5: all 5 stages busy</text>
+<text fill="#5b6575" font-size="10.5" x="10" y="226">first result after k = 5 cycles · then one more every cycle · 5 instructions finish in 5 + 5 − 1 = 9 cycles</text>
+</svg>
+<figcaption>Figure 4.1 – Space-time diagram of 5 instructions on a 5-stage pipeline. Read a column to see what each stage is doing in that cycle.</figcaption>
+</figure>
+</div>
+<h3>How to count cycles</h3>
+<ul>
+<li>The first instruction needs <b>k</b> cycles to come out (here k = 5). This is called <b>filling</b> the pipeline.</li>
+<li>After that, each of the remaining <b>n − 1</b> instructions comes out one cycle later.</li>
+<li>So total cycles = <b>k + (n − 1)</b>. For 5 instructions: 5 + 4 = <b>9</b>. Without pipelining: 5 × 5 = 25.</li>
+</ul>
+<div class="box tip"><b class="lbl">Exam tip – reading a column</b>
+In cycle 5 above: I1 is in WB, I2 in MEM, I3 in EX, I4 in ID, I5 in IF. Questions like “in cycle 6, which stage is I3 in?” are answered by counting: I3 starts in cycle 3, so cycle 6 is its 4th stage = <b>MEM</b>.</div>
+</section>
+<!-- ============================ 5. PERFORMANCE ============================ -->
+<section>
+<h2>5. Pipeline performance measures and formulas</h2>
+<p>Use these symbols: <b>k</b> = number of stages, <b>n</b> = number of instructions (tasks), <b>t<sub>i</sub></b> = delay of stage i, <b>d</b> = latch delay.</p>
+<table style="break-inside:auto;">
+<thead><tr><th style="width:30%">Measure</th><th>Formula</th><th style="width:30%">Note</th></tr></thead>
+<tr><td><b>Cycle time</b> (pipelined)</td><td><code>T = max(t<sub>i</sub>) + d</code></td><td>slowest stage sets the beat</td></tr>
+<tr><td><b>Non-pipelined time</b></td><td><code>n × (t<sub>1</sub> + t<sub>2</sub> + … + t<sub>k</sub>)</code>, or <code>n·k·t</code> if all equal</td><td>no latches needed</td></tr>
+<tr><td><b>Pipelined time</b></td><td><code>(k + n − 1) × T</code></td><td>fill + one per cycle</td></tr>
+<tr><td><b>Speedup S</b></td><td><code>non-pipelined time ÷ pipelined time</code></td><td>how many times faster</td></tr>
+<tr><td><b>Ideal speedup</b> (equal stages, d = 0)</td><td><code>S = n·k / (k + n − 1)</code> → <b>k</b> as n → ∞</td><td>never more than k</td></tr>
+<tr><td><b>Efficiency</b></td><td><code>E = S / k</code> (ideal case = n / (k + n − 1))</td><td>fraction of stage-slots used</td></tr>
+<tr><td><b>Throughput</b></td><td><code>n / ((k + n − 1) × T)</code> → 1/T for large n</td><td>instructions per second</td></tr>
+</table>
+<figure>
+<svg height="205" viewbox="0 0 660 205" width="660">
+<line stroke="#5b6575" x1="50" x2="630" y1="180" y2="180"></line>
+<line stroke="#5b6575" x1="50" x2="50" y1="20" y2="180"></line>
+<line stroke="#b3261e" stroke-dasharray="5 4" x1="50" x2="630" y1="30" y2="30"></line>
+<text fill="#b3261e" font-size="10.5" font-weight="bold" text-anchor="end" x="44" y="34">k = 5</text>
+<text fill="#5b6575" font-size="10" text-anchor="end" x="44" y="183">0</text>
+<g fill="#4a7fd1">
+<rect height="30" width="50" x="70" y="150"></rect><rect height="50" width="50" x="150" y="130"></rect>
+<rect height="83.4" width="50" x="230" y="96.6"></rect><rect height="107.1" width="50" x="310" y="72.9"></rect>
+<rect height="125.1" width="50" x="390" y="54.9"></rect><rect height="144.3" width="50" x="470" y="35.7"></rect>
+<rect fill="#1f5fbf" height="149.4" width="50" x="550" y="30.6"></rect>
+</g>
+<g fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">
+<text x="95" y="169">1.00</text><text x="175" y="146">1.67</text><text x="255" y="113">2.78</text>
+<text x="335" y="89">3.57</text><text x="415" y="71">4.17</text><text x="495" y="52">4.81</text><text x="575" y="48">4.98</text>
+</g>
+<g fill="#5b6575" font-size="10.5" text-anchor="middle">
+<text x="95" y="196">n = 1</text><text x="175" y="196">2</text><text x="255" y="196">5</text><text x="335" y="196">10</text>
+<text x="415" y="196">20</text><text x="495" y="196">100</text><text x="575" y="196">1000</text>
+</g>
+</svg>
+<figcaption>Figure 5.1 – Ideal speedup S = 5n / (n + 4) of a 5-stage pipeline. With few instructions the fill time hurts; with many, S creeps up to k = 5 but never crosses it.</figcaption>
+</figure>
+<h3>Worked example 1 – equal stages</h3>
+<div class="formula">4-stage pipeline, every stage 10 ns, ignore latch delay, n = 100 instructions
+Non-pipelined  = n × k × t        = 100 × 4 × 10  = 4,000 ns
+Pipelined      = (k + n − 1) × T  = (4 + 99) × 10 = 1,030 ns
+Speedup        = 4,000 / 1,030    = 3.88      (limit for huge n = k = 4)
+Efficiency     = 3.88 / 4         = 0.97 = 97 %
+Throughput     = 100 / 1,030 ns   = 0.0971 instructions per ns ≈ 97 MIPS</div>
+<h3>Unequal stages – the slowest stage rules</h3>
+<figure>
+<svg height="190" viewbox="0 0 670 190" width="670">
+<text font-size="11" font-weight="bold" x="10" y="40">Non-pipelined</text>
+<text fill="#5b6575" font-size="10" x="10" y="54">(one instruction)</text>
+<g fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">
+<rect fill="#1f5fbf" height="28" width="75" x="130" y="28"></rect><text x="167" y="46">IF 150</text>
+<rect fill="#4a7fd1" height="28" width="60" x="205" y="28"></rect><text x="235" y="46">ID 120</text>
+<rect fill="#1b7f4b" height="28" width="100" x="265" y="28"></rect><text x="315" y="46">EX 200</text>
+<rect fill="#a05e00" height="28" width="90" x="365" y="28"></rect><text x="410" y="46">MEM 180</text>
+<rect fill="#7a8699" height="28" width="50" x="455" y="28"></rect><text x="480" y="46">WB 100</text>
+</g>
+<text font-size="11" font-weight="bold" x="514" y="46">= 750 ps</text>
+<text font-size="11" font-weight="bold" x="10" y="102">Pipelined</text>
+<text fill="#5b6575" font-size="10" x="10" y="116">(one instruction)</text>
+<g>
+<rect fill="#f1f3f7" height="28" stroke="#c9d2df" width="100" x="130" y="90"></rect><rect fill="#1f5fbf" height="28" width="75" x="130" y="90"></rect><rect fill="#1d2430" height="28" width="5" x="230" y="90"></rect>
+<rect fill="#f1f3f7" height="28" stroke="#c9d2df" width="100" x="235" y="90"></rect><rect fill="#4a7fd1" height="28" width="60" x="235" y="90"></rect><rect fill="#1d2430" height="28" width="5" x="335" y="90"></rect>
+<rect fill="#1b7f4b" height="28" width="100" x="340" y="90"></rect><rect fill="#1d2430" height="28" width="5" x="440" y="90"></rect>
+<rect fill="#f1f3f7" height="28" stroke="#c9d2df" width="100" x="445" y="90"></rect><rect fill="#a05e00" height="28" width="90" x="445" y="90"></rect><rect fill="#1d2430" height="28" width="5" x="545" y="90"></rect>
+<rect fill="#f1f3f7" height="28" stroke="#c9d2df" width="100" x="550" y="90"></rect><rect fill="#7a8699" height="28" width="50" x="550" y="90"></rect><rect fill="#1d2430" height="28" width="5" x="650" y="90"></rect>
+</g>
+<g fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">
+<text x="167" y="108">IF</text><text x="265" y="108">ID</text><text x="390" y="108">EX</text><text x="490" y="108">MEM</text><text x="575" y="108">WB</text>
+</g>
+<g fill="#5b6575" font-size="10" text-anchor="middle">
+<text x="182" y="134">210</text><text x="287" y="134">210</text><text x="392" y="134">210</text><text x="497" y="134">210</text><text x="602" y="134">210</text>
+</g>
+<rect fill="#f1f3f7" height="10" stroke="#c9d2df" width="16" x="130" y="150"></rect><text font-size="10.5" x="152" y="159">idle – waiting for the slow beat</text>
+<rect fill="#1d2430" height="10" width="6" x="330" y="150"></rect><text font-size="10.5" x="342" y="159">latch delay 10 ps</text>
+<text fill="#b3261e" font-size="10.5" font-weight="bold" x="10" y="182">Cycle T = 200 + 10 = 210 ps. One instruction now takes 5 × 210 = 1,050 ps (longer than 750 ps!), but one finishes every 210 ps.</text>
+</svg>
+<figcaption>Figure 5.2 – Every stage gets the same 210 ps slot because EX (200 ps) is the slowest. Grey = wasted time in faster stages.</figcaption>
+</figure>
+<h3>Worked example 2 – unequal stages with latch delay</h3>
+<div class="formula">Stage delays: 150, 120, 200, 180, 100 ps.  Latch delay d = 10 ps.  n = 100.
+Cycle time T     = max + d = 200 + 10              = 210 ps
+Non-pipelined    = 100 × (150+120+200+180+100)     = 100 × 750 = 75,000 ps
+Pipelined        = (5 + 100 − 1) × 210 = 104 × 210 = 21,840 ps
+Speedup          = 75,000 / 21,840                 ≈ 3.43
+Max speedup (n → ∞) = 750 / 210                    ≈ 3.57   (not 5!)
+Latency of one instruction: 750 ps → 5 × 210 = 1,050 ps (it got worse)</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+Using the <b>average</b> or the <b>sum</b> of stage delays as the cycle time. The pipelined cycle time is the <b>maximum</b> stage delay plus the latch delay. Another trap: writing (k + n) or n × k for pipelined cycles. It is <b>k + n − 1</b>.</div>
+<div class="box tip"><b class="lbl">Exam tip</b>
+If the question says “non-pipelined processor” and gives stage delays, its time per instruction is the <b>sum</b> of the delays (no latches). Some questions instead give a separate non-pipelined clock; then use what they give. Always read which one is meant.</div>
+</section>
+<!-- ============================ 6. HAZARDS ============================ -->
+<section>
+<h2>6. Hazards – why the ideal is not reached</h2>
+<p>The ideal pipeline finishes one instruction every cycle (CPI = 1). In real programs, sometimes the next instruction <b>cannot</b> enter the next stage in the next cycle. Such a situation is called a <b>hazard</b>. The usual cure is to hold the instruction back for a cycle. That lost cycle is a <b>stall</b>, and the empty slot that travels down the pipeline is a <b>bubble</b>.</p>
+<figure>
+<svg height="215" viewbox="0 0 680 215" width="680">
+<rect fill="#b3261e" height="38" rx="8" width="180" x="250" y="8"></rect>
+<text fill="#fff" font-size="13" font-weight="bold" text-anchor="middle" x="340" y="32">Pipeline hazards</text>
+<g stroke="#5b6575" stroke-width="2"><line x1="300" x2="115" y1="46" y2="70"></line><line x1="340" x2="340" y1="46" y2="70"></line><line x1="380" x2="565" y1="46" y2="70"></line></g>
+<g text-anchor="middle">
+<rect fill="#fff3dc" height="72" rx="8" stroke="#a05e00" width="200" x="15" y="70"></rect>
+<text font-size="12.5" font-weight="bold" x="115" y="90">Structural</text>
+<text font-size="10.5" x="115" y="108">two instructions need the</text>
+<text font-size="10.5" x="115" y="122">same hardware in the same cycle</text>
+<text fill="#5b6575" font-size="10" x="115" y="136">e.g. one shared memory</text>
+<rect fill="#e8f0fc" height="72" rx="8" stroke="#1f5fbf" width="200" x="240" y="70"></rect>
+<text font-size="12.5" font-weight="bold" x="340" y="90">Data</text>
+<text font-size="10.5" x="340" y="108">an instruction needs a result</text>
+<text font-size="10.5" x="340" y="122">that is not ready yet</text>
+<text fill="#5b6575" font-size="10" x="340" y="136">RAW (also WAR, WAW)</text>
+<rect fill="#e6f4ec" height="72" rx="8" stroke="#1b7f4b" width="200" x="465" y="70"></rect>
+<text font-size="12.5" font-weight="bold" x="565" y="90">Control</text>
+<text font-size="10.5" x="565" y="108">after a branch, we don’t yet</text>
+<text font-size="10.5" x="565" y="122">know which instruction is next</text>
+<text fill="#5b6575" font-size="10" x="565" y="136">branches, jumps</text>
+</g>
+<g fill="#1d2430" font-size="10.5" text-anchor="middle">
+<text font-weight="bold" x="115" y="166">Fixes:</text><text x="115" y="182">duplicate the unit; separate</text><text x="115" y="196">instruction &amp; data memory</text>
+<text font-weight="bold" x="340" y="166">Fixes:</text><text x="340" y="182">stall, forwarding,</text><text x="340" y="196">compiler reordering</text>
+<text font-weight="bold" x="565" y="166">Fixes:</text><text x="565" y="182">stall/flush, branch prediction,</text><text x="565" y="196">delayed branch, early decision</text>
+</g>
+</svg>
+<figcaption>Figure 6.1 – The three kinds of hazard and the standard fixes for each.</figcaption>
+</figure>
+<h3>Structural hazard – a clash over hardware</h3>
+<p>Suppose there is only <b>one memory</b> for both instructions and data. In cycle 4, I1 (a load) wants memory in its MEM stage, and I4 wants memory in its IF stage. Only one can go, so I4 must stall. The fix is to provide <b>separate instruction and data memories</b> (in practice, separate I-cache and D-cache), or more copies of the busy unit.</p>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A dhaba with one gas stove for both rotis and dal. If the roti-maker and the dal-cook need the stove at the same moment, one must wait. Buy a second stove and the clash disappears.</div>
+</section>
+<!-- ============================ 7. DATA HAZARDS ============================ -->
+<section>
+<h2>7. Data hazards and stalls</h2>
+<p>A data hazard happens when instructions that are close together use the same register. There are three types, named by what the <b>later</b> instruction does after the <b>earlier</b> one.</p>
+<figure>
+<svg height="175" viewbox="0 0 680 175" width="680">
+<defs><marker id="m7" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"></path></marker></defs>
+<g text-anchor="middle">
+<rect fill="#fdecea" height="160" rx="8" stroke="#b3261e" width="215" x="5" y="5"></rect>
+<text fill="#b3261e" font-size="12.5" font-weight="bold" x="112" y="26">RAW – Read After Write</text>
+<text fill="#5b6575" font-size="10" x="112" y="42">true dependency · the real problem</text>
+<rect fill="#f1f3f7" height="160" rx="8" stroke="#7a8699" width="215" x="235" y="5"></rect>
+<text font-size="12.5" font-weight="bold" x="342" y="26">WAR – Write After Read</text>
+<text fill="#5b6575" font-size="10" x="342" y="42">anti-dependency</text>
+<rect fill="#f1f3f7" height="160" rx="8" stroke="#7a8699" width="210" x="465" y="5"></rect>
+<text font-size="12.5" font-weight="bold" x="570" y="26">WAW – Write After Write</text>
+<text fill="#5b6575" font-size="10" x="570" y="42">output dependency</text>
+</g>
+<g font-family="Menlo, monospace" font-size="11">
+<text x="45" y="72">I1: ADD <tspan fill="#b3261e" font-weight="bold">R1</tspan>, R2, R3</text>
+<text x="45" y="112">I2: SUB R4, <tspan fill="#b3261e" font-weight="bold">R1</tspan>, R5</text>
+<text x="275" y="72">I1: SUB R4, <tspan fill="#b3261e" font-weight="bold">R1</tspan>, R5</text>
+<text x="275" y="112">I2: ADD <tspan fill="#b3261e" font-weight="bold">R1</tspan>, R2, R3</text>
+<text x="500" y="72">I1: ADD <tspan fill="#b3261e" font-weight="bold">R1</tspan>, R2, R3</text>
+<text x="500" y="112">I2: MUL <tspan fill="#b3261e" font-weight="bold">R1</tspan>, R4, R5</text>
+</g>
+<path d="M30,68 C16,80 16,98 38,108" fill="none" marker-end="url(#m7)" stroke="#b3261e" stroke-width="2"></path>
+<path d="M260,68 C246,80 246,98 268,108" fill="none" marker-end="url(#m7)" stroke="#b3261e" stroke-width="2"></path>
+<path d="M485,68 C471,80 471,98 493,108" fill="none" marker-end="url(#m7)" stroke="#b3261e" stroke-width="2"></path>
+<g font-size="10.5" text-anchor="middle">
+<text x="112" y="138">I2 reads R1, which I1 writes.</text><text x="112" y="153">I2 must not read too early.</text>
+<text x="342" y="138">I2 writes R1, which I1 reads.</text><text x="342" y="153">I2 must not write too early.</text>
+<text x="570" y="138">Both write R1. Final value</text><text x="570" y="153">must be I2’s, not I1’s.</text>
+</g>
+</svg>
+<figcaption>Figure 7.1 – The three data dependencies. Only RAW is a true flow of data; WAR and WAW are clashes over a register <i>name</i>.</figcaption>
+</figure>
+<div class="box oneline"><b class="lbl">In one line</b>
+<b>RAW</b> is the real problem in the simple in-order 5-stage pipeline. <b>WAR</b> and <b>WAW</b> cannot happen there (reads are always in ID, writes always in WB, in program order). They appear in out-of-order or multi-cycle pipelines and are removed by <b>register renaming</b>.</div>
+<h3>Stalling for a RAW hazard (no forwarding)</h3>
+<p>ADD writes R1 only in WB (cycle 5). SUB wants to read R1 in its ID stage, which would be cycle 3. Without extra hardware, SUB must wait in place until R1 is written. We assume the common textbook trick: the register file is <b>written in the first half</b> of a cycle and <b>read in the second half</b>, so ID can happen in the same cycle as WB.</p>
+<figure>
+<svg height="150" viewbox="0 0 622 150" width="622">
+<defs><marker id="mst" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"></path></marker></defs>
+<text fill="#5b6575" font-size="10" text-anchor="end" x="142" y="20">clock cycle →</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="179.0" y="20">1</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="237.0" y="20">2</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="295.0" y="20">3</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="353.0" y="20">4</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="411.0" y="20">5</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="469.0" y="20">6</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="527.0" y="20">7</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="585.0" y="20">8</text>
+<text font-family="Menlo, monospace" font-size="11" text-anchor="end" x="142" y="47.0">ADD R1, R2, R3</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="56" x="151.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="179.0" y="46.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="56" x="209.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="237.0" y="46.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="56" x="267.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="295.0" y="46.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="56" x="325.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="353.0" y="46.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="56" x="383.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="411.0" y="46.8">WB</text>
+<text font-family="Menlo, monospace" font-size="11" text-anchor="end" x="142" y="93.0">SUB R4, R1, R5</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="56" x="209.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="237.0" y="92.8">IF</text>
+<rect fill="#f1f3f7" height="26" rx="4" stroke="#7a8699" stroke-dasharray="3 2" width="56" x="267.0" y="76"></rect>
+<text fill="#5b6575" font-size="9.5" text-anchor="middle" x="295.0" y="93.0">stall</text>
+<rect fill="#f1f3f7" height="26" rx="4" stroke="#7a8699" stroke-dasharray="3 2" width="56" x="325.0" y="76"></rect>
+<text fill="#5b6575" font-size="9.5" text-anchor="middle" x="353.0" y="93.0">stall</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="56" x="383.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="411.0" y="92.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="56" x="441.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="469.0" y="92.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="56" x="499.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="527.0" y="92.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="56" x="557.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="585.0" y="92.8">WB</text>
+<path d="M411.0,56 L411.0,75" marker-end="url(#mst)" stroke="#b3261e" stroke-width="2"></path>
+<text fill="#b3261e" font-size="10.5" x="10" y="138">2 bubbles (cycles 3–4). In cycle 5, WB writes R1 in the 1st half and ID reads it in the 2nd half.</text>
+</svg>
+<figcaption>Figure 7.2 – Without forwarding, a back-to-back RAW dependency costs 2 stall cycles (bubbles). Instructions behind SUB are held up too.</figcaption>
+</figure>
+<div class="box trap"><b class="lbl">Common trap</b>
+How many stalls for a back-to-back RAW with no forwarding? <b>2</b> with the split-cycle register file (our convention), <b>3</b> if the register file cannot be written and read in the same cycle. Check which assumption the question makes. If the dependent instruction is <b>two</b> places later, it needs only 1 stall; <b>three</b> places later, none.</div>
+</section>
+<!-- ============================ 8. REDUCING DATA STALLS ============================ -->
+<section>
+<h2>8. Reducing data stalls: forwarding, load-use, reordering</h2>
+<h3>8.1 Forwarding (bypassing)</h3>
+<p>The result of ADD is actually <b>computed</b> at the end of its EX stage (cycle 3). It is only <b>stored</b> in R1 later, in WB. <b>Forwarding</b> adds extra wires and multiplexers so that the result can be sent straight from the pipeline latch to the ALU input of the next instruction. No waiting for WB.</p>
+<figure>
+<svg height="164" viewbox="0 0 622 164" width="622">
+<defs><marker id="mfw" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"></path></marker></defs>
+<text fill="#5b6575" font-size="10" text-anchor="end" x="142" y="20">clock cycle →</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="179.0" y="20">1</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="237.0" y="20">2</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="295.0" y="20">3</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="353.0" y="20">4</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="411.0" y="20">5</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="469.0" y="20">6</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="527.0" y="20">7</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="585.0" y="20">8</text>
+<text font-family="Menlo, monospace" font-size="11" text-anchor="end" x="142" y="47.0">ADD R1, R2, R3</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="56" x="151.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="179.0" y="46.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="56" x="209.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="237.0" y="46.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="56" x="267.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="295.0" y="46.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="56" x="325.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="353.0" y="46.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="56" x="383.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="411.0" y="46.8">WB</text>
+<text font-family="Menlo, monospace" font-size="11" text-anchor="end" x="142" y="93.0">SUB R4, R1, R5</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="56" x="209.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="237.0" y="92.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="56" x="267.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="295.0" y="92.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="56" x="325.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="353.0" y="92.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="56" x="383.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="411.0" y="92.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="56" x="441.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="469.0" y="92.8">WB</text>
+<path d="M322,54 C326,72 343.0,70 349.0,75" fill="none" marker-end="url(#mfw)" stroke="#1b7f4b" stroke-width="2.5"></path>
+<text fill="#1b7f4b" font-size="10.5" font-weight="bold" x="10" y="138">ADD’s result is ready at the end of cycle 3 and is fed straight into SUB’s EX in cycle 4.</text>
+<text fill="#5b6575" font-size="10.5" x="10" y="154">0 stalls: the value goes from the EX/MEM latch to the ALU input, not via the register file.</text>
+</svg>
+<figcaption>Figure 8.1 – With forwarding, the same ADD → SUB pair runs with no stalls.</figcaption>
+</figure>
+<figure>
+<svg height="215" viewbox="0 0 680 215" width="680">
+<defs><marker id="m8" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker>
+<marker id="m8g" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"></path></marker></defs>
+<rect fill="#e8f0fc" height="70" rx="8" stroke="#1f5fbf" width="95" x="10" y="40"></rect>
+<text font-size="11.5" font-weight="bold" text-anchor="middle" x="57" y="72">Register</text><text font-size="11.5" font-weight="bold" text-anchor="middle" x="57" y="88">file</text>
+<rect fill="#1d2430" height="100" width="10" x="130" y="25"></rect><text fill="#5b6575" font-size="9.5" text-anchor="middle" x="135" y="18">ID/EX</text>
+<polygon fill="#7a8699" points="175,45 205,55 205,95 175,105"></polygon><text fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" x="190" y="80">MUX</text>
+<polygon fill="#1b7f4b" points="240,40 320,55 320,95 240,110 240,85 255,75 240,65"></polygon><text fill="#fff" font-size="13" font-weight="bold" text-anchor="middle" x="288" y="80">ALU</text>
+<rect fill="#1d2430" height="100" width="10" x="355" y="25"></rect><text fill="#5b6575" font-size="9.5" text-anchor="middle" x="360" y="18">EX/MEM</text>
+<rect fill="#fff3dc" height="60" rx="8" stroke="#a05e00" width="95" x="395" y="45"></rect><text font-size="11.5" font-weight="bold" text-anchor="middle" x="442" y="72">Data</text><text font-size="11.5" font-weight="bold" text-anchor="middle" x="442" y="88">memory</text>
+<rect fill="#1d2430" height="100" width="10" x="520" y="25"></rect><text fill="#5b6575" font-size="9.5" text-anchor="middle" x="525" y="18">MEM/WB</text>
+<g fill="none" stroke="#5b6575" stroke-width="2">
+<line marker-end="url(#m8)" x1="105" x2="128" y1="75" y2="75"></line>
+<line marker-end="url(#m8)" x1="140" x2="173" y1="75" y2="75"></line>
+<line marker-end="url(#m8)" x1="205" x2="238" y1="75" y2="75"></line>
+<line marker-end="url(#m8)" x1="320" x2="353" y1="75" y2="75"></line>
+<line marker-end="url(#m8)" x1="365" x2="393" y1="75" y2="75"></line>
+<line marker-end="url(#m8)" x1="490" x2="518" y1="75" y2="75"></line>
+<path d="M530,75 L560,75 L560,8 L57,8 L57,38" marker-end="url(#m8)"></path>
+</g>
+<text fill="#5b6575" font-size="10" x="600" y="72">write back</text><text fill="#5b6575" font-size="10" x="600" y="85">to register</text>
+<g fill="none" stroke="#1b7f4b" stroke-width="2.5">
+<path d="M360,125 L360,150 L195,150 L195,104" marker-end="url(#m8g)"></path>
+<path d="M525,125 L525,172 L183,172 L183,108" marker-end="url(#m8g)"></path>
+</g>
+<text fill="#1b7f4b" font-size="10.5" font-weight="bold" x="368" y="145">from EX/MEM</text>
+<text fill="#1b7f4b" font-size="10.5" font-weight="bold" x="535" y="168">from MEM/WB</text>
+<rect fill="#f1f3f7" height="50" rx="6" stroke="#5b6575" width="150" x="10" y="150"></rect>
+<text font-size="10.5" font-weight="bold" text-anchor="middle" x="85" y="170">Forwarding unit</text>
+<text font-size="9.5" text-anchor="middle" x="85" y="186">compares register numbers,</text>
+<text font-size="9.5" text-anchor="middle" x="85" y="198">sets the MUX select</text>
+</svg>
+<figcaption>Figure 8.2 – Forwarding hardware (simplified, one ALU input shown). The MUX picks the register-file value, the previous instruction’s result (EX/MEM), or an older result or loaded value (MEM/WB).</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+In a relay race, the runner hands the baton <b>directly</b> to the next runner. Without forwarding, it is like the first runner going back to the pavilion, putting the baton on a table, and the next runner fetching it from there.</div>
+<h3>8.2 The load-use hazard – one stall even with forwarding</h3>
+<p>A load gets its data from memory only at the <b>end of MEM</b>. If the very next instruction needs that value in its EX stage, the value simply does not exist yet. Forwarding cannot send data back in time, so the hardware inserts <b>one bubble</b> (a pipeline <b>interlock</b>).</p>
+<figure>
+<svg height="164" viewbox="0 0 622 164" width="622">
+<defs><marker id="mlu" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#a05e00"></path></marker></defs>
+<text fill="#5b6575" font-size="10" text-anchor="end" x="142" y="20">clock cycle →</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="179.0" y="20">1</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="237.0" y="20">2</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="295.0" y="20">3</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="353.0" y="20">4</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="411.0" y="20">5</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="469.0" y="20">6</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="527.0" y="20">7</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="585.0" y="20">8</text>
+<text font-family="Menlo, monospace" font-size="11" text-anchor="end" x="142" y="47.0">LW  R1, 0(R2)</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="56" x="151.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="179.0" y="46.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="56" x="209.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="237.0" y="46.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="56" x="267.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="295.0" y="46.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="56" x="325.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="353.0" y="46.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="56" x="383.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="411.0" y="46.8">WB</text>
+<text font-family="Menlo, monospace" font-size="11" text-anchor="end" x="142" y="93.0">ADD R3, R1, R4</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="56" x="209.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="237.0" y="92.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="56" x="267.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="295.0" y="92.8">ID</text>
+<rect fill="#f1f3f7" height="26" rx="4" stroke="#7a8699" stroke-dasharray="3 2" width="56" x="325.0" y="76"></rect>
+<text fill="#5b6575" font-size="9.5" text-anchor="middle" x="353.0" y="93.0">stall</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="56" x="383.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="411.0" y="92.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="56" x="441.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="469.0" y="92.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="56" x="499.0" y="76"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="527.0" y="92.8">WB</text>
+<path d="M380,54 C384,72 401.0,70 407.0,75" fill="none" marker-end="url(#mlu)" stroke="#a05e00" stroke-width="2.5"></path>
+<text fill="#a05e00" font-size="10.5" font-weight="bold" x="10" y="138">The loaded value is ready only at the end of MEM (cycle 4), forwarded into ADD’s EX in cycle 5.</text>
+<text fill="#5b6575" font-size="10.5" x="10" y="154">Even with forwarding, ADD must wait 1 cycle: its EX moves from cycle 4 to cycle 5.</text>
+</svg>
+<figcaption>Figure 8.3 – The load-use hazard: 1 stall cycle that forwarding alone cannot remove.</figcaption>
+</figure>
+<h3>8.3 Code reordering (instruction scheduling) by the compiler</h3>
+<p>The compiler can move an <b>independent</b> instruction into the slot right after a load, so the slot does useful work instead of being a bubble. Example: <code>a = b + c; d = e − f;</code> (all variables in memory, forwarding present).</p>
+<figure>
+<svg height="215" viewbox="0 0 660 215" width="660">
+<defs><marker id="m8r" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"></path></marker></defs>
+<rect fill="#fdecea" height="205" rx="8" stroke="#b3261e" width="285" x="5" y="5"></rect>
+<rect fill="#e6f4ec" height="205" rx="8" stroke="#1b7f4b" width="285" x="370" y="5"></rect>
+<text fill="#b3261e" font-size="12.5" font-weight="bold" text-anchor="middle" x="147" y="26">Original order – 2 stalls</text>
+<text fill="#1b7f4b" font-size="12.5" font-weight="bold" text-anchor="middle" x="512" y="26">Reordered – 0 stalls</text>
+<g font-family="Menlo, monospace" font-size="11">
+<text x="20" y="52">LW  R1, b</text><text x="20" y="72">LW  R2, c</text>
+<text fill="#b3261e" font-weight="bold" x="20" y="92">ADD R3, R1, R2  ← stall</text>
+<text x="20" y="112">SW  R3, a</text><text x="20" y="132">LW  R4, e</text><text x="20" y="152">LW  R5, f</text>
+<text fill="#b3261e" font-weight="bold" x="20" y="172">SUB R6, R4, R5  ← stall</text>
+<text x="20" y="192">SW  R6, d</text>
+<text x="385" y="52">LW  R1, b</text><text x="385" y="72">LW  R2, c</text>
+<text fill="#1b7f4b" font-weight="bold" x="385" y="92">LW  R4, e   ← moved up</text>
+<text x="385" y="112">ADD R3, R1, R2</text>
+<text fill="#1b7f4b" font-weight="bold" x="385" y="132">LW  R5, f   ← moved up</text>
+<text x="385" y="152">SW  R3, a</text><text x="385" y="172">SUB R6, R4, R5</text><text x="385" y="192">SW  R6, d</text>
+</g>
+<line marker-end="url(#m8r)" stroke="#1f5fbf" stroke-width="3" x1="300" x2="360" y1="108" y2="108"></line>
+<text fill="#1f5fbf" font-size="10" text-anchor="middle" x="330" y="90">compiler</text>
+</svg>
+<figcaption>Figure 8.4 – Same 8 instructions, same result. Each load is now at least 2 instructions before its first use, so no load-use stall remains.</figcaption>
+</figure>
+<div class="box trap"><b class="lbl">Common trap</b>
+“Forwarding removes <b>all</b> data stalls.” <b>False</b> – the load followed immediately by a use still needs <b>1 stall</b>. Another trap: the compiler may only move instructions that are <b>independent</b>; moving a dependent one changes the program’s result.</div>
+</section>
+<!-- ============================ 9. CONTROL HAZARDS ============================ -->
+<section>
+<h2>9. Control hazards and branch handling</h2>
+<p>After fetching a branch like <code>BEQ R1, R2, L</code>, the CPU must fetch something in the very next cycle. But whether the branch is taken is known only when the comparison is done. In our pipeline that is the <b>end of EX</b>. Until then the CPU is guessing.</p>
+<figure>
+<svg height="200" viewbox="0 0 622 200" width="622">
+<rect fill="none" height="32" stroke="#1b7f4b" stroke-width="2" width="60" x="265" y="27"></rect>
+<text fill="#5b6575" font-size="10" text-anchor="end" x="142" y="20">clock cycle →</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="179.0" y="20">1</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="237.0" y="20">2</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="295.0" y="20">3</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="353.0" y="20">4</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="411.0" y="20">5</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="469.0" y="20">6</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="527.0" y="20">7</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="585.0" y="20">8</text>
+<text font-family="Menlo, monospace" font-size="11" text-anchor="end" x="142" y="47.0">BEQ R1, R2, L</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="56" x="151.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="179.0" y="46.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="56" x="209.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="237.0" y="46.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="56" x="267.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="295.0" y="46.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="56" x="325.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="353.0" y="46.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="56" x="383.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="411.0" y="46.8">WB</text>
+<text font-family="Menlo, monospace" font-size="11" text-anchor="end" x="142" y="79.0">next1 (i+1)</text>
+<rect fill="#fdecea" height="26" rx="4" stroke="#b3261e" width="56" x="209.0" y="62"></rect>
+<text fill="#b3261e" font-size="10.5" text-anchor="middle" x="237.0" y="79.0">IF</text>
+<line stroke="#b3261e" stroke-width="1.5" x1="215.0" x2="259.0" y1="75.0" y2="75.0"></line>
+<rect fill="#fdecea" height="26" rx="4" stroke="#b3261e" width="56" x="267.0" y="62"></rect>
+<text fill="#b3261e" font-size="10.5" text-anchor="middle" x="295.0" y="79.0">ID</text>
+<line stroke="#b3261e" stroke-width="1.5" x1="273.0" x2="317.0" y1="75.0" y2="75.0"></line>
+<text font-family="Menlo, monospace" font-size="11" text-anchor="end" x="142" y="111.0">next2 (i+2)</text>
+<rect fill="#fdecea" height="26" rx="4" stroke="#b3261e" width="56" x="267.0" y="94"></rect>
+<text fill="#b3261e" font-size="10.5" text-anchor="middle" x="295.0" y="111.0">IF</text>
+<line stroke="#b3261e" stroke-width="1.5" x1="273.0" x2="317.0" y1="107.0" y2="107.0"></line>
+<text font-family="Menlo, monospace" font-size="11" text-anchor="end" x="142" y="143.0">L: target</text>
+<rect fill="#1f5fbf" height="26" rx="4" width="56" x="325.0" y="126"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="353.0" y="142.8">IF</text>
+<rect fill="#4a7fd1" height="26" rx="4" width="56" x="383.0" y="126"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="411.0" y="142.8">ID</text>
+<rect fill="#1b7f4b" height="26" rx="4" width="56" x="441.0" y="126"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="469.0" y="142.8">EX</text>
+<rect fill="#a05e00" height="26" rx="4" width="56" x="499.0" y="126"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="527.0" y="142.8">MEM</text>
+<rect fill="#7a8699" height="26" rx="4" width="56" x="557.0" y="126"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="585.0" y="142.8">WB</text>
+<text fill="#b3261e" font-size="10.5" font-weight="bold" x="386" y="79.0">wrong-path instructions flushed</text>
+<text fill="#1b7f4b" font-size="10.5" font-weight="bold" x="10" y="174">Green box: the branch outcome is known only at the end of EX (cycle 3).</text>
+<text fill="#5b6575" font-size="10.5" x="10" y="190">Branch taken → the 2 instructions fetched in cycles 2 and 3 are thrown away → branch penalty = 2 cycles.</text>
+</svg>
+<figcaption>Figure 9.1 – A taken branch whose outcome is known in EX. The two instructions fetched after it are flushed (turned into bubbles). The cycles lost are the branch penalty.</figcaption>
+</figure>
+<div class="box oneline"><b class="lbl">In one line</b>
+<b>Branch penalty</b> = number of cycles wasted when the CPU fetched the wrong instructions. If the branch is decided in stage <i>s</i>, the penalty is <b>s − 1</b> cycles (EX = stage 3 → 2 cycles; ID = stage 2 → 1 cycle).</div>
+<h3>Methods to reduce branch stalls</h3>
+<table>
+<tr><th style="width:24%">Method</th><th>How it works</th><th style="width:26%">Cost of a wrong guess</th></tr>
+<tr><td><b>Stall (freeze)</b></td><td>Stop fetching until the branch is decided.</td><td>Always pay the full penalty, taken or not.</td></tr>
+<tr><td><b>Decide earlier</b></td><td>Extra comparator in ID so the outcome is known in stage 2.</td><td>Penalty falls from 2 to 1.</td></tr>
+<tr><td><b>Static prediction</b></td><td>Fixed rule. “Predict not taken” keeps fetching i+1, i+2 … Other rules: “always taken”, or “backward taken, forward not taken” (loops jump backward).</td><td>Flush and pay the penalty only when the guess is wrong.</td></tr>
+<tr><td><b>Dynamic prediction</b></td><td>Hardware remembers each branch’s history (1-bit or 2-bit counters in a branch history table; a branch target buffer remembers where it went).</td><td>Same as static, but wrong far less often (often &gt; 90 % correct).</td></tr>
+<tr><td><b>Delayed branch</b></td><td>The instruction right after the branch (the <b>delay slot</b>) <b>always</b> executes. The compiler fills it with a useful, independent instruction.</td><td>A NOP is used if nothing useful can be found.</td></tr>
+<tr><td><b>Flushing</b></td><td>Not a separate scheme but the clean-up step: wrongly fetched instructions are turned into bubbles before they write anything.</td><td>–</td></tr>
+</table>
+<figure>
+<svg height="175" viewbox="0 0 660 175" width="660">
+<defs><marker id="m9" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g text-anchor="middle">
+<rect fill="#1b7f4b" height="50" rx="10" width="130" x="15" y="50"></rect><text fill="#fff" font-size="11" font-weight="bold" x="80" y="72">11 Strongly</text><text fill="#fff" font-size="11" font-weight="bold" x="80" y="88">taken</text>
+<rect fill="#6fb38d" height="50" rx="10" width="130" x="180" y="50"></rect><text fill="#fff" font-size="11" font-weight="bold" x="245" y="72">10 Weakly</text><text fill="#fff" font-size="11" font-weight="bold" x="245" y="88">taken</text>
+<rect fill="#d98b84" height="50" rx="10" width="130" x="345" y="50"></rect><text fill="#fff" font-size="11" font-weight="bold" x="410" y="72">01 Weakly</text><text fill="#fff" font-size="11" font-weight="bold" x="410" y="88">not taken</text>
+<rect fill="#b3261e" height="50" rx="10" width="130" x="510" y="50"></rect><text fill="#fff" font-size="11" font-weight="bold" x="575" y="72">00 Strongly</text><text fill="#fff" font-size="11" font-weight="bold" x="575" y="88">not taken</text>
+</g>
+<g fill="none" stroke="#5b6575" stroke-width="1.8">
+<line marker-end="url(#m9)" x1="145" x2="178" y1="62" y2="62"></line><line marker-end="url(#m9)" x1="310" x2="343" y1="62" y2="62"></line><line marker-end="url(#m9)" x1="475" x2="508" y1="62" y2="62"></line>
+<line marker-end="url(#m9)" x1="178" x2="147" y1="90" y2="90"></line><line marker-end="url(#m9)" x1="343" x2="312" y1="90" y2="90"></line><line marker-end="url(#m9)" x1="508" x2="477" y1="90" y2="90"></line>
+<path d="M50,50 C40,15 110,15 102,48" marker-end="url(#m9)"></path>
+<path d="M555,50 C545,15 615,15 607,48" marker-end="url(#m9)"></path>
+</g>
+<g font-size="10.5" font-weight="bold" text-anchor="middle">
+<text x="161" y="56">N</text><text x="326" y="56">N</text><text x="491" y="56">N</text>
+<text x="161" y="106">T</text><text x="326" y="106">T</text><text x="491" y="106">T</text>
+<text x="80" y="18">T</text><text x="580" y="18">N</text>
+</g>
+<rect fill="#e6f4ec" height="22" rx="4" width="295" x="15" y="118"></rect><text fill="#1b7f4b" font-size="11" font-weight="bold" text-anchor="middle" x="162" y="133">predict TAKEN</text>
+<rect fill="#fdecea" height="22" rx="4" width="295" x="345" y="118"></rect><text fill="#b3261e" font-size="11" font-weight="bold" text-anchor="middle" x="492" y="133">predict NOT TAKEN</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="330" y="162">T = branch was actually taken, N = not taken. Two wrong guesses in a row are needed to flip the prediction.</text>
+</svg>
+<figcaption>Figure 9.2 – A 2-bit saturating-counter predictor. One odd outcome (like a loop exit) does not change its mind.</figcaption>
+</figure>
+<div class="box tip"><b class="lbl">Exam tip – 1-bit vs 2-bit</b>
+A loop branch taken 9 times then not taken once, run again and again. A <b>1-bit</b> predictor guesses wrong <b>twice</b> per loop run (at the exit, and again at the first iteration of the next run). A <b>2-bit</b> predictor guesses wrong only <b>once</b> (at the exit), because one miss only moves it from “strongly” to “weakly taken”.</div>
+<figure>
+<svg height="130" viewbox="0 0 660 130" width="660">
+<defs><marker id="m9d" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"></path></marker></defs>
+<rect fill="#f1f3f7" height="118" rx="8" stroke="#7a8699" width="285" x="5" y="5"></rect>
+<rect fill="#e6f4ec" height="118" rx="8" stroke="#1b7f4b" width="285" x="370" y="5"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="147" y="26">Before (delay slot wasted)</text>
+<text fill="#1b7f4b" font-size="12" font-weight="bold" text-anchor="middle" x="512" y="26">After (delay slot filled)</text>
+<g font-family="Menlo, monospace" font-size="11">
+<text x="20" y="54">ADD R1, R2, R3</text><text x="20" y="76">BEQ R4, R5, L</text>
+<text fill="#b3261e" x="20" y="98">NOP          ← delay slot</text>
+<text x="385" y="54">BEQ R4, R5, L</text>
+<text fill="#1b7f4b" font-weight="bold" x="385" y="76">ADD R1, R2, R3 ← delay slot</text>
+<text fill="#5b6575" x="385" y="98">(runs whether or not taken)</text>
+</g>
+<line marker-end="url(#m9d)" stroke="#1f5fbf" stroke-width="3" x1="300" x2="360" y1="70" y2="70"></line>
+</svg>
+<figcaption>Figure 9.3 – Delayed branch. ADD does not affect R4 or R5, so the compiler can safely move it into the delay slot.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+An auto-rickshaw driver at a junction who does not yet know whether you want to turn left. <b>Stall</b> = stop and wait for you to say. <b>Predict</b> = keep going straight (most passengers do), and reverse if wrong (flush). <b>Dynamic prediction</b> = the regular driver who remembers that <i>you</i> always turn left here.</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+“Branch prediction removes the branch penalty.” Only when the guess is <b>right</b>. A misprediction still costs the full penalty plus a flush. Also, flushed instructions must not have changed any register or memory, which is why they are cancelled before MEM/WB.</div>
+</section>
+<!-- ============================ 10. CPI WITH STALLS ============================ -->
+<section>
+<div class="avoid">
+<h2>10. CPI with stalls – the numericals</h2>
+<p>An ideal pipeline has <b>CPI = 1</b>. Each stall adds cycles, so on average:</p>
+<div class="formula">CPI (pipelined) = 1 + average stall cycles per instruction
+stall cycles per instruction
+    = Σ (fraction of such instructions × chance it stalls × penalty)
+Speedup over non-pipelined (balanced stages, same stage time, no latch delay)
+        = k / CPI(pipelined)      e.g. 5 / 1.25 = 4
+General: Time = Instruction count × CPI × Cycle time</div>
+</div>
+<h3>Worked example 3 – branches with no prediction</h3>
+<div class="formula">20 % of instructions are branches. Each stalls 2 cycles (decided in EX).
+Stall cycles per instruction = 0.20 × 2 = 0.4
+CPI = 1 + 0.4 = 1.4
+Speedup vs non-pipelined 5-cycle machine = 5 / 1.4 ≈ 3.57 (ideal: 5)</div>
+<h3>Worked example 4 – loads plus predicted branches</h3>
+<div class="formula">Loads 25 %; 40 % of them are used by the very next instruction → 1 stall
+Branches 15 %; predict not taken; 60 % are taken; penalty 2 cycles
+Load stalls    = 0.25 × 0.40 × 1 = 0.10
+Branch stalls  = 0.15 × 0.60 × 2 = 0.18   (only taken ones mispredict)
+CPI = 1 + 0.10 + 0.18 = 1.28
+10⁹ instructions at 2 GHz (0.5 ns): 10⁹ × 1.28 × 0.5 ns = 0.64 s</div>
+<h3>Worked example 5 – stalls in the cycle count</h3>
+<div class="formula">k = 5, n = 100 instructions, 10 stall cycles in total, cycle time 2 ns
+Cycles = (k + n − 1) + stalls = 104 + 10 = 114
+Time   = 114 × 2 ns = 228 ns      (ideal would be 104 × 2 = 208 ns)</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+With “predict not taken”, only <b>taken</b> branches cost the penalty. Multiply by the <b>taken fraction</b>. With “predict taken” (target known early), it is the <b>not-taken</b> fraction. With no prediction (stall), <b>every</b> branch pays. Read which scheme the question uses.</div>
+<div class="box tip"><b class="lbl">Exam tip – benchmarks</b>
+A CPU with a higher clock is not automatically faster. Time = instructions × CPI × cycle time. A very deep pipeline gives a fast clock, but if its stalls and branch penalties push CPI up, a slower-clocked CPU with a lower CPI can finish the same program first.</div>
+</section>
+<!-- ============================ 11. PARALLEL ============================ -->
+<section>
+<h2>11. Parallel processing – Flynn’s taxonomy and superscalar</h2>
+<p><b>Parallel processing</b> means doing more than one piece of work at the same time. Pipelining overlaps <b>stages</b> (parallelism in time); other designs put <b>several units side by side</b> (parallelism in space). Flynn (1966) classified computers by the number of <b>instruction streams</b> and <b>data streams</b>.</p>
+<figure>
+<svg height="225" viewbox="0 0 660 225" width="660">
+<text fill="#5b6575" font-size="12" font-weight="bold" text-anchor="middle" x="390" y="18">Data streams →</text>
+<text font-size="11.5" font-weight="bold" text-anchor="middle" x="250" y="40">Single data</text>
+<text font-size="11.5" font-weight="bold" text-anchor="middle" x="520" y="40">Multiple data</text>
+<text fill="#5b6575" font-size="12" font-weight="bold" text-anchor="middle" transform="rotate(-90 18 136)" x="18" y="136">Instruction streams →</text>
+<text font-size="11.5" font-weight="bold" text-anchor="middle" x="78" y="96">Single</text><text font-size="11.5" font-weight="bold" text-anchor="middle" x="78" y="111">instruction</text>
+<text font-size="11.5" font-weight="bold" text-anchor="middle" x="78" y="183">Multiple</text><text font-size="11.5" font-weight="bold" text-anchor="middle" x="78" y="198">instruction</text>
+<g text-anchor="middle">
+<rect fill="#e8f0fc" height="82" rx="8" stroke="#1f5fbf" width="260" x="120" y="50"></rect>
+<text fill="#1f5fbf" font-size="15" font-weight="bold" x="250" y="74">SISD</text>
+<text font-size="10.5" x="250" y="94">one instruction on one data item</text>
+<text font-size="10.5" x="250" y="110">classic single-core uniprocessor</text>
+<text fill="#5b6575" font-size="10" x="250" y="126">(may still be pipelined)</text>
+<rect fill="#e6f4ec" height="82" rx="8" stroke="#1b7f4b" width="260" x="390" y="50"></rect>
+<text fill="#1b7f4b" font-size="15" font-weight="bold" x="520" y="74">SIMD</text>
+<text font-size="10.5" x="520" y="94">same instruction on many data items</text>
+<text font-size="10.5" x="520" y="110">GPUs, vector/array processors,</text>
+<text font-size="10.5" x="520" y="126">SSE / AVX / NEON instructions</text>
+<rect fill="#f1f3f7" height="82" rx="8" stroke="#7a8699" width="260" x="120" y="138"></rect>
+<text fill="#5b6575" font-size="15" font-weight="bold" x="250" y="164">MISD</text>
+<text font-size="10.5" x="250" y="184">many instructions on one data stream</text>
+<text font-size="10.5" x="250" y="200">rare: redundant fault-tolerant systems</text>
+<text fill="#5b6575" font-size="10" x="250" y="216">(mostly a theoretical category)</text>
+<rect fill="#fff3dc" height="82" rx="8" stroke="#a05e00" width="260" x="390" y="138"></rect>
+<text fill="#a05e00" font-size="15" font-weight="bold" x="520" y="164">MIMD</text>
+<text font-size="10.5" x="520" y="184">independent instructions on</text>
+<text font-size="10.5" x="520" y="200">independent data</text>
+<text font-size="10.5" x="520" y="216">multicore CPUs, clusters, servers</text>
+</g>
+</svg>
+<figcaption>Figure 11.1 – Flynn’s taxonomy. Today’s laptops are MIMD (many cores) and each core also has SIMD units.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+<b>SISD</b>: one cook, one plate. <b>SIMD</b>: a teacher says “write your roll number” and 60 students do it on their own sheets. <b>MIMD</b>: a food court, every stall cooking a different dish. <b>MISD</b>: three examiners checking the <i>same</i> answer sheet.</div>
+<h3>Superscalar processors – more than one instruction per cycle</h3>
+<p>A plain pipeline can at best finish <b>one</b> instruction per cycle (CPI = 1). A <b>superscalar</b> CPU has <b>several pipelines</b> (or several execution units) and issues <b>2, 4 or more instructions in the same cycle</b>. Then CPI can go <b>below 1</b>: an <b>m-way</b> superscalar has a best-case CPI of <b>1/m</b>. We often say IPC (instructions per cycle) &gt; 1 instead.</p>
+<figure>
+<svg height="166" viewbox="0 0 598 166" width="598">
+<text fill="#5b6575" font-size="10" text-anchor="end" x="102" y="20">clock cycle →</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="140.0" y="20">1</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="200.0" y="20">2</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="260.0" y="20">3</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="320.0" y="20">4</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="380.0" y="20">5</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="440.0" y="20">6</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="500.0" y="20">7</text>
+<text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="560.0" y="20">8</text>
+<text font-size="11" text-anchor="end" x="102" y="43.5">I1</text>
+<rect fill="#1f5fbf" height="19" rx="4" width="58" x="111.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="140.0" y="43.3">IF</text>
+<rect fill="#4a7fd1" height="19" rx="4" width="58" x="171.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="200.0" y="43.3">ID</text>
+<rect fill="#1b7f4b" height="19" rx="4" width="58" x="231.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="260.0" y="43.3">EX</text>
+<rect fill="#a05e00" height="19" rx="4" width="58" x="291.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="320.0" y="43.3">MEM</text>
+<rect fill="#7a8699" height="19" rx="4" width="58" x="351.0" y="30"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="380.0" y="43.3">WB</text>
+<text font-size="11" text-anchor="end" x="102" y="65.5">I2</text>
+<rect fill="#1f5fbf" height="19" rx="4" width="58" x="111.0" y="52"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="140.0" y="65.3">IF</text>
+<rect fill="#4a7fd1" height="19" rx="4" width="58" x="171.0" y="52"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="200.0" y="65.3">ID</text>
+<rect fill="#1b7f4b" height="19" rx="4" width="58" x="231.0" y="52"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="260.0" y="65.3">EX</text>
+<rect fill="#a05e00" height="19" rx="4" width="58" x="291.0" y="52"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="320.0" y="65.3">MEM</text>
+<rect fill="#7a8699" height="19" rx="4" width="58" x="351.0" y="52"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="380.0" y="65.3">WB</text>
+<text font-size="11" text-anchor="end" x="102" y="87.5">I3</text>
+<rect fill="#1f5fbf" height="19" rx="4" width="58" x="171.0" y="74"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="200.0" y="87.3">IF</text>
+<rect fill="#4a7fd1" height="19" rx="4" width="58" x="231.0" y="74"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="260.0" y="87.3">ID</text>
+<rect fill="#1b7f4b" height="19" rx="4" width="58" x="291.0" y="74"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="320.0" y="87.3">EX</text>
+<rect fill="#a05e00" height="19" rx="4" width="58" x="351.0" y="74"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="380.0" y="87.3">MEM</text>
+<rect fill="#7a8699" height="19" rx="4" width="58" x="411.0" y="74"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="440.0" y="87.3">WB</text>
+<text font-size="11" text-anchor="end" x="102" y="109.5">I4</text>
+<rect fill="#1f5fbf" height="19" rx="4" width="58" x="171.0" y="96"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="200.0" y="109.3">IF</text>
+<rect fill="#4a7fd1" height="19" rx="4" width="58" x="231.0" y="96"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="260.0" y="109.3">ID</text>
+<rect fill="#1b7f4b" height="19" rx="4" width="58" x="291.0" y="96"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="320.0" y="109.3">EX</text>
+<rect fill="#a05e00" height="19" rx="4" width="58" x="351.0" y="96"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="380.0" y="109.3">MEM</text>
+<rect fill="#7a8699" height="19" rx="4" width="58" x="411.0" y="96"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="440.0" y="109.3">WB</text>
+<text font-size="11" text-anchor="end" x="102" y="131.5">I5</text>
+<rect fill="#1f5fbf" height="19" rx="4" width="58" x="231.0" y="118"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="260.0" y="131.3">IF</text>
+<rect fill="#4a7fd1" height="19" rx="4" width="58" x="291.0" y="118"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="320.0" y="131.3">ID</text>
+<rect fill="#1b7f4b" height="19" rx="4" width="58" x="351.0" y="118"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="380.0" y="131.3">EX</text>
+<rect fill="#a05e00" height="19" rx="4" width="58" x="411.0" y="118"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="440.0" y="131.3">MEM</text>
+<rect fill="#7a8699" height="19" rx="4" width="58" x="471.0" y="118"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="500.0" y="131.3">WB</text>
+<text font-size="11" text-anchor="end" x="102" y="153.5">I6</text>
+<rect fill="#1f5fbf" height="19" rx="4" width="58" x="231.0" y="140"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="260.0" y="153.3">IF</text>
+<rect fill="#4a7fd1" height="19" rx="4" width="58" x="291.0" y="140"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="320.0" y="153.3">ID</text>
+<rect fill="#1b7f4b" height="19" rx="4" width="58" x="351.0" y="140"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="380.0" y="153.3">EX</text>
+<rect fill="#a05e00" height="19" rx="4" width="58" x="411.0" y="140"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="440.0" y="153.3">MEM</text>
+<rect fill="#7a8699" height="19" rx="4" width="58" x="471.0" y="140"></rect>
+<text fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle" x="500.0" y="153.3">WB</text>
+<rect fill="#a05e00" height="45" rx="2" width="8" x="70" y="28"></rect>
+<rect fill="#a05e00" height="45" rx="2" width="8" x="70" y="72"></rect>
+<rect fill="#a05e00" height="45" rx="2" width="8" x="70" y="116"></rect>
+<text fill="#1b7f4b" font-size="10.5" font-weight="bold" x="416" y="43.5">2 instructions enter</text>
+<text fill="#1b7f4b" font-size="10.5" font-weight="bold" x="416" y="65.5">every cycle</text>
+</svg>
+<figcaption>Figure 11.2 – A 2-way superscalar pipeline. Brackets show pairs issued together. 6 instructions finish in 7 cycles; ideal CPI = 0.5 (IPC = 2), only if each pair is independent.</figcaption>
+</figure>
+<div class="box trap"><b class="lbl">Common trap</b>
+“A 4-way superscalar CPU is always 4 times faster.” No. Only <b>independent</b> instructions can issue together; dependencies and branches limit this (<b>instruction-level parallelism, ILP</b>). Likewise a deeper pipeline is not always faster: more latch overhead, bigger branch penalties.</div>
+</section>
+<!-- ============================ 12. REVISION ============================ -->
+<style>
+  .rev li { font-size: 10pt; margin: 1px 0; line-height: 1.4; }
+  .rev table th, .rev table td { padding: 3px 6px; font-size: 9.5pt; }
+  .rev h3 { margin-top: 10px; }
+  .rev .formula { font-size: 10pt; }
+  tr { break-inside: avoid; }
+</style>
+<section class="page-break rev">
+<h2>12. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+<li>Pipelining raises <b>throughput</b>; <b>latency</b> stays the same or rises a little.</li>
+<li>Stages: <b>IF → ID → EX → MEM → WB</b>. Latches between stages.</li>
+<li>Cycle time = <b>slowest stage + latch</b>. Never the average.</li>
+<li>n instructions, k stages: <b>k + n − 1</b> cycles. Speedup → k, never above k.</li>
+<li>Hazards: <b>structural</b> (hardware clash), <b>data</b> (RAW true; WAR anti; WAW output), <b>control</b> (branches).</li>
+<li>Back-to-back RAW, no forwarding: <b>2 stalls</b> (split-cycle reg file). With forwarding: 0.</li>
+<li><b>Load-use</b>: 1 stall even with forwarding. Fix with compiler <b>reordering</b>.</li>
+<li>Branch decided in stage s → penalty s − 1. Fixes: predict, delayed branch, early decision; <b>flush</b> on mispredict.</li>
+<li>2-bit predictor needs two misses to flip. Superscalar: CPI &lt; 1.</li>
+<li>Flynn: SISD, <b>SIMD</b> (GPU), MISD (rare), <b>MIMD</b> (multicore).</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">T = max(tᵢ) + d
+T_non  = n × Σ tᵢ   (= n·k·t)
+T_pipe = (k + n − 1) × T
+S = T_non / T_pipe
+S_ideal = nk / (k+n−1) → k
+E = S / k
+Throughput = n / T_pipe
+CPI = 1 + stalls/instr
+stalls/instr = Σ f × p × penalty
+S (stalls) = k / CPI
+Time = IC × CPI × cycle</div>
+</div>
+</div>
+<h3>Symptom → answer map</h3>
+<table>
+<tr><th>If the question says …</th><th>The answer is about …</th></tr>
+<tr><td>“each instruction will be k times faster after pipelining”</td><td>wrong – throughput up, latency same or slightly more</td></tr>
+<tr><td>stage delays given, find clock period</td><td>max stage delay + latch delay</td></tr>
+<tr><td>speedup for a very large number of instructions</td><td>approaches k (or Σt / T for unequal stages)</td></tr>
+<tr><td>one memory for instructions and data, IF stalls</td><td>structural hazard → separate I/D memories (caches)</td></tr>
+<tr><td>instruction uses a register written just before it</td><td>RAW data hazard → forwarding / stall</td></tr>
+<tr><td>forwarding present but still 1 stall after a load</td><td>load-use hazard → compiler reordering</td></tr>
+<tr><td>wrong instructions fetched after a branch</td><td>control hazard → flush; penalty; prediction</td></tr>
+<tr><td>loop branches mispredicted by a fixed rule</td><td>dynamic (2-bit) branch prediction</td></tr>
+<tr><td>instruction after branch always executes</td><td>delayed branch (delay slot)</td></tr>
+<tr><td>higher clock but slower benchmark</td><td>higher CPI from stalls; Time = IC × CPI × T</td></tr>
+<tr><td>more than one instruction issued per cycle</td><td>superscalar (limited by ILP)</td></tr>
+<tr><td>GPU, same operation on many elements</td><td>SIMD</td></tr>
+</table>
+</section>
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1 id="workbook">Workbook – Chapter 3: Pipelining and Parallel Processing</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 45 minutes · Convention: 5-stage IF–ID–EX–MEM–WB pipeline, register file written in the first half of a cycle and read in the second half, unless the question says otherwise.</p>
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="1"><div class="stem"><span class="num">Q1.</span>What does pipelining mainly improve?</div>
+<div class="opts one"><label><input name="q1" type="radio" value="a"/><span>(a) The latency of each individual instruction</span></label><label><input name="q1" type="radio" value="b"/><span>(b) Throughput – the number of instructions completed per unit time</span></label><label><input name="q1" type="radio" value="c"/><span>(c) The number of stages each instruction must pass through</span></label><label><input name="q1" type="radio" value="d"/><span>(d) The size of the register file</span></label></div><div class="verdict"><b class="tag"></b> Pipelining overlaps instructions, so more finish per second. Each one still visits every stage.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="2"><div class="stem"><span class="num">Q2.</span>In the classic 5-stage pipeline, in which stage does a load instruction actually read data memory?</div>
+<div class="opts"><label><input name="q2" type="radio" value="a"/><span>(a) IF</span></label><label><input name="q2" type="radio" value="b"/><span>(b) ID</span></label><label><input name="q2" type="radio" value="c"/><span>(c) EX</span></label><label><input name="q2" type="radio" value="d"/><span>(d) MEM</span></label></div><div class="verdict"><b class="tag"></b> EX computes the address; MEM reads the data memory; WB writes the register.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="3"><div class="stem"><span class="num">Q3.</span>The clock cycle time of a pipeline with unequal stages is decided by:</div>
+<div class="opts one"><label><input name="q3" type="radio" value="a"/><span>(a) the slowest stage delay plus the latch delay</span></label><label><input name="q3" type="radio" value="b"/><span>(b) the average of all stage delays</span></label><label><input name="q3" type="radio" value="c"/><span>(c) the sum of all stage delays</span></label><label><input name="q3" type="radio" value="d"/><span>(d) the fastest stage delay</span></label></div><div class="verdict"><b class="tag"></b> All stages share one clock, so the slowest stage (plus the latch) sets the period.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="4"><div class="stem"><span class="num">Q4.</span>A RAW (read after write) hazard occurs when:</div>
+<div class="opts one"><label><input name="q4" type="radio" value="a"/><span>(a) two instructions write the same register and the order may get reversed</span></label><label><input name="q4" type="radio" value="b"/><span>(b) a later instruction writes a register before an earlier one has read it</span></label><label><input name="q4" type="radio" value="c"/><span>(c) an instruction needs a register value that an earlier instruction has not yet written</span></label><label><input name="q4" type="radio" value="d"/><span>(d) two instructions need the same hardware unit in the same cycle</span></label></div><div class="verdict"><b class="tag"></b> RAW = read after write, the true dependency. (a) is WAW, (b) is WAR, (d) is structural.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="5"><div class="stem"><span class="num">Q5.</span>A hazard caused by branch and jump instructions is called a:</div>
+<div class="opts"><label><input name="q5" type="radio" value="a"/><span>(a) structural hazard</span></label><label><input name="q5" type="radio" value="b"/><span>(b) data hazard</span></label><label><input name="q5" type="radio" value="c"/><span>(c) WAW hazard</span></label><label><input name="q5" type="radio" value="d"/><span>(d) control hazard</span></label></div><div class="verdict"><b class="tag"></b> Branches make the next fetch address uncertain: a control hazard.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="6"><div class="stem"><span class="num">Q6.</span>Forwarding (bypassing) means:</div>
+<div class="opts one"><label><input name="q6" type="radio" value="a"/><span>(a) the compiler inserts NOP instructions between dependent instructions</span></label><label><input name="q6" type="radio" value="b"/><span>(b) a result is sent straight from a pipeline latch to the ALU input of a later instruction, without waiting for write-back</span></label><label><input name="q6" type="radio" value="c"/><span>(c) the CPU predicts the outcome of a branch</span></label><label><input name="q6" type="radio" value="d"/><span>(d) a second memory is added for data</span></label></div><div class="verdict"><b class="tag"></b> Forwarding sends the result from the EX/MEM or MEM/WB latch straight to the ALU input.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="7"><div class="stem"><span class="num">Q7.</span>For a k-stage pipeline with equal stages and no latch delay, the speedup as the number of instructions n → ∞ approaches:</div>
+<div class="opts"><label><input name="q7" type="radio" value="a"/><span>(a) k</span></label><label><input name="q7" type="radio" value="b"/><span>(b) n</span></label><label><input name="q7" type="radio" value="c"/><span>(c) 1</span></label><label><input name="q7" type="radio" value="d"/><span>(d) k + n − 1</span></label></div><div class="verdict"><b class="tag"></b> S = nk/(k + n − 1) → k as n grows.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="8"><div class="stem"><span class="num">Q8.</span>A “bubble” in a pipeline is:</div>
+<div class="opts one"><label><input name="q8" type="radio" value="a"/><span>(a) a cache miss</span></label><label><input name="q8" type="radio" value="b"/><span>(b) a branch that is taken</span></label><label><input name="q8" type="radio" value="c"/><span>(c) an empty slot (stall cycle) in which a stage does no useful work</span></label><label><input name="q8" type="radio" value="d"/><span>(d) an extra stage added to the pipeline</span></label></div><div class="verdict"><b class="tag"></b> A bubble is the empty slot created by a stall; it moves down the pipe doing nothing.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="9"><div class="stem"><span class="num">Q9.</span>In Flynn’s taxonomy, a GPU applying the same operation to thousands of pixels at once is:</div>
+<div class="opts"><label><input name="q9" type="radio" value="a"/><span>(a) SISD</span></label><label><input name="q9" type="radio" value="b"/><span>(b) SIMD</span></label><label><input name="q9" type="radio" value="c"/><span>(c) MISD</span></label><label><input name="q9" type="radio" value="d"/><span>(d) MIMD</span></label></div><div class="verdict"><b class="tag"></b> One instruction stream, many data elements = SIMD.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="10"><div class="stem"><span class="num">Q10.</span>Which of these is an example of a structural hazard?</div>
+<div class="opts one"><label><input name="q10" type="radio" value="a"/><span>(a) An ADD uses the register loaded by the previous instruction</span></label><label><input name="q10" type="radio" value="b"/><span>(b) A branch is taken and wrong instructions were fetched</span></label><label><input name="q10" type="radio" value="c"/><span>(c) A later instruction writes a register that an earlier one still has to read</span></label><label><input name="q10" type="radio" value="d"/><span>(d) IF and MEM both need a single shared memory in the same cycle</span></label></div><div class="verdict"><b class="tag"></b> Two stages fighting over one memory is a hardware (structural) clash. (a) is data, (b) control, (c) WAR.</div></div>
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="11"><div class="stem"><span class="num">Q11.</span>A team converts its in-house processor from non-pipelined to a 5-stage pipeline. The project manager expects every single instruction to now complete in one-fifth of its old time. Which statement best describes what will really happen?</div>
+<div class="opts one"><label><input name="q11" type="radio" value="a"/><span>(a) Each instruction’s latency falls by exactly 5 times, and throughput stays the same</span></label><label><input name="q11" type="radio" value="b"/><span>(b) Neither latency nor throughput changes; only power goes down</span></label><label><input name="q11" type="radio" value="c"/><span>(c) Throughput rises (ideally towards 5 times), but each instruction’s latency stays about the same or rises slightly because of latch overhead and the slowest stage</span></label><label><input name="q11" type="radio" value="d"/><span>(d) Throughput falls, but each instruction’s latency improves</span></label></div><div class="verdict"><b class="tag"></b> Throughput rises; latency stays the same or increases slightly (latch delay, slowest-stage beat).</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="12"><div class="stem"><span class="num">Q12.</span>An analytics firm benchmarks two servers on the same job. Server A has a deeper pipeline and a higher clock frequency, yet Server B finishes the job sooner. Profiling shows A suffers many branch mispredictions and stalls. Which conclusion is most appropriate?</div>
+<div class="opts one"><label><input name="q12" type="radio" value="a"/><span>(a) Run time depends on instruction count × CPI × cycle time; A’s stalls raise its CPI, so a higher clock alone does not guarantee faster execution</span></label><label><input name="q12" type="radio" value="b"/><span>(b) The benchmark must be wrong, because a higher clock always wins</span></label><label><input name="q12" type="radio" value="c"/><span>(c) Server B must have more pipeline stages than A</span></label><label><input name="q12" type="radio" value="d"/><span>(d) Clock frequency has no effect at all on performance</span></label></div><div class="verdict"><b class="tag"></b> Time = IC × CPI × cycle time. A’s stalls raise CPI and cancel its clock advantage.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="13"><div class="stem"><span class="num">Q13.</span>During a design discussion, an engineer claims: “If we go from a 5-stage to a 10-stage pipeline, every program will run exactly twice as fast.” What is the most technically defensible response?</div>
+<div class="opts one"><label><input name="q13" type="radio" value="a"/><span>(a) Correct, because speedup always equals the number of stages</span></label><label><input name="q13" type="radio" value="b"/><span>(b) Wrong, because a deeper pipeline is always slower</span></label><label><input name="q13" type="radio" value="c"/><span>(c) Correct, but only for programs with many branches</span></label><label><input name="q13" type="radio" value="d"/><span>(d) Not necessarily: extra latch overhead, unequal stage splits and larger hazard and branch penalties reduce the gain, so it depends on the workload and must be measured</span></label></div><div class="verdict"><b class="tag"></b> Real gain is less than the stage ratio: latch overhead, imbalance, and larger penalties. Measure it.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="14"><div class="stem"><span class="num">Q14.</span>A CPU has full forwarding, yet the sequence <code style="white-space:nowrap">LW R1, 0(R2)</code> followed immediately by <code style="white-space:nowrap">ADD R3, R1, R4</code> still loses one cycle. Why?</div>
+<div class="opts one"><label><input name="q14" type="radio" value="a"/><span>(a) The forwarding unit is faulty</span></label><label><input name="q14" type="radio" value="b"/><span>(b) The loaded value is available only at the end of MEM, but ADD needs it at the start of its EX in the very next cycle, so one stall is unavoidable</span></label><label><input name="q14" type="radio" value="c"/><span>(c) There is a structural hazard on the register file</span></label><label><input name="q14" type="radio" value="d"/><span>(d) This is a WAW hazard on R1</span></label></div><div class="verdict"><b class="tag"></b> Load-use hazard: the data exists only after MEM, one cycle too late for the next EX.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="15"><div class="stem"><span class="num">Q15.</span>A compiler team sees many load-use stalls in a hot loop. No hardware change is allowed. What should they do?</div>
+<div class="opts one"><label><input name="q15" type="radio" value="a"/><span>(a) Add more pipeline stages</span></label><label><input name="q15" type="radio" value="b"/><span>(b) Increase the clock frequency</span></label><label><input name="q15" type="radio" value="c"/><span>(c) Reorder the code so that independent instructions sit between each load and its first use</span></label><label><input name="q15" type="radio" value="d"/><span>(d) Turn off forwarding</span></label></div><div class="verdict"><b class="tag"></b> Instruction scheduling fills the slot after a load with independent work.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="16"><div class="stem"><span class="num">Q16.</span>Profiling a CPU that always uses “predict not taken” shows most stalls come from loop branches that are taken almost every time. Which improvement targets this best?</div>
+<div class="opts one"><label><input name="q16" type="radio" value="a"/><span>(a) Dynamic branch prediction (e.g. 2-bit counters with a branch target buffer) that learns each branch’s past behaviour</span></label><label><input name="q16" type="radio" value="b"/><span>(b) Remove the pipeline completely</span></label><label><input name="q16" type="radio" value="c"/><span>(c) Add more general-purpose registers</span></label><label><input name="q16" type="radio" value="d"/><span>(d) Add WAW hazard detection</span></label></div><div class="verdict"><b class="tag"></b> Dynamic prediction learns that loop branches are usually taken, cutting mispredictions.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="17"><div class="stem"><span class="num">Q17.</span>A low-cost embedded CPU uses a single memory for both instructions and data. Every load and store causes the next fetch to wait. What is the hazard, and what is the standard fix?</div>
+<div class="opts one"><label><input name="q17" type="radio" value="a"/><span>(a) Data hazard; add forwarding paths</span></label><label><input name="q17" type="radio" value="b"/><span>(b) Control hazard; add branch prediction</span></label><label><input name="q17" type="radio" value="c"/><span>(c) WAR hazard; use register renaming</span></label><label><input name="q17" type="radio" value="d"/><span>(d) Structural hazard; provide separate instruction and data memories (caches)</span></label></div><div class="verdict"><b class="tag"></b> One shared memory = structural hazard; separate I and D memories (caches) remove it.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="18"><div class="stem"><span class="num">Q18.</span>A processor manual says: “The instruction immediately after a branch is always executed, whether or not the branch is taken. The compiler should place a useful, independent instruction there.” Which technique is this?</div>
+<div class="opts"><label><input name="q18" type="radio" value="a"/><span>(a) Branch prediction</span></label><label><input name="q18" type="radio" value="b"/><span>(b) Delayed branch</span></label><label><input name="q18" type="radio" value="c"/><span>(c) Pipeline flushing</span></label><label><input name="q18" type="radio" value="d"/><span>(d) Operand forwarding</span></label></div><div class="verdict"><b class="tag"></b> The always-executed slot after a branch is the delay slot of a delayed branch.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="19"><div class="stem"><span class="num">Q19.</span>Engineers give a CPU two complete pipelines and logic that issues two instructions per cycle. On real code, they get much less than 2× the throughput. What is this design and what limits it?</div>
+<div class="opts one"><label><input name="q19" type="radio" value="a"/><span>(a) SIMD; limited by memory size</span></label><label><input name="q19" type="radio" value="b"/><span>(b) MISD; limited by the number of data streams</span></label><label><input name="q19" type="radio" value="c"/><span>(c) Superscalar; limited by dependencies and branches between instructions (instruction-level parallelism)</span></label><label><input name="q19" type="radio" value="d"/><span>(d) A deeper pipeline; limited only by latch delay</span></label></div><div class="verdict"><b class="tag"></b> Multiple issue per cycle = superscalar; dependencies and branches limit ILP.</div></div>
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="20"><div class="stem"><span class="num">Q20.</span>Pipelining reduces the time taken by each individual instruction.</div><div class="tfopts"><label><input name="q20" type="radio" value="T"/><span>True</span></label><label><input name="q20" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Latency stays the same or increases slightly; only throughput improves.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="21"><div class="stem"><span class="num">Q21.</span>The clock cycle of a pipeline is set by its slowest stage (plus latch delay).</div><div class="tfopts"><label><input name="q21" type="radio" value="T"/><span>True</span></label><label><input name="q21" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> T = max stage delay + latch delay.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="22"><div class="stem"><span class="num">Q22.</span>With forwarding, all data hazards are always removed with zero stalls.</div><div class="tfopts"><label><input name="q22" type="radio" value="T"/><span>True</span></label><label><input name="q22" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> A load followed at once by its use still needs 1 stall.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="23"><div class="stem"><span class="num">Q23.</span>A WAR hazard is also called an anti-dependency.</div><div class="tfopts"><label><input name="q23" type="radio" value="T"/><span>True</span></label><label><input name="q23" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> WAR = anti-dependency; WAW = output dependency; RAW = true dependency.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="24"><div class="stem"><span class="num">Q24.</span>The speedup of a k-stage pipeline over the same non-pipelined design cannot exceed k.</div><div class="tfopts"><label><input name="q24" type="radio" value="T"/><span>True</span></label><label><input name="q24" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Ideal maximum is k; unequal stages and latches only lower it.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="25"><div class="stem"><span class="num">Q25.</span>In the simple in-order 5-stage pipeline, WAR and WAW hazards are the main cause of stalls.</div><div class="tfopts"><label><input name="q25" type="radio" value="T"/><span>True</span></label><label><input name="q25" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> In that pipeline reads happen in ID and writes in WB in order, so WAR/WAW cannot occur; RAW is the problem.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="26"><div class="stem"><span class="num">Q26.</span>Flushing means discarding the instructions that were fetched along the wrong path after a mispredicted branch.</div><div class="tfopts"><label><input name="q26" type="radio" value="T"/><span>True</span></label><label><input name="q26" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Flushing turns the wrong-path instructions into bubbles before they change anything.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="27"><div class="stem"><span class="num">Q27.</span>MISD is the most common type of parallel computer sold today.</div><div class="tfopts"><label><input name="q27" type="radio" value="T"/><span>True</span></label><label><input name="q27" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> MISD is rare. MIMD (multicore, clusters) is the most common.</div></div>
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="28"><div class="stem"><span class="num">Q28.</span>A 4-stage pipeline has stage delays of 60, 50, 90 and 80 ns, and each latch adds 10 ns. What is the pipeline clock cycle time?</div>
+<div class="opts"><label><input name="q28" type="radio" value="a"/><span>(a) 100 ns</span></label><label><input name="q28" type="radio" value="b"/><span>(b) 90 ns</span></label><label><input name="q28" type="radio" value="c"/><span>(c) 280 ns</span></label><label><input name="q28" type="radio" value="d"/><span>(d) 70 ns</span></label></div><div class="verdict"><b class="tag"></b> max(60, 50, 90, 80) + 10 = 90 + 10 = 100 ns.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="29"><div class="stem"><span class="num">Q29.</span>Using the pipeline of Q28, how long do 1,000 instructions take (no stalls)?</div>
+<div class="opts"><label><input name="q29" type="radio" value="a"/><span>(a) 100,000 ns</span></label><label><input name="q29" type="radio" value="b"/><span>(b) 280,000 ns</span></label><label><input name="q29" type="radio" value="c"/><span>(c) 100,300 ns</span></label><label><input name="q29" type="radio" value="d"/><span>(d) 100,400 ns</span></label></div><div class="verdict"><b class="tag"></b> (k + n − 1) × T = (4 + 999) × 100 = 1,003 × 100 = 100,300 ns.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="30"><div class="stem"><span class="num">Q30.</span>The non-pipelined version of the Q28 design takes 280 ns per instruction (sum of stages, no latches). What is the speedup for the 1,000 instructions of Q29?</div>
+<div class="opts"><label><input name="q30" type="radio" value="a"/><span>(a) 4.00</span></label><label><input name="q30" type="radio" value="b"/><span>(b) 3.11</span></label><label><input name="q30" type="radio" value="c"/><span>(c) 0.36</span></label><label><input name="q30" type="radio" value="d"/><span>(d) 2.79</span></label></div><div class="verdict"><b class="tag"></b> 1,000 × 280 = 280,000 ns; 280,000 / 100,300 ≈ 2.79.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="31"><div class="stem"><span class="num">Q31.</span>A 5-stage pipeline has equal stages of 2 ns each and no latch delay. What is its speedup over the non-pipelined version for 100 instructions?</div>
+<div class="opts"><label><input name="q31" type="radio" value="a"/><span>(a) 5.00</span></label><label><input name="q31" type="radio" value="b"/><span>(b) 4.81</span></label><label><input name="q31" type="radio" value="c"/><span>(c) 4.76</span></label><label><input name="q31" type="radio" value="d"/><span>(d) 0.21</span></label></div><div class="verdict"><b class="tag"></b> Non-pipelined 100 × 5 × 2 = 1,000 ns; pipelined (5 + 99) × 2 = 208 ns; 1,000 / 208 ≈ 4.81.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="32"><div class="stem"><span class="num">Q32.</span>What is the efficiency of the pipeline in Q31?</div>
+<div class="opts"><label><input name="q32" type="radio" value="a"/><span>(a) 96.2 %</span></label><label><input name="q32" type="radio" value="b"/><span>(b) 100 %</span></label><label><input name="q32" type="radio" value="c"/><span>(c) 4.81 %</span></label><label><input name="q32" type="radio" value="d"/><span>(d) 20.8 %</span></label></div><div class="verdict"><b class="tag"></b> E = S / k = 4.81 / 5 ≈ 0.962 (also = 100/104) = 96.2 %.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="33"><div class="stem"><span class="num">Q33.</span>25 % of instructions are branches. There is no branch prediction, and every branch stalls the pipeline for 3 cycles. Other instructions have CPI 1. What is the average CPI?</div>
+<div class="opts"><label><input name="q33" type="radio" value="a"/><span>(a) 1.25</span></label><label><input name="q33" type="radio" value="b"/><span>(b) 3.25</span></label><label><input name="q33" type="radio" value="c"/><span>(c) 1.75</span></label><label><input name="q33" type="radio" value="d"/><span>(d) 0.75</span></label></div><div class="verdict"><b class="tag"></b> CPI = 1 + 0.25 × 3 = 1.75.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="34"><div class="stem"><span class="num">Q34.</span>20 % of instructions are branches. The CPU uses “predict not taken”, 70 % of branches are actually taken, and a misprediction costs 2 cycles. What is the CPI?</div>
+<div class="opts"><label><input name="q34" type="radio" value="a"/><span>(a) 1.40</span></label><label><input name="q34" type="radio" value="b"/><span>(b) 1.12</span></label><label><input name="q34" type="radio" value="c"/><span>(c) 1.14</span></label><label><input name="q34" type="radio" value="d"/><span>(d) 1.28</span></label></div><div class="verdict"><b class="tag"></b> Only taken branches are mispredicted: 1 + 0.20 × 0.70 × 2 = 1.28.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="35"><div class="stem"><span class="num">Q35.</span>30 % of instructions are loads, and half of them are immediately followed by an instruction that uses the loaded value. Forwarding is present. There are no other stalls. What is the CPI?</div>
+<div class="opts"><label><input name="q35" type="radio" value="a"/><span>(a) 1.15</span></label><label><input name="q35" type="radio" value="b"/><span>(b) 1.30</span></label><label><input name="q35" type="radio" value="c"/><span>(c) 1.50</span></label><label><input name="q35" type="radio" value="d"/><span>(d) 1.60</span></label></div><div class="verdict"><b class="tag"></b> 1 + 0.30 × 0.5 × 1 = 1.15 (load-use = 1 stall with forwarding).</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="36"><div class="stem"><span class="num">Q36.</span>A non-pipelined CPU takes 5 cycles per instruction. A 5-stage pipelined version uses the same cycle time but, because of stalls, has a CPI of 1.25. What is the speedup?</div>
+<div class="opts"><label><input name="q36" type="radio" value="a"/><span>(a) 5.00</span></label><label><input name="q36" type="radio" value="b"/><span>(b) 4.00</span></label><label><input name="q36" type="radio" value="c"/><span>(c) 6.25</span></label><label><input name="q36" type="radio" value="d"/><span>(d) 3.75</span></label></div><div class="verdict"><b class="tag"></b> Speedup = 5 / 1.25 = 4.</div></div>
+<div class="quizbar"><span class="status" id="quiz-status"></span><button id="quiz-reset" type="button">Reset</button><button class="primary" id="quiz-submit" type="button">Submit and show answers</button></div></section>
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break" id="results"><div class="result" id="quiz-result"><h1>Your result</h1><p>You scored <span class="scorebig" id="quiz-score"></span>. Each question above now shows the right answer and a short explanation. Press <b>Reset</b> to try again.</p><div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready for Chapter 4 (Memory and I/O). <b>26–31:</b> reread the trap boxes and redo the worked examples in Sections 5 and 10. <b>Below 26:</b> reread Sections 2, 5, 8 and 9; they carry most of the marks.</div></div><details class="keywrap"><summary>Show the full answer key (spoiler)</summary><table class="key" style="break-inside:auto;">
+<tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+<tr><td>1</td><td>b</td><td>Pipelining overlaps instructions, so more finish per second. Each one still visits every stage.</td></tr>
+<tr><td>2</td><td>d</td><td>EX computes the address; MEM reads the data memory; WB writes the register.</td></tr>
+<tr><td>3</td><td>a</td><td>All stages share one clock, so the slowest stage (plus the latch) sets the period.</td></tr>
+<tr><td>4</td><td>c</td><td>RAW = read after write, the true dependency. (a) is WAW, (b) is WAR, (d) is structural.</td></tr>
+<tr><td>5</td><td>d</td><td>Branches make the next fetch address uncertain: a control hazard.</td></tr>
+<tr><td>6</td><td>b</td><td>Forwarding sends the result from the EX/MEM or MEM/WB latch straight to the ALU input.</td></tr>
+<tr><td>7</td><td>a</td><td>S = nk/(k + n − 1) → k as n grows.</td></tr>
+<tr><td>8</td><td>c</td><td>A bubble is the empty slot created by a stall; it moves down the pipe doing nothing.</td></tr>
+<tr><td>9</td><td>b</td><td>One instruction stream, many data elements = SIMD.</td></tr>
+<tr><td>10</td><td>d</td><td>Two stages fighting over one memory is a hardware (structural) clash. (a) is data, (b) control, (c) WAR.</td></tr>
+<tr><td>11</td><td>c</td><td>Throughput rises; latency stays the same or increases slightly (latch delay, slowest-stage beat).</td></tr>
+<tr><td>12</td><td>a</td><td>Time = IC × CPI × cycle time. A’s stalls raise CPI and cancel its clock advantage.</td></tr>
+<tr><td>13</td><td>d</td><td>Real gain is less than the stage ratio: latch overhead, imbalance, and larger penalties. Measure it.</td></tr>
+<tr><td>14</td><td>b</td><td>Load-use hazard: the data exists only after MEM, one cycle too late for the next EX.</td></tr>
+<tr><td>15</td><td>c</td><td>Instruction scheduling fills the slot after a load with independent work.</td></tr>
+<tr><td>16</td><td>a</td><td>Dynamic prediction learns that loop branches are usually taken, cutting mispredictions.</td></tr>
+<tr><td>17</td><td>d</td><td>One shared memory = structural hazard; separate I and D memories (caches) remove it.</td></tr>
+<tr><td>18</td><td>b</td><td>The always-executed slot after a branch is the delay slot of a delayed branch.</td></tr>
+<tr><td>19</td><td>c</td><td>Multiple issue per cycle = superscalar; dependencies and branches limit ILP.</td></tr>
+<tr><td>20</td><td>F</td><td>Latency stays the same or increases slightly; only throughput improves.</td></tr>
+<tr><td>21</td><td>T</td><td>T = max stage delay + latch delay.</td></tr>
+<tr><td>22</td><td>F</td><td>A load followed at once by its use still needs 1 stall.</td></tr>
+<tr><td>23</td><td>T</td><td>WAR = anti-dependency; WAW = output dependency; RAW = true dependency.</td></tr>
+<tr><td>24</td><td>T</td><td>Ideal maximum is k; unequal stages and latches only lower it.</td></tr>
+<tr><td>25</td><td>F</td><td>In that pipeline reads happen in ID and writes in WB in order, so WAR/WAW cannot occur; RAW is the problem.</td></tr>
+<tr><td>26</td><td>T</td><td>Flushing turns the wrong-path instructions into bubbles before they change anything.</td></tr>
+<tr><td>27</td><td>F</td><td>MISD is rare. MIMD (multicore, clusters) is the most common.</td></tr>
+<tr><td>28</td><td>a</td><td>max(60, 50, 90, 80) + 10 = 90 + 10 = 100 ns.</td></tr>
+<tr><td>29</td><td>c</td><td>(k + n − 1) × T = (4 + 999) × 100 = 1,003 × 100 = 100,300 ns.</td></tr>
+<tr><td>30</td><td>d</td><td>1,000 × 280 = 280,000 ns; 280,000 / 100,300 ≈ 2.79.</td></tr>
+<tr><td>31</td><td>b</td><td>Non-pipelined 100 × 5 × 2 = 1,000 ns; pipelined (5 + 99) × 2 = 208 ns; 1,000 / 208 ≈ 4.81.</td></tr>
+<tr><td>32</td><td>a</td><td>E = S / k = 4.81 / 5 ≈ 0.962 (also = 100/104) = 96.2 %.</td></tr>
+<tr><td>33</td><td>c</td><td>CPI = 1 + 0.25 × 3 = 1.75.</td></tr>
+<tr><td>34</td><td>d</td><td>Only taken branches are mispredicted: 1 + 0.20 × 0.70 × 2 = 1.28.</td></tr>
+<tr><td>35</td><td>a</td><td>1 + 0.30 × 0.5 × 1 = 1.15 (load-use = 1 stall with forwarding).</td></tr>
+<tr><td>36</td><td>b</td><td>Speedup = 5 / 1.25 = 4.</td></tr>
+</table></details></section>
+<nav class="topnav bottom"><a href="../../../index.html">Home</a><a href="index.html">FCS chapters</a><a href="ch02.html">← Chapter 2</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch04.html">Chapter 4 →</a></nav><script src="../../../assets/quiz.js"></script></body></html>

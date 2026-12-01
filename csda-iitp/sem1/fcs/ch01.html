@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCS Ch1 – CPU Core</title>
+<link rel="stylesheet" href="../../../assets/notes.css"><link rel="stylesheet" href="../../../assets/web.css">
+</head><body data-quiz="csda-iitp/sem1/fcs/ch01"><nav class="topnav"><a href="../../../index.html">Home</a><a href="index.html">FCS chapters</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch02.html">Chapter 2 →</a></nav>
+<!-- ============================ COVER ============================ -->
+<section class="cover" style="height:auto;display:block;">
+<div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ECS 5102</div>
+<h1>Foundations of Computer Systems</h1>
+<div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 1: The CPU Core</b></div>
+<div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">Layers, ISA, the parts of the CPU, the instruction cycle, addressing modes and performance</div>
+<div>
+<span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+<span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+</div>
+<h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+<svg height="120" viewbox="0 0 680 120" width="680">
+<g font-size="10.5" text-anchor="middle">
+<text fill="#a05e00" font-size="11" font-weight="bold" x="160" y="14">COMPUTER ARCHITECTURE</text>
+<text fill="#1b7f4b" font-size="11" font-weight="bold" x="530" y="14">OPERATING SYSTEMS</text>
+<rect fill="#1f5fbf" height="48" rx="6" width="72" x="5" y="24"></rect><text fill="#fff" font-weight="bold" x="41" y="44">Ch 1</text><text fill="#fff" font-weight="bold" x="41" y="60">CPU core</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="82" y="24"></rect><text x="118" y="44">Ch 2</text><text x="118" y="60">Control unit</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="159" y="24"></rect><text x="195" y="44">Ch 3</text><text x="195" y="60">Pipelining</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="236" y="24"></rect><text x="272" y="44">Ch 4</text><text x="272" y="60">Memory &amp; I/O</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="64" x="333" y="24"></rect><text x="365" y="44">Ch 5</text><text x="365" y="60">Processes</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="64" x="402" y="24"></rect><text x="434" y="44">Ch 6</text><text x="434" y="60">Scheduling</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="64" x="471" y="24"></rect><text x="503" y="44">Ch 7</text><text x="503" y="60">Sync</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="64" x="540" y="24"></rect><text x="572" y="44">Ch 8</text><text x="572" y="60">Deadlock</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="66" x="609" y="24"></rect><text x="642" y="44">Ch 9</text><text x="642" y="60">Memory mgmt</text>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="320" x2="320" y1="22" y2="76"></line>
+<text fill="#5b6575" font-size="10.5" x="340" y="100">Syllabus Unit 1: Performance measures, memory operations, addressing modes, instruction set, machine and assembly language</text>
+</g>
+</svg>
+<div class="box oneline" style="margin-top:28px;">
+<b class="lbl">How to use this booklet</b>
+<ul>
+<li>Read each section once. Look at the diagram <i>before</i> the text, then read the text to confirm.</li>
+<li>The coloured boxes are the most important parts:
+        <b style="color:var(--blue)">In one line</b> = the summary,
+        <b style="color:var(--amber)">Think of it like</b> = an everyday comparison,
+        <b style="color:var(--green)">Exam tip</b> = what the MCQ usually checks,
+        <b style="color:var(--red)">Common trap</b> = the wrong option they will try to trick you with.</li>
+<li>Then attempt the workbook <b>without looking back</b>. Check with the answer key at the end.</li>
+<li>Your exam is <b>MCQ only</b>, so every section ends with what kind of MCQ comes from it.</li>
+</ul>
+</div>
+<h3 style="margin-top:22px;">What is inside</h3>
+<ol class="toc">
+<li>The big picture – layers of a computer</li>
+<li>ISA vs microarchitecture – the most tested idea</li>
+<li>The parts of a computer and why programs must be in RAM</li>
+<li>Inside the CPU – control unit, datapath and the special registers</li>
+<li>The instruction cycle – fetch, decode, execute, write-back</li>
+<li>From your code to machine code</li>
+<li>Instruction format and types of instructions</li>
+<li>Addressing modes – where is my operand?</li>
+<li>Flags and conditional branches</li>
+<li>Measuring CPU performance</li>
+<li>One-page revision sheet</li>
+<li>Workbook (36 MCQs) and answer key</li>
+</ol>
+</section>
+<!-- ============================ 1. LAYERS ============================ -->
+<section class="page-break">
+<h2>1. The big picture – a computer is built in layers</h2>
+<p>A computer is too complicated to understand in one go. So we think of it as a <b>stack of layers</b>. Each layer uses only the layer just below it and hides the details from the layer above. This idea is called <b>abstraction</b>.</p>
+<figure>
+<svg height="345" viewbox="0 0 660 345" width="660">
+<defs>
+<marker id="ah" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker>
+</defs>
+<!-- software brace -->
+<rect fill="#1b7f4b" height="160" rx="3" width="8" x="20" y="15"></rect>
+<text fill="#1b7f4b" font-size="12" font-weight="bold" text-anchor="middle" transform="rotate(-90 14 95)" x="14" y="95">SOFTWARE</text>
+<rect fill="#a05e00" height="98" rx="3" width="8" x="20" y="230"></rect>
+<text fill="#a05e00" font-size="12" font-weight="bold" text-anchor="middle" transform="rotate(-90 14 280)" x="14" y="280">HARDWARE</text>
+<g font-size="13">
+<rect fill="#e6f4ec" height="34" rx="6" stroke="#1b7f4b" width="380" x="45" y="15"></rect>
+<text text-anchor="middle" x="235" y="37"><tspan font-weight="bold">Application</tspan> – your banking app, Excel</text>
+<rect fill="#e6f4ec" height="34" rx="6" stroke="#1b7f4b" width="380" x="45" y="57"></rect>
+<text text-anchor="middle" x="235" y="79"><tspan font-weight="bold">High-level language</tspan> – C, Java, Python</text>
+<rect fill="#e6f4ec" height="34" rx="6" stroke="#1b7f4b" width="380" x="45" y="99"></rect>
+<text text-anchor="middle" x="235" y="121"><tspan font-weight="bold">Assembly language</tspan> – ADD R3, R1, R2</text>
+<rect fill="#e6f4ec" height="34" rx="6" stroke="#1b7f4b" width="380" x="45" y="141"></rect>
+<text text-anchor="middle" x="235" y="163"><tspan font-weight="bold">Operating system</tspan> – Linux, Windows</text>
+<rect fill="#1f5fbf" height="38" rx="6" stroke="#13306b" stroke-width="2" width="380" x="45" y="185"></rect>
+<text fill="#fff" text-anchor="middle" x="235" y="209"><tspan font-weight="bold">ISA</tspan> – the list of instructions the CPU understands</text>
+<rect fill="#fff3dc" height="34" rx="6" stroke="#a05e00" width="380" x="45" y="231"></rect>
+<text text-anchor="middle" x="235" y="253"><tspan font-weight="bold">Microarchitecture</tspan> – pipeline, cache, ALU design</text>
+<rect fill="#fff3dc" height="34" rx="6" stroke="#a05e00" width="380" x="45" y="273"></rect>
+<text text-anchor="middle" x="235" y="295"><tspan font-weight="bold">Digital logic</tspan> – gates, transistors</text>
+</g>
+<!-- right notes -->
+<g fill="#5b6575" font-size="11.5">
+<line stroke="#5b6575" x1="430" x2="460" y1="74" y2="74"></line>
+<text x="465" y="70">compiler translates</text><text x="465" y="84">C → assembly</text>
+<line stroke="#5b6575" x1="430" x2="460" y1="116" y2="116"></line>
+<text x="465" y="112">assembler translates</text><text x="465" y="126">assembly → binary</text>
+<line stroke="#1f5fbf" stroke-width="2" x1="430" x2="460" y1="204" y2="204"></line>
+<text fill="#1f5fbf" font-weight="bold" x="465" y="200">THE CONTRACT between</text>
+<text fill="#1f5fbf" font-weight="bold" x="465" y="214">software and hardware</text>
+</g>
+<line marker-end="url(#ah)" stroke="#5b6575" x1="235" x2="235" y1="330" y2="314"></line>
+<text fill="#5b6575" font-size="11" text-anchor="middle" x="330" y="338">each layer only talks to the one directly below it</text>
+</svg>
+<figcaption>Figure 1.1 – Layers of a computer. The blue ISA layer is where software ends and hardware begins.</figcaption>
+</figure>
+<div class="box oneline"><b class="lbl">In one line</b>
+Each layer gives a simpler “view” of the machine to the layer above. If a lower layer changes but keeps the same interface, the layers above keep working without any change.</div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Driving a car. You use the steering wheel, accelerator and brake (the <b>interface</b>). You don’t need to know whether the engine is petrol, diesel or CNG (the <b>implementation</b>). A mechanic can replace the engine, and you can still drive the same way because the controls didn’t change.</div>
+<h3>Why the layers matter in the exam</h3>
+<ul>
+<li><b>Hardware upgraded, software unchanged, still works</b> → because the interface (ISA / OS interface) stayed the same.</li>
+<li><b>Framework or library upgraded, behaviour changed, hardware same</b> → a change in a <i>higher</i> layer alone can change performance. You don’t need to suspect the hardware.</li>
+<li><b>App uses documented OS calls instead of touching hardware directly</b> → easier to move to another machine. This is abstraction / portability.</li>
+</ul>
+<div class="box trap"><b class="lbl">Common trap</b>
+“The application behaves differently, so the hardware must have changed.” <b>Wrong.</b> Any layer can change behaviour. First check which layer actually changed.</div>
+</section>
+<!-- ============================ 2. ISA vs MICRO ============================ -->
+<section>
+<h2>2. ISA vs microarchitecture – the most tested idea</h2>
+<p>In your quizzes, about <b>1 in every 5 questions</b> was about this one idea. Learn it properly.</p>
+<table>
+<tr><th style="width:22%"></th><th style="width:39%">ISA (Instruction Set Architecture)</th><th>Microarchitecture</th></tr>
+<tr><td><b>Question it answers</b></td><td><b>WHAT</b> can the CPU do?</td><td><b>HOW</b> does this particular chip do it?</td></tr>
+<tr><td><b>Contains</b></td><td>List of instructions, registers visible to programmer, instruction formats, addressing modes, data types</td><td>Pipeline depth, cache size, number of ALUs, branch prediction, clock design</td></tr>
+<tr><td><b>Visible to</b></td><td>Compiler and assembly programmer</td><td>Hidden from software (only affects speed and power)</td></tr>
+<tr><td><b>Examples</b></td><td>x86-64, ARM64 (AArch64), RISC-V</td><td>Intel Core, AMD Ryzen (both x86-64); Apple M-series, Snapdragon (both ARM64)</td></tr>
+</table>
+<figure>
+<svg height="265" viewbox="0 0 680 265" width="680">
+<defs>
+<marker id="ag" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"></path></marker>
+<marker id="ar" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"></path></marker>
+</defs>
+<rect fill="#f1f3f7" height="44" rx="8" stroke="#5b6575" width="220" x="170" y="10"></rect>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="280" y="30">app.exe</text>
+<text fill="#5b6575" font-size="11" text-anchor="middle" x="280" y="46">compiled for x86-64</text>
+<rect fill="#1f5fbf" height="34" rx="6" width="400" x="20" y="95"></rect>
+<text fill="#fff" font-size="13" font-weight="bold" text-anchor="middle" x="220" y="117">x86-64 ISA (same instructions: MOV, ADD, JMP …)</text>
+<line marker-end="url(#ag)" stroke="#1b7f4b" stroke-width="2" x1="240" x2="240" y1="54" y2="92"></line>
+<rect fill="#fff3dc" height="80" rx="8" stroke="#a05e00" width="185" x="20" y="160"></rect>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="112" y="182">Chip A</text>
+<text font-size="11.5" text-anchor="middle" x="112" y="200">deep pipeline</text>
+<text font-size="11.5" text-anchor="middle" x="112" y="215">large cache</text>
+<text fill="#1b7f4b" font-size="13" font-weight="bold" text-anchor="middle" x="112" y="232">✓ runs app.exe</text>
+<rect fill="#fff3dc" height="80" rx="8" stroke="#a05e00" width="185" x="235" y="160"></rect>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="327" y="182">Chip B</text>
+<text font-size="11.5" text-anchor="middle" x="327" y="200">simple pipeline</text>
+<text font-size="11.5" text-anchor="middle" x="327" y="215">small cache</text>
+<text fill="#1b7f4b" font-size="13" font-weight="bold" text-anchor="middle" x="327" y="232">✓ runs app.exe</text>
+<line stroke="#5b6575" stroke-dasharray="4 3" x1="112" x2="112" y1="129" y2="157"></line>
+<line stroke="#5b6575" stroke-dasharray="4 3" x1="327" x2="327" y1="129" y2="157"></line>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="220" y="148">two different microarchitectures, same ISA</text>
+<rect fill="#7a8699" height="34" rx="6" width="180" x="480" y="95"></rect>
+<text fill="#fff" font-size="13" font-weight="bold" text-anchor="middle" x="570" y="117">ARM64 ISA</text>
+<rect fill="#fdecea" height="80" rx="8" stroke="#b3261e" width="180" x="480" y="160"></rect>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="570" y="182">Chip C (ARM)</text>
+<text fill="#b3261e" font-size="13" font-weight="bold" text-anchor="middle" x="570" y="202">✗ cannot run app.exe</text>
+<text font-size="11" text-anchor="middle" x="570" y="220">fix: recompile the source</text>
+<text font-size="11" text-anchor="middle" x="570" y="234">for ARM64 (or emulate)</text>
+<line marker-end="url(#ar)" stroke="#b3261e" stroke-dasharray="6 4" stroke-width="2" x1="390" x2="540" y1="40" y2="92"></line>
+<text fill="#b3261e" font-size="11" x="485" y="55">different ISA</text>
+</svg>
+<figcaption>Figure 2.1 – Same ISA means the same binary runs. A different ISA means it doesn’t, even if both chips can “add” and “load”.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A restaurant chain. The <b>menu card is the ISA</b>: it fixes what you can order. The <b>kitchen is the microarchitecture</b>. Two branches of the same chain have the same menu but different kitchens (one has 3 tandoors, another has 1). Your order works in both branches; only the waiting time differs. A completely different restaurant (ARM) has a different menu, so your order code doesn’t make sense there.</div>
+<div class="two">
+<div class="box tip"><b class="lbl">Exam tip – pick these</b>
+<ul>
+<li>Same ISA → same compiled binary runs (if OS/libraries also match).</li>
+<li>Same ISA can have very different speed, cache and pipeline.</li>
+<li>Binary fails on a new CPU → <b>different ISA</b>. Fix = <b>recompile from source</b>.</li>
+<li>New processor generation still runs old software → <b>backward-compatible ISA</b>.</li>
+</ul></div>
+<div class="box trap"><b class="lbl">Common traps – reject these</b>
+<ul>
+<li>“Both CPUs can add, load and branch, so the binary will run.” <b>No</b>, the encodings differ.</li>
+<li>“Same ISA, so the cache and pipeline must be identical.” <b>No.</b></li>
+<li>“Written in C/Java, so it runs anywhere with no changes.” <b>No</b>, it still needs recompiling, or a matching runtime and libraries.</li>
+<li>“ARM is RISC, so it is always faster and uses less power.” <b>No</b>, it depends on the chip and the workload.</li>
+</ul></div>
+</div>
+</section>
+<!-- ============================ 3. ORGANISATION ============================ -->
+<section>
+<h2>3. The parts of a computer and why programs must be in RAM</h2>
+<figure>
+<svg height="210" viewbox="0 0 680 210" width="680">
+<rect fill="#1f5fbf" height="110" rx="10" width="150" x="15" y="20"></rect>
+<text fill="#fff" font-size="16" font-weight="bold" text-anchor="middle" x="90" y="55">CPU</text>
+<text fill="#fff" font-size="11.5" text-anchor="middle" x="90" y="78">thinks &amp; calculates</text>
+<text fill="#fff" font-size="11.5" text-anchor="middle" x="90" y="95">(ALU + control unit</text>
+<text fill="#fff" font-size="11.5" text-anchor="middle" x="90" y="110">+ registers)</text>
+<rect fill="#e8f0fc" height="110" rx="10" stroke="#1f5fbf" width="150" x="225" y="20"></rect>
+<text font-size="15" font-weight="bold" text-anchor="middle" x="300" y="55">Main memory</text>
+<text font-size="13" text-anchor="middle" x="300" y="73">(RAM)</text>
+<text font-size="11.5" text-anchor="middle" x="300" y="95">holds the running</text>
+<text font-size="11.5" text-anchor="middle" x="300" y="110">program &amp; its data</text>
+<rect fill="#fff3dc" height="110" rx="10" stroke="#a05e00" width="230" x="435" y="20"></rect>
+<text font-size="15" font-weight="bold" text-anchor="middle" x="550" y="45">I/O devices</text>
+<text font-size="11.5" text-anchor="middle" x="550" y="66">input: keyboard, sensor, network</text>
+<text font-size="11.5" text-anchor="middle" x="550" y="83">output: display, printer</text>
+<text font-size="11.5" text-anchor="middle" x="550" y="100">storage: SSD / HDD</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="550" y="117">(each has a controller)</text>
+<rect fill="#5b6575" height="26" rx="5" width="650" x="15" y="160"></rect>
+<text fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" x="340" y="178">System bus = address lines + data lines + control lines</text>
+<line stroke="#5b6575" stroke-width="4" x1="90" x2="90" y1="130" y2="160"></line>
+<line stroke="#5b6575" stroke-width="4" x1="300" x2="300" y1="130" y2="160"></line>
+<line stroke="#5b6575" stroke-width="4" x1="550" x2="550" y1="130" y2="160"></line>
+</svg>
+<figcaption>Figure 3.1 – The basic organisation (von Neumann model). Program instructions and data both live in memory.</figcaption>
+</figure>
+<div class="box oneline"><b class="lbl">In one line</b>
+The CPU <b>computes</b>, memory <b>holds</b> what is being worked on right now, and storage <b>keeps</b> things permanently. Input/output devices <b>bring data in and send results out</b>, each through its own controller.</div>
+<h3>The memory hierarchy – a pyramid of speed and size</h3>
+<figure>
+<svg height="250" viewbox="0 0 640 250" width="640">
+<defs><marker id="ak" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<polygon fill="#1f5fbf" points="250,15 310,15 340,65 220,65"></polygon>
+<text fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" x="280" y="47">Registers</text>
+<polygon fill="#4a7fd1" points="218,70 342,70 380,120 180,120"></polygon>
+<text fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" x="280" y="100">Cache (L1, L2, L3)</text>
+<polygon fill="#8fb0e6" points="178,125 382,125 420,175 140,175"></polygon>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="280" y="155">Main memory (RAM)</text>
+<polygon fill="#d6e2f6" points="138,180 422,180 460,230 100,230"></polygon>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="280" y="210">Storage (SSD / HDD)</text>
+<g fill="#5b6575" font-size="11">
+<text x="350" y="44">~1 cycle · few hundred bytes</text>
+<text x="390" y="99">~few–40 cycles · KB to MB</text>
+<text x="430" y="154">~100+ cycles · GB</text>
+<text x="470" y="209">~10,000+ times slower · TB</text>
+</g>
+<line marker-end="url(#ak)" stroke="#5b6575" stroke-width="2" x1="40" x2="40" y1="225" y2="25"></line>
+<text fill="#5b6575" font-size="11" x="52" y="60">faster</text><text fill="#5b6575" font-size="11" x="52" y="74">costlier</text><text fill="#5b6575" font-size="11" x="52" y="88">smaller</text>
+<text fill="#5b6575" font-size="11" x="52" y="190">slower</text><text fill="#5b6575" font-size="11" x="52" y="204">cheaper</text><text fill="#5b6575" font-size="11" x="52" y="218">bigger</text>
+</svg>
+<figcaption>Figure 3.2 – Memory hierarchy. The numbers are rough, only to give you a feel for the gaps.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Studying for this exam. <b>Registers</b> = the formula you are holding in your head right now. <b>Cache</b> = the notes open on your desk. <b>RAM</b> = the books on your bookshelf at home. <b>SSD</b> = the college library. You can’t read a page while it’s still in the library; you first bring the book home. In the same way, the CPU can’t run a program while it’s still on the SSD.</div>
+<h3>Why can’t the CPU run a program directly from the SSD?</h3>
+<ul>
+<li>The CPU fetches instructions using <b>memory addresses</b>. It can only fetch directly from main memory, which it can address.</li>
+<li>The SSD is an <b>I/O device</b> reached through a controller. It is thousands of times slower and isn’t addressed byte by byte like RAM.</li>
+<li>So the <b>OS loader</b> copies the program, or the parts needed now, from the SSD into RAM. Then the CPU starts fetching.</li>
+</ul>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>“The app is waiting for data, so buy a faster CPU.” <b>Wrong.</b> Waiting for data is a memory or I/O problem. A faster CPU will just wait faster.</li>
+<li>“The subtraction happens in RAM because RAM holds the balance.” <b>Wrong.</b> RAM only stores. The <b>ALU</b> inside the CPU does the arithmetic, then the result is stored back.</li>
+<li>“The CPU reads the sensor and draws on the screen by itself.” <b>Wrong.</b> Input devices and their controllers collect the data, the CPU processes it, and output devices display it.</li>
+</ul></div>
+</section>
+<!-- ============================ 4. INSIDE CPU ============================ -->
+<section>
+<h2>4. Inside the CPU – the manager and the workers</h2>
+<figure>
+<svg height="345" viewbox="0 0 690 345" width="690">
+<defs>
+<marker id="ab" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"></path></marker>
+<marker id="ao" markerheight="6" markerwidth="6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#a05e00"></path></marker>
+</defs>
+<rect fill="#f7f9fd" height="328" rx="14" stroke="#1f5fbf" stroke-width="2" width="520" x="8" y="8"></rect>
+<text fill="#1f5fbf" font-size="14" font-weight="bold" x="22" y="30">CPU</text>
+<!-- Control unit -->
+<rect fill="#a05e00" height="50" rx="8" width="200" x="180" y="18"></rect>
+<text fill="#fff" font-size="14" font-weight="bold" text-anchor="middle" x="280" y="40">Control Unit</text>
+<text fill="#fff" font-size="11" text-anchor="middle" x="280" y="57">decodes &amp; gives orders</text>
+<!-- top row registers -->
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="80" x="30" y="120"></rect>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="70" y="141">PC</text>
+<text font-size="10" text-anchor="middle" x="70" y="158">next address</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="80" x="125" y="120"></rect>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="165" y="141">IR</text>
+<text font-size="10" text-anchor="middle" x="165" y="158">current instr.</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="140" x="220" y="120"></rect>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="290" y="141">Register file</text>
+<text font-size="10" text-anchor="middle" x="290" y="158">R0 … R31 (general)</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="80" x="390" y="120"></rect>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="430" y="141">Flags</text>
+<text font-size="10" text-anchor="middle" x="430" y="158">Z N C V</text>
+<!-- internal bus -->
+<rect fill="#1f5fbf" height="12" rx="4" width="490" x="25" y="200"></rect>
+<text fill="#1f5fbf" font-size="10.5" x="40" y="228">internal data bus</text>
+<line stroke="#1f5fbf" stroke-width="3" x1="70" x2="70" y1="168" y2="200"></line>
+<line stroke="#1f5fbf" stroke-width="3" x1="165" x2="165" y1="168" y2="200"></line>
+<line stroke="#1f5fbf" stroke-width="3" x1="290" x2="290" y1="168" y2="200"></line>
+<line stroke="#1f5fbf" stroke-width="3" x1="430" x2="430" y1="168" y2="200"></line>
+<!-- bottom: ALU, MAR, MDR -->
+<polygon fill="#1f5fbf" points="215,245 365,245 345,305 235,305"></polygon>
+<text fill="#fff" font-size="14" font-weight="bold" text-anchor="middle" x="290" y="272">ALU</text>
+<text fill="#fff" font-size="10.5" text-anchor="middle" x="290" y="290">+  −  AND  OR  compare</text>
+<line stroke="#1f5fbf" stroke-width="3" x1="290" x2="290" y1="212" y2="245"></line>
+<rect fill="#e8f0fc" height="44" rx="6" stroke="#1f5fbf" width="60" x="385" y="250"></rect>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="415" y="277">MAR</text>
+<rect fill="#e8f0fc" height="44" rx="6" stroke="#1f5fbf" width="60" x="455" y="250"></rect>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="485" y="277">MDR</text>
+<line stroke="#1f5fbf" stroke-width="3" x1="415" x2="415" y1="212" y2="250"></line>
+<line stroke="#1f5fbf" stroke-width="3" x1="485" x2="485" y1="212" y2="250"></line>
+<!-- control signals dashed -->
+<g fill="none" stroke="#a05e00" stroke-dasharray="5 4" stroke-width="1.6">
+<path d="M185,62 L80,117" marker-end="url(#ao)"></path>
+<path d="M290,68 L290,117" marker-end="url(#ao)"></path>
+<path d="M360,68 L420,117" marker-end="url(#ao)"></path>
+<path d="M375,68 L376,232 L352,252" marker-end="url(#ao)"></path>
+<path d="M380,45 Q500,60 500,247" marker-end="url(#ao)"></path>
+</g>
+<!-- IR to CU -->
+<line marker-end="url(#ab)" stroke="#1b7f4b" stroke-width="3" x1="175" x2="215" y1="120" y2="71"></line>
+<!-- Memory outside -->
+<rect fill="#e8f0fc" height="100" rx="10" stroke="#1f5fbf" stroke-width="2" width="115" x="565" y="200"></rect>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="622" y="245">Main</text>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="622" y="262">memory</text>
+<path d="M415,294 L415,322 L622,322 L622,303" fill="none" marker-end="url(#ab)" stroke="#1f5fbf" stroke-width="2"></path>
+<text fill="#1f5fbf" font-size="10" text-anchor="middle" x="520" y="316">address (from MAR)</text>
+<line stroke="#1f5fbf" stroke-width="2" x1="515" x2="562" y1="272" y2="272"></line>
+<text fill="#1f5fbf" font-size="10" text-anchor="middle" x="540" y="266">data</text>
+<text fill="#a05e00" font-size="11" x="560" y="30">- - - control signals</text>
+<text fill="#1f5fbf" font-size="11" x="560" y="48">─── data paths</text>
+<text fill="#1b7f4b" font-size="11" x="560" y="66">━━ instruction to CU</text>
+<text fill="#5b6575" font-size="11" x="560" y="100">Datapath =</text>
+<text fill="#5b6575" font-size="11" x="560" y="114">registers + ALU</text>
+<text fill="#5b6575" font-size="11" x="560" y="128">+ buses</text>
+</svg>
+<figcaption>Figure 4.1 – Inside the CPU. The control unit (orange) only gives orders; the datapath (blue) moves and computes the data.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A busy dhaba kitchen. The <b>control unit is the head cook</b>. He reads the order slip (the instruction) and shouts “take paneer from the fridge, put it on stove 2”. The <b>datapath is the helpers, stoves and counters</b>. They do the actual cutting and cooking. The head cook doesn’t cook; the helpers don’t decide what to cook.</div>
+<table>
+<tr><th style="width:20%">Part</th><th style="width:40%">What it does</th><th>MCQ clue that points to it</th></tr>
+<tr><td><b>Control Unit (CU)</b></td><td>Decodes the instruction and sends <b>control signals</b> to every part: which register to read, which ALU operation, when to write.</td><td>“ALU got correct operands but did the <i>wrong operation</i>” → CU / decoder</td></tr>
+<tr><td><b>ALU</b></td><td>Does arithmetic (+, −) and logic (AND, OR, compare).</td><td>“Which component performs the calculation?”</td></tr>
+<tr><td><b>Register file</b></td><td>Small, very fast storage for values in use right now.</td><td>“operands already in registers → no memory access”</td></tr>
+<tr><td><b>PC</b> – Program Counter</td><td>Holds the <b>address of the next instruction</b>. Normally +1 instruction each time; a branch or jump loads a new address.</td><td>“Program jumps to the <i>wrong address</i>” → PC</td></tr>
+<tr><td><b>IR</b> – Instruction Register</td><td>Holds the <b>instruction just fetched</b>, while the CU decodes it.</td><td>“register holding the fetched instruction”</td></tr>
+<tr><td><b>MAR</b> – Memory Address Register</td><td>Holds the <b>address</b> the CPU wants to read or write.</td><td>“memory-interface registers” → MAR + MDR</td></tr>
+<tr><td><b>MDR</b> (also MBR) – Memory Data Register</td><td>Holds the <b>data</b> coming from or going to memory.</td><td>“value read from memory was wrong” → check MDR</td></tr>
+<tr><td><b>Flags</b> / status register</td><td>Small bits set by the ALU: Z (zero), N (negative), C (carry), V (overflow).</td><td>“comparison ran but the branch took the wrong path” → flags</td></tr>
+</table>
+<div class="box analogy"><b class="lbl">Think of it like – PC, IR, MAR, MDR</b>
+<b>PC</b> = the bookmark that tells you which page to read next. <b>IR</b> = the page open in front of you now.
+<b>MAR</b> = the account number you write on the bank slip. <b>MDR</b> = the tray at the counter where the cash or passbook comes back to you.</div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>“The datapath decides which instruction runs and the control unit does the maths.” It’s the <b>other way round</b>.</li>
+<li>“With registers, an ALU and buses, we don’t need control logic.” <b>Wrong.</b> Without control signals nothing knows what to do.</li>
+<li>“Two control paths can drive the same bus together; no rule is needed.” <b>Wrong.</b> That causes <b>bus contention</b>, so arbitration is needed.</li>
+</ul></div>
+</section>
+<!-- ============================ 5. INSTRUCTION CYCLE ============================ -->
+<section>
+<h2>5. The instruction cycle – how one instruction runs</h2>
+<figure>
+<svg height="300" viewbox="0 0 660 300" width="660">
+<defs><marker id="ac" markerheight="8" markerwidth="8" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"></path></marker></defs>
+<circle cx="330" cy="150" fill="none" r="95" stroke="#c9d2df" stroke-dasharray="4 4" stroke-width="2"></circle>
+<text fill="#5b6575" font-size="12" text-anchor="middle" x="330" y="145">repeats billions of</text>
+<text fill="#5b6575" font-size="12" text-anchor="middle" x="330" y="161">times per second</text>
+<rect fill="#1f5fbf" height="58" rx="10" width="150" x="255" y="12"></rect>
+<text fill="#fff" font-size="15" font-weight="bold" text-anchor="middle" x="330" y="36">1. FETCH</text>
+<text fill="#fff" font-size="10.5" text-anchor="middle" x="330" y="55">get instruction from memory</text>
+<rect fill="#a05e00" height="58" rx="10" width="170" x="470" y="121"></rect>
+<text fill="#fff" font-size="15" font-weight="bold" text-anchor="middle" x="555" y="145">2. DECODE</text>
+<text fill="#fff" font-size="10.5" text-anchor="middle" x="555" y="164">CU works out op &amp; operands</text>
+<rect fill="#1b7f4b" height="58" rx="10" width="150" x="255" y="230"></rect>
+<text fill="#fff" font-size="15" font-weight="bold" text-anchor="middle" x="330" y="254">3. EXECUTE</text>
+<text fill="#fff" font-size="10.5" text-anchor="middle" x="330" y="273">ALU computes / address calc</text>
+<rect fill="#6a3fa0" height="58" rx="10" width="170" x="20" y="121"></rect>
+<text fill="#fff" font-size="15" font-weight="bold" text-anchor="middle" x="105" y="145">4. WRITE-BACK</text>
+<text fill="#fff" font-size="10.5" text-anchor="middle" x="105" y="164">store result in register/memory</text>
+<path d="M405,45 Q520,60 548,118" fill="none" marker-end="url(#ac)" stroke="#1f5fbf" stroke-width="2.5"></path>
+<path d="M548,180 Q520,245 408,258" fill="none" marker-end="url(#ac)" stroke="#1f5fbf" stroke-width="2.5"></path>
+<path d="M255,258 Q140,245 112,182" fill="none" marker-end="url(#ac)" stroke="#1f5fbf" stroke-width="2.5"></path>
+<path d="M112,120 Q140,60 252,45" fill="none" marker-end="url(#ac)" stroke="#1f5fbf" stroke-width="2.5"></path>
+</svg>
+<figcaption>Figure 5.1 – Fetch → Decode → Execute → Write-back, then back to Fetch for the next instruction.</figcaption>
+</figure>
+<div class="box oneline"><b class="lbl">In one line</b>
+<b>Fetch</b> the instruction the PC points to, <b>decode</b> it, <b>execute</b> it in the ALU, <b>write back</b> the result. Then fetch the next one.</div>
+<h3>Fetch in detail – the register-transfer steps</h3>
+<figure>
+<svg height="150" viewbox="0 0 680 150" width="680">
+<defs><marker id="ad" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g font-size="12">
+<rect fill="#e8f0fc" height="70" rx="8" stroke="#1f5fbf" width="150" x="5" y="30"></rect>
+<text font-weight="bold" text-anchor="middle" x="80" y="52">Step 1</text>
+<text class="mono" text-anchor="middle" x="80" y="72">MAR ← PC</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="80" y="90">send the address out</text>
+<rect fill="#e8f0fc" height="70" rx="8" stroke="#1f5fbf" width="200" x="180" y="30"></rect>
+<text font-weight="bold" text-anchor="middle" x="280" y="52">Step 2</text>
+<text text-anchor="middle" x="280" y="70">MDR ← Memory[MAR]</text>
+<text text-anchor="middle" x="280" y="88">PC ← PC + 1</text>
+<rect fill="#e8f0fc" height="70" rx="8" stroke="#1f5fbf" width="130" x="405" y="30"></rect>
+<text font-weight="bold" text-anchor="middle" x="470" y="52">Step 3</text>
+<text text-anchor="middle" x="470" y="72">IR ← MDR</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="470" y="90">instruction is in</text>
+<rect fill="#fff3dc" height="70" rx="8" stroke="#a05e00" width="115" x="560" y="30"></rect>
+<text font-weight="bold" text-anchor="middle" x="617" y="58">CU decodes</text>
+<text text-anchor="middle" x="617" y="78">IR</text>
+</g>
+<line marker-end="url(#ad)" stroke="#5b6575" stroke-width="2" x1="155" x2="177" y1="65" y2="65"></line>
+<line marker-end="url(#ad)" stroke="#5b6575" stroke-width="2" x1="380" x2="402" y1="65" y2="65"></line>
+<line marker-end="url(#ad)" stroke="#5b6575" stroke-width="2" x1="535" x2="557" y1="65" y2="65"></line>
+<text fill="#5b6575" font-size="11" text-anchor="middle" x="340" y="130">“PC + 1” means “the next instruction”. With 4-byte instructions and byte addresses, it is really PC + 4.</text>
+</svg>
+<figcaption>Figure 5.2 – The fetch steps. The arrow ← means “copy into”.</figcaption>
+</figure>
+<h3>Worked example 1 – ADD R3, R1, R2 (R1 = 10, R2 = 25)</h3>
+<table>
+<tr><th style="width:18%">Stage</th><th>What happens</th><th style="width:22%">Memory used?</th></tr>
+<tr><td>Fetch</td><td>PC → MAR, instruction comes into MDR → IR, PC moves to next instruction</td><td>Yes (to fetch the <i>instruction</i>)</td></tr>
+<tr><td>Decode</td><td>CU reads opcode = ADD, sources = R1, R2, destination = R3</td><td>No</td></tr>
+<tr><td>Execute</td><td>Register file gives 10 and 25 to ALU; CU tells ALU “add” → 35</td><td>No</td></tr>
+<tr><td>Write-back</td><td>35 written into R3</td><td>No</td></tr>
+</table>
+<h3>Worked example 2 – the ATM withdrawal (balance ₹10,000, withdraw ₹2,000)</h3>
+<pre class="formula">LOAD  R1, balance      ; memory → MDR → R1      (R1 = 10000)
+LOAD  R2, withdrawal   ; memory → MDR → R2      (R2 = 2000)
+SUB   R3, R1, R2       ; ALU does 10000 − 2000  (R3 = 8000)
+STORE R3, balance      ; R3 → MDR → memory      (balance = 8000)</pre>
+<p>Only <b>LOAD</b> and <b>STORE</b> touch memory. The subtraction happens <b>only inside the ALU</b>.</p>
+<div class="box tip"><b class="lbl">Exam tip – “where did it go wrong?” questions</b>
+<table style="margin:4px 0 0;">
+<tr><th>Symptom in the question</th><th>Stage / part to blame</th></tr>
+<tr><td>Wrong instruction fetched, or jumped to a wrong place</td><td>Fetch – <b>PC</b></td></tr>
+<tr><td>Right operands, wrong operation (AND instead of ADD)</td><td>Decode – <b>control unit</b></td></tr>
+<tr><td>Value read from memory looks wrong</td><td><b>MAR</b> (wrong address) / <b>MDR</b> (wrong data)</td></tr>
+<tr><td>ALU result correct, but destination register still has the old value</td><td><b>Write-back</b> (register-write control)</td></tr>
+</table></div>
+</section>
+<!-- ============================ 6. CODE TO MACHINE ============================ -->
+<section>
+<h2>6. From your code to machine code</h2>
+<figure>
+<svg height="195" viewbox="0 0 690 195" width="690">
+<defs><marker id="ae" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<rect fill="#e6f4ec" height="90" rx="8" stroke="#1b7f4b" width="140" x="5" y="40"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="75" y="62">C source</text>
+<text font-family="Menlo, monospace" font-size="11" text-anchor="middle" x="75" y="92">if (charge &gt; 500)</text>
+<text font-family="Menlo, monospace" font-size="11" text-anchor="middle" x="75" y="108">  pathA();</text>
+<text fill="#5b6575" font-size="11" text-anchor="middle" x="182" y="72">compiler</text>
+<line marker-end="url(#ae)" stroke="#5b6575" stroke-width="2" x1="148" x2="215" y1="85" y2="85"></line>
+<rect fill="#e8f0fc" height="120" rx="8" stroke="#1f5fbf" width="170" x="220" y="25"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="305" y="46">Assembly</text>
+<g font-family="Menlo, monospace" font-size="11">
+<text x="235" y="70">LOAD R1, charge</text>
+<text x="235" y="86">CMP  R1, #500</text>
+<text x="235" y="102">BGT  pathA</text>
+<text x="235" y="118">…</text></g>
+<text fill="#5b6575" font-size="11" text-anchor="middle" x="425" y="72">assembler</text>
+<line marker-end="url(#ae)" stroke="#5b6575" stroke-width="2" x1="392" x2="458" y1="85" y2="85"></line>
+<rect fill="#f1f3f7" height="120" rx="8" stroke="#5b6575" width="120" x="462" y="25"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="522" y="46">Machine code</text>
+<g font-family="Menlo, monospace" font-size="10.5">
+<text x="475" y="70">100011 00001…</text>
+<text x="475" y="86">000101 00001…</text>
+<text x="475" y="102">000111 …</text></g>
+<line marker-end="url(#ae)" stroke="#5b6575" stroke-width="2" x1="584" x2="610" y1="85" y2="85"></line>
+<rect fill="#1f5fbf" height="80" rx="10" width="72" x="613" y="45"></rect>
+<text fill="#fff" font-size="13" font-weight="bold" text-anchor="middle" x="649" y="80">CPU</text>
+<text fill="#fff" font-size="9.5" text-anchor="middle" x="649" y="98">fetch-decode</text>
+<text fill="#fff" font-size="9.5" text-anchor="middle" x="649" y="110">-execute</text>
+<text fill="#5b6575" font-size="11" text-anchor="middle" x="345" y="180">The CPU understands only the last box. Binary patterns shown are illustrative.</text>
+</svg>
+<figcaption>Figure 6.1 – Translation chain. A comparison becomes CMP plus a conditional branch.</figcaption>
+</figure>
+<div class="box oneline"><b class="lbl">In one line</b>
+The CPU can run <b>only machine code</b> for its own ISA. A high-level program has to be <b>compiled</b> (and assembled) first. Changing the source code means you must rebuild.</div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>“The mnemonic <code>CMP</code> is what the CPU executes.” <b>No.</b> A mnemonic is a human-readable name. The <b>assembler</b> converts it into a binary opcode.</li>
+<li>“I edited the C file, so I can give the text straight to the processor.” <b>No.</b> The processor cannot run source text. Compile it first.</li>
+</ul></div>
+<!-- ============================ 7. FORMAT & TYPES ============================ -->
+<h2>7. Instruction format and types of instructions</h2>
+<p>Every instruction is a pattern of bits divided into <b>fields</b>. Each field tells the CPU one thing.</p>
+<figure>
+<svg height="150" viewbox="0 0 660 150" width="660">
+<g font-size="12" text-anchor="middle">
+<rect fill="#a05e00" height="44" width="112" x="20" y="30"></rect><text fill="#fff" font-weight="bold" x="76" y="57">opcode</text>
+<rect fill="#1f5fbf" height="44" width="94" x="132" y="30"></rect><text fill="#fff" font-weight="bold" x="179" y="57">rd</text>
+<rect fill="#4a7fd1" height="44" width="94" x="226" y="30"></rect><text fill="#fff" font-weight="bold" x="273" y="57">rs1</text>
+<rect fill="#4a7fd1" height="44" width="94" x="320" y="30"></rect><text fill="#fff" font-weight="bold" x="367" y="57">rs2</text>
+<rect fill="#7a8699" height="44" width="206" x="414" y="30"></rect><text fill="#fff" font-weight="bold" x="517" y="57">function / other bits</text>
+<g fill="#5b6575" font-size="11">
+<text x="76" y="22">6 bits</text><text x="179" y="22">5 bits</text><text x="273" y="22">5 bits</text><text x="367" y="22">5 bits</text><text x="517" y="22">11 bits</text></g>
+<g font-size="11.5">
+<text x="76" y="95">what to do</text><text x="179" y="95">destination</text><text x="273" y="95">source 1</text><text x="367" y="95">source 2</text><text x="517" y="95">extra detail</text></g>
+<g fill="#13306b" font-family="Menlo, monospace" font-size="12">
+<text x="76" y="125">ADD</text><text x="179" y="125">R3</text><text x="273" y="125">R1</text><text x="367" y="125">R2</text><text x="517" y="125">—</text></g>
+</g>
+<text fill="#5b6575" font-size="11" text-anchor="end" x="640" y="57"></text>
+<text fill="#5b6575" font-size="11" text-anchor="middle" x="330" y="145">Total = 6 + 5 + 5 + 5 + 11 = 32 bits</text>
+</svg>
+<figcaption>Figure 7.1 – A simple 32-bit format. ADD R3, R1, R2 tells the CPU: the operation, the two sources and the destination.</figcaption>
+</figure>
+<h3>Counting bits – this comes as an MCQ</h3>
+<div class="formula">n bits can give 2<sup>n</sup> different values.
+6-bit opcode → 2<sup>6</sup> = 64 different operations
+32 registers → need log<sub>2</sub>32 = 5 bits per register field
+8-bit unsigned immediate → 0 to 2<sup>8</sup> − 1 = 0 … 255</div>
+<p>If an operation needs more information than fits in the fields (for example a big constant), the designers have to make a <b>trade-off</b>: use a longer or extra instruction word, a different addressing mode, or split it into two instructions.</p>
+<div class="two">
+<div>
+<h3>Fixed vs variable length</h3>
+<ul>
+<li><b>Fixed</b> (most RISC, e.g. ARM, RISC-V): every instruction 32 bits. Easy to decode.</li>
+<li><b>Variable</b> (x86): 1 to 15 bytes. Compact, harder to decode.</li>
+<li>So “every ISA has the same instruction length” is <b>false</b>.</li>
+</ul>
+</div>
+<div>
+<h3>Types of instructions</h3>
+<table style="margin:0;">
+<tr><th>Type</th><th>Examples</th></tr>
+<tr><td>Data transfer</td><td>MOV, LOAD, STORE</td></tr>
+<tr><td>Arithmetic / logic</td><td>ADD, SUB, AND, OR, CMP</td></tr>
+<tr><td>Control flow</td><td>JMP, BEQ, CALL, RET</td></tr>
+<tr><td>I/O</td><td>IN, OUT</td></tr>
+</table>
+</div>
+</div>
+<div class="box tip"><b class="lbl">Exam tip</b>
+“Move a value <b>without</b> doing any arithmetic” → <b>data transfer</b> (MOV/LOAD/STORE), not ADD.
+“The routine needs more live values than there are registers” → the compiler <b>spills</b> some values to memory (the stack), which makes it slower.</div>
+</section>
+<!-- ============================ 8. ADDRESSING MODES ============================ -->
+<section>
+<div class="avoid">
+<h2>8. Addressing modes – “where is my operand?”</h2>
+<p>An addressing mode tells the CPU <b>how to find the operand</b>. The memory address finally used is called the <b>effective address (EA)</b>.</p>
+<figure>
+<svg height="250" viewbox="0 0 680 250" width="680">
+<defs><marker id="af" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"></path></marker></defs>
+<!-- given values -->
+<text font-size="12" font-weight="bold" x="20" y="22">Given</text>
+<rect fill="#e8f0fc" height="30" rx="4" stroke="#1f5fbf" width="110" x="20" y="32"></rect><text font-size="12" text-anchor="middle" x="75" y="52">R4 = 500</text>
+<rect fill="#e8f0fc" height="30" rx="4" stroke="#1f5fbf" width="110" x="20" y="68"></rect><text font-size="12" text-anchor="middle" x="75" y="88">R2 = 20</text>
+<!-- memory column -->
+<text font-size="12" font-weight="bold" text-anchor="middle" x="545" y="22">Memory</text>
+<g font-size="12">
+<text fill="#5b6575" text-anchor="end" x="478" y="52">120</text><rect fill="#dfe8f7" height="30" stroke="#7a8699" width="120" x="485" y="32"></rect><text text-anchor="middle" x="545" y="52">55</text>
+<text fill="#5b6575" text-anchor="end" x="478" y="82">200</text><rect fill="#f1f3f7" height="30" stroke="#c9d2df" width="120" x="485" y="62"></rect><text text-anchor="middle" x="545" y="82">99</text>
+<text fill="#5b6575" text-anchor="end" x="478" y="112">500</text><rect fill="#fff3dc" height="30" stroke="#a05e00" width="120" x="485" y="92"></rect><text font-weight="bold" text-anchor="middle" x="545" y="112">800</text>
+<text fill="#5b6575" text-anchor="end" x="478" y="142">800</text><rect fill="#e6f4ec" height="30" stroke="#1b7f4b" width="120" x="485" y="122"></rect><text font-weight="bold" text-anchor="middle" x="545" y="142">200</text>
+</g>
+<text fill="#5b6575" font-size="10" x="440" y="170">address</text><text fill="#5b6575" font-size="10" x="525" y="170">value stored</text>
+<path d="M605,107 C650,107 650,137 608,137" fill="none" marker-end="url(#af)" stroke="#1b7f4b" stroke-width="2"></path>
+<text fill="#1b7f4b" font-size="10.5" x="430" y="186">green arrow: indirect uses 800 as an address</text>
+<!-- instruction results -->
+<g font-size="12">
+<text font-family="Menlo, monospace" x="150" y="40">LOAD R1, #500</text><text x="300" y="40">→ <tspan font-weight="bold">500</tspan> <tspan fill="#5b6575" font-size="10.5">(immediate)</tspan></text>
+<text font-family="Menlo, monospace" x="150" y="68">LOAD R1, 500</text><text x="300" y="68">→ <tspan fill="#a05e00" font-weight="bold">800</tspan> <tspan fill="#5b6575" font-size="10.5">(direct)</tspan></text>
+<text font-family="Menlo, monospace" x="150" y="96">LOAD R1, @500</text><text x="300" y="96">→ <tspan fill="#1b7f4b" font-weight="bold">200</tspan> <tspan fill="#5b6575" font-size="10.5">(indirect)</tspan></text>
+<text font-family="Menlo, monospace" x="150" y="124">LOAD R1, (R4)</text><text x="300" y="124">→ <tspan fill="#a05e00" font-weight="bold">800</tspan> <tspan fill="#5b6575" font-size="10.5">(reg. indirect)</tspan></text>
+<text font-family="Menlo, monospace" x="150" y="152">LOAD R1, 100(R2)</text><text x="300" y="152">→ <tspan fill="#4a7fd1" font-weight="bold">55</tspan> <tspan fill="#5b6575" font-size="10.5">(indexed)</tspan></text>
+</g>
+<text fill="#5b6575" font-size="11" x="20" y="200">Colour of each answer = the memory cell it came from. Immediate needs no memory cell at all.</text>
+<text fill="#5b6575" font-size="11" x="20" y="220">Register indirect: R4 holds 500, an <tspan font-weight="bold">address</tspan>, so the CPU reads M[500] = 800. Indexed: 100 + 20 = 120, so M[120] = 55.</text>
+<text fill="#5b6575" font-size="11" x="20" y="240">Same memory, same registers, five different answers. Only the addressing mode changed.</text>
+</svg>
+<figcaption>Figure 8.1 – Try each instruction yourself using the memory and register values shown.</figcaption>
+</figure>
+</div>
+<table>
+<tr><th style="width:17%">Mode</th><th style="width:20%">Example</th><th style="width:30%">Operand is …</th><th>Remember it as</th></tr>
+<tr><td><b>Immediate</b></td><td><code>ADD R1, #5</code></td><td>the number 5, written <b>inside the instruction</b></td><td>“cash in hand”, no memory trip</td></tr>
+<tr><td><b>Register</b></td><td><code>ADD R1, R2</code></td><td>the value in register R2</td><td>fastest; no memory access for data</td></tr>
+<tr><td><b>Direct</b> (absolute)</td><td><code>LOAD R1, 500</code></td><td>Memory[500]</td><td>“go to house number 500”</td></tr>
+<tr><td><b>Indirect</b></td><td><code>LOAD R1, @500</code></td><td>Memory[ Memory[500] ]</td><td>house 500 has a note with another address</td></tr>
+<tr><td><b>Register indirect</b></td><td><code>LOAD R1, (R4)</code></td><td>Memory[ R4 ]</td><td>R4 is a <b>pointer</b></td></tr>
+<tr><td><b>Indexed / displacement</b></td><td><code>LOAD R1, 100(R2)</code></td><td>Memory[ 100 + R2 ]</td><td>arrays: base + index</td></tr>
+<tr><td><b>PC-relative</b></td><td><code>BEQ +12</code></td><td>target = PC + 12</td><td>branches: “12 steps ahead”</td></tr>
+</table>
+<div class="box tip"><b class="lbl">Exam tip – PC-relative trick</b>
+When the branch executes, the PC usually <b>already points to the next instruction</b>. A branch at address 400 with 4-byte instructions has PC = 404, so offset +12 gives target <b>416</b>. Read the question to see which convention it uses.</div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>“With an immediate operand, the constant is fetched from a separate memory location.” <b>No.</b> It is inside the instruction.</li>
+<li>The code treats R4 as the value when R4 holds an <i>address</i>. That is using <b>register mode instead of register-indirect</b>, i.e. the wrong addressing mode.</li>
+<li>“Every instruction must read its operands from main memory.” <b>No.</b> Register and immediate operands need no memory access for data. Only the instruction fetch touches memory.</li>
+</ul></div>
+</section>
+<!-- ============================ 9. FLAGS ============================ -->
+<section>
+<h2>9. Flags and conditional branches</h2>
+<figure>
+<svg height="170" viewbox="0 0 680 170" width="680">
+<defs><marker id="ai" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<rect fill="#e8f0fc" height="60" rx="8" stroke="#1f5fbf" width="150" x="5" y="40"></rect>
+<text font-family="Menlo, monospace" font-size="13" font-weight="bold" text-anchor="middle" x="80" y="65">CMP R1, R2</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="80" y="85">ALU does R1 − R2</text>
+<line marker-end="url(#ai)" stroke="#5b6575" stroke-width="2" x1="155" x2="190" y1="70" y2="70"></line>
+<rect fill="#fff3dc" height="80" rx="8" stroke="#a05e00" width="170" x="195" y="30"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="280" y="52">Flags register</text>
+<g font-family="Menlo, monospace" font-size="12">
+<rect fill="#1b7f4b" height="30" width="34" x="207" y="62"></rect><text fill="#fff" text-anchor="middle" x="224" y="82">Z=1</text>
+<rect fill="#c9d2df" height="30" width="34" x="245" y="62"></rect><text text-anchor="middle" x="262" y="82">N=0</text>
+<rect fill="#c9d2df" height="30" width="34" x="283" y="62"></rect><text text-anchor="middle" x="300" y="82">C=0</text>
+<rect fill="#c9d2df" height="30" width="34" x="321" y="62"></rect><text text-anchor="middle" x="338" y="82">V=0</text></g>
+<line marker-end="url(#ai)" stroke="#5b6575" stroke-width="2" x1="365" x2="400" y1="70" y2="70"></line>
+<rect fill="#e8f0fc" height="60" rx="8" stroke="#1f5fbf" width="130" x="405" y="40"></rect>
+<text font-family="Menlo, monospace" font-size="13" font-weight="bold" text-anchor="middle" x="470" y="65">BEQ label</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="470" y="85">CU checks Z</text>
+<line marker-end="url(#ai)" stroke="#5b6575" stroke-width="2" x1="535" x2="570" y1="70" y2="70"></line>
+<rect fill="#1f5fbf" height="60" rx="8" width="100" x="575" y="40"></rect>
+<text fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" x="625" y="65">PC ← label</text>
+<text fill="#fff" font-size="10.5" text-anchor="middle" x="625" y="85">(because Z = 1)</text>
+<text fill="#5b6575" font-size="11" text-anchor="middle" x="340" y="140">Z = result zero (equal) · N = negative · C = carry · V = overflow</text>
+</svg>
+<figcaption>Figure 9.1 – CMP leaves “a note” in the flags. The branch reads that note and decides whether to change the PC.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+The CMP instruction is a clerk who checks two numbers and puts a sticky note on the desk saying “equal” or “smaller”. The branch instruction never looks at the numbers. It only reads the sticky note. If another instruction changes the note in between, the branch goes the wrong way.</div>
+<div class="box tip"><b class="lbl">Exam tip</b>
+“The comparison result was correct but the branch took the wrong path” → the <b>status flags</b> were not set, or were overwritten, between the CMP and the branch.
+“Execution must continue from a different place” → <b>control flow</b>: the CU loads a new value into the <b>PC</b>.</div>
+<!-- ============================ 10. PERFORMANCE ============================ -->
+<h2>10. Measuring CPU performance</h2>
+<div class="formula" style="font-size:11pt;">CPU time = Instruction count × CPI × Clock period = (IC × CPI) / Clock rate</div>
+<div class="two">
+<table style="margin:0;">
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>IC</td><td>number of instructions run</td></tr>
+<tr><td>CPI</td><td>average clock cycles per instruction</td></tr>
+<tr><td>Clock rate</td><td>cycles per second (GHz)</td></tr>
+<tr><td>Clock period</td><td>1 / clock rate</td></tr>
+</table>
+<div class="box oneline" style="margin:0;"><b class="lbl">In one line</b>
+Speed depends on <b>all three</b> factors. A higher GHz alone does not make a processor faster: the other CPU may need fewer cycles per instruction.</div>
+</div>
+<h3>Worked example – why the 3 GHz chip loses</h3>
+<p>Same program, 6 × 10<sup>9</sup> instructions. Chip A: 3 GHz, CPI 2. Chip B: 2 GHz, CPI 1.2.</p>
+<figure>
+<svg height="120" viewbox="0 0 620 120" width="620">
+<text font-size="12" font-weight="bold" x="10" y="35">Chip A (3 GHz)</text>
+<rect fill="#b3261e" height="26" width="320" x="130" y="18"></rect>
+<text font-size="12" x="460" y="36">6e9 × 2 / 3e9 = <tspan font-weight="bold">4.0 s</tspan></text>
+<text font-size="12" font-weight="bold" x="10" y="80">Chip B (2 GHz)</text>
+<rect fill="#1b7f4b" height="26" width="288" x="130" y="63"></rect>
+<text font-size="12" x="428" y="81">6e9 × 1.2 / 2e9 = <tspan font-weight="bold">3.6 s</tspan></text>
+<text fill="#5b6575" font-size="11" text-anchor="middle" x="310" y="112">Lower clock, but fewer cycles per instruction → finishes first</text>
+</svg>
+</figure>
+<h3>Average CPI from an instruction mix</h3>
+<div class="formula">ALU 50% (CPI 1) + Load/Store 30% (CPI 4) + Branch 20% (CPI 2)
+Average CPI = 0.5×1 + 0.3×4 + 0.2×2 = 0.5 + 1.2 + 0.4 = <b>2.1</b></div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>“Higher clock frequency means faster.” <b>Not always.</b> Check the CPI and the instruction count.</li>
+<li>“CPU utilisation went down, so the app became faster.” <b>Not necessarily.</b> The app may now be waiting on I/O or locks.</li>
+<li>“Two different mnemonics, so one always takes more cycles on every chip.” <b>No.</b> Cycle counts depend on the microarchitecture, not the mnemonic.</li>
+</ul></div>
+</section>
+<!-- ============================ 11. REVISION SHEET ============================ -->
+<section class="page-break">
+<h2>11. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+<li><b>ISA</b> = WHAT (instructions, registers, formats). <b>Microarchitecture</b> = HOW (pipeline, cache).</li>
+<li>Same ISA → same binary runs. Different ISA → recompile.</li>
+<li>CPU executes only from <b>RAM</b>; the loader brings programs from the SSD.</li>
+<li><b>ALU</b> computes. <b>CU</b> decodes and sends control signals. <b>Datapath</b> = registers + ALU + buses.</li>
+<li><b>PC</b> = next address. <b>IR</b> = current instruction. <b>MAR</b> = address. <b>MDR</b> = data.</li>
+<li>Cycle: <b>Fetch → Decode → Execute → Write-back</b>.</li>
+<li>Fetch: MAR←PC; MDR←M[MAR], PC←PC+1; IR←MDR.</li>
+<li>Mnemonic → assembler → binary opcode.</li>
+<li>Instruction types: transfer, arithmetic/logic, control flow, I/O.</li>
+<li><b>Flags</b> link CMP to a conditional branch.</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">2ⁿ values from n bits<br/>bits for k registers = log₂ k
+CPU time = IC × CPI / f<br/>avg CPI = Σ (fraction × CPI)
+EA direct = A<br/>EA indirect = M[A]<br/>EA reg-indirect = R<br/>EA indexed = A + R<br/>target PC-rel = PC + offset</div>
+<h3>Red-flag words</h3>
+<p>Options with <b>always, must, every, automatically, guarantees, identical</b> are almost always <b>false</b> in this course.</p>
+</div>
+</div>
+<h3>Symptom → answer map</h3>
+<table>
+<tr><th>If the question says …</th><th>The answer is about …</th></tr>
+<tr><td>binary won’t run on the new CPU</td><td>different ISA → recompile</td></tr>
+<tr><td>same software runs on a new processor generation</td><td>ISA compatibility / abstraction</td></tr>
+<tr><td>same ISA, different speed or cache</td><td>different microarchitecture</td></tr>
+<tr><td>jumped to the wrong address</td><td>PC</td></tr>
+<tr><td>right operands, wrong operation</td><td>control unit / decoder</td></tr>
+<tr><td>result correct, register not updated</td><td>write-back</td></tr>
+<tr><td>memory value read wrongly</td><td>MAR / MDR</td></tr>
+<tr><td>CMP fine, branch wrong</td><td>flags / status register</td></tr>
+<tr><td>value is in register R4’s address</td><td>register-indirect mode</td></tr>
+<tr><td>constant inside instruction</td><td>immediate mode</td></tr>
+<tr><td>too many live values</td><td>register spilling to memory</td></tr>
+<tr><td>waiting for data, wants faster CPU</td><td>memory / I/O bottleneck, not the CPU</td></tr>
+</table>
+</section>
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1 id="workbook">Workbook – Chapter 1: CPU Core</h1>
+<p class="small">36 questions · Single correct answer unless stated · Try to finish in 40 minutes · Don’t look back at the notes.</p>
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="1"><div class="stem"><span class="num">Q1.</span>Which layer defines the set of instructions a processor can understand?</div>
+<div class="opts"><label><input name="q1" type="radio" value="a"/><span>(a) Instruction Set Architecture</span></label><label><input name="q1" type="radio" value="b"/><span>(b) Microarchitecture</span></label><label><input name="q1" type="radio" value="c"/><span>(c) Operating system</span></label><label><input name="q1" type="radio" value="d"/><span>(d) Compiler</span></label></div><div class="verdict"><b class="tag"></b> The ISA is the list of instructions, the “menu card”. Microarchitecture is how one chip implements them.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="2"><div class="stem"><span class="num">Q2.</span>Which register holds the address of the next instruction to be fetched?</div>
+<div class="opts"><label><input name="q2" type="radio" value="a"/><span>(a) IR</span></label><label><input name="q2" type="radio" value="b"/><span>(b) MAR</span></label><label><input name="q2" type="radio" value="c"/><span>(c) PC</span></label><label><input name="q2" type="radio" value="d"/><span>(d) MDR</span></label></div><div class="verdict"><b class="tag"></b> PC = address of the next instruction (the bookmark).</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="3"><div class="stem"><span class="num">Q3.</span>Once an instruction has been fetched, which register holds it while the control unit decodes it?</div>
+<div class="opts"><label><input name="q3" type="radio" value="a"/><span>(a) PC</span></label><label><input name="q3" type="radio" value="b"/><span>(b) MAR</span></label><label><input name="q3" type="radio" value="c"/><span>(c) Flags register</span></label><label><input name="q3" type="radio" value="d"/><span>(d) IR</span></label></div><div class="verdict"><b class="tag"></b> The instruction passes through the MDR, then sits in the IR while the CU decodes it.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="4"><div class="stem"><span class="num">Q4.</span>Which part of the CPU generates the control signals that tell the other parts what to do?</div>
+<div class="opts"><label><input name="q4" type="radio" value="a"/><span>(a) Control unit</span></label><label><input name="q4" type="radio" value="b"/><span>(b) Register file</span></label><label><input name="q4" type="radio" value="c"/><span>(c) ALU</span></label><label><input name="q4" type="radio" value="d"/><span>(d) System bus</span></label></div><div class="verdict"><b class="tag"></b> The control unit is the manager that sends control signals. The ALU only computes.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="5"><div class="stem"><span class="num">Q5.</span>What is the correct order of the basic instruction cycle?</div>
+<div class="opts one"><label><input name="q5" type="radio" value="a"/><span>(a) Decode → Fetch → Execute → Write-back</span></label><label><input name="q5" type="radio" value="b"/><span>(b) Fetch → Execute → Decode → Write-back</span></label><label><input name="q5" type="radio" value="c"/><span>(c) Fetch → Write-back → Decode → Execute</span></label><label><input name="q5" type="radio" value="d"/><span>(d) Fetch → Decode → Execute → Write-back</span></label></div><div class="verdict"><b class="tag"></b> Fetch → Decode → Execute → Write-back.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="6"><div class="stem"><span class="num">Q6.</span><code>MOV R1, R2</code> belongs to which category of instruction?</div>
+<div class="opts"><label><input name="q6" type="radio" value="a"/><span>(a) Arithmetic</span></label><label><input name="q6" type="radio" value="b"/><span>(b) Logical</span></label><label><input name="q6" type="radio" value="c"/><span>(c) Data transfer</span></label><label><input name="q6" type="radio" value="d"/><span>(d) Control flow</span></label></div><div class="verdict"><b class="tag"></b> MOV only copies a value. There is no arithmetic.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="7"><div class="stem"><span class="num">Q7.</span>In <code>ADD R1, #5</code>, where is the value 5 found?</div>
+<div class="opts"><label><input name="q7" type="radio" value="a"/><span>(a) Inside the instruction itself</span></label><label><input name="q7" type="radio" value="b"/><span>(b) In memory at address 5</span></label><label><input name="q7" type="radio" value="c"/><span>(c) In register R5</span></label><label><input name="q7" type="radio" value="d"/><span>(d) In the program counter</span></label></div><div class="verdict"><b class="tag"></b> # means immediate: the constant is part of the instruction bits.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="8"><div class="stem"><span class="num">Q8.</span>Which pair of registers is used in the usual memory read/write sequence?</div>
+<div class="opts"><label><input name="q8" type="radio" value="a"/><span>(a) PC and IR</span></label><label><input name="q8" type="radio" value="b"/><span>(b) IR and Flags</span></label><label><input name="q8" type="radio" value="c"/><span>(c) PC and MDR</span></label><label><input name="q8" type="radio" value="d"/><span>(d) MAR and MDR</span></label></div><div class="verdict"><b class="tag"></b> MAR holds the address and MDR holds the data going to or from memory.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="9"><div class="stem"><span class="num">Q9.</span>An assembly mnemonic such as <code>CMP</code> is best described as:</div>
+<div class="opts one"><label><input name="q9" type="radio" value="a"/><span>(a) the binary pattern the CPU executes directly</span></label><label><input name="q9" type="radio" value="b"/><span>(b) a human-readable name that the assembler converts into a binary opcode</span></label><label><input name="q9" type="radio" value="c"/><span>(c) a keyword of the C language</span></label><label><input name="q9" type="radio" value="d"/><span>(d) an operating-system command</span></label></div><div class="verdict"><b class="tag"></b> Mnemonics are for humans. The assembler encodes them as binary opcodes.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="10"><div class="stem"><span class="num">Q10.</span>What is the datapath of a CPU made up of?</div>
+<div class="opts one"><label><input name="q10" type="radio" value="a"/><span>(a) Control unit and clock only</span></label><label><input name="q10" type="radio" value="b"/><span>(b) Main memory and SSD</span></label><label><input name="q10" type="radio" value="c"/><span>(c) Compiler and assembler</span></label><label><input name="q10" type="radio" value="d"/><span>(d) Registers, ALU and the buses connecting them</span></label></div><div class="verdict"><b class="tag"></b> Datapath = registers + ALU + buses (the workers). The CU is separate.</div></div>
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="11"><div class="stem"><span class="num">Q11.</span>A company runs the same <code>.exe</code> file on an Intel laptop and an AMD laptop, both x86-64. The chips have different cache sizes and pipelines, but the program runs on both. What is the best explanation?</div>
+<div class="opts one"><label><input name="q11" type="radio" value="a"/><span>(a) Both chips implement the same ISA, with different microarchitectures</span></label><label><input name="q11" type="radio" value="b"/><span>(b) Both chips have the same microarchitecture</span></label><label><input name="q11" type="radio" value="c"/><span>(c) The operating system translates the program for each chip at runtime</span></label><label><input name="q11" type="radio" value="d"/><span>(d) The cache size does not matter for x86 chips</span></label></div><div class="verdict"><b class="tag"></b> Same ISA, so the same binary runs. Different microarchitecture, so speed and cache differ.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="12"><div class="stem"><span class="num">Q12.</span>A team copies a Linux binary compiled for x86-64 to an ARM64 server. It doesn’t run natively. The source code is available. What is the most appropriate action?</div>
+<div class="opts one"><label><input name="q12" type="radio" value="a"/><span>(a) Increase the RAM on the ARM server</span></label><label><input name="q12" type="radio" value="b"/><span>(b) Upgrade to a faster ARM processor</span></label><label><input name="q12" type="radio" value="c"/><span>(c) Rename the file extension</span></label><label><input name="q12" type="radio" value="d"/><span>(d) Recompile the source code for ARM64</span></label></div><div class="verdict"><b class="tag"></b> A different ISA means different machine code. Recompile for ARM64 (emulation is a fallback).</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="13"><div class="stem"><span class="num">Q13.</span>A trace shows that the ALU produced the correct sum, but when the next instruction reads destination register R3, it still sees the old value. Which stage should be investigated first?</div>
+<div class="opts"><label><input name="q13" type="radio" value="a"/><span>(a) Fetch</span></label><label><input name="q13" type="radio" value="b"/><span>(b) Decode</span></label><label><input name="q13" type="radio" value="c"/><span>(c) Write-back</span></label><label><input name="q13" type="radio" value="d"/><span>(d) Instruction format</span></label></div><div class="verdict"><b class="tag"></b> The ALU result was right but never reached R3, so the register write in the write-back stage failed.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="14"><div class="stem"><span class="num">Q14.</span>The ALU receives the correct two operands but performs AND when the program needed ADD. What should be investigated first?</div>
+<div class="opts"><label><input name="q14" type="radio" value="a"/><span>(a) Control unit / instruction decoding</span></label><label><input name="q14" type="radio" value="b"/><span>(b) Main memory</span></label><label><input name="q14" type="radio" value="c"/><span>(c) MAR</span></label><label><input name="q14" type="radio" value="d"/><span>(d) The SSD</span></label></div><div class="verdict"><b class="tag"></b> The operands were right but the operation was wrong. The CU chooses the ALU operation from the decoded opcode.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="15"><div class="stem"><span class="num">Q15.</span>After a conditional branch, a program keeps executing an instruction at the wrong address. Which register is most directly involved?</div>
+<div class="opts"><label><input name="q15" type="radio" value="a"/><span>(a) MDR</span></label><label><input name="q15" type="radio" value="b"/><span>(b) IR</span></label><label><input name="q15" type="radio" value="c"/><span>(c) General-purpose R1</span></label><label><input name="q15" type="radio" value="d"/><span>(d) PC</span></label></div><div class="verdict"><b class="tag"></b> The PC decides which instruction is fetched next. A branch writes the PC.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="16"><div class="stem"><span class="num">Q16.</span>An embedded program executes <code>CMP R1, R2</code> correctly, but the following <code>BEQ</code> takes the wrong path. The comparison result was correct. What is the most likely cause?</div>
+<div class="opts one"><label><input name="q16" type="radio" value="a"/><span>(a) The ALU cannot subtract</span></label><label><input name="q16" type="radio" value="b"/><span>(b) The instruction was fetched from the SSD</span></label><label><input name="q16" type="radio" value="c"/><span>(c) The status flags were not updated, or were overwritten, before the branch</span></label><label><input name="q16" type="radio" value="d"/><span>(d) The IR is too small</span></label></div><div class="verdict"><b class="tag"></b> The branch reads only the flags. If they were overwritten or not set, it goes the wrong way.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="17"><div class="stem"><span class="num">Q17.</span>For an ATM withdrawal, the code is <code>LOAD, LOAD, SUB, STORE</code>. A student says “the subtraction happens in RAM because RAM holds the balance”. What is the correct response?</div>
+<div class="opts one"><label><input name="q17" type="radio" value="a"/><span>(a) Correct, RAM performs arithmetic on stored values</span></label><label><input name="q17" type="radio" value="b"/><span>(b) Wrong, the values are loaded into registers and the ALU subtracts them; the result is then stored back</span></label><label><input name="q17" type="radio" value="c"/><span>(c) Wrong, the SSD performs the subtraction</span></label><label><input name="q17" type="radio" value="d"/><span>(d) Correct, but only for financial data</span></label></div><div class="verdict"><b class="tag"></b> RAM only stores. Arithmetic happens in the ALU on values held in registers.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="18"><div class="stem"><span class="num">Q18.</span>A routine needs 20 values at the same time, but the processor has only 16 general-purpose registers. What will the compiler most likely do?</div>
+<div class="opts one"><label><input name="q18" type="radio" value="a"/><span>(a) Refuse to compile the program</span></label><label><input name="q18" type="radio" value="b"/><span>(b) Create 4 new hardware registers</span></label><label><input name="q18" type="radio" value="c"/><span>(c) Store the extra values in the program counter</span></label><label><input name="q18" type="radio" value="d"/><span>(d) Spill some values to memory (the stack) and reload them when needed</span></label></div><div class="verdict"><b class="tag"></b> Register spilling: the extra values go to memory (usually the stack). This is correct but slower.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="19"><div class="stem"><span class="num">Q19.</span>Why can’t the CPU execute a program directly from the file on the SSD?</div>
+<div class="opts one"><label><input name="q19" type="radio" value="a"/><span>(a) The CPU fetches instructions from addressable main memory; the SSD is a slow I/O device, so the OS loads the program into RAM first</span></label><label><input name="q19" type="radio" value="b"/><span>(b) SSD data is encrypted</span></label><label><input name="q19" type="radio" value="c"/><span>(c) The SSD stores only data, never programs</span></label><label><input name="q19" type="radio" value="d"/><span>(d) The ALU is connected only to the cache</span></label></div><div class="verdict"><b class="tag"></b> The CPU fetches by memory address from RAM. The loader copies the program from the SSD first.</div></div>
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="20"><div class="stem"><span class="num">Q20.</span>Two processors that implement the same ISA must have identical pipeline depths and cache sizes.</div><div class="tfopts"><label><input name="q20" type="radio" value="T"/><span>True</span></label><label><input name="q20" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> The ISA fixes WHAT the chip does, not HOW. Pipelines and caches can differ.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="21"><div class="stem"><span class="num">Q21.</span>An instruction that works only on values already in registers does not need to access main memory for its operands.</div><div class="tfopts"><label><input name="q21" type="radio" value="T"/><span>True</span></label><label><input name="q21" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Register operands need no memory access for data. Only the instruction fetch uses memory.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="22"><div class="stem"><span class="num">Q22.</span>Every ISA uses instructions of exactly the same length.</div><div class="tfopts"><label><input name="q22" type="radio" value="T"/><span>True</span></label><label><input name="q22" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> RISC ISAs are usually fixed at 32 bits; x86 instructions are 1–15 bytes.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="23"><div class="stem"><span class="num">Q23.</span>A program written in C will run on any processor without being recompiled.</div><div class="tfopts"><label><input name="q23" type="radio" value="T"/><span>True</span></label><label><input name="q23" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> C must be compiled for each ISA (and needs compatible libraries and OS).</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="24"><div class="stem"><span class="num">Q24.</span>A datapath with registers, an ALU and buses can execute instructions correctly without any control logic.</div><div class="tfopts"><label><input name="q24" type="radio" value="T"/><span>True</span></label><label><input name="q24" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Without control signals, nothing decides which register, ALU operation or write to use.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="25"><div class="stem"><span class="num">Q25.</span>A processor with a higher clock frequency always finishes a given program faster.</div><div class="tfopts"><label><input name="q25" type="radio" value="T"/><span>True</span></label><label><input name="q25" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> CPU time also depends on the CPI and the instruction count (see Q36).</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="26"><div class="stem"><span class="num">Q26.</span>Upgrading only an application framework, with the same hardware and OS, can change the application’s performance.</div><div class="tfopts"><label><input name="q26" type="radio" value="T"/><span>True</span></label><label><input name="q26" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> A change in any higher layer can change behaviour without any hardware change.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="27"><div class="stem"><span class="num">Q27.</span>When a lower layer’s implementation is replaced but its interface stays the same, the application above can keep working without changing its own source code.</div><div class="tfopts"><label><input name="q27" type="radio" value="T"/><span>True</span></label><label><input name="q27" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> This is the whole point of abstraction: same interface, so the code above doesn’t change.</div></div>
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="28"><div class="stem"><span class="num">Q28.</span>An instruction format has a 6-bit opcode field. What is the maximum number of different opcodes?</div>
+<div class="opts"><label><input name="q28" type="radio" value="a"/><span>(a) 6</span></label><label><input name="q28" type="radio" value="b"/><span>(b) 32</span></label><label><input name="q28" type="radio" value="c"/><span>(c) 64</span></label><label><input name="q28" type="radio" value="d"/><span>(d) 128</span></label></div><div class="verdict"><b class="tag"></b> 2<sup>6</sup> = 64.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="29"><div class="stem"><span class="num">Q29.</span>A 32-bit instruction has a 6-bit opcode and three register fields. The CPU has 32 registers. How many bits are left for other fields?</div>
+<div class="opts"><label><input name="q29" type="radio" value="a"/><span>(a) 11</span></label><label><input name="q29" type="radio" value="b"/><span>(b) 8</span></label><label><input name="q29" type="radio" value="c"/><span>(c) 15</span></label><label><input name="q29" type="radio" value="d"/><span>(d) 17</span></label></div><div class="verdict"><b class="tag"></b> 32 registers need 5 bits each, so 3 × 5 = 15. Then 32 − 6 − 15 = 11.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="30"><div class="stem"><span class="num">Q30.</span>Memory: M[500] = 800, M[800] = 200. What does <code>LOAD R1, 500</code> (direct mode) put in R1?</div>
+<div class="opts"><label><input name="q30" type="radio" value="a"/><span>(a) 500</span></label><label><input name="q30" type="radio" value="b"/><span>(b) 800</span></label><label><input name="q30" type="radio" value="c"/><span>(c) 200</span></label><label><input name="q30" type="radio" value="d"/><span>(d) 1300</span></label></div><div class="verdict"><b class="tag"></b> Direct: EA = 500, so R1 = M[500] = 800.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="31"><div class="stem"><span class="num">Q31.</span>With the same memory as Q30, what does <code>LOAD R1, @500</code> (memory indirect) put in R1?</div>
+<div class="opts"><label><input name="q31" type="radio" value="a"/><span>(a) 500</span></label><label><input name="q31" type="radio" value="b"/><span>(b) 800</span></label><label><input name="q31" type="radio" value="c"/><span>(c) 1000</span></label><label><input name="q31" type="radio" value="d"/><span>(d) 200</span></label></div><div class="verdict"><b class="tag"></b> Indirect: M[500] = 800 is an address, so R1 = M[800] = 200.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="32"><div class="stem"><span class="num">Q32.</span>R2 = 20. What is the effective address of <code>LOAD R1, 100(R2)</code> (indexed mode)?</div>
+<div class="opts"><label><input name="q32" type="radio" value="a"/><span>(a) 120</span></label><label><input name="q32" type="radio" value="b"/><span>(b) 20</span></label><label><input name="q32" type="radio" value="c"/><span>(c) 100</span></label><label><input name="q32" type="radio" value="d"/><span>(d) 2000</span></label></div><div class="verdict"><b class="tag"></b> EA = 100 + R2 = 100 + 20 = 120.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="33"><div class="stem"><span class="num">Q33.</span>A branch instruction is at address 400. Instructions are 4 bytes long, and the PC has already moved to the next instruction. The branch uses PC-relative mode with offset +12. What is the target address?</div>
+<div class="opts"><label><input name="q33" type="radio" value="a"/><span>(a) 412</span></label><label><input name="q33" type="radio" value="b"/><span>(b) 416</span></label><label><input name="q33" type="radio" value="c"/><span>(c) 404</span></label><label><input name="q33" type="radio" value="d"/><span>(d) 448</span></label></div><div class="verdict"><b class="tag"></b> The PC is already 404, so 404 + 12 = 416. Option (a), 412, is the trap answer.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="34"><div class="stem"><span class="num">Q34.</span>A program runs 10<sup>9</sup> instructions with an average CPI of 2 on a 2 GHz processor. What is the CPU time?</div>
+<div class="opts"><label><input name="q34" type="radio" value="a"/><span>(a) 0.5 s</span></label><label><input name="q34" type="radio" value="b"/><span>(b) 2 s</span></label><label><input name="q34" type="radio" value="c"/><span>(c) 1 s</span></label><label><input name="q34" type="radio" value="d"/><span>(d) 4 s</span></label></div><div class="verdict"><b class="tag"></b> 10<sup>9</sup> × 2 / (2 × 10<sup>9</sup>) = 1 s.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="35"><div class="stem"><span class="num">Q35.</span>The instruction mix is: ALU 50% (CPI 1), load/store 30% (CPI 4), branch 20% (CPI 2). What is the average CPI?</div>
+<div class="opts"><label><input name="q35" type="radio" value="a"/><span>(a) 1.9</span></label><label><input name="q35" type="radio" value="b"/><span>(b) 2.3</span></label><label><input name="q35" type="radio" value="c"/><span>(c) 7.0</span></label><label><input name="q35" type="radio" value="d"/><span>(d) 2.1</span></label></div><div class="verdict"><b class="tag"></b> 0.5 + 1.2 + 0.4 = 2.1.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="36"><div class="stem"><span class="num">Q36.</span>Chip A: 3 GHz, CPI 2. Chip B: 2 GHz, CPI 1.2. Both run the same 6 × 10<sup>9</sup> instructions. Which statement is correct?</div>
+<div class="opts one"><label><input name="q36" type="radio" value="a"/><span>(a) A is faster because its clock rate is higher</span></label><label><input name="q36" type="radio" value="b"/><span>(b) B is faster, taking 3.6 s compared with 4.0 s for A</span></label><label><input name="q36" type="radio" value="c"/><span>(c) Both take the same time</span></label><label><input name="q36" type="radio" value="d"/><span>(d) A is faster, taking 2 s compared with 3.6 s for B</span></label></div><div class="verdict"><b class="tag"></b> A: 6e9 × 2 / 3e9 = 4 s. B: 6e9 × 1.2 / 2e9 = 3.6 s. B wins.</div></div>
+<div class="quizbar"><span class="status" id="quiz-status"></span><button id="quiz-reset" type="button">Reset</button><button class="primary" id="quiz-submit" type="button">Submit and show answers</button></div></section>
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break" id="results"><div class="result" id="quiz-result"><h1>Your result</h1><p>You scored <span class="scorebig" id="quiz-score"></span>. Each question above now shows the right answer and a short explanation. Press <b>Reset</b> to try again.</p><div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready, move to the next chapter. <b>26–31:</b> reread the sections where you went wrong, especially the trap boxes. <b>Below 26:</b> read sections 2, 4 and 8 again; these three cover most questions.</div></div><details class="keywrap"><summary>Show the full answer key (spoiler)</summary><table class="key" style="break-inside:auto;">
+<tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+<tr><td>1</td><td>a</td><td>The ISA is the list of instructions, the “menu card”. Microarchitecture is how one chip implements them.</td></tr>
+<tr><td>2</td><td>c</td><td>PC = address of the next instruction (the bookmark).</td></tr>
+<tr><td>3</td><td>d</td><td>The instruction passes through the MDR, then sits in the IR while the CU decodes it.</td></tr>
+<tr><td>4</td><td>a</td><td>The control unit is the manager that sends control signals. The ALU only computes.</td></tr>
+<tr><td>5</td><td>d</td><td>Fetch → Decode → Execute → Write-back.</td></tr>
+<tr><td>6</td><td>c</td><td>MOV only copies a value. There is no arithmetic.</td></tr>
+<tr><td>7</td><td>a</td><td># means immediate: the constant is part of the instruction bits.</td></tr>
+<tr><td>8</td><td>d</td><td>MAR holds the address and MDR holds the data going to or from memory.</td></tr>
+<tr><td>9</td><td>b</td><td>Mnemonics are for humans. The assembler encodes them as binary opcodes.</td></tr>
+<tr><td>10</td><td>d</td><td>Datapath = registers + ALU + buses (the workers). The CU is separate.</td></tr>
+<tr><td>11</td><td>a</td><td>Same ISA, so the same binary runs. Different microarchitecture, so speed and cache differ.</td></tr>
+<tr><td>12</td><td>d</td><td>A different ISA means different machine code. Recompile for ARM64 (emulation is a fallback).</td></tr>
+<tr><td>13</td><td>c</td><td>The ALU result was right but never reached R3, so the register write in the write-back stage failed.</td></tr>
+<tr><td>14</td><td>a</td><td>The operands were right but the operation was wrong. The CU chooses the ALU operation from the decoded opcode.</td></tr>
+<tr><td>15</td><td>d</td><td>The PC decides which instruction is fetched next. A branch writes the PC.</td></tr>
+<tr><td>16</td><td>c</td><td>The branch reads only the flags. If they were overwritten or not set, it goes the wrong way.</td></tr>
+<tr><td>17</td><td>b</td><td>RAM only stores. Arithmetic happens in the ALU on values held in registers.</td></tr>
+<tr><td>18</td><td>d</td><td>Register spilling: the extra values go to memory (usually the stack). This is correct but slower.</td></tr>
+<tr><td>19</td><td>a</td><td>The CPU fetches by memory address from RAM. The loader copies the program from the SSD first.</td></tr>
+<tr><td>20</td><td>F</td><td>The ISA fixes WHAT the chip does, not HOW. Pipelines and caches can differ.</td></tr>
+<tr><td>21</td><td>T</td><td>Register operands need no memory access for data. Only the instruction fetch uses memory.</td></tr>
+<tr><td>22</td><td>F</td><td>RISC ISAs are usually fixed at 32 bits; x86 instructions are 1–15 bytes.</td></tr>
+<tr><td>23</td><td>F</td><td>C must be compiled for each ISA (and needs compatible libraries and OS).</td></tr>
+<tr><td>24</td><td>F</td><td>Without control signals, nothing decides which register, ALU operation or write to use.</td></tr>
+<tr><td>25</td><td>F</td><td>CPU time also depends on the CPI and the instruction count (see Q36).</td></tr>
+<tr><td>26</td><td>T</td><td>A change in any higher layer can change behaviour without any hardware change.</td></tr>
+<tr><td>27</td><td>T</td><td>This is the whole point of abstraction: same interface, so the code above doesn’t change.</td></tr>
+<tr><td>28</td><td>c</td><td>2<sup>6</sup> = 64.</td></tr>
+<tr><td>29</td><td>a</td><td>32 registers need 5 bits each, so 3 × 5 = 15. Then 32 − 6 − 15 = 11.</td></tr>
+<tr><td>30</td><td>b</td><td>Direct: EA = 500, so R1 = M[500] = 800.</td></tr>
+<tr><td>31</td><td>d</td><td>Indirect: M[500] = 800 is an address, so R1 = M[800] = 200.</td></tr>
+<tr><td>32</td><td>a</td><td>EA = 100 + R2 = 100 + 20 = 120.</td></tr>
+<tr><td>33</td><td>b</td><td>The PC is already 404, so 404 + 12 = 416. Option (a), 412, is the trap answer.</td></tr>
+<tr><td>34</td><td>c</td><td>10<sup>9</sup> × 2 / (2 × 10<sup>9</sup>) = 1 s.</td></tr>
+<tr><td>35</td><td>d</td><td>0.5 + 1.2 + 0.4 = 2.1.</td></tr>
+<tr><td>36</td><td>b</td><td>A: 6e9 × 2 / 3e9 = 4 s. B: 6e9 × 1.2 / 2e9 = 3.6 s. B wins.</td></tr>
+</table></details></section>
+<nav class="topnav bottom"><a href="../../../index.html">Home</a><a href="index.html">FCS chapters</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch02.html">Chapter 2 →</a></nav><script src="../../../assets/quiz.js"></script></body></html>

@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCS Ch6 – CPU Scheduling</title>
+<link rel="stylesheet" href="../../../assets/notes.css"><link rel="stylesheet" href="../../../assets/web.css">
+</head><body data-quiz="csda-iitp/sem1/fcs/ch06"><nav class="topnav"><a href="../../../index.html">Home</a><a href="index.html">FCS chapters</a><a href="ch05.html">← Chapter 5</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch07.html">Chapter 7 →</a></nav><style>
+  .gfig svg { display:block; margin:0 auto; }
+  .tight td, .tight th { padding:2px 7px; line-height:1.4; }
+  .algo-tag { display:inline-block; font-size:9.5pt; border-radius:4px; padding:0 6px; margin-left:6px; background:#eef2f8; color:#13306b; font-weight:normal; }
+</style>
+<!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+<div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ECS 5102</div>
+<h1>Foundations of Computer Systems</h1>
+<div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 6: CPU Scheduling</b></div>
+<div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">How the operating system decides which process gets the CPU next, and how to work out waiting and turnaround times with Gantt charts</div>
+<div>
+<span class="pill">Plain-English explanations</span><span class="pill">Gantt charts</span>
+<span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+</div>
+<h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+<svg height="120" viewbox="0 0 680 120" width="680">
+<g font-size="10.5" text-anchor="middle">
+<text fill="#a05e00" font-size="11" font-weight="bold" x="160" y="14">COMPUTER ARCHITECTURE</text>
+<text fill="#1b7f4b" font-size="11" font-weight="bold" x="530" y="14">OPERATING SYSTEMS</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="5" y="24"></rect><text x="41" y="44">Ch 1 ✓</text><text x="41" y="60">CPU core</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="82" y="24"></rect><text x="118" y="44">Ch 2 ✓</text><text x="118" y="60">Control unit</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="159" y="24"></rect><text x="195" y="44">Ch 3 ✓</text><text x="195" y="60">Pipelining</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="236" y="24"></rect><text x="272" y="44">Ch 4 ✓</text><text x="272" y="60">Memory &amp; I/O</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="64" x="333" y="24"></rect><text x="365" y="44">Ch 5 ✓</text><text x="365" y="60">Processes</text>
+<rect fill="#1f5fbf" height="48" rx="6" width="64" x="402" y="24"></rect><text fill="#fff" font-weight="bold" x="434" y="44">Ch 6</text><text fill="#fff" font-weight="bold" x="434" y="60">Scheduling</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="64" x="471" y="24"></rect><text x="503" y="44">Ch 7</text><text x="503" y="60">Sync</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="64" x="540" y="24"></rect><text x="572" y="44">Ch 8</text><text x="572" y="60">Deadlock</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="66" x="609" y="24"></rect><text x="642" y="44">Ch 9</text><text x="642" y="60">Memory mgmt</text>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="320" x2="320" y1="22" y2="76"></line>
+<text fill="#5b6575" font-size="10.5" x="340" y="100">Syllabus Unit 5 (contd.): Process scheduling</text>
+</g>
+</svg>
+<div class="box oneline" style="margin-top:14px;">
+<b class="lbl">What you will be able to answer after this chapter</b>
+<ul>
+<li>What CPU bursts and I/O bursts are, and the jobs of the long-, short- and medium-term schedulers and the dispatcher.</li>
+<li>The difference between <b>preemptive</b> and <b>non-preemptive</b> scheduling.</li>
+<li>How to draw a <b>Gantt chart</b> and find turnaround, waiting and response times for FCFS, SJF, SRTF, Priority and Round Robin.</li>
+<li>Why SJF/SRTF give the lowest average waiting time, why priority scheduling starves, and how <b>aging</b> fixes it.</li>
+<li>The Round Robin quantum trade-off and context-switch overhead numericals (your quizzes asked about these).</li>
+</ul>
+</div>
+<h3>What is inside</h3>
+<ol class="toc" style="columns:2;">
+<li>CPU bursts and I/O bursts</li>
+<li>Schedulers and the dispatcher</li>
+<li>Preemptive vs non-preemptive</li>
+<li>Scheduling criteria and formulas</li>
+<li>FCFS and the convoy effect</li>
+<li>Shortest Job First (SJF)</li>
+<li>Shortest Remaining Time First (SRTF)</li>
+<li>Priority scheduling, starvation, aging</li>
+<li>Round Robin and the quantum</li>
+<li>Multilevel queue and feedback queue</li>
+<li>Comparing everything, and the traps</li>
+<li>Revision sheet</li>
+<li>Workbook and answer key</li>
+</ol>
+</section>
+<!-- ============================ 1. BURSTS ============================ -->
+<section class="page-break">
+<h2>1. The big idea: CPU bursts and I/O bursts</h2>
+<p>In Chapter 5 you saw that many processes can be <b>ready</b> at the same time, but one CPU core can run only <b>one</b> of them at a time. <b>CPU scheduling</b> is the operating system’s rule for choosing <b>which ready process runs next, and for how long</b>.</p>
+<p>Why is there a choice at all? Because no process uses the CPU all the time. Every process goes round a cycle: it computes for a while (a <b>CPU burst</b>), then it asks for I/O such as a disk read or a network reply and waits (an <b>I/O burst</b>), then computes again. While one process waits for I/O, the CPU can run another. That is how multiprogramming keeps the CPU busy.</p>
+<figure>
+<svg height="175" viewbox="0 0 680 175" width="680">
+<g font-size="11">
+<text font-weight="bold" x="10" y="40">I/O-bound process</text>
+<text fill="#5b6575" font-size="10" x="10" y="55">e.g. text editor, web server</text>
+<text font-weight="bold" x="10" y="110">CPU-bound process</text>
+<text fill="#5b6575" font-size="10" x="10" y="125">e.g. video encoding, ML training</text>
+</g>
+<!-- I/O bound: short CPU, long I/O -->
+<g>
+<rect fill="#1f5fbf" height="26" width="18" x="180" y="30"></rect><rect fill="#c9d2df" height="26" width="62" x="198" y="30"></rect>
+<rect fill="#1f5fbf" height="26" width="18" x="260" y="30"></rect><rect fill="#c9d2df" height="26" width="62" x="278" y="30"></rect>
+<rect fill="#1f5fbf" height="26" width="18" x="340" y="30"></rect><rect fill="#c9d2df" height="26" width="62" x="358" y="30"></rect>
+<rect fill="#1f5fbf" height="26" width="18" x="420" y="30"></rect><rect fill="#c9d2df" height="26" width="62" x="438" y="30"></rect>
+<rect fill="#1f5fbf" height="26" width="18" x="500" y="30"></rect><rect fill="#c9d2df" height="26" width="62" x="518" y="30"></rect>
+<rect fill="#1f5fbf" height="26" width="18" x="580" y="30"></rect><rect fill="#c9d2df" height="26" width="62" x="598" y="30"></rect>
+</g>
+<!-- CPU bound: long CPU, short I/O -->
+<g>
+<rect fill="#1f5fbf" height="26" width="140" x="180" y="100"></rect><rect fill="#c9d2df" height="26" width="20" x="320" y="100"></rect>
+<rect fill="#1f5fbf" height="26" width="140" x="340" y="100"></rect><rect fill="#c9d2df" height="26" width="20" x="480" y="100"></rect>
+<rect fill="#1f5fbf" height="26" width="160" x="500" y="100"></rect>
+</g>
+<g fill="#fff" font-size="10" text-anchor="middle"><text x="250" y="117">CPU burst</text><text x="410" y="117">CPU burst</text><text x="580" y="117">CPU burst</text></g>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="229" y="72">I/O wait</text>
+<text fill="#1f5fbf" font-size="10" text-anchor="middle" x="189" y="22">CPU</text>
+<line stroke="#5b6575" stroke-width="1.5" x1="180" x2="660" y1="145" y2="145"></line>
+<path d="M654,141 L662,145 L654,149" fill="#5b6575"></path>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="420" y="160">time →</text>
+<g font-size="10.5"><rect fill="#1f5fbf" height="10" width="12" x="10" y="150"></rect><text x="27" y="159">CPU burst</text>
+<rect fill="#c9d2df" height="10" width="12" x="90" y="150"></rect><text x="107" y="159">I/O burst (waiting)</text></g>
+</svg>
+<figcaption>Figure 1.1 – Every process alternates CPU bursts and I/O bursts. Most real programs have many <b>short</b> CPU bursts.</figcaption>
+</figure>
+<table>
+<tr><th style="width:22%"></th><th>I/O-bound process</th><th>CPU-bound process</th></tr>
+<tr><td><b>CPU bursts</b></td><td>many, short</td><td>few, long</td></tr>
+<tr><td><b>Spends most time</b></td><td>waiting for disk / network / user</td><td>computing</td></tr>
+<tr><td><b>Examples</b></td><td>editor, database client, web server</td><td>video encoding, scientific computing, compression</td></tr>
+<tr><td><b>What it wants</b></td><td>quick response: get the CPU fast, use it briefly</td><td>long uninterrupted CPU time</td></tr>
+</table>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A dhaba with one cook (the CPU). A customer who orders one chai and then chats for 20 minutes is <b>I/O-bound</b>: needs the cook only briefly. A wedding party ordering 200 rotis is <b>CPU-bound</b>: keeps the cook busy for a long time. Good scheduling makes sure the chai customer is not stuck behind the 200 rotis.</div>
+<div class="box oneline"><b class="lbl">In one line</b>
+The scheduler picks the next ready process; it gets a chance to do so every time a running process blocks for I/O, finishes, or (in some schemes) is interrupted.</div>
+</section>
+<!-- ============================ 2. SCHEDULERS ============================ -->
+<section>
+<h2>2. Three schedulers and the dispatcher</h2>
+<p>An OS can have up to three kinds of scheduler. They differ in <b>what</b> they decide and <b>how often</b> they run.</p>
+<figure>
+<svg height="225" viewbox="0 0 680 225" width="680">
+<defs><marker id="a2" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker>
+<marker id="a2r" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"></path></marker></defs>
+<g font-size="11" text-anchor="middle">
+<rect fill="#f1f3f7" height="50" rx="6" stroke="#5b6575" width="105" x="10" y="88"></rect><text font-weight="bold" x="62" y="109">Job pool</text><text font-size="10" x="62" y="125">new jobs on disk</text>
+<rect fill="#e8f0fc" height="40" rx="4" stroke="#1f5fbf" width="150" x="175" y="93"></rect>
+<rect fill="#1f5fbf" height="50" rx="6" width="80" x="400" y="88"></rect><text fill="#fff" font-size="13" font-weight="bold" x="440" y="118">CPU</text>
+<rect fill="#f1f3f7" height="40" rx="6" stroke="#5b6575" width="70" x="550" y="93"></rect><text x="585" y="117">Exit</text>
+<rect fill="#fff3dc" height="36" rx="4" stroke="#a05e00" width="140" x="260" y="172"></rect><text x="330" y="194">I/O wait queue</text>
+<rect fill="#f1f3f7" height="36" rx="6" stroke="#5b6575" width="120" x="150" y="8"></rect><text font-weight="bold" x="210" y="24">Swapped out</text><text font-size="10" x="210" y="38">(on disk)</text>
+</g>
+<g stroke="#1f5fbf"><line x1="205" x2="205" y1="93" y2="133"></line><line x1="235" x2="235" y1="93" y2="133"></line><line x1="265" x2="265" y1="93" y2="133"></line><line x1="295" x2="295" y1="93" y2="133"></line></g>
+<text fill="#1f5fbf" font-size="10.5" font-weight="bold" text-anchor="middle" x="265" y="87">Ready queue</text>
+<line marker-end="url(#a2)" stroke="#5b6575" stroke-width="2" x1="115" x2="173" y1="113" y2="113"></line>
+<text fill="#a05e00" font-size="9.5" font-weight="bold" text-anchor="middle" x="144" y="106">long-term</text>
+<line marker-end="url(#a2)" stroke="#5b6575" stroke-width="2" x1="325" x2="398" y1="113" y2="113"></line>
+<text fill="#a05e00" font-size="9.5" font-weight="bold" text-anchor="middle" x="361" y="106">short-term</text>
+<text fill="#5b6575" font-size="9" text-anchor="middle" x="361" y="128">+ dispatcher</text>
+<line marker-end="url(#a2)" stroke="#5b6575" stroke-width="2" x1="480" x2="548" y1="113" y2="113"></line>
+<text fill="#5b6575" font-size="9.5" text-anchor="middle" x="514" y="106">finished</text>
+<path d="M440,138 L440,190 L402,190" fill="none" marker-end="url(#a2)" stroke="#5b6575" stroke-width="2"></path>
+<text fill="#5b6575" font-size="9.5" x="448" y="165">I/O request</text>
+<path d="M260,190 L190,190 L190,136" fill="none" marker-end="url(#a2)" stroke="#5b6575" stroke-width="2"></path>
+<text fill="#5b6575" font-size="9.5" text-anchor="end" x="182" y="165">I/O done</text>
+<path d="M440,88 L440,62 L310,62 L310,90" fill="none" marker-end="url(#a2r)" stroke="#b3261e" stroke-width="1.8"></path>
+<text fill="#b3261e" font-size="9.5" text-anchor="middle" x="375" y="56">preempted (time slice over)</text>
+<line marker-end="url(#a2)" stroke="#7b3fa0" stroke-width="1.8" x1="185" x2="185" y1="91" y2="47"></line>
+<line marker-end="url(#a2)" stroke="#7b3fa0" stroke-width="1.8" x1="225" x2="225" y1="46" y2="90"></line>
+<text fill="#7b3fa0" font-size="9.5" font-weight="bold" text-anchor="end" x="178" y="64">medium-term</text>
+<text fill="#7b3fa0" font-size="9" text-anchor="end" x="178" y="77">swap out / swap in</text>
+</svg>
+<figcaption>Figure 2.1 – Where each scheduler acts. The short-term scheduler runs most often; it is the one this chapter is about.</figcaption>
+</figure>
+<table>
+<tr><th style="width:20%">Scheduler</th><th style="width:34%">Decides</th><th style="width:20%">Runs how often</th><th>Other name / note</th></tr>
+<tr><td><b>Long-term</b></td><td>which new jobs are admitted into memory</td><td>rarely (seconds, minutes)</td><td><b>job scheduler</b>; controls the <b>degree of multiprogramming</b> and the mix of CPU-bound and I/O-bound jobs</td></tr>
+<tr><td><b>Short-term</b></td><td>which <b>ready</b> process gets the CPU next</td><td>very often (every few ms)</td><td><b>CPU scheduler</b>; must be very fast</td></tr>
+<tr><td><b>Medium-term</b></td><td>which process to swap out of memory for a while, and when to bring it back</td><td>sometimes</td><td>used when memory is overloaded; reduces the degree of multiprogramming</td></tr>
+</table>
+<h3>The dispatcher and dispatch latency</h3>
+<p>The scheduler only <b>chooses</b>. The <b>dispatcher</b> is the OS code that actually <b>hands the CPU</b> to the chosen process. It does the context switch: saves the old process’s registers in its PCB, loads the new one’s, switches to user mode and jumps to the right instruction. The time it takes is called <b>dispatch latency</b>.</p>
+<figure>
+<svg height="140" viewbox="0 0 680 140" width="680">
+<defs><marker id="a3" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"></path></marker></defs>
+<rect fill="#1f5fbf" height="70" width="240" x="20" y="32"></rect>
+<text fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" x="140" y="64">P1 running</text>
+<text fill="#fff" font-size="10" text-anchor="middle" x="140" y="80">(user mode)</text>
+<rect fill="#fff3dc" height="70" stroke="#a05e00" width="160" x="260" y="32"></rect>
+<g font-size="9.5" text-anchor="middle"><text x="340" y="48">① save P1’s state in PCB1</text><text x="340" y="63">② load P2’s state from PCB2</text><text x="340" y="78">③ switch to user mode</text><text x="340" y="93">④ jump to P2’s next instr</text></g>
+<rect fill="#1b7f4b" height="70" width="240" x="420" y="32"></rect>
+<text fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" x="540" y="64">P2 running</text>
+<text fill="#fff" font-size="10" text-anchor="middle" x="540" y="80">(user mode)</text>
+<line marker-end="url(#a3)" stroke="#b3261e" stroke-width="2" x1="260" x2="260" y1="4" y2="29"></line>
+<text fill="#b3261e" font-size="10" x="268" y="16">timer interrupt, or P1 blocks / ends</text>
+<path d="M260,108 L260,114 L420,114 L420,108" fill="none" stroke="#a05e00" stroke-width="1.5"></path>
+<text fill="#a05e00" font-size="10.5" font-weight="bold" text-anchor="middle" x="340" y="129">dispatch latency: no user process does useful work here</text>
+</svg>
+<figcaption>Figure 2.2 – The dispatcher’s work is pure overhead. That is why switching too often wastes CPU time.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+At a railway reservation counter, the <b>supervisor</b> decides who is served next (scheduler). The <b>clerk</b> then closes the previous person’s file, opens the next person’s form and calls them forward (dispatcher). While the clerk is swapping files, nobody’s ticket is being booked: that gap is the dispatch latency.</div>
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“Frequent transitions between processes are free because the CPU is just switching.” <b>No.</b> Each switch means saving and loading state (PCB), and often cold caches and TLB afterwards. When monitoring shows a lot of switching, the explanation is <b>context-switch overhead</b> eating CPU time that could have run user code.</div>
+</section>
+<!-- ============================ 3. PREEMPTIVE ============================ -->
+<section>
+<h2>3. Preemptive vs non-preemptive scheduling</h2>
+<p>The scheduler gets a chance to choose at four moments. Look at the process state diagram from Chapter 5:</p>
+<figure>
+<svg height="215" viewbox="0 0 680 215" width="680">
+<defs><marker id="a4" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker>
+<marker id="a4r" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"></path></marker></defs>
+<g font-size="12" font-weight="bold" text-anchor="middle">
+<rect fill="#f1f3f7" height="40" rx="20" stroke="#5b6575" width="80" x="20" y="70"></rect><text x="60" y="95">New</text>
+<rect fill="#e8f0fc" height="40" rx="20" stroke="#1f5fbf" width="100" x="170" y="70"></rect><text x="220" y="95">Ready</text>
+<rect fill="#1f5fbf" height="40" rx="20" width="100" x="390" y="70"></rect><text fill="#fff" x="440" y="95">Running</text>
+<rect fill="#f1f3f7" height="40" rx="20" stroke="#5b6575" width="100" x="570" y="70"></rect><text x="620" y="95">Terminated</text>
+<rect fill="#fff3dc" height="40" rx="20" stroke="#a05e00" width="100" x="280" y="160"></rect><text x="330" y="185">Waiting</text>
+</g>
+<line marker-end="url(#a4)" stroke="#5b6575" stroke-width="2" x1="100" x2="168" y1="90" y2="90"></line>
+<text fill="#5b6575" font-size="9.5" text-anchor="middle" x="134" y="83">admitted</text>
+<line marker-end="url(#a4)" stroke="#5b6575" stroke-width="2" x1="270" x2="388" y1="80" y2="80"></line>
+<text fill="#5b6575" font-size="9.5" text-anchor="middle" x="329" y="73">dispatched</text>
+<line marker-end="url(#a4r)" stroke="#b3261e" stroke-width="2.2" x1="390" x2="272" y1="100" y2="100"></line>
+<text fill="#b3261e" font-size="10" font-weight="bold" text-anchor="middle" x="331" y="116">② preempted</text>
+<line marker-end="url(#a4)" stroke="#5b6575" stroke-width="2" x1="490" x2="568" y1="90" y2="90"></line>
+<text fill="#5b6575" font-size="9.5" text-anchor="middle" x="529" y="83">④ exit</text>
+<path d="M440,110 L440,180 L382,180" fill="none" marker-end="url(#a4)" stroke="#5b6575" stroke-width="2"></path>
+<text fill="#5b6575" font-size="9.5" x="448" y="150">① waits for I/O / event</text>
+<path d="M280,180 L220,180 L220,112" fill="none" marker-end="url(#a4)" stroke="#5b6575" stroke-width="2"></path>
+<text fill="#5b6575" font-size="9.5" text-anchor="end" x="212" y="150">③ I/O done</text>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="340" y="22">Non-preemptive: the scheduler decides only at ① and ④</text>
+<text fill="#b3261e" font-size="11" font-weight="bold" text-anchor="middle" x="340" y="40">Preemptive: it may also decide at ② and ③ (take the CPU away)</text>
+</svg>
+<figcaption>Figure 3.1 – The red arrow (Running → Ready) exists only in preemptive scheduling.</figcaption>
+</figure>
+<table>
+<tr><th style="width:22%"></th><th>Non-preemptive (cooperative)</th><th>Preemptive</th></tr>
+<tr><td><b>Rule</b></td><td>once a process gets the CPU, it keeps it until it <b>finishes or blocks</b></td><td>the OS can <b>take the CPU away</b> (timer interrupt, or a more important process arrives)</td></tr>
+<tr><td><b>Algorithms</b></td><td>FCFS, SJF, non-preemptive Priority</td><td>SRTF, preemptive Priority, Round Robin, MLFQ</td></tr>
+<tr><td><b>Good for</b></td><td>simple batch systems; low overhead</td><td>interactive and time-sharing systems; better response</td></tr>
+<tr><td><b>Cost</b></td><td>one long job can hold up everyone</td><td>more context switches; shared data needs protection (Chapter 7)</td></tr>
+</table>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+<b>Non-preemptive</b> = an auto-rickshaw ride: once you are in, the driver takes you to your stop before picking anyone else. <b>Preemptive</b> = a doctor’s OPD where an emergency patient walks in and the doctor pauses your consultation to attend to them.</div>
+</section>
+<!-- ============================ 4. CRITERIA ============================ -->
+<section>
+<h2>4. Scheduling criteria and the formulas</h2>
+<p>How do we say one algorithm is “better”? We measure these five things.</p>
+<table>
+<tr><th style="width:22%">Criterion</th><th>Meaning</th><th style="width:15%">We want it</th></tr>
+<tr><td><b>CPU utilisation</b></td><td>percentage of time the CPU is doing useful work</td><td>high</td></tr>
+<tr><td><b>Throughput</b></td><td>number of processes completed per unit time</td><td>high</td></tr>
+<tr><td><b>Turnaround time</b></td><td>total time from arrival (submission) to completion</td><td>low</td></tr>
+<tr><td><b>Waiting time</b></td><td>total time spent sitting in the <b>ready queue</b> (not I/O time)</td><td>low</td></tr>
+<tr><td><b>Response time</b></td><td>time from arrival until the process <b>first</b> gets the CPU</td><td>low</td></tr>
+</table>
+<figure>
+<svg height="170" viewbox="0 0 680 170" width="680">
+<!-- scale: x = 30 + t*38, t from 0 to 16 -->
+<text fill="#13306b" font-size="11.5" font-weight="bold" x="30" y="14">One process P: arrives at 2, total CPU burst = 6 (runs 5–7 and 10–14)</text>
+<rect fill="#f1f3f7" height="30" stroke="#c9d2df" width="114" x="106" y="56"></rect><text font-size="10" text-anchor="middle" x="163" y="75">waiting (ready)</text>
+<rect fill="#1f5fbf" height="30" width="76" x="220" y="56"></rect><text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="258" y="75">runs</text>
+<rect fill="#f1f3f7" height="30" stroke="#c9d2df" width="114" x="296" y="56"></rect><text font-size="10" text-anchor="middle" x="353" y="75">waiting (ready)</text>
+<rect fill="#1f5fbf" height="30" width="152" x="410" y="56"></rect><text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="486" y="75">runs</text>
+<!-- RT bracket -->
+<path d="M106,50 L106,42 L220,42 L220,50" fill="none" stroke="#1b7f4b" stroke-width="1.5"></path>
+<text fill="#1b7f4b" font-size="10.5" font-weight="bold" text-anchor="middle" x="163" y="36">Response = 5 − 2 = 3</text>
+<!-- ticks -->
+<g font-size="10" text-anchor="middle">
+<line stroke="#5b6575" x1="106" x2="106" y1="86" y2="92"></line><text x="106" y="103">2</text>
+<line stroke="#5b6575" x1="220" x2="220" y1="86" y2="92"></line><text x="220" y="103">5</text>
+<line stroke="#5b6575" x1="296" x2="296" y1="86" y2="92"></line><text x="296" y="103">7</text>
+<line stroke="#5b6575" x1="410" x2="410" y1="86" y2="92"></line><text x="410" y="103">10</text>
+<line stroke="#5b6575" x1="562" x2="562" y1="86" y2="92"></line><text x="562" y="103">14</text>
+</g>
+<text fill="#5b6575" font-size="9.5" text-anchor="middle" x="106" y="118">arrival</text>
+<text fill="#5b6575" font-size="9.5" text-anchor="middle" x="562" y="118">completion</text>
+<path d="M106,126 L106,134 L562,134 L562,126" fill="none" stroke="#a05e00" stroke-width="1.5"></path>
+<text fill="#a05e00" font-size="10.5" font-weight="bold" text-anchor="middle" x="230" y="150">Turnaround = 14 − 2 = 12</text><text fill="#5b6575" font-size="10.5" font-weight="bold" text-anchor="middle" x="440" y="150">Waiting = 12 − 6 = 6 (the two grey parts, 3 + 3)</text>
+</svg>
+<figcaption>Figure 4.1 – Turnaround covers everything; waiting is only the grey (ready-queue) part; response stops at the first run.</figcaption>
+</figure>
+<div class="formula">Turnaround time (TAT) = Completion time − Arrival time
+Waiting time   (WT)  = Turnaround time − Burst time     (no I/O inside)
+Response time  (RT)  = Time of first run − Arrival time
+Throughput           = number of processes finished / total time
+CPU utilisation      = useful CPU time / total time × 100 %
+Average X            = (sum of X for all processes) / number of processes</div>
+<div class="box tip"><b class="lbl">Exam tip – the safe way to solve every numerical</b>
+<ol style="margin:2px 0 2px 18px;padding:0;">
+<li>Draw the Gantt chart first, with time marks at every switch.</li>
+<li>Read off each process’s <b>completion time</b> from the chart.</li>
+<li>TAT = C − A, then WT = TAT − B. Never try to add up waiting gaps by eye; this formula is safer.</li>
+<li>Check: the last completion time should equal total burst time (if the CPU is never idle).</li>
+</ol></div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>Mixing up <b>response</b> and <b>waiting</b>. In a non-preemptive algorithm they are equal (a process runs once, start to end). In preemptive algorithms, waiting can be much larger than response.</li>
+<li>Forgetting to subtract the <b>arrival time</b>. Completion time is not turnaround time unless the process arrived at 0.</li>
+<li>“Lower CPU utilisation means the app became faster.” <b>Not necessarily.</b> Utilisation can fall because processes are now <b>blocked waiting</b> on I/O, locks or a slow database. Check response time and throughput before concluding anything.</li>
+</ul></div>
+</section>
+<!-- ============================ 5. FCFS ============================ -->
+<section>
+<h2>5. One process set for every algorithm, and FCFS</h2>
+<p>To compare fairly, we use the <b>same four processes</b> for every algorithm in Sections 5 to 9. Times are in milliseconds. For priority, a <b>smaller number means higher priority</b> (the usual textbook convention).</p>
+<table style="width:70%;margin:8px auto;text-align:center;">
+<tr><th>Process</th><th>Arrival time</th><th>Burst time</th><th>Priority</th></tr>
+<tr><td><b style="color:#1f5fbf">P1</b></td><td>0</td><td>8</td><td>2</td></tr>
+<tr><td><b style="color:#1b7f4b">P2</b></td><td>1</td><td>4</td><td>4 (lowest)</td></tr>
+<tr><td><b style="color:#a05e00">P3</b></td><td>2</td><td>9</td><td>1 (highest)</td></tr>
+<tr><td><b style="color:#7b3fa0">P4</b></td><td>3</td><td>5</td><td>3</td></tr>
+</table>
+<p class="small" style="text-align:center;">Total burst = 8 + 4 + 9 + 5 = 26 ms, so in every schedule below the CPU finishes the last process at time 26 (no idle time, switch time ignored).</p>
+<h3>First-Come, First-Served (FCFS) <span class="algo-tag">non-preemptive</span></h3>
+<p>The simplest rule: run processes <b>in order of arrival</b>, each to completion. The ready queue is a plain FIFO queue.</p>
+<figure class="gfig">
+<svg height="106" viewbox="0 0 680 106" width="680">
+<text fill="#13306b" font-size="11.5" font-weight="bold" x="28" y="12">FCFS – arrows show arrival times</text>
+<text fill="#1f5fbf" font-size="9.5" font-weight="bold" text-anchor="middle" x="28" y="28">P1</text>
+<line stroke="#1f5fbf" stroke-width="1.5" x1="28" x2="28" y1="31" y2="48"></line>
+<path d="M25,44 L28,49 L31,44" fill="#1f5fbf"></path>
+<text fill="#1b7f4b" font-size="9.5" font-weight="bold" text-anchor="middle" x="52" y="28">P2</text>
+<line stroke="#1b7f4b" stroke-width="1.5" x1="52" x2="52" y1="31" y2="48"></line>
+<path d="M49,44 L52,49 L55,44" fill="#1b7f4b"></path>
+<text fill="#a05e00" font-size="9.5" font-weight="bold" text-anchor="middle" x="76" y="28">P3</text>
+<line stroke="#a05e00" stroke-width="1.5" x1="76" x2="76" y1="31" y2="48"></line>
+<path d="M73,44 L76,49 L79,44" fill="#a05e00"></path>
+<text fill="#7b3fa0" font-size="9.5" font-weight="bold" text-anchor="middle" x="100" y="28">P4</text>
+<line stroke="#7b3fa0" stroke-width="1.5" x1="100" x2="100" y1="31" y2="48"></line>
+<path d="M97,44 L100,49 L103,44" fill="#7b3fa0"></path>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="192" x="28" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="124.0" y="69.5">P1</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="96" x="220" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="268.0" y="69.5">P2</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="216" x="316" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="424.0" y="69.5">P3</text>
+<rect fill="#7b3fa0" height="30" stroke="#fff" stroke-width="1" width="120" x="532" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="592.0" y="69.5">P4</text>
+<line stroke="#5b6575" x1="28" x2="28" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="28" y="97">0</text>
+<line stroke="#5b6575" x1="220" x2="220" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="220" y="97">8</text>
+<line stroke="#5b6575" x1="316" x2="316" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="316" y="97">12</text>
+<line stroke="#5b6575" x1="532" x2="532" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="532" y="97">21</text>
+<line stroke="#5b6575" x1="652" x2="652" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="652" y="97">26</text>
+</svg>
+<figcaption>Figure 5.1 – FCFS Gantt chart: P1 → P2 → P3 → P4.</figcaption>
+</figure>
+<table class="tight" style="text-align:center;font-size:9.5pt;"><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Completion</th><th>TAT <span class="small">(C − A)</span></th><th>WT <span class="small">(TAT − B)</span></th><th>RT <span class="small">(1st run − A)</span></th></tr><tr><td><b style="color:#1f5fbf">P1</b></td><td>0</td><td>8</td><td>8</td><td>8</td><td>0</td><td>0</td></tr><tr><td><b style="color:#1b7f4b">P2</b></td><td>1</td><td>4</td><td>12</td><td>11</td><td>7</td><td>7</td></tr><tr><td><b style="color:#a05e00">P3</b></td><td>2</td><td>9</td><td>21</td><td>19</td><td>10</td><td>10</td></tr><tr><td><b style="color:#7b3fa0">P4</b></td><td>3</td><td>5</td><td>26</td><td>23</td><td>18</td><td>18</td></tr><tr style="background:#eef2f8;"><td colspan="3"><b>Average</b></td><td></td><td><b>61/4 = 15.25</b></td><td><b>35/4 = 8.75</b></td><td><b>35/4 = 8.75</b></td></tr></table>
+<div class="formula">Check P4: arrives 3, completes 26 → TAT = 26 − 3 = 23, WT = 23 − 5 = 18
+Average waiting time = (0 + 7 + 10 + 18) / 4 = 35 / 4 = 8.75 ms</div>
+<h3>The convoy effect</h3>
+<p>FCFS is fair in the “queue” sense, but one long CPU-bound process at the front makes every short process behind it wait. This is the <b>convoy effect</b>. Three processes arriving together at time 0 with bursts 24, 3 and 3:</p>
+<figure class="gfig">
+<svg height="80" viewbox="0 0 680 80" width="680">
+<text fill="#13306b" font-size="11.5" font-weight="bold" x="30" y="12">Order P1(24), P2(3), P3(3):  WT = 0, 24, 27  →  average 17</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="480" x="30" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="270.0" y="43.5">P1</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="60" x="510" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="540.0" y="43.5">P2</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="60" x="570" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="600.0" y="43.5">P3</text>
+<line stroke="#5b6575" x1="30" x2="30" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="30" y="71">0</text>
+<line stroke="#5b6575" x1="510" x2="510" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="510" y="71">24</text>
+<line stroke="#5b6575" x1="570" x2="570" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="570" y="71">27</text>
+<line stroke="#5b6575" x1="630" x2="630" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="630" y="71">30</text>
+</svg>
+<svg height="80" viewbox="0 0 680 80" width="680">
+<text fill="#13306b" font-size="11.5" font-weight="bold" x="30" y="12">Order P2(3), P3(3), P1(24):  WT = 0, 3, 6  →  average 3</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="60" x="30" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="60.0" y="43.5">P2</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="60" x="90" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="120.0" y="43.5">P3</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="480" x="150" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="390.0" y="43.5">P1</text>
+<line stroke="#5b6575" x1="30" x2="30" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="30" y="71">0</text>
+<line stroke="#5b6575" x1="90" x2="90" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="90" y="71">3</text>
+<line stroke="#5b6575" x1="150" x2="150" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="150" y="71">6</text>
+<line stroke="#5b6575" x1="630" x2="630" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="630" y="71">30</text>
+</svg>
+<figcaption>Figure 5.2 – Same three jobs. Only the arrival order changed, and the average waiting time fell from 17 to 3.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A single-lane ghat road where a loaded truck is in front. All the bikes and cars behind it crawl at truck speed. That line of vehicles is the convoy.</div>
+<div class="box oneline"><b class="lbl">In one line</b>
+FCFS: simple, no starvation, but average waiting time depends heavily on arrival order and is often large (convoy effect). Bad for interactive systems.</div>
+</section>
+<!-- ============================ 6. SJF ============================ -->
+<section>
+<h2>6. Shortest Job First (SJF) <span class="algo-tag">non-preemptive</span></h2>
+<p>When the CPU becomes free, pick the ready process with the <b>smallest next CPU burst</b>. Once it starts, it runs to completion. (Ties are broken by arrival time, FCFS.)</p>
+<p>Walk-through: at time 0 only P1 has arrived, so P1 runs 0–8 (it cannot be stopped). At time 8 the ready processes are P2 (4), P3 (9), P4 (5). The shortest is P2, then P4, then P3.</p>
+<figure class="gfig">
+<svg height="106" viewbox="0 0 680 106" width="680">
+<text fill="#13306b" font-size="11.5" font-weight="bold" x="28" y="12">SJF (non-preemptive)</text>
+<text fill="#1f5fbf" font-size="9.5" font-weight="bold" text-anchor="middle" x="28" y="28">P1</text>
+<line stroke="#1f5fbf" stroke-width="1.5" x1="28" x2="28" y1="31" y2="48"></line>
+<path d="M25,44 L28,49 L31,44" fill="#1f5fbf"></path>
+<text fill="#1b7f4b" font-size="9.5" font-weight="bold" text-anchor="middle" x="52" y="28">P2</text>
+<line stroke="#1b7f4b" stroke-width="1.5" x1="52" x2="52" y1="31" y2="48"></line>
+<path d="M49,44 L52,49 L55,44" fill="#1b7f4b"></path>
+<text fill="#a05e00" font-size="9.5" font-weight="bold" text-anchor="middle" x="76" y="28">P3</text>
+<line stroke="#a05e00" stroke-width="1.5" x1="76" x2="76" y1="31" y2="48"></line>
+<path d="M73,44 L76,49 L79,44" fill="#a05e00"></path>
+<text fill="#7b3fa0" font-size="9.5" font-weight="bold" text-anchor="middle" x="100" y="28">P4</text>
+<line stroke="#7b3fa0" stroke-width="1.5" x1="100" x2="100" y1="31" y2="48"></line>
+<path d="M97,44 L100,49 L103,44" fill="#7b3fa0"></path>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="192" x="28" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="124.0" y="69.5">P1</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="96" x="220" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="268.0" y="69.5">P2</text>
+<rect fill="#7b3fa0" height="30" stroke="#fff" stroke-width="1" width="120" x="316" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="376.0" y="69.5">P4</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="216" x="436" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="544.0" y="69.5">P3</text>
+<line stroke="#5b6575" x1="28" x2="28" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="28" y="97">0</text>
+<line stroke="#5b6575" x1="220" x2="220" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="220" y="97">8</text>
+<line stroke="#5b6575" x1="316" x2="316" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="316" y="97">12</text>
+<line stroke="#5b6575" x1="436" x2="436" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="436" y="97">17</text>
+<line stroke="#5b6575" x1="652" x2="652" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="652" y="97">26</text>
+</svg>
+<figcaption>Figure 6.1 – SJF: P1 → P2 → P4 → P3.</figcaption>
+</figure>
+<table class="tight" style="text-align:center;font-size:9.5pt;"><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Completion</th><th>TAT <span class="small">(C − A)</span></th><th>WT <span class="small">(TAT − B)</span></th><th>RT <span class="small">(1st run − A)</span></th></tr><tr><td><b style="color:#1f5fbf">P1</b></td><td>0</td><td>8</td><td>8</td><td>8</td><td>0</td><td>0</td></tr><tr><td><b style="color:#1b7f4b">P2</b></td><td>1</td><td>4</td><td>12</td><td>11</td><td>7</td><td>7</td></tr><tr><td><b style="color:#a05e00">P3</b></td><td>2</td><td>9</td><td>26</td><td>24</td><td>15</td><td>15</td></tr><tr><td><b style="color:#7b3fa0">P4</b></td><td>3</td><td>5</td><td>17</td><td>14</td><td>9</td><td>9</td></tr><tr style="background:#eef2f8;"><td colspan="3"><b>Average</b></td><td></td><td><b>57/4 = 14.25</b></td><td><b>31/4 = 7.75</b></td><td><b>31/4 = 7.75</b></td></tr></table>
+<div class="box oneline"><b class="lbl">In one line</b>
+SJF is <b>provably optimal</b>: among non-preemptive schedules of the same set of jobs, it gives the <b>minimum average waiting time</b>. Moving a short job ahead of a long one reduces the short job’s wait more than it increases the long job’s wait.</div>
+<h3>The catch: we do not know the next burst</h3>
+<p>The OS cannot see the future. So it <b>predicts</b> the next CPU burst from past bursts using an <b>exponential average</b>:</p>
+<div class="formula">τ(n+1) = α · t(n) + (1 − α) · τ(n)        0 ≤ α ≤ 1
+  t(n)   = actual length of the latest burst
+  τ(n)   = previous prediction
+Example: α = 0.5, τ0 = 10, actual t0 = 6 → τ1 = 0.5·6 + 0.5·10 = 8
+         next actual t1 = 4            → τ2 = 0.5·4 + 0.5·8  = 6</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+“SJF is fair.” <b>No.</b> If short jobs keep arriving, a long job can wait forever. This is <b>starvation</b>. SJF is also hard to implement exactly, because burst lengths are only estimates.</div>
+</section>
+<!-- ============================ 7. SRTF ============================ -->
+<section>
+<h2>7. Shortest Remaining Time First (SRTF) <span class="algo-tag">preemptive SJF</span></h2>
+<p>SRTF is SJF with preemption. Every time a <b>new process arrives</b>, compare its burst with the <b>remaining</b> time of the running process. If the new one is shorter, the running process is preempted and goes back to the ready queue.</p>
+<table class="tight" style="break-inside:auto;">
+<tr><th style="width:12%">Time</th><th>Event</th><th style="width:38%">Decision</th></tr>
+<tr><td>0</td><td>P1 arrives (8)</td><td>only P1, so P1 runs</td></tr>
+<tr><td>1</td><td>P2 arrives (4). P1 remaining = 7</td><td>4 &lt; 7 → <b>preempt P1</b>, run P2</td></tr>
+<tr><td>2</td><td>P3 arrives (9). P2 remaining = 3</td><td>9 &gt; 3 → P2 continues</td></tr>
+<tr><td>3</td><td>P4 arrives (5). P2 remaining = 2</td><td>5 &gt; 2 → P2 continues</td></tr>
+<tr><td>5</td><td>P2 finishes. Remaining: P1 7, P3 9, P4 5</td><td>shortest is P4 → run P4</td></tr>
+<tr><td>10</td><td>P4 finishes. Remaining: P1 7, P3 9</td><td>run P1</td></tr>
+<tr><td>17</td><td>P1 finishes</td><td>run P3, finishes at 26</td></tr>
+</table>
+<figure class="gfig">
+<svg height="106" viewbox="0 0 680 106" width="680">
+<text fill="#13306b" font-size="11.5" font-weight="bold" x="28" y="12">SRTF (preemptive SJF)</text>
+<text fill="#1f5fbf" font-size="9.5" font-weight="bold" text-anchor="middle" x="28" y="28">P1</text>
+<line stroke="#1f5fbf" stroke-width="1.5" x1="28" x2="28" y1="31" y2="48"></line>
+<path d="M25,44 L28,49 L31,44" fill="#1f5fbf"></path>
+<text fill="#1b7f4b" font-size="9.5" font-weight="bold" text-anchor="middle" x="52" y="28">P2</text>
+<line stroke="#1b7f4b" stroke-width="1.5" x1="52" x2="52" y1="31" y2="48"></line>
+<path d="M49,44 L52,49 L55,44" fill="#1b7f4b"></path>
+<text fill="#a05e00" font-size="9.5" font-weight="bold" text-anchor="middle" x="76" y="28">P3</text>
+<line stroke="#a05e00" stroke-width="1.5" x1="76" x2="76" y1="31" y2="48"></line>
+<path d="M73,44 L76,49 L79,44" fill="#a05e00"></path>
+<text fill="#7b3fa0" font-size="9.5" font-weight="bold" text-anchor="middle" x="100" y="28">P4</text>
+<line stroke="#7b3fa0" stroke-width="1.5" x1="100" x2="100" y1="31" y2="48"></line>
+<path d="M97,44 L100,49 L103,44" fill="#7b3fa0"></path>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="24" x="28" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="40.0" y="69.5">P1</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="96" x="52" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="100.0" y="69.5">P2</text>
+<rect fill="#7b3fa0" height="30" stroke="#fff" stroke-width="1" width="120" x="148" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="208.0" y="69.5">P4</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="168" x="268" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="352.0" y="69.5">P1</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="216" x="436" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="544.0" y="69.5">P3</text>
+<line stroke="#5b6575" x1="28" x2="28" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="28" y="97">0</text>
+<line stroke="#5b6575" x1="52" x2="52" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="52" y="97">1</text>
+<line stroke="#5b6575" x1="148" x2="148" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="148" y="97">5</text>
+<line stroke="#5b6575" x1="268" x2="268" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="268" y="97">10</text>
+<line stroke="#5b6575" x1="436" x2="436" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="436" y="97">17</text>
+<line stroke="#5b6575" x1="652" x2="652" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="652" y="97">26</text>
+</svg>
+<figcaption>Figure 7.1 – SRTF: P1 is preempted at time 1 and comes back at time 10.</figcaption>
+</figure>
+<table class="tight" style="text-align:center;font-size:9.5pt;"><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Completion</th><th>TAT <span class="small">(C − A)</span></th><th>WT <span class="small">(TAT − B)</span></th><th>RT <span class="small">(1st run − A)</span></th></tr><tr><td><b style="color:#1f5fbf">P1</b></td><td>0</td><td>8</td><td>17</td><td>17</td><td>9</td><td>0</td></tr><tr><td><b style="color:#1b7f4b">P2</b></td><td>1</td><td>4</td><td>5</td><td>4</td><td>0</td><td>0</td></tr><tr><td><b style="color:#a05e00">P3</b></td><td>2</td><td>9</td><td>26</td><td>24</td><td>15</td><td>15</td></tr><tr><td><b style="color:#7b3fa0">P4</b></td><td>3</td><td>5</td><td>10</td><td>7</td><td>2</td><td>2</td></tr><tr style="background:#eef2f8;"><td colspan="3"><b>Average</b></td><td></td><td><b>52/4 = 13</b></td><td><b>26/4 = 6.5</b></td><td><b>17/4 = 4.25</b></td></tr></table>
+<div class="formula">Check P1: completes 17, arrived 0 → TAT 17, WT = 17 − 8 = 9, but response = 0
+(it ran at time 0, was preempted, and waited 1 → 10 in the ready queue)</div>
+<div class="box tip"><b class="lbl">Exam tip</b>
+SRTF gives the <b>minimum average waiting time of all</b> algorithms (preemptive or not), here 6.5 ms vs 7.75 for SJF. If an MCQ asks “which algorithm is optimal for average waiting time”, the answer is SJF (non-preemptive set) or SRTF (preemptive allowed). Both can starve long jobs.</div>
+</section>
+<!-- ============================ 8. PRIORITY ============================ -->
+<section>
+<h2>8. Priority scheduling, starvation and aging</h2>
+<p>Each process gets a <b>priority number</b>; the CPU goes to the highest-priority ready process. Here smaller number = higher priority. SJF is actually a special case of priority scheduling where priority = predicted burst.</p>
+<h3>Non-preemptive priority</h3>
+<p>P1 runs 0–8 (nobody can stop it). At 8 the ready processes are P2 (4), P3 (1), P4 (3) → order P3, P4, P2.</p>
+<figure class="gfig">
+<svg height="106" viewbox="0 0 680 106" width="680">
+<text fill="#13306b" font-size="11.5" font-weight="bold" x="28" y="12">Priority, non-preemptive (priorities: P1=2, P2=4, P3=1, P4=3)</text>
+<text fill="#1f5fbf" font-size="9.5" font-weight="bold" text-anchor="middle" x="28" y="28">P1</text>
+<line stroke="#1f5fbf" stroke-width="1.5" x1="28" x2="28" y1="31" y2="48"></line>
+<path d="M25,44 L28,49 L31,44" fill="#1f5fbf"></path>
+<text fill="#1b7f4b" font-size="9.5" font-weight="bold" text-anchor="middle" x="52" y="28">P2</text>
+<line stroke="#1b7f4b" stroke-width="1.5" x1="52" x2="52" y1="31" y2="48"></line>
+<path d="M49,44 L52,49 L55,44" fill="#1b7f4b"></path>
+<text fill="#a05e00" font-size="9.5" font-weight="bold" text-anchor="middle" x="76" y="28">P3</text>
+<line stroke="#a05e00" stroke-width="1.5" x1="76" x2="76" y1="31" y2="48"></line>
+<path d="M73,44 L76,49 L79,44" fill="#a05e00"></path>
+<text fill="#7b3fa0" font-size="9.5" font-weight="bold" text-anchor="middle" x="100" y="28">P4</text>
+<line stroke="#7b3fa0" stroke-width="1.5" x1="100" x2="100" y1="31" y2="48"></line>
+<path d="M97,44 L100,49 L103,44" fill="#7b3fa0"></path>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="192" x="28" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="124.0" y="69.5">P1</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="216" x="220" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="328.0" y="69.5">P3</text>
+<rect fill="#7b3fa0" height="30" stroke="#fff" stroke-width="1" width="120" x="436" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="496.0" y="69.5">P4</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="96" x="556" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="604.0" y="69.5">P2</text>
+<line stroke="#5b6575" x1="28" x2="28" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="28" y="97">0</text>
+<line stroke="#5b6575" x1="220" x2="220" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="220" y="97">8</text>
+<line stroke="#5b6575" x1="436" x2="436" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="436" y="97">17</text>
+<line stroke="#5b6575" x1="556" x2="556" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="556" y="97">22</text>
+<line stroke="#5b6575" x1="652" x2="652" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="652" y="97">26</text>
+</svg>
+<figcaption>Figure 8.1 – Non-preemptive priority: P1 → P3 → P4 → P2.</figcaption>
+</figure>
+<table class="tight" style="text-align:center;font-size:9.5pt;"><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Priority</th><th>Completion</th><th>TAT <span class="small">(C − A)</span></th><th>WT <span class="small">(TAT − B)</span></th><th>RT <span class="small">(1st run − A)</span></th></tr><tr><td><b style="color:#1f5fbf">P1</b></td><td>0</td><td>8</td><td>2</td><td>8</td><td>8</td><td>0</td><td>0</td></tr><tr><td><b style="color:#1b7f4b">P2</b></td><td>1</td><td>4</td><td>4</td><td>26</td><td>25</td><td>21</td><td>21</td></tr><tr><td><b style="color:#a05e00">P3</b></td><td>2</td><td>9</td><td>1</td><td>17</td><td>15</td><td>6</td><td>6</td></tr><tr><td><b style="color:#7b3fa0">P4</b></td><td>3</td><td>5</td><td>3</td><td>22</td><td>19</td><td>14</td><td>14</td></tr><tr style="background:#eef2f8;"><td colspan="4"><b>Average</b></td><td></td><td><b>67/4 = 16.75</b></td><td><b>41/4 = 10.25</b></td><td><b>41/4 = 10.25</b></td></tr></table>
+<h3>Preemptive priority</h3>
+<p>P2 arrives at 1 with priority 4, lower than P1’s 2, so P1 continues. P3 arrives at 2 with priority 1, higher than P1, so <b>P1 is preempted</b>. P3 runs to completion at 11, then P1 finishes its remaining 6 (11–17), then P4, then P2.</p>
+<figure class="gfig">
+<svg height="106" viewbox="0 0 680 106" width="680">
+<text fill="#13306b" font-size="11.5" font-weight="bold" x="28" y="12">Priority, preemptive</text>
+<text fill="#1f5fbf" font-size="9.5" font-weight="bold" text-anchor="middle" x="28" y="28">P1</text>
+<line stroke="#1f5fbf" stroke-width="1.5" x1="28" x2="28" y1="31" y2="48"></line>
+<path d="M25,44 L28,49 L31,44" fill="#1f5fbf"></path>
+<text fill="#1b7f4b" font-size="9.5" font-weight="bold" text-anchor="middle" x="52" y="28">P2</text>
+<line stroke="#1b7f4b" stroke-width="1.5" x1="52" x2="52" y1="31" y2="48"></line>
+<path d="M49,44 L52,49 L55,44" fill="#1b7f4b"></path>
+<text fill="#a05e00" font-size="9.5" font-weight="bold" text-anchor="middle" x="76" y="28">P3</text>
+<line stroke="#a05e00" stroke-width="1.5" x1="76" x2="76" y1="31" y2="48"></line>
+<path d="M73,44 L76,49 L79,44" fill="#a05e00"></path>
+<text fill="#7b3fa0" font-size="9.5" font-weight="bold" text-anchor="middle" x="100" y="28">P4</text>
+<line stroke="#7b3fa0" stroke-width="1.5" x1="100" x2="100" y1="31" y2="48"></line>
+<path d="M97,44 L100,49 L103,44" fill="#7b3fa0"></path>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="48" x="28" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="52.0" y="69.5">P1</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="216" x="76" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="184.0" y="69.5">P3</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="144" x="292" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="364.0" y="69.5">P1</text>
+<rect fill="#7b3fa0" height="30" stroke="#fff" stroke-width="1" width="120" x="436" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="496.0" y="69.5">P4</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="96" x="556" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="604.0" y="69.5">P2</text>
+<line stroke="#5b6575" x1="28" x2="28" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="28" y="97">0</text>
+<line stroke="#5b6575" x1="76" x2="76" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="76" y="97">2</text>
+<line stroke="#5b6575" x1="292" x2="292" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="292" y="97">11</text>
+<line stroke="#5b6575" x1="436" x2="436" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="436" y="97">17</text>
+<line stroke="#5b6575" x1="556" x2="556" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="556" y="97">22</text>
+<line stroke="#5b6575" x1="652" x2="652" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="652" y="97">26</text>
+</svg>
+<figcaption>Figure 8.2 – Preemptive priority: P3 takes over the moment it arrives.</figcaption>
+</figure>
+<table class="tight" style="text-align:center;font-size:9.5pt;"><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Priority</th><th>Completion</th><th>TAT <span class="small">(C − A)</span></th><th>WT <span class="small">(TAT − B)</span></th><th>RT <span class="small">(1st run − A)</span></th></tr><tr><td><b style="color:#1f5fbf">P1</b></td><td>0</td><td>8</td><td>2</td><td>17</td><td>17</td><td>9</td><td>0</td></tr><tr><td><b style="color:#1b7f4b">P2</b></td><td>1</td><td>4</td><td>4</td><td>26</td><td>25</td><td>21</td><td>21</td></tr><tr><td><b style="color:#a05e00">P3</b></td><td>2</td><td>9</td><td>1</td><td>11</td><td>9</td><td>0</td><td>0</td></tr><tr><td><b style="color:#7b3fa0">P4</b></td><td>3</td><td>5</td><td>3</td><td>22</td><td>19</td><td>14</td><td>14</td></tr><tr style="background:#eef2f8;"><td colspan="4"><b>Average</b></td><td></td><td><b>70/4 = 17.5</b></td><td><b>44/4 = 11</b></td><td><b>35/4 = 8.75</b></td></tr></table>
+<p>Notice that P2, the <b>shortest</b> job, waits <b>21 ms</b> in both versions because it has the lowest priority. Priority ignores burst length, so average waiting time is worse than SJF (10.25 and 11 vs 7.75 and 6.5).</p>
+<h3>Starvation and the fix: aging</h3>
+<p>If high-priority work keeps arriving, a low-priority process may <b>never</b> run. This is <b>starvation</b> (indefinite blocking). The standard fix is <b>aging</b>: the longer a process waits, the more its priority is raised, so it eventually reaches the top.</p>
+<figure>
+<svg height="130" viewbox="0 0 680 130" width="680">
+<defs><marker id="a8" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="340" y="14">Rule: every 5 minutes of waiting, priority number decreases by 1 (gets better)</text>
+<g font-size="11" text-anchor="middle">
+<rect fill="#fdecea" height="56" rx="8" stroke="#b3261e" width="130" x="20" y="34"></rect><text x="85" y="56">waited 0 min</text><text font-weight="bold" x="85" y="76">priority 10</text>
+<rect fill="#fff3dc" height="56" rx="8" stroke="#a05e00" width="130" x="185" y="34"></rect><text x="250" y="56">waited 15 min</text><text font-weight="bold" x="250" y="76">priority 7</text>
+<rect fill="#fff3dc" height="56" rx="8" stroke="#a05e00" width="130" x="350" y="34"></rect><text x="415" y="56">waited 30 min</text><text font-weight="bold" x="415" y="76">priority 4</text>
+<rect fill="#e6f4ec" height="56" rx="8" stroke="#1b7f4b" stroke-width="2" width="145" x="515" y="34"></rect><text x="587" y="56">waited 45 min</text><text font-weight="bold" x="587" y="76">priority 1 → runs</text>
+</g>
+<line marker-end="url(#a8)" stroke="#5b6575" stroke-width="2" x1="150" x2="183" y1="62" y2="62"></line>
+<line marker-end="url(#a8)" stroke="#5b6575" stroke-width="2" x1="315" x2="348" y1="62" y2="62"></line>
+<line marker-end="url(#a8)" stroke="#5b6575" stroke-width="2" x1="480" x2="513" y1="62" y2="62"></line>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="340" y="116">Urgent work is still favoured most of the time, but the background job is guaranteed to make progress eventually.</text>
+</svg>
+<figcaption>Figure 8.3 – Aging: waiting time slowly buys priority.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A government office that serves VIP files first. An ordinary citizen’s file could sit forever. Aging is like a rule that any file pending for more than a week is moved up the pile, and after a month it goes to the top.</div>
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+A background reconciliation job keeps getting little CPU because urgent work keeps arriving, and the business wants it to progress <b>while still favouring urgent work</b>. The answer is <b>aging</b>, not “switch everything to FCFS” (that stops favouring urgent work) and not “make the background job top priority permanently” (that hurts urgent work).</div>
+</section>
+<!-- ============================ 9. ROUND ROBIN ============================ -->
+<section>
+<h2>9. Round Robin (RR) and the time quantum</h2>
+<p>Round Robin is FCFS <b>plus a timer</b>. Each process gets the CPU for at most one <b>time quantum</b> q (also called time slice). If it has not finished when the quantum ends, a timer interrupt preempts it and it goes to the <b>back</b> of the ready queue. It is designed for time-sharing and interactive systems.</p>
+<div class="box tip"><b class="lbl">Convention used in this booklet</b>
+If a new process arrives at the same moment the running process’s quantum expires, the <b>new arrival enters the queue first</b>, and the preempted process goes behind it. Some books use the opposite order; an exam question should say which. A process that finishes before its quantum ends gives up the CPU at once.</div>
+<h3>Our process set with q = 4</h3>
+<table class="tight" style="break-inside:auto;">
+<tr><th style="width:14%">Time</th><th style="width:22%">Runs</th><th>Ready queue at the end of this slice (front → back)</th></tr>
+<tr><td>0</td><td>P1 (0–4)</td><td>P2, P3, P4 (arrived at 1, 2, 3), then <b>P1</b> (rem 4)</td></tr>
+<tr><td>4</td><td>P2 (4–8) done</td><td>P3, P4, <b>P1</b> (rem 4)</td></tr>
+<tr><td>8</td><td>P3 (8–12)</td><td>P4, P1, <b>P3</b> (rem 5)</td></tr>
+<tr><td>12</td><td>P4 (12–16)</td><td>P1, P3, <b>P4</b> (rem 1)</td></tr>
+<tr><td>16</td><td>P1 (16–20) done</td><td>P3, P4</td></tr>
+<tr><td>20</td><td>P3 (20–24)</td><td>P4, <b>P3</b> (rem 1)</td></tr>
+<tr><td>24</td><td>P4 (24–25) done</td><td>P3</td></tr>
+<tr><td>25</td><td>P3 (25–26) done</td><td>empty</td></tr>
+</table>
+<figure class="gfig">
+<svg height="106" viewbox="0 0 680 106" width="680">
+<text fill="#13306b" font-size="11.5" font-weight="bold" x="28" y="12">Round Robin, q = 4</text>
+<text fill="#1f5fbf" font-size="9.5" font-weight="bold" text-anchor="middle" x="28" y="28">P1</text>
+<line stroke="#1f5fbf" stroke-width="1.5" x1="28" x2="28" y1="31" y2="48"></line>
+<path d="M25,44 L28,49 L31,44" fill="#1f5fbf"></path>
+<text fill="#1b7f4b" font-size="9.5" font-weight="bold" text-anchor="middle" x="52" y="28">P2</text>
+<line stroke="#1b7f4b" stroke-width="1.5" x1="52" x2="52" y1="31" y2="48"></line>
+<path d="M49,44 L52,49 L55,44" fill="#1b7f4b"></path>
+<text fill="#a05e00" font-size="9.5" font-weight="bold" text-anchor="middle" x="76" y="28">P3</text>
+<line stroke="#a05e00" stroke-width="1.5" x1="76" x2="76" y1="31" y2="48"></line>
+<path d="M73,44 L76,49 L79,44" fill="#a05e00"></path>
+<text fill="#7b3fa0" font-size="9.5" font-weight="bold" text-anchor="middle" x="100" y="28">P4</text>
+<line stroke="#7b3fa0" stroke-width="1.5" x1="100" x2="100" y1="31" y2="48"></line>
+<path d="M97,44 L100,49 L103,44" fill="#7b3fa0"></path>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="96" x="28" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="76.0" y="69.5">P1</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="96" x="124" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="172.0" y="69.5">P2</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="96" x="220" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="268.0" y="69.5">P3</text>
+<rect fill="#7b3fa0" height="30" stroke="#fff" stroke-width="1" width="96" x="316" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="364.0" y="69.5">P4</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="96" x="412" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="460.0" y="69.5">P1</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="96" x="508" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="556.0" y="69.5">P3</text>
+<rect fill="#7b3fa0" height="30" stroke="#fff" stroke-width="1" width="24" x="604" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="616.0" y="69.5">P4</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="24" x="628" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="640.0" y="69.5">P3</text>
+<line stroke="#5b6575" x1="28" x2="28" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="28" y="97">0</text>
+<line stroke="#5b6575" x1="124" x2="124" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="124" y="97">4</text>
+<line stroke="#5b6575" x1="220" x2="220" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="220" y="97">8</text>
+<line stroke="#5b6575" x1="316" x2="316" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="316" y="97">12</text>
+<line stroke="#5b6575" x1="412" x2="412" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="412" y="97">16</text>
+<line stroke="#5b6575" x1="508" x2="508" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="508" y="97">20</text>
+<line stroke="#5b6575" x1="604" x2="604" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="604" y="97">24</text>
+<line stroke="#5b6575" x1="628" x2="628" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="628" y="97">25</text>
+<line stroke="#5b6575" x1="652" x2="652" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="652" y="97">26</text>
+</svg>
+<figcaption>Figure 9.1 – RR with q = 4: 8 slices, so 7 context switches between processes.</figcaption>
+</figure>
+<table class="tight" style="text-align:center;font-size:9.5pt;"><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Completion</th><th>TAT <span class="small">(C − A)</span></th><th>WT <span class="small">(TAT − B)</span></th><th>RT <span class="small">(1st run − A)</span></th></tr><tr><td><b style="color:#1f5fbf">P1</b></td><td>0</td><td>8</td><td>20</td><td>20</td><td>12</td><td>0</td></tr><tr><td><b style="color:#1b7f4b">P2</b></td><td>1</td><td>4</td><td>8</td><td>7</td><td>3</td><td>3</td></tr><tr><td><b style="color:#a05e00">P3</b></td><td>2</td><td>9</td><td>26</td><td>24</td><td>15</td><td>6</td></tr><tr><td><b style="color:#7b3fa0">P4</b></td><td>3</td><td>5</td><td>25</td><td>22</td><td>17</td><td>9</td></tr><tr style="background:#eef2f8;"><td colspan="3"><b>Average</b></td><td></td><td><b>73/4 = 18.25</b></td><td><b>47/4 = 11.75</b></td><td><b>18/4 = 4.5</b></td></tr></table>
+<p>Compare with FCFS: average turnaround is <b>18.25</b> under RR but only <b>15.25</b> under FCFS. RR is not designed to minimise turnaround; it is designed to give <b>every process a turn soon</b>. With n processes in the queue, nobody waits more than <b>(n − 1) × q</b> before its next turn.</p>
+<h3>The quantum trade-off</h3>
+<figure class="gfig">
+<svg height="106" viewbox="0 0 680 106" width="680">
+<text fill="#13306b" font-size="11.5" font-weight="bold" x="28" y="12">Round Robin, q = 1 (very small quantum): 24 slices, 23 context switches</text>
+<text fill="#1f5fbf" font-size="9.5" font-weight="bold" text-anchor="middle" x="28" y="28">P1</text>
+<line stroke="#1f5fbf" stroke-width="1.5" x1="28" x2="28" y1="31" y2="48"></line>
+<path d="M25,44 L28,49 L31,44" fill="#1f5fbf"></path>
+<text fill="#1b7f4b" font-size="9.5" font-weight="bold" text-anchor="middle" x="52" y="28">P2</text>
+<line stroke="#1b7f4b" stroke-width="1.5" x1="52" x2="52" y1="31" y2="48"></line>
+<path d="M49,44 L52,49 L55,44" fill="#1b7f4b"></path>
+<text fill="#a05e00" font-size="9.5" font-weight="bold" text-anchor="middle" x="76" y="28">P3</text>
+<line stroke="#a05e00" stroke-width="1.5" x1="76" x2="76" y1="31" y2="48"></line>
+<path d="M73,44 L76,49 L79,44" fill="#a05e00"></path>
+<text fill="#7b3fa0" font-size="9.5" font-weight="bold" text-anchor="middle" x="100" y="28">P4</text>
+<line stroke="#7b3fa0" stroke-width="1.5" x1="100" x2="100" y1="31" y2="48"></line>
+<path d="M97,44 L100,49 L103,44" fill="#7b3fa0"></path>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="24" x="28" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="40.0" y="69.5">P1</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="24" x="52" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="64.0" y="69.5">P2</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="24" x="76" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="88.0" y="69.5">P1</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="24" x="100" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="112.0" y="69.5">P3</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="24" x="124" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="136.0" y="69.5">P2</text>
+<rect fill="#7b3fa0" height="30" stroke="#fff" stroke-width="1" width="24" x="148" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="160.0" y="69.5">P4</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="24" x="172" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="184.0" y="69.5">P1</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="24" x="196" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="208.0" y="69.5">P3</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="24" x="220" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="232.0" y="69.5">P2</text>
+<rect fill="#7b3fa0" height="30" stroke="#fff" stroke-width="1" width="24" x="244" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="256.0" y="69.5">P4</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="24" x="268" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="280.0" y="69.5">P1</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="24" x="292" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="304.0" y="69.5">P3</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="24" x="316" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="328.0" y="69.5">P2</text>
+<rect fill="#7b3fa0" height="30" stroke="#fff" stroke-width="1" width="24" x="340" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="352.0" y="69.5">P4</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="24" x="364" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="376.0" y="69.5">P1</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="24" x="388" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="400.0" y="69.5">P3</text>
+<rect fill="#7b3fa0" height="30" stroke="#fff" stroke-width="1" width="24" x="412" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="424.0" y="69.5">P4</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="24" x="436" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="448.0" y="69.5">P1</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="24" x="460" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="472.0" y="69.5">P3</text>
+<rect fill="#7b3fa0" height="30" stroke="#fff" stroke-width="1" width="24" x="484" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="496.0" y="69.5">P4</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="24" x="508" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="520.0" y="69.5">P1</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="24" x="532" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="544.0" y="69.5">P3</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="24" x="556" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="568.0" y="69.5">P1</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="72" x="580" y="50"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="616.0" y="69.5">P3</text>
+<line stroke="#5b6575" x1="28" x2="28" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="28" y="97">0</text>
+<line stroke="#5b6575" x1="52" x2="52" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="52" y="97">1</text>
+<line stroke="#5b6575" x1="76" x2="76" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="76" y="97">2</text>
+<line stroke="#5b6575" x1="100" x2="100" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="100" y="97">3</text>
+<line stroke="#5b6575" x1="124" x2="124" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="124" y="97">4</text>
+<line stroke="#5b6575" x1="148" x2="148" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="148" y="97">5</text>
+<line stroke="#5b6575" x1="172" x2="172" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="172" y="97">6</text>
+<line stroke="#5b6575" x1="196" x2="196" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="196" y="97">7</text>
+<line stroke="#5b6575" x1="220" x2="220" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="220" y="97">8</text>
+<line stroke="#5b6575" x1="244" x2="244" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="244" y="97">9</text>
+<line stroke="#5b6575" x1="268" x2="268" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="268" y="97">10</text>
+<line stroke="#5b6575" x1="292" x2="292" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="292" y="97">11</text>
+<line stroke="#5b6575" x1="316" x2="316" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="316" y="97">12</text>
+<line stroke="#5b6575" x1="340" x2="340" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="340" y="97">13</text>
+<line stroke="#5b6575" x1="364" x2="364" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="364" y="97">14</text>
+<line stroke="#5b6575" x1="388" x2="388" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="388" y="97">15</text>
+<line stroke="#5b6575" x1="412" x2="412" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="412" y="97">16</text>
+<line stroke="#5b6575" x1="436" x2="436" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="436" y="97">17</text>
+<line stroke="#5b6575" x1="460" x2="460" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="460" y="97">18</text>
+<line stroke="#5b6575" x1="484" x2="484" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="484" y="97">19</text>
+<line stroke="#5b6575" x1="508" x2="508" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="508" y="97">20</text>
+<line stroke="#5b6575" x1="532" x2="532" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="532" y="97">21</text>
+<line stroke="#5b6575" x1="556" x2="556" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="556" y="97">22</text>
+<line stroke="#5b6575" x1="580" x2="580" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="580" y="97">23</text>
+<line stroke="#5b6575" x1="652" x2="652" y1="80" y2="85"></line>
+<text font-size="10" text-anchor="middle" x="652" y="97">26</text>
+</svg>
+<figcaption>Figure 9.2 – A tiny quantum gives everyone a turn almost at once, but the CPU switches 23 times for 26 ms of work.</figcaption>
+</figure>
+<table class="tight" style="text-align:center;">
+<tr><th>Quantum q</th><th>Avg waiting</th><th>Avg turnaround</th><th>Avg response</th><th>Context switches</th><th>Behaves like</th></tr>
+<tr><td>1</td><td>12.5</td><td>19</td><td><b>0.75</b></td><td><b>23</b></td><td>near “processor sharing”</td></tr>
+<tr><td>2</td><td>12.75</td><td>19.25</td><td>2</td><td>12</td><td></td></tr>
+<tr><td>4</td><td>11.75</td><td>18.25</td><td>4.5</td><td>7</td><td></td></tr>
+<tr><td>5</td><td>11</td><td>17.5</td><td>5.5</td><td>5</td><td></td></tr>
+<tr><td>10 (≥ every burst)</td><td>8.75</td><td>15.25</td><td>8.75</td><td>3</td><td><b>exactly FCFS</b></td></tr>
+</table>
+<p class="small">All values for our process set, switch time taken as zero. With a real switch cost, the small-quantum rows get even worse.</p>
+<div class="two">
+<div class="box trap" style="margin-top:0;"><b class="lbl">Too small q</b>
+Response is excellent, but the CPU spends a big share of time in the dispatcher. Context switches go up sharply (your quiz asked this). Waiting and turnaround do <b>not</b> improve.</div>
+<div class="box trap" style="margin-top:0;"><b class="lbl">Too large q</b>
+If q is bigger than every burst, no process is ever preempted and RR becomes <b>FCFS</b>, with its convoy effect and poor response.</div>
+</div>
+<div class="box tip"><b class="lbl">Exam tip – rule of thumb</b>
+Choose q a little larger than a typical CPU burst, so that about <b>80 % of CPU bursts finish within one quantum</b>, and q is much larger than the context-switch time (q ≈ 10–100 ms vs switch &lt; 10 μs in real systems).</div>
+<h3>Context-switch overhead numerical</h3>
+<p>Three CPU-bound jobs A, B, C, each needing 12 ms, all arrive at time 0. RR with q = 4 ms. Each switch from one job to another costs s = 1 ms (no switch before the first job).</p>
+<figure class="gfig">
+<svg height="80" viewbox="0 0 680 80" width="680">
+<text fill="#13306b" font-size="11.5" font-weight="bold" x="20" y="12">q = 4, s = 1: grey “cs” slots are the dispatcher’s overhead</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="56" x="20" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="48.0" y="43.5">A</text>
+<rect fill="#c9d2df" height="30" stroke="#fff" stroke-width="1" width="14" x="76" y="24"></rect>
+<text fill="#1d2430" font-size="8.5" font-weight="bold" text-anchor="middle" x="83.0" y="43.5">cs</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="56" x="90" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="118.0" y="43.5">B</text>
+<rect fill="#c9d2df" height="30" stroke="#fff" stroke-width="1" width="14" x="146" y="24"></rect>
+<text fill="#1d2430" font-size="8.5" font-weight="bold" text-anchor="middle" x="153.0" y="43.5">cs</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="56" x="160" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="188.0" y="43.5">C</text>
+<rect fill="#c9d2df" height="30" stroke="#fff" stroke-width="1" width="14" x="216" y="24"></rect>
+<text fill="#1d2430" font-size="8.5" font-weight="bold" text-anchor="middle" x="223.0" y="43.5">cs</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="56" x="230" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="258.0" y="43.5">A</text>
+<rect fill="#c9d2df" height="30" stroke="#fff" stroke-width="1" width="14" x="286" y="24"></rect>
+<text fill="#1d2430" font-size="8.5" font-weight="bold" text-anchor="middle" x="293.0" y="43.5">cs</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="56" x="300" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="328.0" y="43.5">B</text>
+<rect fill="#c9d2df" height="30" stroke="#fff" stroke-width="1" width="14" x="356" y="24"></rect>
+<text fill="#1d2430" font-size="8.5" font-weight="bold" text-anchor="middle" x="363.0" y="43.5">cs</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="56" x="370" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="398.0" y="43.5">C</text>
+<rect fill="#c9d2df" height="30" stroke="#fff" stroke-width="1" width="14" x="426" y="24"></rect>
+<text fill="#1d2430" font-size="8.5" font-weight="bold" text-anchor="middle" x="433.0" y="43.5">cs</text>
+<rect fill="#1f5fbf" height="30" stroke="#fff" stroke-width="1" width="56" x="440" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="468.0" y="43.5">A</text>
+<rect fill="#c9d2df" height="30" stroke="#fff" stroke-width="1" width="14" x="496" y="24"></rect>
+<text fill="#1d2430" font-size="8.5" font-weight="bold" text-anchor="middle" x="503.0" y="43.5">cs</text>
+<rect fill="#1b7f4b" height="30" stroke="#fff" stroke-width="1" width="56" x="510" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="538.0" y="43.5">B</text>
+<rect fill="#c9d2df" height="30" stroke="#fff" stroke-width="1" width="14" x="566" y="24"></rect>
+<text fill="#1d2430" font-size="8.5" font-weight="bold" text-anchor="middle" x="573.0" y="43.5">cs</text>
+<rect fill="#a05e00" height="30" stroke="#fff" stroke-width="1" width="56" x="580" y="24"></rect>
+<text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="608.0" y="43.5">C</text>
+<line stroke="#5b6575" x1="20" x2="20" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="20" y="71">0</text>
+<line stroke="#5b6575" x1="76" x2="76" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="76" y="71">4</text>
+<line stroke="#5b6575" x1="146" x2="146" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="146" y="71">9</text>
+<line stroke="#5b6575" x1="216" x2="216" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="216" y="71">14</text>
+<line stroke="#5b6575" x1="286" x2="286" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="286" y="71">19</text>
+<line stroke="#5b6575" x1="356" x2="356" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="356" y="71">24</text>
+<line stroke="#5b6575" x1="426" x2="426" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="426" y="71">29</text>
+<line stroke="#5b6575" x1="496" x2="496" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="496" y="71">34</text>
+<line stroke="#5b6575" x1="566" x2="566" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="566" y="71">39</text>
+<line stroke="#5b6575" x1="636" x2="636" y1="54" y2="59"></line>
+<text font-size="10" text-anchor="middle" x="636" y="71">44</text>
+</svg>
+<figcaption>Figure 9.3 – 9 slices of 4 ms, with 8 switches of 1 ms between them.</figcaption>
+</figure>
+<div class="formula">Slices      = 36 ms of work / 4 = 9 slices  → 8 switches → 8 ms overhead
+Finish time = 36 + 8 = 44 ms.  A done at 34, B at 39, C at 44
+Avg TAT     = (34 + 39 + 44) / 3 = 117 / 3 = 39 ms
+Useful CPU  = 36 / 44 = 81.8 %   (q / (q + s) = 4/5 counts full slices only)
+
+Same jobs, q = 2: 18 slices, 17 switches → C done at 36 + 17 = 53
+                  A 47, B 50, C 53 → avg TAT = 150 / 3 = 50 ms   (worse)
+Same jobs, q = 12 (= FCFS): 2 switches → done at 12, 25, 38 → avg TAT = 25 ms</div>
+<div class="box trap"><b class="lbl">Common traps (both asked in your quizzes)</b>
+<ul>
+<li>“A smaller quantum <b>always</b> improves performance.” <b>False.</b> It improves response time only up to a point; below that, switch overhead dominates and throughput and turnaround get worse.</li>
+<li>“Changing FCFS to RR <b>always</b> reduces the turnaround time of every process.” <b>False.</b> For jobs of similar length RR makes them all finish near the end (above: 39 ms vs 25 ms). RR improves <b>response</b>, not turnaround.</li>
+</ul></div>
+</section>
+<!-- ============================ 10. MLQ / MLFQ ============================ -->
+<section>
+<h2>10. Multilevel queue and multilevel feedback queue</h2>
+<h3>Multilevel queue (MLQ)</h3>
+<p>Split the ready queue into <b>several separate queues</b>, one per class of process. Each queue has its own algorithm, and the queues themselves are scheduled by <b>fixed priority</b> (or by giving each queue a share of CPU time). A process is <b>permanently</b> assigned to one queue.</p>
+<figure>
+<svg height="178" viewbox="0 0 680 178" width="680">
+<defs><marker id="a10" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g font-size="11">
+<text font-weight="bold" text-anchor="middle" x="140" y="14">Queue (fixed)</text>
+<text font-weight="bold" text-anchor="middle" x="400" y="14">Algorithm inside the queue</text>
+<rect fill="#1f5fbf" height="28" rx="5" width="240" x="20" y="22"></rect><text fill="#fff" font-weight="bold" text-anchor="middle" x="140" y="40">System processes</text>
+<rect fill="#4a7fd1" height="28" rx="5" width="240" x="20" y="58"></rect><text fill="#fff" font-weight="bold" text-anchor="middle" x="140" y="76">Interactive (foreground)</text>
+<rect fill="#8fb0e3" height="28" rx="5" width="240" x="20" y="94"></rect><text font-weight="bold" text-anchor="middle" x="140" y="112">Batch (background)</text>
+<rect fill="#dfe8f7" height="28" rx="5" stroke="#8fb0e3" width="240" x="20" y="130"></rect><text font-weight="bold" text-anchor="middle" x="140" y="148">Student / low-priority jobs</text>
+<text text-anchor="middle" x="400" y="40">priority / FCFS</text>
+<text text-anchor="middle" x="400" y="76">Round Robin (good response)</text>
+<text text-anchor="middle" x="400" y="112">FCFS (low overhead)</text>
+<text text-anchor="middle" x="400" y="148">FCFS, runs only if all above are empty</text>
+</g>
+<rect fill="#a05e00" height="50" rx="8" width="90" x="560" y="65"></rect><text fill="#fff" font-size="13" font-weight="bold" text-anchor="middle" x="605" y="95">CPU</text>
+<g fill="none" stroke="#5b6575" stroke-width="1.5">
+<path d="M520,36 L540,36"></path><path d="M520,72 L540,72"></path><path d="M520,108 L540,108"></path><path d="M520,144 L540,144"></path>
+<path d="M540,36 L540,144"></path><path d="M540,90 L558,90" marker-end="url(#a10)"></path>
+</g>
+<line stroke="#b3261e" stroke-width="2" x1="8" x2="8" y1="26" y2="158"></line>
+<path d="M4,32 L8,24 L12,32" fill="#b3261e"></path>
+<text fill="#b3261e" font-size="9.5" x="8" y="174">higher priority ↑</text>
+</svg>
+<figcaption>Figure 10.1 – Multilevel queue: a lower queue runs only when every higher queue is empty, so the bottom queue can starve.</figcaption>
+</figure>
+<h3>Multilevel feedback queue (MLFQ)</h3>
+<p>MLFQ is the same idea, but processes <b>can move between queues</b> based on how they behave. It does not need to know burst lengths in advance; it <b>learns</b> them.</p>
+<figure>
+<svg height="235" viewbox="0 0 680 235" width="680">
+<defs><marker id="a11" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker>
+<marker id="a11r" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"></path></marker>
+<marker id="a11g" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"></path></marker></defs>
+<text fill="#1b7f4b" font-size="10.5" font-weight="bold" x="40" y="30">new process</text>
+<line marker-end="url(#a11g)" stroke="#1b7f4b" stroke-width="2" x1="70" x2="120" y1="36" y2="52"></line>
+<g font-size="11.5">
+<rect fill="#1f5fbf" height="36" rx="5" width="300" x="125" y="40"></rect><text fill="#fff" font-weight="bold" x="140" y="63">Q0 · RR, q = 8 ms · highest priority</text>
+<rect fill="#4a7fd1" height="36" rx="5" width="300" x="125" y="110"></rect><text fill="#fff" font-weight="bold" x="140" y="133">Q1 · RR, q = 16 ms</text>
+<rect fill="#8fb0e3" height="36" rx="5" width="300" x="125" y="180"></rect><text font-weight="bold" x="140" y="203">Q2 · FCFS · lowest priority</text>
+</g>
+<path d="M425,58 L470,58 L470,126 L428,126" fill="none" marker-end="url(#a11r)" stroke="#b3261e" stroke-width="2"></path>
+<path d="M425,128 L490,128 L490,196 L428,196" fill="none" marker-end="url(#a11r)" stroke="#b3261e" stroke-width="2"></path>
+<text fill="#b3261e" font-size="10" x="500" y="88">used its whole quantum</text>
+<text fill="#b3261e" font-size="10" x="500" y="101">→ looks CPU-bound → move down</text>
+<text fill="#b3261e" font-size="10" x="500" y="160">used whole 16 ms</text>
+<text fill="#b3261e" font-size="10" x="500" y="173">→ move to FCFS</text>
+<path d="M120,198 L95,198 L95,62 L122,62" fill="none" marker-end="url(#a11g)" stroke="#1b7f4b" stroke-dasharray="5 3" stroke-width="2"></path>
+<text fill="#1b7f4b" font-size="10" text-anchor="end" x="88" y="120">aging:</text>
+<text fill="#1b7f4b" font-size="10" text-anchor="end" x="88" y="133">waited too</text>
+<text fill="#1b7f4b" font-size="10" text-anchor="end" x="88" y="146">long → up</text>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="275" y="96">blocks for I/O before 8 ms → stays in Q0 (interactive)</text>
+</svg>
+<figcaption>Figure 10.2 – MLFQ: short, interactive jobs stay at the top; long CPU-bound jobs sink; aging lifts waiting jobs to prevent starvation.</figcaption>
+</figure>
+<div class="formula">Example: a job needs 30 ms of CPU and never blocks (queues of Figure 10.2).
+Q0: runs 8 ms  → used full quantum → moves to Q1   (22 left)
+Q1: runs 16 ms → used full quantum → moves to Q2   (6 left)
+Q2: runs the last 6 ms FCFS when Q0 and Q1 are empty.     8 + 16 + 6 = 30 ✓</div>
+<table>
+<tr><th style="width:24%"></th><th>Multilevel queue</th><th>Multilevel feedback queue</th></tr>
+<tr><td><b>Can a process move?</b></td><td>no, fixed queue</td><td><b>yes</b>, down on long bursts, up by aging</td></tr>
+<tr><td><b>Needs burst knowledge?</b></td><td>needs to classify the process up front</td><td>no, learns from behaviour</td></tr>
+<tr><td><b>Starvation?</b></td><td>possible for low queues</td><td>prevented if aging is used</td></tr>
+<tr><td><b>Defined by</b></td><td>number of queues, algorithm per queue, inter-queue rule</td><td>all of that + rules to <b>promote</b> and <b>demote</b></td></tr>
+</table>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A hospital: emergency, OPD, and routine check-up queues (MLQ). In MLFQ, a patient who turns out to need a long procedure is moved from the quick OPD line to the scheduled-procedure list, while a patient who has waited too long is moved up.</div>
+</section>
+<!-- ============================ 11. COMPARISON ============================ -->
+<section>
+<h2>11. Comparing everything, and the traps</h2>
+<figure class="gfig">
+<svg height="174" viewbox="0 0 680 174" width="680">
+<text fill="#13306b" font-size="11.5" font-weight="bold" x="10" y="14">Average waiting time (ms) for our process set: shorter bar is better</text>
+<text font-size="11" text-anchor="end" x="200" y="39">FCFS</text>
+<rect fill="#7a8699" height="17" rx="3" width="262.5" x="208" y="26"></rect>
+<text font-size="11" font-weight="bold" x="476.5" y="39">8.75</text>
+<text font-size="11" text-anchor="end" x="200" y="63">SJF (non-preemptive)</text>
+<rect fill="#1b7f4b" height="17" rx="3" width="232.5" x="208" y="50"></rect>
+<text font-size="11" font-weight="bold" x="446.5" y="63">7.75</text>
+<text font-size="11" text-anchor="end" x="200" y="87">SRTF</text>
+<rect fill="#1b7f4b" height="17" rx="3" width="195.0" x="208" y="74"></rect>
+<text font-size="11" font-weight="bold" x="409.0" y="87">6.5</text>
+<text font-size="11" text-anchor="end" x="200" y="111">Priority (non-preemptive)</text>
+<rect fill="#a05e00" height="17" rx="3" width="307.5" x="208" y="98"></rect>
+<text font-size="11" font-weight="bold" x="521.5" y="111">10.25</text>
+<text font-size="11" text-anchor="end" x="200" y="135">Priority (preemptive)</text>
+<rect fill="#a05e00" height="17" rx="3" width="330" x="208" y="122"></rect>
+<text font-size="11" font-weight="bold" x="544" y="135">11</text>
+<text font-size="11" text-anchor="end" x="200" y="159">Round Robin, q = 4</text>
+<rect fill="#1f5fbf" height="17" rx="3" width="352.5" x="208" y="146"></rect>
+<text font-size="11" font-weight="bold" x="566.5" y="159">11.75</text>
+</svg>
+<figcaption>Figure 11.1 – SRTF wins on waiting time. RR loses on waiting time but wins on response time when q is small.</figcaption>
+</figure>
+<table class="tight" style="text-align:center;font-size:9.5pt;">
+<tr><th>Algorithm</th><th>Avg WT</th><th>Avg TAT</th><th>Avg RT</th><th>Preemptive?</th><th>Can starve?</th><th>Best for</th></tr>
+<tr><td style="text-align:left;"><b>FCFS</b></td><td>8.75</td><td>15.25</td><td>8.75</td><td>no</td><td>no</td><td style="text-align:left;">simple batch</td></tr>
+<tr><td style="text-align:left;"><b>SJF</b></td><td>7.75</td><td>14.25</td><td>7.75</td><td>no</td><td><b>yes</b> (long jobs)</td><td style="text-align:left;">batch, known run times</td></tr>
+<tr><td style="text-align:left;"><b>SRTF</b></td><td><b>6.5</b></td><td><b>13</b></td><td>4.25</td><td>yes</td><td><b>yes</b> (long jobs)</td><td style="text-align:left;">minimum avg waiting time</td></tr>
+<tr><td style="text-align:left;"><b>Priority (NP)</b></td><td>10.25</td><td>16.75</td><td>10.25</td><td>no</td><td><b>yes</b> (low priority)</td><td style="text-align:left;">importance-based work</td></tr>
+<tr><td style="text-align:left;"><b>Priority (P)</b></td><td>11</td><td>17.5</td><td>8.75</td><td>yes</td><td><b>yes</b> (low priority)</td><td style="text-align:left;">real-time / urgent tasks</td></tr>
+<tr><td style="text-align:left;"><b>RR (q = 4)</b></td><td>11.75</td><td>18.25</td><td>4.5</td><td>yes</td><td>no</td><td style="text-align:left;"><b>interactive, time-sharing; fair</b></td></tr>
+<tr><td style="text-align:left;"><b>MLFQ</b></td><td colspan="3">depends on settings</td><td>yes</td><td>no, if aging is used</td><td style="text-align:left;">general-purpose OS</td></tr>
+</table>
+<div class="box oneline"><b class="lbl">In one line</b>
+<b>Minimum average waiting time</b> → SJF / SRTF. <b>Fairness and interactive response</b> → Round Robin. <b>Can starve</b> → SJF, SRTF, Priority (fix with aging). <b>No starvation</b> → FCFS, RR.</div>
+<div class="box trap"><b class="lbl">The traps that MCQs use (most were asked in your quizzes)</b>
+<ul>
+<li><b>“Smaller quantum always helps.”</b> False. Below a point, context-switch overhead dominates.</li>
+<li><b>“RR always reduces turnaround compared with FCFS.”</b> False. RR helps response time; turnaround is often worse.</li>
+<li><b>“Lower CPU utilisation means a faster app.”</b> False. The app may be blocked on I/O or locks; measure response time and throughput.</li>
+<li><b>“CPU is idle, so add more worker threads.”</b> Not automatically. If threads are waiting on a database, more threads may just add more waiting and contention. <b>Measure the bottleneck first</b> (database latency, connection pool, locks).</li>
+<li><b>“SJF is fair.”</b> False. It is optimal for average waiting time, but long jobs can starve.</li>
+<li><b>“Priority scheduling starvation is fixed by FCFS.”</b> The intended answer is <b>aging</b>.</li>
+<li><b>“Response time = waiting time.”</b> Only for non-preemptive algorithms.</li>
+</ul></div>
+</section>
+<!-- ============================ 12. REVISION ============================ -->
+<section class="page-break" style="font-size:10pt;">
+<h2>12. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+<li>Processes alternate <b>CPU bursts</b> and <b>I/O bursts</b>. I/O-bound: many short bursts. CPU-bound: few long bursts.</li>
+<li><b>Long-term</b> = admit jobs (degree of multiprogramming). <b>Short-term</b> = pick next ready process (very often). <b>Medium-term</b> = swap out / in.</li>
+<li><b>Dispatcher</b> does the context switch; its time = <b>dispatch latency</b>, pure overhead.</li>
+<li><b>Non-preemptive</b>: FCFS, SJF, Priority (NP). <b>Preemptive</b>: SRTF, Priority (P), RR, MLFQ.</li>
+<li>FCFS → <b>convoy effect</b>. RR with huge q → FCFS.</li>
+<li><b>SJF / SRTF</b> = minimum average waiting time, but can starve; burst predicted by exponential averaging.</li>
+<li>Priority → <b>starvation</b>; fix = <b>aging</b>.</li>
+<li>RR: fair, good response; wait ≤ (n − 1)·q. Small q → many switches.</li>
+<li><b>MLFQ</b>: moves processes between queues; learns burst behaviour.</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">TAT = Completion − Arrival
+WT  = TAT − Burst
+RT  = First run − Arrival
+Throughput = jobs / time
+Utilisation = busy / total
+RR efficiency = q / (q + s)
+RR max wait for a turn
+    = (n − 1) × q
+Switches = slices − 1
+τ(n+1) = α·t(n) + (1−α)·τ(n)</div>
+</div>
+</div>
+<h3>Symptom → answer map</h3>
+<table class="tight" style="font-size:9.5pt;">
+<tr><th>If the question says …</th><th>The answer is about …</th></tr>
+<tr><td>frequent transitions between processes eat CPU time</td><td>context-switch overhead (save / load PCB)</td></tr>
+<tr><td>short jobs stuck behind one long job</td><td>FCFS convoy effect</td></tr>
+<tr><td>minimum average waiting time</td><td>SJF (non-preemptive) / SRTF (preemptive)</td></tr>
+<tr><td>low-priority job never runs; must still favour urgent work</td><td>starvation → aging</td></tr>
+<tr><td>interactive users need prompt turns</td><td>Round Robin / time-sharing</td></tr>
+<tr><td>quantum reduced, context switches went up</td><td>more preemptions per unit work; overhead grows</td></tr>
+<tr><td>quantum larger than every burst</td><td>RR becomes FCFS</td></tr>
+<tr><td>“always reduces turnaround” / “always improves”</td><td>usually False: check the absolute word</td></tr>
+<tr><td>CPU utilisation dropped after a release</td><td>not proof of speed; check for blocking / waiting</td></tr>
+<tr><td>CPU not busy, threads wait on the database</td><td>measure the bottleneck before adding threads</td></tr>
+<tr><td>unknown burst lengths, mix of short and long jobs</td><td>multilevel feedback queue</td></tr>
+</table>
+</section>
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1 id="workbook">Workbook – Chapter 6: CPU Scheduling</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 45 minutes · Draw a Gantt chart for every numerical. Unless a question says otherwise: times in ms, context-switch time is zero, smaller priority number = higher priority, ties go to the earlier arrival, and in RR a new arrival joins the queue before a process preempted at the same moment.</p>
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="1"><div class="stem"><span class="num">Q1.</span>Turnaround time of a process is defined as:</div>
+<div class="opts"><label><input name="q1" type="radio" value="a"/><span>(a) first run time − arrival time</span></label><label><input name="q1" type="radio" value="b"/><span>(b) completion time − burst time</span></label><label><input name="q1" type="radio" value="c"/><span>(c) completion time − arrival time</span></label><label><input name="q1" type="radio" value="d"/><span>(d) total time spent waiting for I/O</span></label></div><div class="verdict"><b class="tag"></b> TAT = completion − arrival. (a) is response time; (b) is not a standard measure.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="2"><div class="stem"><span class="num">Q2.</span>Which component decides which process in the ready queue gets the CPU next?</div>
+<div class="opts"><label><input name="q2" type="radio" value="a"/><span>(a) Short-term (CPU) scheduler</span></label><label><input name="q2" type="radio" value="b"/><span>(b) Long-term (job) scheduler</span></label><label><input name="q2" type="radio" value="c"/><span>(c) Medium-term scheduler</span></label><label><input name="q2" type="radio" value="d"/><span>(d) The dispatcher</span></label></div><div class="verdict"><b class="tag"></b> The short-term scheduler chooses; the dispatcher only carries out the switch.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="3"><div class="stem"><span class="num">Q3.</span>The convoy effect is most closely associated with:</div>
+<div class="opts"><label><input name="q3" type="radio" value="a"/><span>(a) Round Robin</span></label><label><input name="q3" type="radio" value="b"/><span>(b) SRTF</span></label><label><input name="q3" type="radio" value="c"/><span>(c) Multilevel feedback queue</span></label><label><input name="q3" type="radio" value="d"/><span>(d) FCFS</span></label></div><div class="verdict"><b class="tag"></b> In FCFS, short jobs queue behind one long job like vehicles behind a truck.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="4"><div class="stem"><span class="num">Q4.</span>For a set of jobs that all arrive at time 0, which non-preemptive algorithm gives the minimum average waiting time?</div>
+<div class="opts"><label><input name="q4" type="radio" value="a"/><span>(a) FCFS</span></label><label><input name="q4" type="radio" value="b"/><span>(b) Shortest Job First</span></label><label><input name="q4" type="radio" value="c"/><span>(c) Priority</span></label><label><input name="q4" type="radio" value="d"/><span>(d) Longest Job First</span></label></div><div class="verdict"><b class="tag"></b> SJF is provably optimal for average waiting time among non-preemptive schedules.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="5"><div class="stem"><span class="num">Q5.</span>If the Round Robin time quantum is made larger than every CPU burst, RR behaves like:</div>
+<div class="opts"><label><input name="q5" type="radio" value="a"/><span>(a) FCFS</span></label><label><input name="q5" type="radio" value="b"/><span>(b) SJF</span></label><label><input name="q5" type="radio" value="c"/><span>(c) SRTF</span></label><label><input name="q5" type="radio" value="d"/><span>(d) Preemptive priority</span></label></div><div class="verdict"><b class="tag"></b> No process is ever preempted, so RR runs jobs in arrival order: FCFS.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="6"><div class="stem"><span class="num">Q6.</span>Aging is a technique used to:</div>
+<div class="opts one"><label><input name="q6" type="radio" value="a"/><span>(a) reduce the number of context switches</span></label><label><input name="q6" type="radio" value="b"/><span>(b) predict the length of the next CPU burst</span></label><label><input name="q6" type="radio" value="c"/><span>(c) always run the oldest process first</span></label><label><input name="q6" type="radio" value="d"/><span>(d) gradually raise the priority of processes that have waited long, to prevent starvation</span></label></div><div class="verdict"><b class="tag"></b> Aging raises the priority of long-waiting processes, so they cannot starve.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="7"><div class="stem"><span class="num">Q7.</span>Dispatch latency is:</div>
+<div class="opts one"><label><input name="q7" type="radio" value="a"/><span>(a) the time a process spends in the ready queue</span></label><label><input name="q7" type="radio" value="b"/><span>(b) the time from arrival to completion</span></label><label><input name="q7" type="radio" value="c"/><span>(c) the time the dispatcher takes to stop one process and start another</span></label><label><input name="q7" type="radio" value="d"/><span>(d) the length of the time quantum</span></label></div><div class="verdict"><b class="tag"></b> Dispatch latency is the switch time: save old state, load new state, jump.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="8"><div class="stem"><span class="num">Q8.</span>A process that spends most of its time waiting for disk and network, and uses the CPU only in short bursts, is called:</div>
+<div class="opts"><label><input name="q8" type="radio" value="a"/><span>(a) CPU-bound</span></label><label><input name="q8" type="radio" value="b"/><span>(b) I/O-bound</span></label><label><input name="q8" type="radio" value="c"/><span>(c) a batch process</span></label><label><input name="q8" type="radio" value="d"/><span>(d) a zombie process</span></label></div><div class="verdict"><b class="tag"></b> Short CPU bursts with long waits for devices = I/O-bound.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="9"><div class="stem"><span class="num">Q9.</span>Which of these algorithms is non-preemptive?</div>
+<div class="opts"><label><input name="q9" type="radio" value="a"/><span>(a) FCFS</span></label><label><input name="q9" type="radio" value="b"/><span>(b) Round Robin</span></label><label><input name="q9" type="radio" value="c"/><span>(c) SRTF</span></label><label><input name="q9" type="radio" value="d"/><span>(d) Multilevel feedback queue</span></label></div><div class="verdict"><b class="tag"></b> FCFS runs each process to completion. RR, SRTF and MLFQ preempt.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="10"><div class="stem"><span class="num">Q10.</span>What is the key difference between SRTF and SJF?</div>
+<div class="opts one"><label><input name="q10" type="radio" value="a"/><span>(a) SRTF uses a fixed time quantum</span></label><label><input name="q10" type="radio" value="b"/><span>(b) SRTF uses priority numbers instead of burst times</span></label><label><input name="q10" type="radio" value="c"/><span>(c) SJF can preempt a running process but SRTF cannot</span></label><label><input name="q10" type="radio" value="d"/><span>(d) SRTF can preempt the running process when a new process with a shorter remaining time arrives</span></label></div><div class="verdict"><b class="tag"></b> SRTF re-checks on every arrival and preempts if the newcomer is shorter than the remaining time.</div></div>
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="11"><div class="stem"><span class="num">Q11.</span>A payment server runs each request in a separate process. During a sale, monitoring shows very frequent switching between processes, and engineers suspect the switching itself is consuming CPU. Which explanation is most accurate?</div>
+<div class="opts one"><label><input name="q11" type="radio" value="a"/><span>(a) The processes are deadlocked, so the CPU is spinning</span></label><label><input name="q11" type="radio" value="b"/><span>(b) The processes are running truly in parallel on one core, which doubles CPU usage</span></label><label><input name="q11" type="radio" value="c"/><span>(c) Switching is free; the CPU time must be going to the disk</span></label><label><input name="q11" type="radio" value="d"/><span>(d) Each switch makes the OS save the current process’s state in its PCB and load the next one’s; this context-switch work is overhead that does no user work</span></label></div><div class="verdict"><b class="tag"></b> Context switching saves and loads PCB state; that work is overhead.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="12"><div class="stem"><span class="num">Q12.</span>An analytics platform uses priority scheduling so that customer-facing queries run first. A nightly settlement job keeps getting almost no CPU because urgent queries keep arriving. The business needs the settlement job to finish eventually, while still favouring urgent queries. What should be done?</div>
+<div class="opts one"><label><input name="q12" type="radio" value="a"/><span>(a) Use aging, so the settlement job’s priority rises the longer it waits</span></label><label><input name="q12" type="radio" value="b"/><span>(b) Give the settlement job the highest priority permanently</span></label><label><input name="q12" type="radio" value="c"/><span>(c) Switch the whole system to FCFS</span></label><label><input name="q12" type="radio" value="d"/><span>(d) Increase the time quantum for urgent queries</span></label></div><div class="verdict"><b class="tag"></b> Aging lets the waiting job make progress while urgent work is still favoured.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="13"><div class="stem"><span class="num">Q13.</span>A ticket-booking service uses Round Robin. To improve responsiveness, the team cuts the time quantum from 50 ms to 2 ms. After deployment, context-switch counts rise sharply and throughput falls. Which explanation fits best?</div>
+<div class="opts one"><label><input name="q13" type="radio" value="a"/><span>(a) A smaller quantum turns Round Robin into FCFS</span></label><label><input name="q13" type="radio" value="b"/><span>(b) A smaller quantum reduces context switches, so the rise must be caused by a bug</span></label><label><input name="q13" type="radio" value="c"/><span>(c) With a tiny quantum, each process is preempted far more often, so the fixed cost of every switch becomes a large fraction of CPU time</span></label><label><input name="q13" type="radio" value="d"/><span>(d) Context switches depend only on the number of CPUs, not on the quantum</span></label></div><div class="verdict"><b class="tag"></b> A smaller quantum means more preemptions per unit of work, so switch overhead grows.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="14"><div class="stem"><span class="num">Q14.</span>After a software release, a dashboard shows that average CPU utilisation on an application server fell from 70 % to 40 %. The manager concludes that the application must now be faster for users. What is the best response?</div>
+<div class="opts one"><label><input name="q14" type="radio" value="a"/><span>(a) Agree: lower utilisation always means faster responses</span></label><label><input name="q14" type="radio" value="b"/><span>(b) Not proven: utilisation may have dropped because requests now spend more time blocked (I/O, locks, a slow service); check response time and throughput</span></label><label><input name="q14" type="radio" value="c"/><span>(c) Lower utilisation means there are more context switches</span></label><label><input name="q14" type="radio" value="d"/><span>(d) Lower utilisation proves the scheduler has crashed</span></label></div><div class="verdict"><b class="tag"></b> Utilisation can fall because work is blocked, not because it got faster. Measure response time.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="15"><div class="stem"><span class="num">Q15.</span>A backend service has 16 worker threads. The CPU is only 30 % busy, and most threads spend their time waiting for database responses. A developer proposes raising the thread count to 64 to improve throughput. What is the most appropriate step before making this change?</div>
+<div class="opts one"><label><input name="q15" type="radio" value="a"/><span>(a) Add the threads at once, because an idle CPU means more threads will always help</span></label><label><input name="q15" type="radio" value="b"/><span>(b) Switch the OS scheduler to FCFS</span></label><label><input name="q15" type="radio" value="c"/><span>(c) Measure where requests spend time (database latency, connection-pool limits, lock waits) to find the real bottleneck</span></label><label><input name="q15" type="radio" value="d"/><span>(d) Reduce the RR time quantum</span></label></div><div class="verdict"><b class="tag"></b> Threads are waiting on the database; more threads may only add waiting. Find the bottleneck first.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="16"><div class="stem"><span class="num">Q16.</span>A shared Linux server runs several CPU-heavy batch jobs. Users typing in terminal sessions complain that the shell freezes for seconds at a time. The current policy runs each job to completion in arrival order. Which policy change best fixes the complaint?</div>
+<div class="opts one"><label><input name="q16" type="radio" value="a"/><span>(a) Round Robin (time-sharing) with a reasonable quantum, so every process gets the CPU promptly</span></label><label><input name="q16" type="radio" value="b"/><span>(b) FCFS with a larger ready queue</span></label><label><input name="q16" type="radio" value="c"/><span>(c) Non-preemptive SJF</span></label><label><input name="q16" type="radio" value="d"/><span>(d) Non-preemptive priority with batch jobs at the highest priority</span></label></div><div class="verdict"><b class="tag"></b> Time-sharing RR gives each interactive process a turn within (n − 1)·q.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="17"><div class="stem"><span class="num">Q17.</span>A general-purpose OS must handle both short interactive tasks and long number-crunching jobs. It cannot know burst lengths in advance, but wants short tasks to finish quickly and CPU-heavy jobs to drift to lower priority on their own. Which scheduler fits best?</div>
+<div class="opts one"><label><input name="q17" type="radio" value="a"/><span>(a) Shortest Job First</span></label><label><input name="q17" type="radio" value="b"/><span>(b) Multilevel feedback queue</span></label><label><input name="q17" type="radio" value="c"/><span>(c) FCFS</span></label><label><input name="q17" type="radio" value="d"/><span>(d) Multilevel queue with permanent queue assignment</span></label></div><div class="verdict"><b class="tag"></b> MLFQ learns burst behaviour: CPU-heavy jobs sink, short jobs stay on top.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="18"><div class="stem"><span class="num">Q18.</span>A database administrator switches a server from FCFS to Round Robin with a fixed quantum and announces that this will reduce the average turnaround time of every process. Which statement is correct?</div>
+<div class="opts one"><label><input name="q18" type="radio" value="a"/><span>(a) Correct: RR always gives lower turnaround than FCFS</span></label><label><input name="q18" type="radio" value="b"/><span>(b) Correct, but only if the quantum is very small</span></label><label><input name="q18" type="radio" value="c"/><span>(c) RR and FCFS always give the same turnaround</span></label><label><input name="q18" type="radio" value="d"/><span>(d) Incorrect: RR improves response time, but turnaround can get worse, for example when jobs have similar lengths</span></label></div><div class="verdict"><b class="tag"></b> RR helps response, not turnaround. E.g. three equal 12 ms jobs: FCFS avg TAT 24, RR (q = 4) avg 32.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="19"><div class="stem"><span class="num">Q19.</span>A cluster scheduler always picks the job with the shortest estimated run time. A large monthly report job has been pending for two days because new short jobs keep arriving. What is happening, and what is the standard fix?</div>
+<div class="opts one"><label><input name="q19" type="radio" value="a"/><span>(a) Starvation; apply aging so the long job’s effective priority rises with waiting time</span></label><label><input name="q19" type="radio" value="b"/><span>(b) Deadlock; restart the cluster</span></label><label><input name="q19" type="radio" value="c"/><span>(c) Convoy effect; switch to FCFS</span></label><label><input name="q19" type="radio" value="d"/><span>(d) Thrashing; add more memory</span></label></div><div class="verdict"><b class="tag"></b> A job postponed indefinitely is starvation; aging is the standard fix.</div></div>
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="20"><div class="stem"><span class="num">Q20.</span>Making the Round Robin time quantum smaller always improves overall system performance.</div><div class="tfopts"><label><input name="q20" type="radio" value="T"/><span>True</span></label><label><input name="q20" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Too small a quantum makes switch overhead dominate. “Always” is the trap word.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="21"><div class="stem"><span class="num">Q21.</span>SRTF is the preemptive version of SJF.</div><div class="tfopts"><label><input name="q21" type="radio" value="T"/><span>True</span></label><label><input name="q21" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> SRTF = SJF with preemption on remaining time.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="22"><div class="stem"><span class="num">Q22.</span>Under FCFS, a short process can never be delayed by a long process.</div><div class="tfopts"><label><input name="q22" type="radio" value="T"/><span>True</span></label><label><input name="q22" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> That is exactly the convoy effect: short jobs wait behind a long one.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="23"><div class="stem"><span class="num">Q23.</span>For a process that does no I/O, waiting time = turnaround time − burst time.</div><div class="tfopts"><label><input name="q23" type="radio" value="T"/><span>True</span></label><label><input name="q23" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Turnaround = running time + ready-queue time, so WT = TAT − burst.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="24"><div class="stem"><span class="num">Q24.</span>A drop in CPU utilisation always means the application has become more responsive.</div><div class="tfopts"><label><input name="q24" type="radio" value="T"/><span>True</span></label><label><input name="q24" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Processes may simply be blocked on I/O or locks.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="25"><div class="stem"><span class="num">Q25.</span>Priority scheduling can cause starvation of low-priority processes.</div><div class="tfopts"><label><input name="q25" type="radio" value="T"/><span>True</span></label><label><input name="q25" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> A steady stream of high-priority work can block low-priority work indefinitely.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="26"><div class="stem"><span class="num">Q26.</span>Round Robin always gives a lower average turnaround time than FCFS for the same set of processes.</div><div class="tfopts"><label><input name="q26" type="radio" value="T"/><span>True</span></label><label><input name="q26" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> In this chapter’s set, FCFS avg TAT = 15.25 but RR (q = 4) = 18.25.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="27"><div class="stem"><span class="num">Q27.</span>During dispatch latency, no user process is doing useful work.</div><div class="tfopts"><label><input name="q27" type="radio" value="T"/><span>True</span></label><label><input name="q27" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> The dispatcher is OS overhead; user work is paused.</div></div>
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="28"><div class="stem"><span class="num">Q28.</span>Three processes arrive at time 0 in the order P1, P2, P3 with bursts 21, 3 and 6. Under FCFS, what is the average waiting time?</div>
+<div class="opts"><label><input name="q28" type="radio" value="a"/><span>(a) 4</span></label><label><input name="q28" type="radio" value="b"/><span>(b) 15</span></label><label><input name="q28" type="radio" value="c"/><span>(c) 10</span></label><label><input name="q28" type="radio" value="d"/><span>(d) 25</span></label></div><div class="verdict"><b class="tag"></b> Gantt P1 0–21, P2 21–24, P3 24–30. WT = 0, 21, 24 → 45 / 3 = 15. (25 is the average TAT.)</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="29"><div class="stem"><span class="num">Q29.</span>Same three processes as Q28 (all at time 0; bursts 21, 3, 6). Under SJF, what is the average waiting time?</div>
+<div class="opts"><label><input name="q29" type="radio" value="a"/><span>(a) 15</span></label><label><input name="q29" type="radio" value="b"/><span>(b) 9</span></label><label><input name="q29" type="radio" value="c"/><span>(c) 14</span></label><label><input name="q29" type="radio" value="d"/><span>(d) 4</span></label></div><div class="verdict"><b class="tag"></b> Order P2 0–3, P3 3–9, P1 9–30. WT = 0, 3, 9 → 12 / 3 = 4. (14 is the average TAT.)</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="30"><div class="stem"><span class="num">Q30.</span>Processes (arrival, burst): P1 (0, 7), P2 (2, 4), P3 (4, 1), P4 (5, 4). Under SRTF, what is the average waiting time?</div>
+<div class="opts"><label><input name="q30" type="radio" value="a"/><span>(a) 4</span></label><label><input name="q30" type="radio" value="b"/><span>(b) 7</span></label><label><input name="q30" type="radio" value="c"/><span>(c) 3</span></label><label><input name="q30" type="radio" value="d"/><span>(d) 2.5</span></label></div><div class="verdict"><b class="tag"></b> P1 0–2, P2 2–4, P3 4–5, P2 5–7, P4 7–11, P1 11–16. WT: P1 9, P2 1, P3 0, P4 2 → 12 / 4 = 3.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="31"><div class="stem"><span class="num">Q31.</span>Processes (arrival, burst): P1 (0, 5), P2 (1, 3), P3 (2, 6), P4 (4, 2). Round Robin with q = 2. At what time does P1 complete?</div>
+<div class="opts"><label><input name="q31" type="radio" value="a"/><span>(a) 14</span></label><label><input name="q31" type="radio" value="b"/><span>(b) 10</span></label><label><input name="q31" type="radio" value="c"/><span>(c) 11</span></label><label><input name="q31" type="radio" value="d"/><span>(d) 16</span></label></div><div class="verdict"><b class="tag"></b> P1 0–2, P2 2–4, P3 4–6, P1 6–8, P4 8–10, P2 10–11, P3 11–13, P1 13–14, P3 14–16. P1 ends at 14.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="32"><div class="stem"><span class="num">Q32.</span>For the schedule in Q31, how many context switches between different processes occur? (Do not count the first dispatch at time 0.)</div>
+<div class="opts"><label><input name="q32" type="radio" value="a"/><span>(a) 7</span></label><label><input name="q32" type="radio" value="b"/><span>(b) 8</span></label><label><input name="q32" type="radio" value="c"/><span>(c) 9</span></label><label><input name="q32" type="radio" value="d"/><span>(d) 6</span></label></div><div class="verdict"><b class="tag"></b> The schedule in Q31 has 9 slices, each a different process from the one before → 9 − 1 = 8.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="33"><div class="stem"><span class="num">Q33.</span>Processes (arrival, burst, priority): P1 (0, 5, 3), P2 (1, 3, 1), P3 (2, 6, 4), P4 (4, 2, 2). Preemptive priority, smaller number = higher priority. What is the average turnaround time?</div>
+<div class="opts"><label><input name="q33" type="radio" value="a"/><span>(a) 11</span></label><label><input name="q33" type="radio" value="b"/><span>(b) 3.25</span></label><label><input name="q33" type="radio" value="c"/><span>(c) 7.25</span></label><label><input name="q33" type="radio" value="d"/><span>(d) 9.75</span></label></div><div class="verdict"><b class="tag"></b> P1 0–1, P2 1–4, P4 4–6, P1 6–10, P3 10–16. TAT = 10, 3, 14, 2 → 29 / 4 = 7.25. (3.25 is the avg WT.)</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="34"><div class="stem"><span class="num">Q34.</span>In a Round Robin system, every process uses its full quantum of 8 ms, and each context switch costs 2 ms. What fraction of CPU time does useful work?</div>
+<div class="opts"><label><input name="q34" type="radio" value="a"/><span>(a) 75 %</span></label><label><input name="q34" type="radio" value="b"/><span>(b) 25 %</span></label><label><input name="q34" type="radio" value="c"/><span>(c) 20 %</span></label><label><input name="q34" type="radio" value="d"/><span>(d) 80 %</span></label></div><div class="verdict"><b class="tag"></b> Useful fraction = q / (q + s) = 8 / 10 = 80 %. (20 % is the overhead.)</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="35"><div class="stem"><span class="num">Q35.</span>Three processes, each needing 6 ms of CPU, arrive at time 0. Round Robin with q = 2 ms. Each switch between consecutive slices costs 1 ms (no switch before the first slice). When does the last process finish?</div>
+<div class="opts"><label><input name="q35" type="radio" value="a"/><span>(a) 18 ms</span></label><label><input name="q35" type="radio" value="b"/><span>(b) 27 ms</span></label><label><input name="q35" type="radio" value="c"/><span>(c) 26 ms</span></label><label><input name="q35" type="radio" value="d"/><span>(d) 24 ms</span></label></div><div class="verdict"><b class="tag"></b> 18 ms of work = 9 slices → 8 switches → 18 + 8 = 26 ms.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="36"><div class="stem"><span class="num">Q36.</span>Five CPU-bound processes are in a Round Robin ready queue with q = 20 ms (switch time ignored). A process has just used its quantum and gone to the back of the queue. What is the longest it can wait before it runs again?</div>
+<div class="opts"><label><input name="q36" type="radio" value="a"/><span>(a) 100 ms</span></label><label><input name="q36" type="radio" value="b"/><span>(b) 80 ms</span></label><label><input name="q36" type="radio" value="c"/><span>(c) 20 ms</span></label><label><input name="q36" type="radio" value="d"/><span>(d) 60 ms</span></label></div><div class="verdict"><b class="tag"></b> Four processes ahead of it, each up to 20 ms: (5 − 1) × 20 = 80 ms.</div></div>
+<div class="quizbar"><span class="status" id="quiz-status"></span><button id="quiz-reset" type="button">Reset</button><button class="primary" id="quiz-submit" type="button">Submit and show answers</button></div></section>
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break" id="results"><div class="result" id="quiz-result"><h1>Your result</h1><p>You scored <span class="scorebig" id="quiz-score"></span>. Each question above now shows the right answer and a short explanation. Press <b>Reset</b> to try again.</p><div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready for Chapter 7 (Synchronization). <b>26–31:</b> redo the Section D numericals by drawing every Gantt chart again, and reread the trap boxes. <b>Below 26:</b> reread Sections 4, 7 and 9; practise one Gantt chart per algorithm on the common process set without looking.</div></div><details class="keywrap"><summary>Show the full answer key (spoiler)</summary><table class="key" style="break-inside:auto;">
+<tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+<tr><td>1</td><td>c</td><td>TAT = completion − arrival. (a) is response time; (b) is not a standard measure.</td></tr>
+<tr><td>2</td><td>a</td><td>The short-term scheduler chooses; the dispatcher only carries out the switch.</td></tr>
+<tr><td>3</td><td>d</td><td>In FCFS, short jobs queue behind one long job like vehicles behind a truck.</td></tr>
+<tr><td>4</td><td>b</td><td>SJF is provably optimal for average waiting time among non-preemptive schedules.</td></tr>
+<tr><td>5</td><td>a</td><td>No process is ever preempted, so RR runs jobs in arrival order: FCFS.</td></tr>
+<tr><td>6</td><td>d</td><td>Aging raises the priority of long-waiting processes, so they cannot starve.</td></tr>
+<tr><td>7</td><td>c</td><td>Dispatch latency is the switch time: save old state, load new state, jump.</td></tr>
+<tr><td>8</td><td>b</td><td>Short CPU bursts with long waits for devices = I/O-bound.</td></tr>
+<tr><td>9</td><td>a</td><td>FCFS runs each process to completion. RR, SRTF and MLFQ preempt.</td></tr>
+<tr><td>10</td><td>d</td><td>SRTF re-checks on every arrival and preempts if the newcomer is shorter than the remaining time.</td></tr>
+<tr><td>11</td><td>d</td><td>Context switching saves and loads PCB state; that work is overhead.</td></tr>
+<tr><td>12</td><td>a</td><td>Aging lets the waiting job make progress while urgent work is still favoured.</td></tr>
+<tr><td>13</td><td>c</td><td>A smaller quantum means more preemptions per unit of work, so switch overhead grows.</td></tr>
+<tr><td>14</td><td>b</td><td>Utilisation can fall because work is blocked, not because it got faster. Measure response time.</td></tr>
+<tr><td>15</td><td>c</td><td>Threads are waiting on the database; more threads may only add waiting. Find the bottleneck first.</td></tr>
+<tr><td>16</td><td>a</td><td>Time-sharing RR gives each interactive process a turn within (n − 1)·q.</td></tr>
+<tr><td>17</td><td>b</td><td>MLFQ learns burst behaviour: CPU-heavy jobs sink, short jobs stay on top.</td></tr>
+<tr><td>18</td><td>d</td><td>RR helps response, not turnaround. E.g. three equal 12 ms jobs: FCFS avg TAT 24, RR (q = 4) avg 32.</td></tr>
+<tr><td>19</td><td>a</td><td>A job postponed indefinitely is starvation; aging is the standard fix.</td></tr>
+<tr><td>20</td><td>F</td><td>Too small a quantum makes switch overhead dominate. “Always” is the trap word.</td></tr>
+<tr><td>21</td><td>T</td><td>SRTF = SJF with preemption on remaining time.</td></tr>
+<tr><td>22</td><td>F</td><td>That is exactly the convoy effect: short jobs wait behind a long one.</td></tr>
+<tr><td>23</td><td>T</td><td>Turnaround = running time + ready-queue time, so WT = TAT − burst.</td></tr>
+<tr><td>24</td><td>F</td><td>Processes may simply be blocked on I/O or locks.</td></tr>
+<tr><td>25</td><td>T</td><td>A steady stream of high-priority work can block low-priority work indefinitely.</td></tr>
+<tr><td>26</td><td>F</td><td>In this chapter’s set, FCFS avg TAT = 15.25 but RR (q = 4) = 18.25.</td></tr>
+<tr><td>27</td><td>T</td><td>The dispatcher is OS overhead; user work is paused.</td></tr>
+<tr><td>28</td><td>b</td><td>Gantt P1 0–21, P2 21–24, P3 24–30. WT = 0, 21, 24 → 45 / 3 = 15. (25 is the average TAT.)</td></tr>
+<tr><td>29</td><td>d</td><td>Order P2 0–3, P3 3–9, P1 9–30. WT = 0, 3, 9 → 12 / 3 = 4. (14 is the average TAT.)</td></tr>
+<tr><td>30</td><td>c</td><td>P1 0–2, P2 2–4, P3 4–5, P2 5–7, P4 7–11, P1 11–16. WT: P1 9, P2 1, P3 0, P4 2 → 12 / 4 = 3.</td></tr>
+<tr><td>31</td><td>a</td><td>P1 0–2, P2 2–4, P3 4–6, P1 6–8, P4 8–10, P2 10–11, P3 11–13, P1 13–14, P3 14–16. P1 ends at 14.</td></tr>
+<tr><td>32</td><td>b</td><td>The schedule in Q31 has 9 slices, each a different process from the one before → 9 − 1 = 8.</td></tr>
+<tr><td>33</td><td>c</td><td>P1 0–1, P2 1–4, P4 4–6, P1 6–10, P3 10–16. TAT = 10, 3, 14, 2 → 29 / 4 = 7.25. (3.25 is the avg WT.)</td></tr>
+<tr><td>34</td><td>d</td><td>Useful fraction = q / (q + s) = 8 / 10 = 80 %. (20 % is the overhead.)</td></tr>
+<tr><td>35</td><td>c</td><td>18 ms of work = 9 slices → 8 switches → 18 + 8 = 26 ms.</td></tr>
+<tr><td>36</td><td>b</td><td>Four processes ahead of it, each up to 20 ms: (5 − 1) × 20 = 80 ms.</td></tr>
+</table></details></section>
+<nav class="topnav bottom"><a href="../../../index.html">Home</a><a href="index.html">FCS chapters</a><a href="ch05.html">← Chapter 5</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch07.html">Chapter 7 →</a></nav><script src="../../../assets/quiz.js"></script></body></html>

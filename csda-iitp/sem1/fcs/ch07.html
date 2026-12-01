@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCS Ch7 – Synchronization</title>
+<link rel="stylesheet" href="../../../assets/notes.css"><link rel="stylesheet" href="../../../assets/web.css">
+</head><body data-quiz="csda-iitp/sem1/fcs/ch07"><nav class="topnav"><a href="../../../index.html">Home</a><a href="index.html">FCS chapters</a><a href="ch06.html">← Chapter 6</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch08.html">Chapter 8 →</a></nav><style>
+  .code { white-space: pre; font-family: Menlo, Consolas, monospace; background: #f6f8fb; border: 1px solid #c9d2df; border-radius: 6px; padding: 8px 12px; margin: 8px 0; font-size: 9.8pt; line-height: 1.45; break-inside: avoid; }
+  .code .c { color: #5b6575; }
+  .code .k { color: #1f5fbf; font-weight: bold; }
+  .code .r { color: #b3261e; font-weight: bold; }
+  .rev { font-size: 10pt; line-height: 1.38; }
+  .rev li { margin: 1px 0; }
+  .rev h3 { margin: 8px 0 4px; }
+  .rev .formula { font-size: 9.3pt; padding: 6px 10px; }
+  .rev table { font-size: 9.2pt; }
+  .rev th, .rev td { padding: 3px 6px; }
+</style>
+<!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+<div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ECS 5102</div>
+<h1>Foundations of Computer Systems</h1>
+<div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 7: Process Synchronization</b></div>
+<div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">When many threads or processes touch the same data, how do we stop them from spoiling it?</div>
+<div>
+<span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+<span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+</div>
+<h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+<svg height="128" viewbox="0 0 680 128" width="680">
+<g font-size="10.5" text-anchor="middle">
+<text fill="#a05e00" font-size="11" font-weight="bold" x="160" y="14">COMPUTER ARCHITECTURE</text>
+<text fill="#1b7f4b" font-size="11" font-weight="bold" x="530" y="14">OPERATING SYSTEMS</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="5" y="24"></rect><text x="41" y="44">Ch 1 ✓</text><text x="41" y="60">CPU core</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="82" y="24"></rect><text x="118" y="44">Ch 2 ✓</text><text x="118" y="60">Control unit</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="159" y="24"></rect><text x="195" y="44">Ch 3 ✓</text><text x="195" y="60">Pipelining</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="236" y="24"></rect><text x="272" y="44">Ch 4 ✓</text><text x="272" y="60">Memory &amp; I/O</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="64" x="333" y="24"></rect><text x="365" y="44">Ch 5 ✓</text><text x="365" y="60">Processes</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="64" x="402" y="24"></rect><text x="434" y="44">Ch 6 ✓</text><text x="434" y="60">Scheduling</text>
+<rect fill="#1f5fbf" height="48" rx="6" width="64" x="471" y="24"></rect><text fill="#fff" font-weight="bold" x="503" y="44">Ch 7</text><text fill="#fff" font-weight="bold" x="503" y="60">Sync</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="64" x="540" y="24"></rect><text x="572" y="44">Ch 8</text><text x="572" y="60">Deadlock</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="66" x="609" y="24"></rect><text x="642" y="44">Ch 9</text><text x="642" y="60">Memory mgmt</text>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="320" x2="320" y1="22" y2="76"></line>
+<text fill="#5b6575" font-size="10.5" x="340" y="98">Syllabus Unit 6: Concurrent processes, monitors, process synchronization, producer–consumer problem,</text>
+<text fill="#5b6575" font-size="10.5" x="340" y="114">critical section, semaphores, various process synchronization problems</text>
+</g>
+</svg>
+<div class="box oneline" style="margin-top:14px;">
+<b class="lbl">What you will be able to answer after this chapter</b>
+<ul>
+<li>Why <code>count++</code> run by two threads can “lose” an update, and what a <b>race condition</b> is.</li>
+<li>The <b>critical-section problem</b> and its three rules: mutual exclusion, progress, bounded waiting.</li>
+<li>How <b>Peterson’s algorithm</b>, <b>test-and-set</b>, <b>compare-and-swap</b>, <b>mutex locks</b> and <b>semaphores</b> solve it.</li>
+<li>Semaphore value tracing and “possible final value” numericals.</li>
+<li>Producer–consumer, readers–writers and dining philosophers; <b>monitors</b> and why a woken consumer re-checks in a <code>while</code> loop.</li>
+<li>Why a local mutex cannot protect stock across many app-server instances (your quiz asked this).</li>
+</ul>
+</div>
+<h3>What is inside</h3>
+<ol class="toc" style="columns:2;">
+<li>Concurrency and the race condition</li>
+<li>Threads share memory – sharing is not safety</li>
+<li>The critical-section problem</li>
+<li>Peterson’s algorithm</li>
+<li>Hardware help: interrupts, TSL, CAS</li>
+<li>Mutex locks: spin or sleep?</li>
+<li>Semaphores and value tracing</li>
+<li>Producer–consumer (bounded buffer)</li>
+<li>Readers–writers and dining philosophers</li>
+<li>Monitors and condition variables</li>
+<li>Beyond one process: many servers</li>
+<li>Revision sheet</li>
+<li>Workbook and answer key</li>
+</ol>
+</section>
+<!-- ============================ 1. RACE CONDITION ============================ -->
+<section class="page-break">
+<h2>1. Concurrency and the race condition</h2>
+<p><b>Concurrent</b> processes (or threads) are ones whose executions <b>overlap in time</b>. On one CPU they take turns (the scheduler switches between them); on many CPUs they truly run together. Either way, you <b>cannot predict the exact order</b> in which their instructions will run.</p>
+<p>This is fine when they work on separate data. Trouble starts when they <b>share</b> data. Look at a single innocent line, <code>count++</code>. In C or Java it looks like one step, but the CPU does it in <b>three</b> machine steps:</p>
+<div class="formula">count++   →   LOAD  R, count     (copy count from memory into a register)
+              ADD   R, R, 1      (add 1 inside the register)
+              STORE count, R     (write the register back to memory)</div>
+<p>A context switch (or another CPU) can sneak in <b>between any two of these steps</b>. Here is what happens when two threads A and B each do <code>count++</code> once, starting from <code>count = 0</code>:</p>
+<figure>
+<svg height="262" viewbox="0 0 680 262" width="680">
+<g font-size="11.5" font-weight="bold" text-anchor="middle">
+<text x="40" y="18">step</text>
+<text fill="#1f5fbf" x="185" y="18">Thread A</text>
+<text fill="#5b6575" x="360" y="18">count in memory</text>
+<text fill="#a05e00" x="535" y="18">Thread B</text>
+</g>
+<line stroke="#5b6575" stroke-width="1.5" x1="62" x2="62" y1="28" y2="212"></line>
+<g font-size="11" text-anchor="middle">
+<!-- t1 -->
+<text fill="#5b6575" x="40" y="49">t1</text>
+<rect fill="#e8f0fc" height="24" rx="4" stroke="#1f5fbf" width="190" x="90" y="34"></rect><text x="185" y="50">LOAD R ← count  (R = 0)</text>
+<rect fill="#f1f3f7" height="24" rx="4" stroke="#5b6575" width="60" x="330" y="34"></rect><text x="360" y="50">0</text>
+<!-- t2 -->
+<text fill="#5b6575" x="40" y="79">t2</text>
+<rect fill="#f1f3f7" height="24" rx="4" stroke="#5b6575" width="60" x="330" y="64"></rect><text x="360" y="80">0</text>
+<rect fill="#fff3dc" height="24" rx="4" stroke="#a05e00" width="190" x="440" y="64"></rect><text x="535" y="80">LOAD R ← count  (R = 0)</text>
+<!-- t3 -->
+<text fill="#5b6575" x="40" y="109">t3</text>
+<rect fill="#e8f0fc" height="24" rx="4" stroke="#1f5fbf" width="190" x="90" y="94"></rect><text x="185" y="110">ADD R = 0 + 1 = 1</text>
+<rect fill="#f1f3f7" height="24" rx="4" stroke="#5b6575" width="60" x="330" y="94"></rect><text x="360" y="110">0</text>
+<!-- t4 -->
+<text fill="#5b6575" x="40" y="139">t4</text>
+<rect fill="#f1f3f7" height="24" rx="4" stroke="#5b6575" width="60" x="330" y="124"></rect><text x="360" y="140">0</text>
+<rect fill="#fff3dc" height="24" rx="4" stroke="#a05e00" width="190" x="440" y="124"></rect><text x="535" y="140">ADD R = 0 + 1 = 1</text>
+<!-- t5 -->
+<text fill="#5b6575" x="40" y="169">t5</text>
+<rect fill="#e8f0fc" height="24" rx="4" stroke="#1f5fbf" width="190" x="90" y="154"></rect><text x="185" y="170">STORE count ← 1</text>
+<rect fill="#e6f4ec" height="24" rx="4" stroke="#1b7f4b" width="60" x="330" y="154"></rect><text font-weight="bold" x="360" y="170">1</text>
+<!-- t6 -->
+<text fill="#5b6575" x="40" y="199">t6</text>
+<rect fill="#fdecea" height="24" rx="4" stroke="#b3261e" stroke-width="2" width="60" x="330" y="184"></rect><text fill="#b3261e" font-weight="bold" x="360" y="200">1</text>
+<rect fill="#fff3dc" height="24" rx="4" stroke="#a05e00" width="190" x="440" y="184"></rect><text x="535" y="200">STORE count ← 1</text>
+</g>
+<text fill="#b3261e" font-size="11.5" font-weight="bold" text-anchor="middle" x="360" y="240">Two increments were done, but count = 1, not 2. One update is lost.</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="360" y="256">B read the old value (0) before A wrote its new value, so B’s STORE overwrote A’s work.</text>
+</svg>
+<figcaption>Figure 1.1 – The lost update. Each thread’s steps are in the right order; only the <b>interleaving</b> is unlucky.</figcaption>
+</figure>
+<div class="box oneline"><b class="lbl">In one line</b>
+A <b>race condition</b> is when the final result depends on the <b>timing / order</b> in which concurrent threads access shared data. If you run the program 100 times, most runs are correct and a few are wrong – which makes the bug very hard to reproduce.</div>
+<h3>The business version: the last item sold twice</h3>
+<p>The same pattern hurts real systems. An online shop has <b>1</b> phone left. Two buyers click “Buy” at almost the same moment, and two request threads run this <b>check-then-act</b> logic: <i>read stock → if stock &gt; 0 → stock = stock − 1 and confirm order</i>.</p>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Two family members both check the fridge, both see “one packet of milk left”, and both decide not to buy more. Each checked correctly – but the check and the action were not done together, so the decision was based on information that changed.</div>
+<figure>
+<svg height="204" viewbox="0 0 680 204" width="680">
+<defs><marker id="a1" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g font-size="11" font-weight="bold">
+<text fill="#1f5fbf" x="8" y="44">Buyer A</text>
+<text fill="#5b6575" x="8" y="104">stock</text>
+<text fill="#a05e00" x="8" y="164">Buyer B</text>
+</g>
+<line marker-end="url(#a1)" stroke="#5b6575" stroke-width="1.5" x1="70" x2="670" y1="192" y2="192"></line>
+<text fill="#5b6575" font-size="10" x="8" y="196">time →</text>
+<g font-size="10.5" text-anchor="middle">
+<rect fill="#e8f0fc" height="28" rx="5" stroke="#1f5fbf" width="95" x="75" y="26"></rect><text x="122" y="44">read stock = 1</text>
+<rect fill="#fff3dc" height="28" rx="5" stroke="#a05e00" width="95" x="175" y="146"></rect><text x="222" y="164">read stock = 1</text>
+<rect fill="#e8f0fc" height="28" rx="5" stroke="#1f5fbf" width="95" x="275" y="26"></rect><text x="322" y="44">1 &gt; 0 ✓</text>
+<rect fill="#fff3dc" height="28" rx="5" stroke="#a05e00" width="95" x="375" y="146"></rect><text x="422" y="164">1 &gt; 0 ✓</text>
+<rect fill="#e8f0fc" height="28" rx="5" stroke="#1f5fbf" width="95" x="475" y="26"></rect><text x="522" y="38">stock = 0</text><text x="522" y="50">order ✓</text>
+<rect fill="#fdecea" height="28" rx="5" stroke="#b3261e" stroke-width="2" width="95" x="575" y="146"></rect><text x="622" y="158">stock = 0</text><text fill="#b3261e" font-weight="bold" x="622" y="170">order ✓ ✗</text>
+<rect fill="#f1f3f7" height="26" rx="5" stroke="#5b6575" width="595" x="75" y="88"></rect>
+<text x="270" y="105">stock = 1 ……………………………………………</text>
+<text font-weight="bold" x="560" y="105">→ 0 (2 orders, 1 phone!)</text>
+</g>
+</svg>
+<figcaption>Figure 1.2 – Read–validate–update by two threads. Both see “1 left”, both confirm. The check and the update were not done as one unit.</figcaption>
+</figure>
+<div class="box tip"><b class="lbl">Exam tip</b>
+Whenever a question mentions <b>read → check → update</b> by two threads, a <b>lost update</b>, or a counter that comes out <b>lower</b> than expected, the answer is a <b>race condition</b>. The fix is always to make the read–check–update an <b>indivisible (atomic) unit</b>: a critical section protected by a lock, or a single atomic operation.</div>
+</section>
+<!-- ============================ 2. THREADS SHARE ============================ -->
+<section>
+<h2>2. Threads share memory – but sharing is not safety</h2>
+<p>Recall from Chapter 5: all threads of one process live in <b>one address space</b>. They <b>share</b> the code, the global variables, the heap and open files. Each thread has only its own <b>stack, registers and PC</b>.</p>
+<figure>
+<svg height="244" viewbox="0 0 680 244" width="680">
+<rect fill="#fbfcfe" height="228" rx="10" stroke="#1f5fbf" stroke-width="2" width="660" x="10" y="10"></rect>
+<text fill="#1f5fbf" font-size="12" font-weight="bold" x="24" y="30">One process (one address space)</text>
+<g font-size="11.5" text-anchor="middle">
+<rect fill="#e6f4ec" height="34" rx="6" stroke="#1b7f4b" width="190" x="30" y="44"></rect><text x="125" y="66">Code (shared)</text>
+<rect fill="#e6f4ec" height="34" rx="6" stroke="#1b7f4b" width="200" x="240" y="44"></rect><text x="340" y="66">Global variables (shared)</text>
+<rect fill="#e6f4ec" height="34" rx="6" stroke="#1b7f4b" width="190" x="460" y="44"></rect><text x="555" y="61">Heap (shared)</text><text font-size="9.5" x="555" y="73">orders, cart, config objects</text>
+</g>
+<g font-size="11" text-anchor="middle">
+<rect fill="#e8f0fc" height="70" rx="6" stroke="#1f5fbf" width="160" x="50" y="130"></rect>
+<text font-weight="bold" x="130" y="148">Thread 1 – requests</text><text x="130" y="166">own stack</text><text x="130" y="182">own registers, PC</text>
+<rect fill="#e8f0fc" height="70" rx="6" stroke="#1f5fbf" width="160" x="260" y="130"></rect>
+<text font-weight="bold" x="340" y="148">Thread 2 – payments</text><text x="340" y="166">own stack</text><text x="340" y="182">own registers, PC</text>
+<rect fill="#e8f0fc" height="70" rx="6" stroke="#1f5fbf" width="160" x="470" y="130"></rect>
+<text font-weight="bold" x="550" y="148">Thread 3 – audit log</text><text x="550" y="166">own stack</text><text x="550" y="182">own registers, PC</text>
+</g>
+<g stroke="#b3261e" stroke-dasharray="5 3" stroke-width="1.8">
+<line x1="130" x2="520" y1="128" y2="80"></line><line x1="340" x2="545" y1="128" y2="80"></line><line x1="550" x2="560" y1="128" y2="80"></line>
+<line x1="140" x2="320" y1="128" y2="80"></line><line x1="350" x2="350" y1="128" y2="80"></line>
+</g>
+<text fill="#b3261e" font-size="10.5" font-weight="bold" text-anchor="middle" x="340" y="224">all three read and write the SAME heap objects and globals</text>
+</svg>
+<figcaption>Figure 2.1 – Green = shared by every thread. Blue = private to each thread. Only the blue parts are safe without synchronization.</figcaption>
+</figure>
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+<ul>
+<li>“Each thread gets its own copy of the heap and global variables, so no synchronization is needed.” <b>False.</b> Threads share the heap and globals; only the stack and registers are private.</li>
+<li>“Because threads share one address space, accessing a shared object is automatically safe.” <b>False.</b> Sharing an address space is exactly <i>why</i> races happen. Sharing makes access <b>possible and cheap</b>, not <b>safe</b>. You still need locks.</li>
+</ul></div>
+<div class="box oneline"><b class="lbl">In one line</b>
+Shared address space = <b>easy to share</b>. Synchronization = <b>safe to share</b>. You need both.</div>
+</section>
+<!-- ============================ 3. CRITICAL SECTION ============================ -->
+<section>
+<h2>3. The critical-section problem</h2>
+<p>A <b>critical section (CS)</b> is the part of a program that touches shared data, for example the three lines that read, check and update stock. The goal: <b>at most one process should be inside its critical section at a time</b>. Every process follows this pattern:</p>
+<div class="two">
+<figure style="margin:0;">
+<svg height="230" viewbox="0 0 320 230" width="320">
+<defs><marker id="a3" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g font-size="11.5" text-anchor="middle">
+<rect fill="#fff3dc" height="38" rx="6" stroke="#a05e00" width="200" x="40" y="10"></rect><text font-weight="bold" x="140" y="27">Entry section</text><text font-size="10" x="140" y="41">“may I come in?” (lock)</text>
+<rect fill="#fdecea" height="38" rx="6" stroke="#b3261e" stroke-width="2" width="200" x="40" y="62"></rect><text font-weight="bold" x="140" y="79">Critical section</text><text font-size="10" x="140" y="93">touch shared data</text>
+<rect fill="#e6f4ec" height="38" rx="6" stroke="#1b7f4b" width="200" x="40" y="114"></rect><text font-weight="bold" x="140" y="131">Exit section</text><text font-size="10" x="140" y="145">“I am done” (unlock)</text>
+<rect fill="#f1f3f7" height="38" rx="6" stroke="#5b6575" width="200" x="40" y="166"></rect><text font-weight="bold" x="140" y="183">Remainder section</text><text font-size="10" x="140" y="197">private work</text>
+</g>
+<g stroke="#5b6575" stroke-width="1.8">
+<line marker-end="url(#a3)" x1="140" x2="140" y1="48" y2="60"></line><line marker-end="url(#a3)" x1="140" x2="140" y1="100" y2="112"></line><line marker-end="url(#a3)" x1="140" x2="140" y1="152" y2="164"></line>
+</g>
+<path d="M240,185 L280,185 L280,29 L242,29" fill="none" marker-end="url(#a3)" stroke="#5b6575" stroke-width="1.8"></path>
+<text fill="#5b6575" font-size="10" text-anchor="middle" transform="rotate(90 290 110)" x="290" y="110">loop forever</text>
+</svg>
+<figcaption>Figure 3.1 – The general structure of a process.</figcaption>
+</figure>
+<div>
+<div class="box analogy" style="margin-top:0;"><b class="lbl">Think of it like</b>
+A single-seat railway-station washroom with one key at the counter. <b>Entry</b> = take the key (or wait if it is gone). <b>Critical section</b> = use the washroom. <b>Exit</b> = return the key. <b>Remainder</b> = go back to your seat. The whole design is about the key.</div>
+<p>A correct solution must satisfy <b>three requirements</b>. Learn their exact names – MCQs test the names and the meanings.</p>
+</div>
+</div>
+<table>
+<tr><th style="width:18%">Requirement</th><th style="width:38%">Plain meaning</th><th>What a violation looks like</th></tr>
+<tr><td><b>1. Mutual exclusion</b></td><td>If one process is inside its CS, <b>no other</b> process may be inside its CS.</td><td>Two threads are both updating stock at the same time → lost update.</td></tr>
+<tr><td><b>2. Progress</b></td><td>If the CS is <b>empty</b> and some processes want to enter, one of them must be allowed in soon. The decision cannot be blocked by processes that are in their remainder section.</td><td>Strict turn-taking: “it is P1’s turn” but P1 is busy elsewhere and does not want to enter, so P0 waits outside an empty room.</td></tr>
+<tr><td><b>3. Bounded waiting</b></td><td>After a process asks to enter, there is a <b>limit</b> on how many times others can enter before it. No one waits forever (no starvation).</td><td>P0 releases and immediately re-grabs the lock again and again; P1 asked first but never gets in.</td></tr>
+</table>
+<figure>
+<svg height="150" viewbox="0 0 680 150" width="680">
+<g font-size="11" text-anchor="middle">
+<!-- panel 1 -->
+<text fill="#b3261e" font-weight="bold" x="110" y="16">✗ No mutual exclusion</text>
+<rect fill="#fdecea" height="80" rx="8" stroke="#b3261e" stroke-width="2" width="140" x="40" y="28"></rect>
+<text fill="#b3261e" font-size="10" x="110" y="44">critical section</text>
+<circle cx="85" cy="76" fill="#1f5fbf" r="16"></circle><text fill="#fff" font-weight="bold" x="85" y="80">P0</text>
+<circle cx="135" cy="76" fill="#a05e00" r="16"></circle><text fill="#fff" font-weight="bold" x="135" y="80">P1</text>
+<text font-size="10.5" x="110" y="128">two inside together</text>
+<!-- panel 2 -->
+<text fill="#b3261e" font-weight="bold" x="340" y="16">✗ No progress</text>
+<rect fill="#f1f3f7" height="80" rx="8" stroke="#5b6575" stroke-width="2" width="100" x="290" y="28"></rect>
+<text fill="#5b6575" font-size="10" x="340" y="72">(empty)</text>
+<text fill="#5b6575" font-size="10" x="340" y="44">critical section</text>
+<circle cx="260" cy="70" fill="#1f5fbf" r="16"></circle><text fill="#fff" font-weight="bold" x="260" y="74">P0</text>
+<text font-size="10.5" x="340" y="128">room empty, P0 wants in,</text>
+<text font-size="10.5" x="340" y="142">still not allowed</text>
+<!-- panel 3 -->
+<text fill="#b3261e" font-weight="bold" x="565" y="16">✗ No bounded waiting</text>
+<rect fill="#fff3dc" height="80" rx="8" stroke="#a05e00" stroke-width="2" width="110" x="510" y="28"></rect>
+<text fill="#a05e00" font-size="10" x="565" y="44">critical section</text>
+<circle cx="565" cy="76" fill="#1f5fbf" r="16"></circle><text fill="#fff" font-weight="bold" x="565" y="80">P0</text>
+<circle cx="650" cy="76" fill="#a05e00" r="16"></circle><text fill="#fff" font-weight="bold" x="650" y="80">P1</text>
+<text font-size="10.5" x="565" y="128">P0 enters again and again;</text>
+<text font-size="10.5" x="565" y="142">P1 starves</text>
+</g>
+</svg>
+<figcaption>Figure 3.2 – Each requirement and what breaking it looks like.</figcaption>
+</figure>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>“The fastest / highest-priority process must enter first” is <b>not</b> a requirement. The three are mutual exclusion, progress and bounded waiting.</li>
+<li>Bounded waiting does <b>not</b> limit how long a process stays <i>inside</i> the CS. It limits how many <b>others</b> can jump ahead of a waiting process.</li>
+<li>Progress is about not blocking an <b>empty</b> CS. Bounded waiting is about <b>fairness / starvation</b>. Do not mix them up.</li>
+</ul></div>
+</section>
+<!-- ============================ 4. PETERSON ============================ -->
+<section>
+<h2>4. A software solution: Peterson’s algorithm (two processes)</h2>
+<p>Peterson’s algorithm solves the CS problem for <b>two</b> processes, P0 and P1, using only ordinary shared variables:</p>
+<ul>
+<li><code>flag[2]</code> – <code>flag[i] = true</code> means “Pi <b>wants</b> to enter”.</li>
+<li><code>turn</code> – whose turn it is to go first <b>if both want</b> to enter.</li>
+</ul>
+<div class="code"><span class="c">// code for process Pi   (j is the other process: j = 1 − i)</span>
+flag[i] = <span class="k">true</span>;                   <span class="c">// I want to enter</span>
+turn    = j;                      <span class="c">// ...but you may go first (be polite)</span>
+<span class="k">while</span> (flag[j] &amp;&amp; turn == j)      <span class="c">// wait only if you want it AND it's your turn</span>
+    ;                             <span class="c">// busy wait</span>
+<span class="r">/* critical section */</span>
+flag[i] = <span class="k">false</span>;                  <span class="c">// exit: I no longer want it</span>
+<span class="c">/* remainder section */</span></div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Two people reach a narrow door together. Each raises a hand (“I want to go”) and then says “after you”. The person who said “after you” <b>last</b> really does wait; the other walks in. If only one person is there, nobody says “after you” to them in return, so they just walk in.</div>
+<figure>
+<svg height="180" viewbox="0 0 680 180" width="680">
+<defs><marker id="a4" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="340" y="16">Both want to enter at the same time – who wins?</text>
+<g font-size="11" text-anchor="middle">
+<rect fill="#e8f0fc" height="30" rx="5" stroke="#1f5fbf" width="150" x="20" y="30"></rect><text x="95" y="49">P0: flag[0] = true</text>
+<rect fill="#fff3dc" height="30" rx="5" stroke="#a05e00" width="150" x="180" y="70"></rect><text x="255" y="89">P1: flag[1] = true</text>
+<rect fill="#e8f0fc" height="30" rx="5" stroke="#1f5fbf" width="150" x="340" y="30"></rect><text x="415" y="49">P0: turn = 1</text>
+<rect fill="#fff3dc" height="30" rx="5" stroke="#a05e00" stroke-width="2" width="160" x="500" y="70"></rect><text font-weight="bold" x="580" y="89">P1: turn = 0 (last!)</text>
+</g>
+<line marker-end="url(#a4)" stroke="#5b6575" stroke-width="1.2" x1="20" x2="665" y1="112" y2="112"></line>
+<text fill="#5b6575" font-size="10" text-anchor="end" x="660" y="125">time →</text>
+<g font-size="11">
+<rect fill="#e6f4ec" height="38" rx="6" stroke="#1b7f4b" width="310" x="20" y="134"></rect>
+<text x="30" y="150">P0 checks: flag[1] true, turn == 1? <tspan font-weight="bold">No</tspan></text>
+<text fill="#1b7f4b" font-weight="bold" x="30" y="165">→ P0 enters the critical section</text>
+<rect fill="#fdecea" height="38" rx="6" stroke="#b3261e" width="315" x="350" y="134"></rect>
+<text x="360" y="150">P1 checks: flag[0] true, turn == 0? <tspan font-weight="bold">Yes</tspan></text>
+<text fill="#b3261e" font-weight="bold" x="360" y="165">→ P1 waits until P0 sets flag[0] = false</text>
+</g>
+</svg>
+<figcaption>Figure 4.1 – <code>turn</code> can hold only one value. Whoever wrote <code>turn</code> <b>last</b> gave the other the chance, so the last writer waits.</figcaption>
+</figure>
+<h3>Why it satisfies all three requirements</h3>
+<table>
+<tr><th style="width:22%">Requirement</th><th>Reason in plain words</th></tr>
+<tr><td><b>Mutual exclusion</b></td><td>If both want in, <code>turn</code> is either 0 or 1, never both. So exactly one of the two <code>while</code> conditions is false – only one gets in.</td></tr>
+<tr><td><b>Progress</b></td><td>If the other process does not want in, its flag is false, so you pass the <code>while</code> immediately. An uninterested process never blocks you.</td></tr>
+<tr><td><b>Bounded waiting</b></td><td>When P0 leaves and tries again, it sets <code>turn = 1</code> itself, handing the next turn to the waiting P1. So P1 waits for <b>at most one</b> entry by P0.</td></tr>
+</table>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>Peterson’s algorithm is for <b>two</b> processes (the textbook version). It uses <b>busy waiting</b>.</li>
+<li>Using only <code>turn</code> (strict alternation) gives mutual exclusion but <b>breaks progress</b>. Using only <code>flag</code> can make both wait forever. Peterson needs <b>both</b>.</li>
+<li>On modern multi-core CPUs, the compiler/CPU may reorder these loads and stores, so the plain version can fail without <b>memory barriers</b>. That is why real systems use hardware atomic instructions instead.</li>
+</ul></div>
+</section>
+<!-- ============================ 5. HARDWARE ============================ -->
+<section>
+<h2>5. Hardware help: interrupts, test-and-set, CAS</h2>
+<h3>5.1 Disabling interrupts – only on a uniprocessor</h3>
+<p>On a <b>single CPU</b>, a race needs a context switch in the middle of the CS, and context switches are caused by (timer) interrupts. So the kernel can do: <i>disable interrupts → CS → enable interrupts</i>. Nothing can interrupt it.</p>
+<figure>
+<svg height="128" viewbox="0 0 680 128" width="680">
+<g font-size="11" text-anchor="middle">
+<text fill="#1b7f4b" font-weight="bold" x="165" y="16">✓ One CPU</text>
+<rect fill="#e6f4ec" height="44" rx="8" stroke="#1b7f4b" width="250" x="40" y="28"></rect>
+<text x="165" y="46">CPU 0: interrupts OFF → CS → ON</text>
+<text fill="#5b6575" font-size="10" x="165" y="62">no timer interrupt → no switch → safe</text>
+<text fill="#b3261e" font-weight="bold" x="510" y="16">✗ Two CPUs</text>
+<rect fill="#e6f4ec" height="30" rx="6" stroke="#1b7f4b" width="280" x="370" y="28"></rect>
+<text x="510" y="47">CPU 0: interrupts OFF → in CS</text>
+<rect fill="#fdecea" height="30" rx="6" stroke="#b3261e" stroke-width="2" width="280" x="370" y="64"></rect>
+<text x="510" y="83">CPU 1: still running → also enters CS</text>
+</g>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="340" y="118">Disabling interrupts on one core does not stop the other cores. It is also too dangerous to give to user programs.</text>
+</svg>
+<figcaption>Figure 5.1 – Disabling interrupts works only on a uniprocessor, and only for short kernel code.</figcaption>
+</figure>
+<h3>5.2 Atomic instructions</h3>
+<p>Modern CPUs give special instructions that <b>read and write a memory word in one indivisible (atomic) step</b>. No other CPU can sneak in between the read and the write.</p>
+<div class="box oneline"><b class="lbl">In one line</b>
+<b>Test-and-set</b> = “set the lock to busy and tell me what it was before”. <b>Compare-and-swap</b> = “change it to the new value <i>only if</i> it still has the value I expect”. Both are <b>atomic</b>, so they work on multiprocessors.</div>
+<div class="two">
+<div class="code"><span class="c">// test-and-set (TSL): atomic</span>
+<span class="k">bool</span> TestAndSet(<span class="k">bool</span> *t) {
+  <span class="k">bool</span> old = *t;
+  *t = <span class="k">true</span>;
+  <span class="k">return</span> old;
+}
+<span class="c">// lock = false initially</span>
+<span class="k">while</span> (TestAndSet(&amp;lock)) ; <span class="c">// spin</span>
+<span class="r">/* critical section */</span>
+lock = <span class="k">false</span>;</div>
+<div class="code"><span class="c">// compare-and-swap (CAS): atomic</span>
+<span class="k">int</span> CAS(<span class="k">int</span> *v, <span class="k">int</span> exp, <span class="k">int</span> nw) {
+  <span class="k">int</span> old = *v;
+  <span class="k">if</span> (old == exp) *v = nw;
+  <span class="k">return</span> old;
+}
+<span class="c">// lock-free count++</span>
+<span class="k">do</span> { old = count; }
+<span class="k">while</span> (CAS(&amp;count, old, old+1) != old);</div>
+</div>
+<figure>
+<svg height="155" viewbox="0 0 680 170" width="620">
+<defs><marker id="a5" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g font-size="11" text-anchor="middle">
+<rect fill="#e8f0fc" height="40" rx="6" stroke="#1f5fbf" width="130" x="20" y="20"></rect><text font-weight="bold" x="85" y="44">CPU 0</text>
+<rect fill="#fff3dc" height="40" rx="6" stroke="#a05e00" width="130" x="20" y="106"></rect><text font-weight="bold" x="85" y="130">CPU 1</text>
+<rect fill="#1f5fbf" height="66" rx="8" width="180" x="250" y="50"></rect>
+<text fill="#fff" font-weight="bold" x="340" y="72">TestAndSet(lock)</text>
+<text fill="#fff" font-size="10" x="340" y="90">read old + write true</text>
+<text fill="#fff" font-size="10" x="340" y="104">= ONE indivisible step</text>
+<rect fill="#e6f4ec" height="56" rx="6" stroke="#1b7f4b" width="195" x="470" y="12"></rect>
+<text x="567" y="34">first: old = <tspan font-weight="bold">false</tspan></text>
+<text fill="#1b7f4b" font-weight="bold" x="567" y="54">→ enters the CS</text>
+<rect fill="#fdecea" height="56" rx="6" stroke="#b3261e" width="195" x="470" y="98"></rect>
+<text x="567" y="120">second: old = <tspan font-weight="bold">true</tspan></text>
+<text fill="#b3261e" font-weight="bold" x="567" y="140">→ keeps spinning</text>
+</g>
+<path d="M150,40 L248,70" marker-end="url(#a5)" stroke="#5b6575" stroke-width="1.8"></path>
+<path d="M150,126 L248,98" marker-end="url(#a5)" stroke="#5b6575" stroke-width="1.8"></path>
+<path d="M430,70 L468,45" marker-end="url(#a5)" stroke="#5b6575" stroke-width="1.8"></path>
+<path d="M430,98 L468,122" marker-end="url(#a5)" stroke="#5b6575" stroke-width="1.8"></path>
+<text fill="#5b6575" font-size="9.5" text-anchor="middle" x="200" y="88">same moment</text>
+</svg>
+<figcaption>Figure 5.2 – Even if both CPUs call test-and-set together, the hardware puts them in order. Exactly one sees <code>false</code>.</figcaption>
+</figure>
+<div class="box tip"><b class="lbl">Exam tip</b>
+CAS is the idea behind “atomic conditional update”. The database statement <code>UPDATE stock SET qty = qty − 1 WHERE id = 7 AND qty &gt; 0</code> is the same pattern at database level: the check and the change happen as one unit, so the last item cannot be sold twice (Section 11).</div>
+</section>
+<!-- ============================ 6. MUTEX ============================ -->
+<section>
+<h2>6. Mutex locks: spin or sleep?</h2>
+<p>Programmers do not write test-and-set loops by hand. The OS and libraries give a <b>mutex lock</b> (“mutual exclusion”) with two calls: <code>acquire(m)</code> before the critical section (wait if someone else holds m) and <code>release(m)</code> after it (let one waiter in).</p>
+<p>The interesting question is: what does a thread do <b>while it waits</b>? There are two styles.</p>
+<figure>
+<svg height="200" viewbox="0 0 680 200" width="680">
+<text fill="#b3261e" font-size="12" font-weight="bold" x="10" y="18">Spinlock (busy waiting)</text>
+<g font-size="10.5" text-anchor="middle">
+<rect fill="#f1f3f7" height="26" stroke="#5b6575" width="80" x="10" y="28"></rect><text x="50" y="45">request</text>
+<rect fill="#fdecea" height="26" stroke="#b3261e" width="330" x="90" y="28"></rect><text x="255" y="45">“free yet? free yet? free yet? …”  CPU 100 % busy, no useful work</text>
+<rect fill="#e6f4ec" height="26" stroke="#1b7f4b" width="120" x="420" y="28"></rect><text x="480" y="45">got lock → CS</text>
+</g>
+<text fill="#5b6575" font-size="10.5" x="10" y="74">+ no context switch, so very fast if the wait is tiny (a few hundred cycles) on a multi-core CPU</text>
+<text fill="#5b6575" font-size="10.5" x="10" y="88">− wastes CPU; on ONE CPU it is pointless – the holder cannot run while you spin</text>
+<text fill="#1b7f4b" font-size="12" font-weight="bold" x="10" y="120">Blocking mutex (sleep and wake)</text>
+<g font-size="10.5" text-anchor="middle">
+<rect fill="#f1f3f7" height="26" stroke="#5b6575" width="80" x="10" y="130"></rect><text x="50" y="147">request</text>
+<rect fill="#e8f0fc" height="26" stroke="#1f5fbf" width="330" x="90" y="130"></rect><text x="255" y="147">thread sleeps in the lock’s wait queue · CPU runs others</text>
+<rect fill="#fff3dc" height="26" stroke="#a05e00" width="60" x="420" y="130"></rect><text x="450" y="147">wake</text>
+<rect fill="#e6f4ec" height="26" stroke="#1b7f4b" width="120" x="480" y="130"></rect><text x="540" y="147">got lock → CS</text>
+</g>
+<text fill="#5b6575" font-size="10.5" x="10" y="176">+ no CPU wasted, best when the lock may be held for a long time (I/O, network call)</text>
+<text fill="#5b6575" font-size="10.5" x="10" y="190">− sleeping and waking cost two context switches</text>
+</svg>
+<figcaption>Figure 6.1 – Spinning burns CPU but avoids context switches. Blocking saves CPU but pays for a sleep/wake.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Waiting for the bank counter. <b>Spinning</b> = standing at the counter asking “is it my turn?” every second – fine if the person ahead needs only 10 seconds. <b>Blocking</b> = take a token, sit down and read the newspaper until your number is called – much better if the wait is 20 minutes.</div>
+<div class="box tip"><b class="lbl">Exam tip</b>
+<ul>
+<li>Short CS + multiprocessor → <b>spinlock</b> is fine (used inside OS kernels).</li>
+<li>Long CS (disk / network inside the lock) or uniprocessor → <b>blocking</b> mutex. Better still, move slow work <b>out</b> of the CS.</li>
+<li>Busy waiting = spinning = the waiting process keeps using the CPU.</li>
+</ul></div>
+</section>
+<!-- ============================ 7. SEMAPHORES ============================ -->
+<section>
+<h2>7. Semaphores</h2>
+<p>A <b>semaphore</b> (Dijkstra) is an integer variable <b>S</b> that is touched only through two <b>atomic</b> operations:</p>
+<table>
+<tr><th style="width:24%">Operation</th><th style="width:36%">Other names</th><th>What it does</th></tr>
+<tr><td><b>wait(S)</b></td><td><b>P</b> (Dutch <i>proberen</i>, “try”), down, acquire</td><td>Wait until S &gt; 0, then <b>S = S − 1</b>. (Take a token.)</td></tr>
+<tr><td><b>signal(S)</b></td><td><b>V</b> (Dutch <i>verhogen</i>, “increase”), up, release</td><td><b>S = S + 1</b>, and wake one waiting process if any. (Return a token.)</td></tr>
+</table>
+<div class="two">
+<div class="code"><span class="c">// textbook (busy-wait) definition</span>
+wait(S) {
+  <span class="k">while</span> (S &lt;= 0) ;   <span class="c">// wait</span>
+  S--;
+}
+signal(S) {
+  S++;
+}</div>
+<div class="code"><span class="c">// blocking definition (real OS)</span>
+wait(S) {
+  S.value--;
+  <span class="k">if</span> (S.value &lt; 0) <span class="c">// none free</span>
+    add me to S.queue; block();
+}
+signal(S) {
+  S.value++;
+  <span class="k">if</span> (S.value &lt;= 0)
+    wake one process from S.queue;
+}</div>
+</div>
+<p class="small">In the blocking version S can become negative: <b>if S = −k, then k processes are waiting</b> in the queue. Both lines inside wait/signal must run atomically.</p>
+<figure>
+<svg height="132" viewbox="0 24 680 132" width="680">
+<defs><marker id="a7" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<ellipse cx="340" cy="80" fill="#fff3dc" rx="105" ry="50" stroke="#a05e00" stroke-width="2"></ellipse>
+<text fill="#a05e00" font-size="11.5" font-weight="bold" text-anchor="middle" x="340" y="48">Semaphore S = 3</text>
+<circle cx="300" cy="85" fill="#1b7f4b" r="13"></circle><circle cx="340" cy="85" fill="#1b7f4b" r="13"></circle><circle cx="380" cy="85" fill="#1b7f4b" r="13"></circle>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="340" y="118">3 tokens (free resources)</text>
+<g font-size="11" text-anchor="middle">
+<rect fill="#e8f0fc" height="40" rx="6" stroke="#1f5fbf" width="150" x="20" y="40"></rect><text font-weight="bold" x="95" y="57">wait(S) / P</text><text font-size="10" x="95" y="72">take a token (S−1)</text>
+<rect fill="#e6f4ec" height="40" rx="6" stroke="#1b7f4b" width="150" x="510" y="40"></rect><text font-weight="bold" x="585" y="57">signal(S) / V</text><text font-size="10" x="585" y="72">give a token back (S+1)</text>
+<rect fill="#fdecea" height="40" rx="6" stroke="#b3261e" width="150" x="20" y="110"></rect><text x="95" y="127">no token left?</text><text font-size="10" x="95" y="142">join the wait queue</text>
+</g>
+<line marker-end="url(#a7)" stroke="#5b6575" stroke-width="1.8" x1="170" x2="232" y1="60" y2="70"></line>
+<line marker-end="url(#a7)" stroke="#5b6575" stroke-width="1.8" x1="508" x2="448" y1="60" y2="70"></line>
+<line marker-end="url(#a7)" stroke="#b3261e" stroke-dasharray="4 3" stroke-width="1.5" x1="95" x2="95" y1="82" y2="108"></line>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="585" y="105">if someone is waiting,</text>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="585" y="119">wake one of them</text>
+</svg>
+<figcaption>Figure 7.1 – A semaphore is a bowl of tokens. P takes one (or waits); V puts one back (or wakes a waiter).</figcaption>
+</figure>
+<h3>Counting vs binary semaphore</h3>
+<table>
+<tr><th style="width:20%"></th><th>Counting semaphore</th><th>Binary semaphore</th></tr>
+<tr><td><b>Values</b></td><td>any integer ≥ 0 (initial value = number of resources)</td><td>only 0 or 1</td></tr>
+<tr><td><b>Used for</b></td><td>a pool of <b>k</b> identical resources: k printers, k DB connections, k buffer slots</td><td>mutual exclusion (like a mutex), initial value 1</td></tr>
+<tr><td><b>How many inside at once</b></td><td>up to <b>k</b> (the initial value)</td><td>at most <b>1</b></td></tr>
+</table>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A parking lot with a board showing “Free slots: 10”. Each car entering does P (10 → 9). Each car leaving does V. When the board shows 0, new cars wait at the gate. That board is a <b>counting semaphore</b>. A single-car garage with one key is a <b>binary semaphore</b>.</div>
+<h3>Semaphore value tracing – the numericals</h3>
+<div class="formula">Rule: each P subtracts 1, each V adds 1.  final S = initial + (#V) − (#P)
+
+Example 1: S = 10. Processes do 6 P and 4 V operations (no one ever blocks).
+           S = 10 − 6 + 4 = 8
+
+Example 2 (blocking version): S = 1. P0, P1, P2 each call wait(S) in turn.
+           P0: S = 0  → enters         P1: S = −1 → blocks
+           P2: S = −2 → blocks         |S| = 2 processes waiting
+           Now P0 calls signal(S): S = −1 (≤ 0) → wake P1. One still waiting.</div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>Mixing up P and V. <b>P = wait = −1</b>. <b>V = signal = +1</b>. (Memory hook: P for “Pause”, V for “Vacate”.)</li>
+<li>“A counting semaphore initialised to 3 allows only one process in.” No – up to <b>3</b> can be inside at the same time. That is its purpose.</li>
+<li>wait and signal must themselves be <b>atomic</b>. A semaphore built from plain <code>S--</code> code would have its own race condition.</li>
+</ul></div>
+<figure>
+<svg height="150" viewbox="0 0 600 150" width="600">
+<text font-size="11.5" font-weight="bold" text-anchor="middle" x="300" y="14">Example 1 traced: S = 10, then 6 × P, then 4 × V</text>
+<line stroke="#5b6575" x1="40" x2="580" y1="130" y2="130"></line>
+<line stroke="#5b6575" x1="40" x2="40" y1="24" y2="130"></line>
+<g fill="#5b6575" font-size="9.5" text-anchor="end"><text x="34" y="34">10</text><text x="34" y="82">5</text><text x="34" y="133">0</text></g>
+<g fill="#1f5fbf">
+<rect height="100" width="30" x="50" y="30"></rect>
+</g>
+<g fill="#b3261e" opacity="0.85">
+<rect height="90" width="30" x="90" y="40"></rect><rect height="80" width="30" x="130" y="50"></rect><rect height="70" width="30" x="170" y="60"></rect>
+<rect height="60" width="30" x="210" y="70"></rect><rect height="50" width="30" x="250" y="80"></rect><rect height="40" width="30" x="290" y="90"></rect>
+</g>
+<g fill="#1b7f4b">
+<rect height="50" width="30" x="340" y="80"></rect><rect height="60" width="30" x="380" y="70"></rect><rect height="70" width="30" x="420" y="60"></rect><rect height="80" width="30" x="460" y="50"></rect>
+</g>
+<g font-size="10" text-anchor="middle">
+<text x="65" y="26">10</text><text x="305" y="86">4</text><text font-weight="bold" x="475" y="46">8</text>
+<text fill="#1f5fbf" x="65" y="144">start</text><text fill="#b3261e" x="205" y="144">six P (−1 each)</text><text fill="#1b7f4b" x="415" y="144">four V (+1 each)</text>
+</g>
+<text font-size="11" font-weight="bold" text-anchor="end" x="560" y="80">final S = 8</text>
+</svg>
+<figcaption>Figure 7.2 – The order of P and V does not change the final value (as long as nobody blocks forever).</figcaption>
+</figure>
+</section>
+<!-- ============================ 8. PRODUCER CONSUMER ============================ -->
+<section>
+<h2>8. Producer–consumer (the bounded-buffer problem)</h2>
+<p><b>Producers</b> put items into a shared buffer of fixed size <b>N</b>; <b>consumers</b> take items out. Examples: a web server’s request queue, a print queue, a log pipeline. Three rules must hold:</p>
+<ul>
+<li>A producer must <b>wait if the buffer is full</b>.</li>
+<li>A consumer must <b>wait if the buffer is empty</b>.</li>
+<li>Only one thread may <b>change the buffer</b> at a time (mutual exclusion).</li>
+</ul>
+<figure>
+<svg height="190" viewbox="0 0 680 190" width="680">
+<defs><marker id="a8" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g font-size="11.5" text-anchor="middle">
+<rect fill="#e8f0fc" height="50" rx="8" stroke="#1f5fbf" width="120" x="10" y="50"></rect><text font-weight="bold" x="70" y="72">Producer(s)</text><text font-size="10" x="70" y="88">make items</text>
+<rect fill="#fff3dc" height="50" rx="8" stroke="#a05e00" width="120" x="550" y="50"></rect><text font-weight="bold" x="610" y="72">Consumer(s)</text><text font-size="10" x="610" y="88">use items</text>
+</g>
+<g>
+<rect fill="#1b7f4b" height="40" stroke="#fff" width="40" x="180" y="55"></rect><rect fill="#1b7f4b" height="40" stroke="#fff" width="40" x="220" y="55"></rect><rect fill="#1b7f4b" height="40" stroke="#fff" width="40" x="260" y="55"></rect>
+<rect fill="#f1f3f7" height="40" stroke="#5b6575" width="40" x="300" y="55"></rect><rect fill="#f1f3f7" height="40" stroke="#5b6575" width="40" x="340" y="55"></rect>
+<rect fill="#f1f3f7" height="40" stroke="#5b6575" width="40" x="380" y="55"></rect><rect fill="#f1f3f7" height="40" stroke="#5b6575" width="40" x="420" y="55"></rect><rect fill="#f1f3f7" height="40" stroke="#5b6575" width="40" x="460" y="55"></rect>
+</g>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="340" y="44">shared buffer, N = 8 slots (3 full, 5 empty)</text>
+<line marker-end="url(#a8)" stroke="#5b6575" stroke-width="2" x1="130" x2="176" y1="75" y2="75"></line>
+<line marker-end="url(#a8)" stroke="#5b6575" stroke-width="2" x1="502" x2="548" y1="75" y2="75"></line>
+<g font-size="11" text-anchor="middle">
+<rect fill="#fff" height="54" rx="6" stroke="#5b6575" width="130" x="130" y="120"></rect><text font-weight="bold" x="195" y="140">empty = 5</text><text font-size="10" x="195" y="156">free slots (start N)</text><text font-size="10" x="195" y="168">producer waits on it</text>
+<rect fill="#fff" height="54" rx="6" stroke="#5b6575" width="130" x="275" y="120"></rect><text font-weight="bold" x="340" y="140">full = 3</text><text font-size="10" x="340" y="156">filled slots (start 0)</text><text font-size="10" x="340" y="168">consumer waits on it</text>
+<rect fill="#fff" height="54" rx="6" stroke="#5b6575" width="130" x="420" y="120"></rect><text font-weight="bold" x="485" y="140">mutex = 1</text><text font-size="10" x="485" y="156">binary (start 1)</text><text font-size="10" x="485" y="168">guards the buffer</text>
+</g>
+</svg>
+<figcaption>Figure 8.1 – Three semaphores. When no one is inside, <b>empty + full = N</b>.</figcaption>
+</figure>
+<div class="two">
+<div class="code"><span class="c">// Producer</span>
+<span class="k">while</span> (true) {
+  item = produce();
+  wait(empty);   <span class="c">// a free slot?</span>
+  wait(mutex);   <span class="c">// lock buffer</span>
+<span class="r">add item to buffer</span>
+  signal(mutex); <span class="c">// unlock</span>
+  signal(full);  <span class="c">// one more item</span>
+}</div>
+<div class="code"><span class="c">// Consumer</span>
+<span class="k">while</span> (true) {
+  wait(full);    <span class="c">// an item?</span>
+  wait(mutex);   <span class="c">// lock buffer</span>
+<span class="r">item = remove from buffer</span>
+  signal(mutex); <span class="c">// unlock</span>
+  signal(empty); <span class="c">// one more free slot</span>
+  consume(item);
+}</div>
+</div>
+<p>A consumer that finds the buffer empty does <code>wait(full)</code> with full = 0, so it <b>blocks</b> (sleeps). When a producer adds an item and calls <code>signal(full)</code>, the consumer is woken. No busy loop, no reading garbage.</p>
+<h3>What goes wrong if you swap the two waits</h3>
+<p>Suppose the producer is written as <code>wait(mutex); wait(empty);</code> and the buffer is <b>full</b>:</p>
+<figure>
+<svg height="170" viewbox="0 0 680 170" width="680">
+<defs><marker id="a9" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"></path></marker></defs>
+<g font-size="11" text-anchor="middle">
+<rect fill="#e8f0fc" height="78" rx="8" stroke="#1f5fbf" width="190" x="30" y="40"></rect>
+<text font-weight="bold" x="125" y="60">Producer</text><text x="125" y="78">1. wait(mutex) ✓ holds it</text><text x="125" y="96">2. wait(empty): empty = 0</text><text fill="#b3261e" font-weight="bold" x="125" y="112">→ sleeps HOLDING mutex</text>
+<rect fill="#fff3dc" height="78" rx="8" stroke="#a05e00" width="190" x="460" y="40"></rect>
+<text font-weight="bold" x="555" y="60">Consumer</text><text x="555" y="78">1. wait(full) ✓ (full = N)</text><text x="555" y="96">2. wait(mutex): taken</text><text fill="#b3261e" font-weight="bold" x="555" y="112">→ sleeps waiting for mutex</text>
+</g>
+<path d="M222,62 C330,20 360,20 458,62" fill="none" marker-end="url(#a9)" stroke="#b3261e" stroke-width="2"></path>
+<text fill="#b3261e" font-size="10.5" text-anchor="middle" x="340" y="13">producer waits for consumer to free a slot</text>
+<path d="M458,100 C360,145 330,145 222,100" fill="none" marker-end="url(#a9)" stroke="#b3261e" stroke-width="2"></path>
+<text fill="#b3261e" font-size="10.5" text-anchor="middle" x="340" y="150">consumer waits for producer to release mutex</text>
+<text fill="#b3261e" font-size="13" font-weight="bold" text-anchor="middle" x="340" y="90">DEADLOCK</text>
+</svg>
+<figcaption>Figure 8.2 – A waiting cycle. Each holds what the other needs, so both sleep forever.</figcaption>
+</figure>
+<div class="box oneline"><b class="lbl">In one line</b>
+Always wait on the <b>counting</b> semaphore (empty / full) <b>first</b>, and lock the <b>mutex second</b>. Never go to sleep while holding the mutex. (Swapping the two <i>signal</i> calls is harmless; swapping the two <i>waits</i> can deadlock.)</div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A dhaba’s tiffin counter with 8 shelf spaces. The cook (producer) should first check “is there a free shelf?”, and only then step into the narrow counter area. If he steps in first and then stands there waiting for a free shelf, the delivery boy (consumer) can never get in to take a tiffin out – and both stand there forever.</div>
+</section>
+<!-- ============================ 9. RW + DINING ============================ -->
+<section>
+<h2>9. Readers–writers and dining philosophers</h2>
+<h3>9.1 Readers–writers</h3>
+<p>A shared record (a product catalogue, a cached price list) is read by many <b>readers</b> and sometimes updated by a <b>writer</b>. Reading does not change data, so <b>many readers can read together</b>. But a writer needs the data <b>alone</b>: no other writer and no reader.</p>
+<figure>
+<svg height="150" viewbox="0 0 680 150" width="680">
+<g font-size="11" text-anchor="middle">
+<text fill="#1b7f4b" font-weight="bold" x="170" y="16">✓ Many readers together</text>
+<rect fill="#e6f4ec" height="80" rx="8" stroke="#1b7f4b" stroke-width="2" width="220" x="60" y="26"></rect>
+<text fill="#1b7f4b" font-size="10" x="170" y="42">shared data</text>
+<circle cx="105" cy="74" fill="#1b7f4b" r="15"></circle><text fill="#fff" x="105" y="78">R1</text>
+<circle cx="150" cy="74" fill="#1b7f4b" r="15"></circle><text fill="#fff" x="150" y="78">R2</text>
+<circle cx="195" cy="74" fill="#1b7f4b" r="15"></circle><text fill="#fff" x="195" y="78">R3</text>
+<circle cx="240" cy="74" fill="#1b7f4b" r="15"></circle><text fill="#fff" x="240" y="78">R4</text>
+<text font-size="10.5" x="170" y="126">read-only, no conflict</text>
+<text fill="#b3261e" font-weight="bold" x="510" y="16">Writer must be alone</text>
+<rect fill="#fdecea" height="80" rx="8" stroke="#b3261e" stroke-width="2" width="220" x="400" y="26"></rect>
+<text fill="#b3261e" font-size="10" x="510" y="42">shared data</text>
+<circle cx="510" cy="74" fill="#b3261e" r="15"></circle><text fill="#fff" x="510" y="78">W</text>
+<circle cx="650" cy="50" fill="#c9d2df" r="13"></circle><text font-size="10" x="650" y="54">R</text>
+<circle cx="650" cy="90" fill="#c9d2df" r="13"></circle><text font-size="10" x="650" y="94">W2</text>
+<text font-size="10.5" x="510" y="126">readers and other writers wait outside</text>
+</g>
+</svg>
+<figcaption>Figure 9.1 – The readers–writers rule: shared reading, exclusive writing.</figcaption>
+</figure>
+<p>The <b>first reader</b> locks out writers; the <b>last reader</b> lets them in. Problem: if readers keep arriving, <code>read_count</code> never drops to 0 and the <b>writer starves</b>. Standard fixes: <b>writer-preference</b> (once a writer is waiting, new readers wait) or a <b>fair, queue-based readers–writer lock</b> (most libraries provide <code>rwlock</code>).</p>
+<div class="two">
+<div class="code"><span class="c">// rw_mutex = 1, mutex = 1</span>
+<span class="c">// read_count = 0</span>
+<span class="c">// Writer</span>
+wait(rw_mutex);
+  <span class="r">write the data</span>
+signal(rw_mutex);</div>
+<div class="code"><span class="c">// Reader</span>
+wait(mutex);
+  read_count++;
+  <span class="k">if</span> (read_count == 1)   <span class="c">// first in</span>
+    wait(rw_mutex);
+signal(mutex);
+  <span class="r">read the data</span>
+wait(mutex);
+  read_count--;
+  <span class="k">if</span> (read_count == 0)   <span class="c">// last out</span>
+    signal(rw_mutex);
+signal(mutex);</div>
+</div>
+<h3>9.2 Dining philosophers</h3>
+<p>Five philosophers sit around a round table with <b>one chopstick between each pair</b> (5 chopsticks). To eat, a philosopher needs <b>both</b> the left and right chopstick. Simple code: <code>wait(left); wait(right); eat; signal(right); signal(left);</code></p>
+<figure>
+<svg height="230" viewbox="0 0 680 230" width="680">
+<circle cx="170" cy="115" fill="#fff3dc" r="72" stroke="#a05e00" stroke-width="2"></circle>
+<text fill="#a05e00" font-size="11" font-weight="bold" text-anchor="middle" x="170" y="112">rice bowl</text>
+<text fill="#a05e00" font-size="10" text-anchor="middle" x="170" y="126">5 chopsticks</text>
+<!-- philosophers at angles -90, -18, 54, 126, 198 ; radius 98 -->
+<g fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">
+<circle cx="170" cy="17" fill="#1f5fbf" r="17"></circle><text x="170" y="21">P0</text>
+<circle cx="263" cy="85" fill="#1f5fbf" r="17"></circle><text x="263" y="89">P1</text>
+<circle cx="228" cy="194" fill="#1f5fbf" r="17"></circle><text x="228" y="198">P2</text>
+<circle cx="112" cy="194" fill="#1f5fbf" r="17"></circle><text x="112" y="198">P3</text>
+<circle cx="77" cy="85" fill="#1f5fbf" r="17"></circle><text x="77" y="89">P4</text>
+</g>
+<!-- chopsticks between philosophers at angles -54,18,90,162,234 radius ~60 -->
+<g stroke="#b3261e" stroke-linecap="round" stroke-width="4">
+<line x1="194" x2="210" y1="72" y2="50"></line>
+<line x1="224" x2="250" y1="128" y2="136"></line>
+<line x1="170" x2="170" y1="168" y2="196"></line>
+<line x1="116" x2="90" y1="128" y2="136"></line>
+<line x1="146" x2="130" y1="72" y2="50"></line>
+</g>
+<g font-size="11">
+<text fill="#b3261e" font-weight="bold" x="330" y="40">Deadlock scenario</text>
+<text x="330" y="58">All five pick up their <tspan font-weight="bold">left</tspan> chopstick at the same time.</text>
+<text x="330" y="74">Now every chopstick is held, and each waits for the right one.</text>
+<text x="330" y="90">Nobody can ever eat → <tspan fill="#b3261e" font-weight="bold">deadlock</tspan> (and starvation).</text>
+<text fill="#1b7f4b" font-weight="bold" x="330" y="122">Standard fixes</text>
+<text x="330" y="140">● Allow at most <tspan font-weight="bold">4</tspan> philosophers at the table at once.</text>
+<text x="330" y="156">● Asymmetric: odd ones pick left first, even ones right first.</text>
+<text x="330" y="172">● Pick up <tspan font-weight="bold">both</tspan> chopsticks only if both are free</text>
+<text x="342" y="188">(inside a monitor / critical section).</text>
+<text fill="#5b6575" x="330" y="214">Max eating together with 5 chopsticks = ⌊5/2⌋ = 2.</text>
+</g>
+</svg>
+<figcaption>Figure 9.2 – Dining philosophers: a model for processes that each need <b>two</b> shared resources.</figcaption>
+</figure>
+<div class="box tip"><b class="lbl">Exam tip</b>
+Readers–writers → “many readers OR one writer”; the classic problem is <b>writer starvation</b>. Dining philosophers → the classic problem is <b>deadlock</b> when everyone grabs one resource and waits for the second. Chapter 8 (Deadlock) builds directly on this.</div>
+</section>
+<!-- ============================ 10. MONITORS ============================ -->
+<section>
+<h2>10. Monitors and condition variables</h2>
+<p>Semaphores are powerful but easy to misuse: one swapped <code>wait</code> (Section 8) or one missing <code>signal</code> breaks everything. A <b>monitor</b> is a higher-level tool built into the language (Java <code>synchronized</code>, C# <code>lock</code>, or a class with a mutex plus condition variables):</p>
+<ul>
+<li>It bundles <b>shared data + the procedures that use it</b>.</li>
+<li>The compiler / runtime guarantees that <b>only one thread is active inside the monitor at any time</b>. You do not write lock/unlock yourself.</li>
+<li>For “wait until something is true” it offers <b>condition variables</b> with two operations: <code>x.wait()</code> (release the monitor and sleep on x) and <code>x.signal()</code> (wake one thread sleeping on x).</li>
+</ul>
+<figure>
+<svg height="200" viewbox="0 0 680 200" width="680">
+<defs><marker id="a10" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="70" y="18">entry queue</text>
+<g fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">
+<circle cx="40" cy="45" fill="#7a8699" r="13"></circle><text x="40" y="49">T4</text>
+<circle cx="72" cy="45" fill="#7a8699" r="13"></circle><text x="72" y="49">T5</text>
+<circle cx="104" cy="45" fill="#7a8699" r="13"></circle><text x="104" y="49">T6</text>
+</g>
+<line marker-end="url(#a10)" stroke="#5b6575" stroke-width="1.8" x1="120" x2="198" y1="45" y2="60"></line>
+<rect fill="#e8f0fc" height="170" rx="10" stroke="#1f5fbf" stroke-width="2" width="290" x="200" y="20"></rect>
+<text fill="#1f5fbf" font-size="12" font-weight="bold" text-anchor="middle" x="345" y="40">Monitor BoundedBuffer</text>
+<rect fill="#fff" height="34" rx="6" stroke="#1f5fbf" width="250" x="220" y="52"></rect>
+<text font-size="10.5" text-anchor="middle" x="345" y="73">shared data: buffer[N], count</text>
+<rect fill="#fff" height="34" rx="6" stroke="#1f5fbf" width="250" x="220" y="94"></rect>
+<text font-size="10.5" text-anchor="middle" x="345" y="115">procedures: insert(), remove()</text>
+<circle cx="345" cy="157" fill="#1b7f4b" r="17"></circle><text fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" x="345" y="161">T1</text>
+<text fill="#1b7f4b" font-size="10" font-weight="bold" x="410" y="161">only one active</text>
+<g font-size="10.5">
+<rect fill="#fff3dc" height="56" rx="6" stroke="#a05e00" width="140" x="530" y="30"></rect>
+<text font-weight="bold" text-anchor="middle" x="600" y="48">notEmpty queue</text>
+<text text-anchor="middle" x="600" y="66">T2 (consumer)</text><text fill="#5b6575" font-size="9.5" text-anchor="middle" x="600" y="80">waits for an item</text>
+<rect fill="#fff3dc" height="56" rx="6" stroke="#a05e00" width="140" x="530" y="110"></rect>
+<text font-weight="bold" text-anchor="middle" x="600" y="128">notFull queue</text>
+<text text-anchor="middle" x="600" y="146">T3 (producer)</text><text fill="#5b6575" font-size="9.5" text-anchor="middle" x="600" y="160">waits for a free slot</text>
+</g>
+<line stroke="#a05e00" stroke-dasharray="4 3" stroke-width="1.5" x1="490" x2="528" y1="70" y2="62"></line>
+<line stroke="#a05e00" stroke-dasharray="4 3" stroke-width="1.5" x1="490" x2="528" y1="130" y2="138"></line>
+</svg>
+<figcaption>Figure 10.1 – A monitor: one thread inside, others in the entry queue, and sleepers parked on condition variables.</figcaption>
+</figure>
+<h3>Why a woken consumer must re-check in a <code>while</code> loop</h3>
+<div class="two">
+<div class="code"><span class="c">// ✗ WRONG</span>
+lock(m);
+<span class="r">if</span> (count == 0)
+    wait(notEmpty, m);
+item = remove();   <span class="c">// may be empty!</span>
+unlock(m);</div>
+<div class="code"><span class="c">// ✓ RIGHT</span>
+lock(m);
+<span class="k">while</span> (count == 0)
+    wait(notEmpty, m);
+item = remove();   <span class="c">// surely non-empty</span>
+unlock(m);</div>
+</div>
+<p>When a consumer is woken, it does not run <b>immediately</b>. It must first re-acquire the lock, and in the meantime other threads may run (this is called <b>Mesa-style</b> signalling, used by Java, pthreads and almost all real systems):</p>
+<figure>
+<svg height="170" viewbox="0 0 680 170" width="680">
+<defs><marker id="a11" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<line marker-end="url(#a11)" stroke="#5b6575" stroke-width="1.2" x1="20" x2="665" y1="150" y2="150"></line>
+<text fill="#5b6575" font-size="10" text-anchor="end" x="660" y="164">time →</text>
+<g font-size="10.5" text-anchor="middle">
+<rect fill="#fff3dc" height="44" rx="6" stroke="#a05e00" width="140" x="20" y="20"></rect><text x="90" y="38">C1: buffer empty</text><text x="90" y="54">→ wait(notEmpty)</text>
+<rect fill="#e8f0fc" height="44" rx="6" stroke="#1f5fbf" width="140" x="175" y="20"></rect><text x="245" y="38">Producer adds 1 item</text><text x="245" y="54">→ signal(notEmpty)</text>
+<rect fill="#e6f4ec" height="44" rx="6" stroke="#1b7f4b" width="150" x="330" y="20"></rect><text x="405" y="38">C2 gets the lock first</text><text x="405" y="54">and takes the item</text>
+<rect fill="#fdecea" height="44" rx="6" stroke="#b3261e" stroke-width="2" width="170" x="495" y="20"></rect><text x="580" y="38">C1 finally runs:</text><text x="580" y="54">buffer is EMPTY again</text>
+</g>
+<g font-size="10.5">
+<rect fill="#fff" height="54" rx="6" stroke="#c9d2df" width="335" x="330" y="82"></rect>
+<text x="340" y="100"><tspan fill="#b3261e" font-weight="bold">if</tspan> → C1 removes from an empty buffer: crash / garbage</text>
+<text x="340" y="124"><tspan fill="#1b7f4b" font-weight="bold">while</tspan> → C1 re-checks count == 0, waits again ✓</text>
+</g>
+<text fill="#5b6575" font-size="10.5" x="20" y="100">Also: a thread may wake with</text>
+<text fill="#5b6575" font-size="10.5" x="20" y="116">no signal at all (a spurious</text>
+<text fill="#5b6575" font-size="10.5" x="20" y="132">wakeup). The while loop covers it.</text>
+</svg>
+<figcaption>Figure 10.2 – Being woken means “the condition <i>might</i> be true now”, not “it <i>is</i> true”.</figcaption>
+</figure>
+<table>
+<tr><th style="width:22%"></th><th>Semaphore</th><th>Monitor + condition variable</th></tr>
+<tr><td><b>Level</b></td><td>low-level integer + P/V</td><td>language construct; mutual exclusion is automatic</td></tr>
+<tr><td><b>Memory of signals</b></td><td>yes, V increments the count</td><td>no, signal with no waiter is lost</td></tr>
+<tr><td><b>Mistakes</b></td><td>easy (wrong order, missing V)</td><td>fewer; you still must use <code>while</code></td></tr>
+</table>
+<div class="box trap"><b class="lbl">Common traps (asked in your quiz)</b>
+<ul>
+<li>“The consumer was woken, so the buffer must be non-empty.” <b>No.</b> Another consumer may have taken the item first, or the wakeup was spurious. Always <b>re-check the condition in a while loop</b>.</li>
+<li>“A condition-variable signal is remembered like a semaphore V.” <b>No.</b> If no thread is waiting, <code>x.signal()</code> has <b>no effect</b> – it is lost. A semaphore V always increments the count.</li>
+<li><code>wait()</code> on a condition variable <b>releases the lock while sleeping</b> and <b>re-acquires it</b> before returning. It does not hold the lock while asleep.</li>
+</ul></div>
+</section>
+<!-- ============================ 11. MANY SERVERS ============================ -->
+<section>
+<h2>11. Beyond one process: many app-server instances</h2>
+<p>A mutex (or semaphore, or monitor) lives in the <b>memory of one process</b>. It can stop two threads <b>of that process</b> from colliding. It knows nothing about other processes – and certainly nothing about another server machine.</p>
+<figure>
+<svg height="268" viewbox="0 0 680 268" width="680">
+<defs><marker id="a12" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g font-size="11" text-anchor="middle">
+<rect fill="#7a8699" height="32" rx="6" width="180" x="250" y="8"></rect><text fill="#fff" font-weight="bold" x="340" y="29">Load balancer</text>
+<rect fill="#e8f0fc" height="64" rx="8" stroke="#1f5fbf" width="170" x="30" y="80"></rect><text font-weight="bold" x="115" y="100">App instance 1</text>
+<rect fill="#fff3dc" height="24" rx="4" stroke="#a05e00" width="120" x="55" y="110"></rect><text font-size="10" x="115" y="126">local mutex #1</text>
+<rect fill="#e8f0fc" height="64" rx="8" stroke="#1f5fbf" width="170" x="255" y="80"></rect><text font-weight="bold" x="340" y="100">App instance 2</text>
+<rect fill="#fff3dc" height="24" rx="4" stroke="#a05e00" width="120" x="280" y="110"></rect><text font-size="10" x="340" y="126">local mutex #2</text>
+<rect fill="#e8f0fc" height="64" rx="8" stroke="#1f5fbf" width="170" x="480" y="80"></rect><text font-weight="bold" x="565" y="100">App instance 3</text>
+<rect fill="#fff3dc" height="24" rx="4" stroke="#a05e00" width="120" x="505" y="110"></rect><text font-size="10" x="565" y="126">local mutex #3</text>
+<rect fill="#e6f4ec" height="44" rx="8" stroke="#1b7f4b" stroke-width="2" width="240" x="220" y="196"></rect><text font-weight="bold" x="340" y="215">Inventory database</text><text font-size="10" x="340" y="231">phone: qty = 1 (shared by all)</text>
+</g>
+<g stroke="#5b6575" stroke-width="1.6">
+<line marker-end="url(#a12)" x1="300" x2="130" y1="40" y2="78"></line><line marker-end="url(#a12)" x1="340" x2="340" y1="40" y2="78"></line><line marker-end="url(#a12)" x1="380" x2="550" y1="40" y2="78"></line>
+</g>
+<g stroke="#b3261e" stroke-width="2.2">
+<line marker-end="url(#a12)" x1="115" x2="250" y1="144" y2="200"></line>
+<line marker-end="url(#a12)" x1="340" x2="340" y1="144" y2="194"></line>
+</g>
+<line stroke="#5b6575" stroke-dasharray="4 3" stroke-width="1.6" x1="565" x2="430" y1="144" y2="200"></line>
+<text fill="#b3261e" font-size="10.5" font-weight="bold" x="80" y="180">buyer A: qty 1 → 0 ✓</text>
+<text fill="#b3261e" font-size="10.5" font-weight="bold" x="352" y="175">buyer B: qty 1 → 0 ✓</text>
+<text fill="#b3261e" font-size="10.5" text-anchor="middle" x="340" y="262">each mutex only sees its own threads → both locks are “free” → both orders confirmed</text>
+</svg>
+<figcaption>Figure 11.1 – Local mutexes in different processes are different locks. The shared thing is the database, so the protection must be there.</figcaption>
+</figure>
+<h3>What to do instead – put the atomicity where the shared data lives</h3>
+<table>
+<tr><th style="width:30%">Technique</th><th>How it protects the last item</th></tr>
+<tr><td><b>Atomic conditional update</b> (best and simplest)</td><td><code>UPDATE inventory SET qty = qty − 1 WHERE sku = 'PH1' AND qty &gt; 0</code>. Check and change happen in one statement. If it reports <b>0 rows updated</b>, the item was already sold → reject the order.</td></tr>
+<tr><td><b>Transaction with row lock</b></td><td><code>BEGIN; SELECT qty … FOR UPDATE;</code> check; update; <code>COMMIT;</code>. The second buyer’s SELECT waits until the first commits, then sees qty = 0.</td></tr>
+<tr><td><b>Optimistic concurrency</b> (version number)</td><td>Read <code>qty, version</code>; update <code>… WHERE version = v</code>. If someone changed it first, 0 rows match → retry. (This is CAS at database level.)</td></tr>
+<tr><td><b>Distributed lock</b> (e.g. Redis/ZooKeeper)</td><td>Possible, but needs expiry and careful failure handling. Usually more complex than letting the database do it.</td></tr>
+</table>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Three IRCTC booking counters at three stations selling the <b>same</b> last berth. Each counter clerk can keep his own queue in order (a local mutex), but that cannot stop another station from selling the same berth. Only the <b>central reservation system</b> that holds the berth chart can say “sold – 0 left”.</div>
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“Use a local mutex in each application-server instance to stop two instances reserving the same final item.” <b>Wrong</b> – each instance has its own separate lock. “Use sticky sessions” is also wrong: two different buyers can still land on two different instances. The right answer enforces the rule at the <b>shared database</b> (atomic conditional update or transaction/row lock).</div>
+<div class="box oneline"><b class="lbl">In one line</b>
+The lock must be <b>as shared as the data</b>: threads in one process → mutex; many processes / machines → database (or other shared) locking.</div>
+</section>
+<!-- ============================ 12. REVISION ============================ -->
+<section class="page-break rev">
+<h2>12. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+<li><b>Race condition</b>: result depends on timing. <code>count++</code> = load, add, store → lost update.</li>
+<li>Threads share <b>code, globals, heap</b>; own <b>stack, registers, PC</b>. Sharing ≠ safety.</li>
+<li>CS rules: <b>mutual exclusion</b>, <b>progress</b>, <b>bounded waiting</b>.</li>
+<li><b>Peterson</b>: 2 processes, <code>flag[]</code> + <code>turn</code>; last to write turn waits.</li>
+<li>Disabling interrupts: <b>uniprocessor kernel only</b>.</li>
+<li><b>TSL / CAS</b>: atomic hardware read-modify-write; work on multiprocessors.</li>
+<li>Spinlock = busy wait (short CS, multi-core). Blocking mutex = sleep (long CS).</li>
+<li><b>P = wait = −1</b>, <b>V = signal = +1</b>. Counting init k → up to k inside. Binary: 0/1.</li>
+<li>Bounded buffer: <b>empty = N, full = 0, mutex = 1</b>. Wait on counting sem <b>before</b> mutex.</li>
+<li>Readers–writers: writer starvation. Philosophers: deadlock; allow ≤ 4 / asymmetric.</li>
+<li>Monitor: one active thread; CV signal is lost if no waiter; re-check in <b>while</b>.</li>
+<li>Many instances → lock at the <b>database</b> (atomic conditional update / transaction).</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">final S = S₀ + #V − #P
+
+blocking sem: S = −k
+  → k processes waiting
+
+counting sem init k
+  → max k inside at once
+
+bounded buffer, N slots,
+ i items, nobody inside:
+  empty = N − i
+  full  = i,  mutex = 1
+
+interleavings of two threads
+ with m and n steps:
+  (m+n)! / (m! · n!)
+  e.g. 3 and 3 → 20
+
+philosophers, n chopsticks:
+  max eating = ⌊n/2⌋</div>
+</div>
+</div>
+<h3>Symptom → answer map</h3>
+<table>
+<tr><th>If the question says …</th><th>The answer is about …</th></tr>
+<tr><td>counter lower than expected; two threads did <code>x++</code></td><td>race condition / lost update; make it atomic or lock it</td></tr>
+<tr><td>both read stock 1, both confirm the order (same process)</td><td>put read–check–update in one critical section (mutex) or one atomic op</td></tr>
+<tr><td>several app instances, local mutex proposed</td><td>database-level atomic conditional update / transaction with row lock</td></tr>
+<tr><td>“each thread has its own heap / globals”</td><td>false – shared; need synchronization</td></tr>
+<tr><td>consumer finds buffer empty</td><td><code>wait(full)</code> blocks it until a producer signals</td></tr>
+<tr><td>woken consumer removes without checking</td><td>another consumer / spurious wakeup → re-check in a <code>while</code> loop</td></tr>
+<tr><td>producer locks mutex before waiting on empty; system freezes</td><td>deadlock – wait on counting semaphore first</td></tr>
+<tr><td>CPU at 100 % while threads wait for a lock</td><td>busy waiting / spinlock – use a blocking mutex</td></tr>
+<tr><td>disabling interrupts on a multi-core machine</td><td>does not work – other cores still run</td></tr>
+<tr><td>writer never gets in under heavy reading</td><td>writer starvation – writer-preference / fair rwlock</td></tr>
+<tr><td>all philosophers hold one chopstick</td><td>deadlock – limit to n−1 or asymmetric order</td></tr>
+</table>
+</section>
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1 id="workbook">Workbook – Chapter 7: Process Synchronization</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 40 minutes · Don’t look back at the notes.<br/>Convention for Section D: each statement like <code>x = x + 1</code> runs as three machine steps (load, compute, store), and each machine step is atomic.</p>
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="1"><div class="stem"><span class="num">Q1.</span>A race condition occurs when:</div>
+<div class="opts one"><label><input name="q1" type="radio" value="a"/><span>(a) two processes run on two different CPUs</span></label><label><input name="q1" type="radio" value="b"/><span>(b) the final result depends on the order or timing in which concurrent processes access shared data</span></label><label><input name="q1" type="radio" value="c"/><span>(c) a process waits forever for a resource held by another process</span></label><label><input name="q1" type="radio" value="d"/><span>(d) a high-priority process always runs before a low-priority one</span></label></div><div class="verdict"><b class="tag"></b> Race condition = outcome depends on timing/order of access to shared data. (c) describes deadlock.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="2"><div class="stem"><span class="num">Q2.</span>Which of these is <b>not</b> one of the three requirements of a correct critical-section solution?</div>
+<div class="opts"><label><input name="q2" type="radio" value="a"/><span>(a) Mutual exclusion</span></label><label><input name="q2" type="radio" value="b"/><span>(b) Progress</span></label><label><input name="q2" type="radio" value="c"/><span>(c) Bounded waiting</span></label><label><input name="q2" type="radio" value="d"/><span>(d) The fastest process always enters first</span></label></div><div class="verdict"><b class="tag"></b> The three rules are mutual exclusion, progress and bounded waiting. Speed/priority is not one of them.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="3"><div class="stem"><span class="num">Q3.</span>“Bounded waiting” means:</div>
+<div class="opts one"><label><input name="q3" type="radio" value="a"/><span>(a) after a process asks to enter, there is a limit on how many times other processes can enter before it</span></label><label><input name="q3" type="radio" value="b"/><span>(b) a process may stay inside its critical section only for a fixed time</span></label><label><input name="q3" type="radio" value="c"/><span>(c) the number of processes in the system is limited</span></label><label><input name="q3" type="radio" value="d"/><span>(d) the shared buffer has a fixed size</span></label></div><div class="verdict"><b class="tag"></b> Bounded waiting limits how many others can jump ahead of a waiting process – no starvation.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="4"><div class="stem"><span class="num">Q4.</span>The wait (P) operation on a semaphore S:</div>
+<div class="opts one"><label><input name="q4" type="radio" value="a"/><span>(a) increments S and wakes one waiting process</span></label><label><input name="q4" type="radio" value="b"/><span>(b) sets S back to its initial value</span></label><label><input name="q4" type="radio" value="c"/><span>(c) waits until S &gt; 0 and then decrements S</span></label><label><input name="q4" type="radio" value="d"/><span>(d) reads S without changing it</span></label></div><div class="verdict"><b class="tag"></b> P / wait: wait until S &gt; 0, then S = S − 1. (a) describes V / signal.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="5"><div class="stem"><span class="num">Q5.</span>A counting semaphore initialised to 5 is best used to:</div>
+<div class="opts one"><label><input name="q5" type="radio" value="a"/><span>(a) give one process exclusive access to a single variable</span></label><label><input name="q5" type="radio" value="b"/><span>(b) let up to 5 processes use a pool of 5 identical resources at the same time</span></label><label><input name="q5" type="radio" value="c"/><span>(c) count the number of context switches</span></label><label><input name="q5" type="radio" value="d"/><span>(d) give one process 5 times more CPU time</span></label></div><div class="verdict"><b class="tag"></b> Initial value k = number of identical resources; up to k processes can hold one at a time.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="6"><div class="stem"><span class="num">Q6.</span>Busy waiting with a spinlock is most acceptable when:</div>
+<div class="opts one"><label><input name="q6" type="radio" value="a"/><span>(a) the lock is held for a very short time on a multiprocessor</span></label><label><input name="q6" type="radio" value="b"/><span>(b) the lock is held for several seconds during a disk write</span></label><label><input name="q6" type="radio" value="c"/><span>(c) there is only one CPU and the lock holder has been preempted</span></label><label><input name="q6" type="radio" value="d"/><span>(d) thousands of threads are waiting for the same lock</span></label></div><div class="verdict"><b class="tag"></b> Spinning avoids context switches, which pays off only when the wait is tiny and the holder runs on another CPU.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="7"><div class="stem"><span class="num">Q7.</span>Disabling interrupts to protect a critical section:</div>
+<div class="opts one"><label><input name="q7" type="radio" value="a"/><span>(a) works correctly on any multiprocessor</span></label><label><input name="q7" type="radio" value="b"/><span>(b) is the standard method recommended for user programs</span></label><label><input name="q7" type="radio" value="c"/><span>(c) makes critical sections faster on every system</span></label><label><input name="q7" type="radio" value="d"/><span>(d) works only on a uniprocessor and suits only short kernel code</span></label></div><div class="verdict"><b class="tag"></b> Other cores keep running, so it fails on a multiprocessor; it is too dangerous for user code.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="8"><div class="stem"><span class="num">Q8.</span>Test-and-set is:</div>
+<div class="opts one"><label><input name="q8" type="radio" value="a"/><span>(a) a software-only algorithm for exactly two processes</span></label><label><input name="q8" type="radio" value="b"/><span>(b) another name for a counting semaphore</span></label><label><input name="q8" type="radio" value="c"/><span>(c) an atomic hardware instruction that returns the old value of a word and sets it to true in one indivisible step</span></label><label><input name="q8" type="radio" value="d"/><span>(d) a system call that disables interrupts</span></label></div><div class="verdict"><b class="tag"></b> TSL is an atomic hardware instruction: return old value and set to true, indivisibly.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="9"><div class="stem"><span class="num">Q9.</span>Which statement about a monitor is correct?</div>
+<div class="opts one"><label><input name="q9" type="radio" value="a"/><span>(a) At most one thread can be active inside the monitor at any time</span></label><label><input name="q9" type="radio" value="b"/><span>(b) Each thread gets its own private copy of the monitor’s data</span></label><label><input name="q9" type="radio" value="c"/><span>(c) The programmer must call wait(mutex) at the start of every monitor procedure</span></label><label><input name="q9" type="radio" value="d"/><span>(d) A condition variable keeps a count, so a signal with no waiter is saved for later</span></label></div><div class="verdict"><b class="tag"></b> The monitor guarantees one active thread inside. A CV signal with no waiter is lost, not saved.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="10"><div class="stem"><span class="num">Q10.</span>Peterson’s algorithm for two processes uses:</div>
+<div class="opts one"><label><input name="q10" type="radio" value="a"/><span>(a) a test-and-set instruction</span></label><label><input name="q10" type="radio" value="b"/><span>(b) two flags (flag[0], flag[1]) and a shared turn variable</span></label><label><input name="q10" type="radio" value="c"/><span>(c) a counting semaphore initialised to 2</span></label><label><input name="q10" type="radio" value="d"/><span>(d) disabling and enabling interrupts</span></label></div><div class="verdict"><b class="tag"></b> Peterson uses <code>flag[2]</code> and <code>turn</code>, and plain loads/stores only.</div></div>
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="11"><div class="stem"><span class="num">Q11.</span>A news website counts page views with a shared variable <code>views</code>. Two worker threads each run <code>views++</code> for every request they serve. Under heavy load, the recorded count is lower than the number of requests actually served, but nothing crashes. Which explanation is most appropriate?</div>
+<div class="opts one"><label><input name="q11" type="radio" value="a"/><span>(a) The CPU’s adder gives wrong results when it is hot</span></label><label><input name="q11" type="radio" value="b"/><span>(b) The integer has overflowed, so it wrapped round to a smaller value</span></label><label><input name="q11" type="radio" value="c"/><span>(c) <code>views++</code> is a load–add–store sequence; two threads can load the same old value, so one increment is lost</span></label><label><input name="q11" type="radio" value="d"/><span>(d) The OS scheduler silently skips some instructions of busy threads</span></label></div><div class="verdict"><b class="tag"></b> Lost update: both threads load the same old value, both store old + 1.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="12"><div class="stem"><span class="num">Q12.</span>An e-commerce service (a single process) has one item left. Two request threads run almost together: both read stock = 1, both check that stock is available, and both confirm an order. Which change most directly prevents this?</div>
+<div class="opts one"><label><input name="q12" type="radio" value="a"/><span>(a) Do the read, the check and the update of stock inside one critical section protected by a mutex (or as one atomic operation)</span></label><label><input name="q12" type="radio" value="b"/><span>(b) Add a log line after each order so the problem can be detected</span></label><label><input name="q12" type="radio" value="c"/><span>(c) Give the thread that handles payments a higher priority</span></label><label><input name="q12" type="radio" value="d"/><span>(d) Read the stock value twice before confirming the order</span></label></div><div class="verdict"><b class="tag"></b> Read–check–update must be one indivisible unit; a mutex (or atomic op) does exactly that within one process.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="13"><div class="stem"><span class="num">Q13.</span>A company runs several application-server instances behind a load balancer. All of them update the same inventory database. The team proposes a local mutex inside each instance to stop two instances from reserving the same final item. Which design decision is most appropriate?</div>
+<div class="opts one"><label><input name="q13" type="radio" value="a"/><span>(a) Accept the proposal; a mutex in one instance blocks threads in all instances</span></label><label><input name="q13" type="radio" value="b"/><span>(b) Increase the number of threads in each instance</span></label><label><input name="q13" type="radio" value="c"/><span>(c) Enable sticky sessions so each user always reaches the same instance</span></label><label><input name="q13" type="radio" value="d"/><span>(d) Enforce it at the shared database, e.g. an atomic conditional update (<code>qty = qty − 1 WHERE qty &gt; 0</code>) or a transaction with a row lock</span></label></div><div class="verdict"><b class="tag"></b> Each instance’s mutex is separate. The shared database must enforce it. Sticky sessions don’t help – different buyers hit different instances.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="14"><div class="stem"><span class="num">Q14.</span>In a producer–consumer program using a condition variable, a consumer wakes up after waiting and immediately removes an item without checking whether the buffer is still non-empty. Why is this unsafe?</div>
+<div class="opts one"><label><input name="q14" type="radio" value="a"/><span>(a) The condition variable has already removed the item, so it gets removed twice</span></label><label><input name="q14" type="radio" value="b"/><span>(b) Before the woken consumer runs, another consumer may have taken the item (or the wakeup was spurious); it must re-check the condition in a while loop</span></label><label><input name="q14" type="radio" value="c"/><span>(c) wait() released the lock for good, so the consumer has no lock when it wakes</span></label><label><input name="q14" type="radio" value="d"/><span>(d) It is safe; a wakeup always guarantees that the buffer is non-empty</span></label></div><div class="verdict"><b class="tag"></b> Woken ≠ condition true. Another consumer or a spurious wakeup can leave it empty; re-check in a while loop. wait() re-acquires the lock, so (c) is false.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="15"><div class="stem"><span class="num">Q15.</span>A data-processing service uses a bounded buffer between producer and consumer threads, with semaphores <code>empty</code>, <code>full</code> and <code>mutex</code>. A consumer tries to take an item when the buffer is empty. What is the correct coordination?</div>
+<div class="opts one"><label><input name="q15" type="radio" value="a"/><span>(a) The consumer reads the buffer in a tight loop and returns null if it is empty</span></label><label><input name="q15" type="radio" value="b"/><span>(b) The consumer calls signal(full) and continues</span></label><label><input name="q15" type="radio" value="c"/><span>(c) The consumer calls wait(full); since full = 0 it blocks until a producer adds an item and calls signal(full)</span></label><label><input name="q15" type="radio" value="d"/><span>(d) The consumer process terminates and a new one is created later</span></label></div><div class="verdict"><b class="tag"></b> full counts items; full = 0, so wait(full) blocks the consumer until a producer’s signal(full).</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="16"><div class="stem"><span class="num">Q16.</span>An order-processing service runs three threads in one process: requests, payments and audit logging. A developer says each thread has its own copy of the heap and global variables, so no synchronization is needed when they update shared order data. What is correct?</div>
+<div class="opts one"><label><input name="q16" type="radio" value="a"/><span>(a) The developer is right; each thread gets a private heap when it is created</span></label><label><input name="q16" type="radio" value="b"/><span>(b) Globals are private to each thread, but the heap is shared</span></label><label><input name="q16" type="radio" value="c"/><span>(c) Only the main thread can write to the heap, so conflicts are impossible</span></label><label><input name="q16" type="radio" value="d"/><span>(d) The developer is wrong; threads share the heap and globals (only stack and registers are private), so shared updates need synchronization</span></label></div><div class="verdict"><b class="tag"></b> Threads share heap and globals; only stack and registers are per-thread.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="17"><div class="stem"><span class="num">Q17.</span>A developer “tidies” the producer code so that it calls <code>wait(mutex)</code> before <code>wait(empty)</code>. Under heavy load the whole pipeline freezes and never recovers. Why?</div>
+<div class="opts one"><label><input name="q17" type="radio" value="a"/><span>(a) When the buffer is full, the producer sleeps on empty while holding mutex; consumers cannot get mutex to remove items, so everyone waits forever</span></label><label><input name="q17" type="radio" value="b"/><span>(b) The mutex semaphore overflowed beyond 1</span></label><label><input name="q17" type="radio" value="c"/><span>(c) The consumer now runs faster than the producer</span></label><label><input name="q17" type="radio" value="d"/><span>(d) signal(full) is now called twice per item</span></label></div><div class="verdict"><b class="tag"></b> Sleeping on empty while holding mutex creates a waiting cycle with the consumer → deadlock.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="18"><div class="stem"><span class="num">Q18.</span>A price cache is read by hundreds of request threads and updated by one admin thread, using a readers–writers lock where readers can always join other readers. At peak hours the admin update sometimes never happens. Which explanation and fix are best?</div>
+<div class="opts one"><label><input name="q18" type="radio" value="a"/><span>(a) The readers are deadlocked with each other; add more reader threads</span></label><label><input name="q18" type="radio" value="b"/><span>(b) New readers keep entering, so the reader count never reaches zero and the writer starves; use writer-preference or a fair (queued) readers–writer lock</span></label><label><input name="q18" type="radio" value="c"/><span>(c) The writer needs a counting semaphore initialised to 0</span></label><label><input name="q18" type="radio" value="d"/><span>(d) Readers modify the data, so they also need exclusive access</span></label></div><div class="verdict"><b class="tag"></b> Reader preference starves the writer when readers overlap continuously; writer-preference/fair lock fixes it.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="19"><div class="stem"><span class="num">Q19.</span>A team protects a critical section that includes a slow network call (about 200 ms) with a spinlock. CPU usage jumps to 100 % but throughput falls. What is the best change?</div>
+<div class="opts one"><label><input name="q19" type="radio" value="a"/><span>(a) Add more threads so that more of them can spin</span></label><label><input name="q19" type="radio" value="b"/><span>(b) Replace the spinlock by disabling interrupts</span></label><label><input name="q19" type="radio" value="c"/><span>(c) Use a blocking mutex (and ideally move the slow call out of the critical section) so that waiting threads sleep instead of burning CPU</span></label><label><input name="q19" type="radio" value="d"/><span>(d) Remove the lock, since network calls are atomic</span></label></div><div class="verdict"><b class="tag"></b> Spinning for 200 ms wastes CPU; blocking lets waiting threads sleep. Shorten the CS too.</div></div>
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="20"><div class="stem"><span class="num">Q20.</span>Because threads of one process share an address space, access to a shared object by several threads is automatically safe.</div><div class="tfopts"><label><input name="q20" type="radio" value="T"/><span>True</span></label><label><input name="q20" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Sharing an address space is what <i>causes</i> races; synchronization is still needed.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="21"><div class="stem"><span class="num">Q21.</span>A counting semaphore initialised to 3 can allow up to three processes to hold the protected resource at the same time.</div><div class="tfopts"><label><input name="q21" type="radio" value="T"/><span>True</span></label><label><input name="q21" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> A counting semaphore with initial value 3 hands out 3 tokens.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="22"><div class="stem"><span class="num">Q22.</span>Disabling interrupts always guarantees mutual exclusion, even on a multiprocessor.</div><div class="tfopts"><label><input name="q22" type="radio" value="T"/><span>True</span></label><label><input name="q22" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Other CPUs are not affected by one CPU disabling its interrupts.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="23"><div class="stem"><span class="num">Q23.</span>Peterson’s algorithm satisfies mutual exclusion, progress and bounded waiting for two processes.</div><div class="tfopts"><label><input name="q23" type="radio" value="T"/><span>True</span></label><label><input name="q23" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> turn gives mutual exclusion, flags give progress, “turn = j” on re-entry gives bounded waiting.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="24"><div class="stem"><span class="num">Q24.</span>The statement <code>count++</code> is always executed as a single, indivisible machine operation.</div><div class="tfopts"><label><input name="q24" type="radio" value="T"/><span>True</span></label><label><input name="q24" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> It is normally load, add, store – three steps that can be interleaved.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="25"><div class="stem"><span class="num">Q25.</span>In a monitor, at most one thread can be executing inside the monitor’s procedures at any moment.</div><div class="tfopts"><label><input name="q25" type="radio" value="T"/><span>True</span></label><label><input name="q25" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> That is the defining property of a monitor.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="26"><div class="stem"><span class="num">Q26.</span>A signal on a condition variable with no thread waiting is remembered, just like a V on a semaphore.</div><div class="tfopts"><label><input name="q26" type="radio" value="T"/><span>True</span></label><label><input name="q26" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> A CV has no memory; a signal with no waiter is lost. A semaphore V increments the count.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="27"><div class="stem"><span class="num">Q27.</span>A mutex inside one application-server process cannot prevent a conflicting update made by a second server instance.</div><div class="tfopts"><label><input name="q27" type="radio" value="T"/><span>True</span></label><label><input name="q27" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> A mutex lives in one process’s memory; another instance has its own, separate mutex.</div></div>
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="28"><div class="stem"><span class="num">Q28.</span>A counting semaphore S starts at 15. Processes then perform 8 wait (P) and 6 signal (V) operations, and no process ever has to block. What is the final value of S?</div>
+<div class="opts"><label><input name="q28" type="radio" value="a"/><span>(a) 1</span></label><label><input name="q28" type="radio" value="b"/><span>(b) 29</span></label><label><input name="q28" type="radio" value="c"/><span>(c) 7</span></label><label><input name="q28" type="radio" value="d"/><span>(d) 13</span></label></div><div class="verdict"><b class="tag"></b> 15 − 8 + 6 = 13.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="29"><div class="stem"><span class="num">Q29.</span>A blocking semaphore (value may go negative) starts at S = 2. Five processes call wait(S) one after another, and nobody calls signal. What is the result?</div>
+<div class="opts"><label><input name="q29" type="radio" value="a"/><span>(a) S = −3, three processes blocked</span></label><label><input name="q29" type="radio" value="b"/><span>(b) S = 0, three processes blocked</span></label><label><input name="q29" type="radio" value="c"/><span>(c) S = −3, five processes blocked</span></label><label><input name="q29" type="radio" value="d"/><span>(d) S = −5, three processes blocked</span></label></div><div class="verdict"><b class="tag"></b> 2 → 1 → 0 → −1 → −2 → −3. First two enter; the last three block. |−3| = 3 waiting.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="30"><div class="stem"><span class="num">Q30.</span>A pool of database connections is guarded by a counting semaphore initialised to 4. Nine threads call wait() at about the same time. At most how many threads can be using a connection at once?</div>
+<div class="opts"><label><input name="q30" type="radio" value="a"/><span>(a) 1</span></label><label><input name="q30" type="radio" value="b"/><span>(b) 9</span></label><label><input name="q30" type="radio" value="c"/><span>(c) 4</span></label><label><input name="q30" type="radio" value="d"/><span>(d) 5</span></label></div><div class="verdict"><b class="tag"></b> Initial value 4 = 4 tokens; the other 5 threads wait.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="31"><div class="stem"><span class="num">Q31.</span>Shared <code>x = 0</code>. Thread T1 runs <code>x = x + 1</code> and thread T2 runs <code>x = x + 2</code>, concurrently, with no lock. How many <b>different</b> final values of x are possible?</div>
+<div class="opts"><label><input name="q31" type="radio" value="a"/><span>(a) 1</span></label><label><input name="q31" type="radio" value="b"/><span>(b) 3</span></label><label><input name="q31" type="radio" value="c"/><span>(c) 2</span></label><label><input name="q31" type="radio" value="d"/><span>(d) 4</span></label></div><div class="verdict"><b class="tag"></b> Serial → 3. Lost update → 1 (T1 stores last) or 2 (T2 stores last). Values {1, 2, 3}.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="32"><div class="stem"><span class="num">Q32.</span>Shared <code>x = 5</code>. Process P1 runs <code>x = x * 2</code> and P2 runs <code>x = x + 3</code>, concurrently, with no lock. What is the <b>minimum</b> possible final value of x?</div>
+<div class="opts"><label><input name="q32" type="radio" value="a"/><span>(a) 8</span></label><label><input name="q32" type="radio" value="b"/><span>(b) 10</span></label><label><input name="q32" type="radio" value="c"/><span>(c) 13</span></label><label><input name="q32" type="radio" value="d"/><span>(d) 16</span></label></div><div class="verdict"><b class="tag"></b> Possible: 13 (P1 then P2), 16 (P2 then P1), 10 or 8 (both load 5; last store wins). Minimum 8.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="33"><div class="stem"><span class="num">Q33.</span>Two threads each execute 3 machine instructions, with no locks. Each thread’s own instructions stay in order. How many different interleavings are possible?</div>
+<div class="opts"><label><input name="q33" type="radio" value="a"/><span>(a) 6</span></label><label><input name="q33" type="radio" value="b"/><span>(b) 9</span></label><label><input name="q33" type="radio" value="c"/><span>(c) 720</span></label><label><input name="q33" type="radio" value="d"/><span>(d) 20</span></label></div><div class="verdict"><b class="tag"></b> (3+3)! / (3!·3!) = 720 / 36 = 20.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="34"><div class="stem"><span class="num">Q34.</span>A bounded buffer has 10 slots and uses semaphores empty, full and mutex. It currently holds 4 items and no thread is inside the critical section. What are (empty, full, mutex)?</div>
+<div class="opts"><label><input name="q34" type="radio" value="a"/><span>(a) (4, 6, 1)</span></label><label><input name="q34" type="radio" value="b"/><span>(b) (10, 4, 0)</span></label><label><input name="q34" type="radio" value="c"/><span>(c) (6, 4, 1)</span></label><label><input name="q34" type="radio" value="d"/><span>(d) (6, 4, 0)</span></label></div><div class="verdict"><b class="tag"></b> empty = 10 − 4 = 6, full = 4, mutex = 1 (free).</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="35"><div class="stem"><span class="num">Q35.</span>Five philosophers sit at a round table with five chopsticks; each needs two to eat. At most how many can be eating at the same time?</div>
+<div class="opts"><label><input name="q35" type="radio" value="a"/><span>(a) 1</span></label><label><input name="q35" type="radio" value="b"/><span>(b) 2</span></label><label><input name="q35" type="radio" value="c"/><span>(c) 3</span></label><label><input name="q35" type="radio" value="d"/><span>(d) 5</span></label></div><div class="verdict"><b class="tag"></b> Each eater uses 2 of 5 chopsticks: ⌊5/2⌋ = 2.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="36"><div class="stem"><span class="num">Q36.</span>Shared <code>count = 10</code>. Thread T1 runs <code>count++</code> and T2 runs <code>count--</code>, concurrently, with no lock. Which set lists <b>all</b> possible final values?</div>
+<div class="opts"><label><input name="q36" type="radio" value="a"/><span>(a) {10} only</span></label><label><input name="q36" type="radio" value="b"/><span>(b) {9, 11}</span></label><label><input name="q36" type="radio" value="c"/><span>(c) {9, 10}</span></label><label><input name="q36" type="radio" value="d"/><span>(d) {9, 10, 11}</span></label></div><div class="verdict"><b class="tag"></b> Serial → 10. Both load 10: last store wins → 11 or 9. So {9, 10, 11}.</div></div>
+<div class="quizbar"><span class="status" id="quiz-status"></span><button id="quiz-reset" type="button">Reset</button><button class="primary" id="quiz-submit" type="button">Submit and show answers</button></div></section>
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break" id="results"><div class="result" id="quiz-result"><h1>Your result</h1><p>You scored <span class="scorebig" id="quiz-score"></span>. Each question above now shows the right answer and a short explanation. Press <b>Reset</b> to try again.</p><div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready for Chapter 8 (Deadlock). <b>26–31:</b> reread the trap boxes and the Section 7 tracing examples. <b>Below 26:</b> reread Sections 1, 3, 8 and 10; they carry most of the marks.</div></div><details class="keywrap"><summary>Show the full answer key (spoiler)</summary><table class="key" style="break-inside:auto;">
+<tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+<tr><td>1</td><td>b</td><td>Race condition = outcome depends on timing/order of access to shared data. (c) describes deadlock.</td></tr>
+<tr><td>2</td><td>d</td><td>The three rules are mutual exclusion, progress and bounded waiting. Speed/priority is not one of them.</td></tr>
+<tr><td>3</td><td>a</td><td>Bounded waiting limits how many others can jump ahead of a waiting process – no starvation.</td></tr>
+<tr><td>4</td><td>c</td><td>P / wait: wait until S &gt; 0, then S = S − 1. (a) describes V / signal.</td></tr>
+<tr><td>5</td><td>b</td><td>Initial value k = number of identical resources; up to k processes can hold one at a time.</td></tr>
+<tr><td>6</td><td>a</td><td>Spinning avoids context switches, which pays off only when the wait is tiny and the holder runs on another CPU.</td></tr>
+<tr><td>7</td><td>d</td><td>Other cores keep running, so it fails on a multiprocessor; it is too dangerous for user code.</td></tr>
+<tr><td>8</td><td>c</td><td>TSL is an atomic hardware instruction: return old value and set to true, indivisibly.</td></tr>
+<tr><td>9</td><td>a</td><td>The monitor guarantees one active thread inside. A CV signal with no waiter is lost, not saved.</td></tr>
+<tr><td>10</td><td>b</td><td>Peterson uses <code>flag[2]</code> and <code>turn</code>, and plain loads/stores only.</td></tr>
+<tr><td>11</td><td>c</td><td>Lost update: both threads load the same old value, both store old + 1.</td></tr>
+<tr><td>12</td><td>a</td><td>Read–check–update must be one indivisible unit; a mutex (or atomic op) does exactly that within one process.</td></tr>
+<tr><td>13</td><td>d</td><td>Each instance’s mutex is separate. The shared database must enforce it. Sticky sessions don’t help – different buyers hit different instances.</td></tr>
+<tr><td>14</td><td>b</td><td>Woken ≠ condition true. Another consumer or a spurious wakeup can leave it empty; re-check in a while loop. wait() re-acquires the lock, so (c) is false.</td></tr>
+<tr><td>15</td><td>c</td><td>full counts items; full = 0, so wait(full) blocks the consumer until a producer’s signal(full).</td></tr>
+<tr><td>16</td><td>d</td><td>Threads share heap and globals; only stack and registers are per-thread.</td></tr>
+<tr><td>17</td><td>a</td><td>Sleeping on empty while holding mutex creates a waiting cycle with the consumer → deadlock.</td></tr>
+<tr><td>18</td><td>b</td><td>Reader preference starves the writer when readers overlap continuously; writer-preference/fair lock fixes it.</td></tr>
+<tr><td>19</td><td>c</td><td>Spinning for 200 ms wastes CPU; blocking lets waiting threads sleep. Shorten the CS too.</td></tr>
+<tr><td>20</td><td>F</td><td>Sharing an address space is what <i>causes</i> races; synchronization is still needed.</td></tr>
+<tr><td>21</td><td>T</td><td>A counting semaphore with initial value 3 hands out 3 tokens.</td></tr>
+<tr><td>22</td><td>F</td><td>Other CPUs are not affected by one CPU disabling its interrupts.</td></tr>
+<tr><td>23</td><td>T</td><td>turn gives mutual exclusion, flags give progress, “turn = j” on re-entry gives bounded waiting.</td></tr>
+<tr><td>24</td><td>F</td><td>It is normally load, add, store – three steps that can be interleaved.</td></tr>
+<tr><td>25</td><td>T</td><td>That is the defining property of a monitor.</td></tr>
+<tr><td>26</td><td>F</td><td>A CV has no memory; a signal with no waiter is lost. A semaphore V increments the count.</td></tr>
+<tr><td>27</td><td>T</td><td>A mutex lives in one process’s memory; another instance has its own, separate mutex.</td></tr>
+<tr><td>28</td><td>d</td><td>15 − 8 + 6 = 13.</td></tr>
+<tr><td>29</td><td>a</td><td>2 → 1 → 0 → −1 → −2 → −3. First two enter; the last three block. |−3| = 3 waiting.</td></tr>
+<tr><td>30</td><td>c</td><td>Initial value 4 = 4 tokens; the other 5 threads wait.</td></tr>
+<tr><td>31</td><td>b</td><td>Serial → 3. Lost update → 1 (T1 stores last) or 2 (T2 stores last). Values {1, 2, 3}.</td></tr>
+<tr><td>32</td><td>a</td><td>Possible: 13 (P1 then P2), 16 (P2 then P1), 10 or 8 (both load 5; last store wins). Minimum 8.</td></tr>
+<tr><td>33</td><td>d</td><td>(3+3)! / (3!·3!) = 720 / 36 = 20.</td></tr>
+<tr><td>34</td><td>c</td><td>empty = 10 − 4 = 6, full = 4, mutex = 1 (free).</td></tr>
+<tr><td>35</td><td>b</td><td>Each eater uses 2 of 5 chopsticks: ⌊5/2⌋ = 2.</td></tr>
+<tr><td>36</td><td>d</td><td>Serial → 10. Both load 10: last store wins → 11 or 9. So {9, 10, 11}.</td></tr>
+</table></details></section>
+<nav class="topnav bottom"><a href="../../../index.html">Home</a><a href="index.html">FCS chapters</a><a href="ch06.html">← Chapter 6</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch08.html">Chapter 8 →</a></nav><script src="../../../assets/quiz.js"></script></body></html>

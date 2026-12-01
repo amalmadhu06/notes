@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCS Ch5 – Processes, Threads and System Calls</title>
+<link rel="stylesheet" href="../../../assets/notes.css"><link rel="stylesheet" href="../../../assets/web.css">
+</head><body data-quiz="csda-iitp/sem1/fcs/ch05"><nav class="topnav"><a href="../../../index.html">Home</a><a href="index.html">FCS chapters</a><a href="ch04.html">← Chapter 4</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch06.html">Chapter 6 →</a></nav><style>
+  table.tight td, table.tight th { padding: 2px 6px; }
+  .code { white-space: pre; font-family: Menlo, Consolas, monospace; font-size: 9.8pt; background: #f6f8fb; border: 1px solid #c9d2df; border-radius: 6px; padding: 8px 12px; margin: 8px 0; break-inside: avoid; }
+</style>
+<!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+<div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ECS 5102</div>
+<h1>Foundations of Computer Systems</h1>
+<div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 5: Processes, Threads and System Calls</b></div>
+<div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">What the operating system does, how a running program is created, tracked, switched and ended, and how threads share one process</div>
+<div>
+<span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+<span class="pill">Exam traps</span><span class="pill">fork() counting</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+</div>
+<h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+<svg height="120" viewbox="0 0 680 120" width="680">
+<g font-size="10.5" text-anchor="middle">
+<text fill="#a05e00" font-size="11" font-weight="bold" x="160" y="14">COMPUTER ARCHITECTURE</text>
+<text fill="#1b7f4b" font-size="11" font-weight="bold" x="530" y="14">OPERATING SYSTEMS</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="5" y="24"></rect><text x="41" y="44">Ch 1</text><text x="41" y="60">CPU core ✓</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="82" y="24"></rect><text x="118" y="44">Ch 2</text><text x="118" y="60">Control ✓</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="159" y="24"></rect><text x="195" y="44">Ch 3</text><text x="195" y="60">Pipelining ✓</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="236" y="24"></rect><text x="272" y="44">Ch 4</text><text x="272" y="60">Mem &amp; I/O ✓</text>
+<rect fill="#1f5fbf" height="48" rx="6" width="64" x="333" y="24"></rect><text fill="#fff" font-weight="bold" x="365" y="44">Ch 5</text><text fill="#fff" font-weight="bold" x="365" y="60">Processes</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="64" x="402" y="24"></rect><text x="434" y="44">Ch 6</text><text x="434" y="60">Scheduling</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="64" x="471" y="24"></rect><text x="503" y="44">Ch 7</text><text x="503" y="60">Sync</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="64" x="540" y="24"></rect><text x="572" y="44">Ch 8</text><text x="572" y="60">Deadlock</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="66" x="609" y="24"></rect><text x="642" y="44">Ch 9</text><text x="642" y="60">Memory mgmt</text>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="320" x2="320" y1="22" y2="76"></line>
+<text fill="#5b6575" font-size="10.5" x="340" y="100">Syllabus Unit 5: Process states, PCB, fork and exec system calls, threads</text>
+</g>
+</svg>
+<div class="box oneline" style="margin-top:14px;">
+<b class="lbl">What you will be able to answer after this chapter</b>
+<ul>
+<li>What an operating system does, and why an app must ask the kernel (a <b>system call</b>) instead of touching hardware.</li>
+<li>The difference between <b>ready</b> and <b>waiting</b>, and every arrow in the process-state diagram.</li>
+<li>What is inside a <b>PCB</b> (PID, PPID, UID/GID …) and why a <b>context switch</b> is pure overhead.</li>
+<li>Exactly what <b>fork()</b>, <b>exec()</b>, <b>wait()</b> and <b>exit()</b> do, and how to count processes and printf lines.</li>
+<li><b>Zombie</b> vs <b>orphan</b>; pipe, shared memory, message passing and <b>mmap</b>.</li>
+<li>What threads share and what they keep private, and the three <b>threading models</b>.</li>
+</ul>
+</div>
+<h3>What is inside</h3>
+<ol class="toc" style="columns:2;">
+<li>What an OS does; program vs process</li>
+<li>Process memory layout</li>
+<li>Process states</li>
+<li>PCB and context switch</li>
+<li>Dual mode and system calls</li>
+<li>fork() and counting processes</li>
+<li>exec, wait, exit, zombies, orphans</li>
+<li>Inter-process communication and mmap</li>
+<li>Threads</li>
+<li>User vs kernel threads, threading models</li>
+<li>Revision sheet</li>
+<li>Workbook and answer key</li>
+</ol>
+</section>
+<!-- ============================ 1. OS + PROGRAM vs PROCESS ============================ -->
+<section class="page-break">
+<h2>1. What an operating system does, and program vs process</h2>
+<p>Chapters 1–4 were about hardware: the CPU, the control unit, pipelines, memory and I/O. From this chapter on we look at the <b>operating system (OS)</b>: the software that sits between your programs and that hardware. The always-running core of the OS is called the <b>kernel</b>.</p>
+<p>An OS does three big jobs:</p>
+<ul>
+<li><b>Resource manager</b> – decides which program gets the CPU, how much RAM, which disk blocks, and when.</li>
+<li><b>Abstraction</b> – hides messy hardware behind simple ideas. You see “a file called report.pdf”, not “sectors 81,920 to 82,047 on SSD 0”. You see “a process”, not “raw CPU registers”.</li>
+<li><b>Protection</b> – keeps programs apart, so one buggy or malicious program cannot read another’s memory or damage the hardware.</li>
+</ul>
+<figure>
+<svg height="262" viewbox="0 0 680 262" width="680">
+<defs><marker id="a1" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<rect fill="#f1f3f7" height="40" rx="8" stroke="#5b6575" width="660" x="10" y="10"></rect>
+<text font-size="12" text-anchor="middle" x="340" y="35"><tspan font-weight="bold">Applications (user mode):</tspan> browser · Excel · Tally · your Python script</text>
+<line marker-end="url(#a1)" stroke="#5b6575" stroke-width="2" x1="170" x2="170" y1="52" y2="92"></line>
+<text fill="#5b6575" font-size="10.5" x="180" y="76">system calls (requests)</text>
+<line marker-end="url(#a1)" stroke="#5b6575" stroke-width="2" x1="510" x2="510" y1="92" y2="52"></line>
+<text fill="#5b6575" font-size="10.5" x="520" y="76">results / error codes</text>
+<rect fill="#1f5fbf" height="92" rx="8" width="660" x="10" y="95"></rect>
+<text fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" x="340" y="112">Operating system kernel (kernel mode)</text>
+<g font-size="11" text-anchor="middle">
+<rect fill="#fff" height="56" rx="6" width="200" x="30" y="120"></rect><text font-weight="bold" x="130" y="142">Resource manager</text><text x="130" y="160">who gets CPU, RAM, disk, when</text>
+<rect fill="#fff" height="56" rx="6" width="200" x="240" y="120"></rect><text font-weight="bold" x="340" y="142">Abstraction</text><text x="340" y="160">files &amp; processes, not sectors</text>
+<rect fill="#fff" height="56" rx="6" width="200" x="450" y="120"></rect><text font-weight="bold" x="550" y="142">Protection</text><text x="550" y="160">keeps programs apart and safe</text>
+</g>
+<line marker-end="url(#a1)" stroke="#5b6575" stroke-width="2" x1="340" x2="340" y1="189" y2="216"></line>
+<text fill="#5b6575" font-size="10.5" x="350" y="207">device drivers, privileged instructions</text>
+<rect fill="#fff3dc" height="36" rx="8" stroke="#a05e00" width="660" x="10" y="218"></rect>
+<text font-size="12" text-anchor="middle" x="340" y="241"><tspan font-weight="bold">Hardware:</tspan> CPU · RAM · SSD/disk · network card · keyboard · display</text>
+</svg>
+<figcaption>Figure 1.1 – The OS sits between applications and hardware. Apps never talk to hardware directly; they ask the kernel.</figcaption>
+</figure>
+<h3>Program vs process</h3>
+<p>A <b>program</b> is a file of instructions sitting on the disk. It does nothing by itself. A <b>process</b> is a program <b>in execution</b>: it has been loaded into memory and has its own program counter, registers, stack, open files and state. The same program can be running as <b>many processes at once</b>, each completely separate.</p>
+<figure>
+<svg height="170" viewbox="0 0 680 170" width="680">
+<defs><marker id="a2" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"></path></marker></defs>
+<rect fill="#f1f3f7" height="76" rx="8" stroke="#5b6575" width="170" x="10" y="48"></rect>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="95" y="72">Program</text>
+<text font-family="Menlo, monospace" font-size="11" text-anchor="middle" x="95" y="92">billing.exe</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="95" y="110">a passive file on the SSD</text>
+<line marker-end="url(#a2)" stroke="#1f5fbf" stroke-width="2" x1="182" x2="326" y1="80" y2="42"></line>
+<line marker-end="url(#a2)" stroke="#1f5fbf" stroke-width="2" x1="182" x2="326" y1="94" y2="130"></line>
+<text fill="#1f5fbf" font-size="10.5" text-anchor="middle" x="250" y="80">OS loads it</text>
+<text fill="#1f5fbf" font-size="10.5" text-anchor="middle" x="250" y="94">and runs it twice</text>
+<rect fill="#e8f0fc" height="62" rx="8" stroke="#1f5fbf" stroke-width="2" width="340" x="330" y="10"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="500" y="32">Process PID 2041 – billing for counter 1</text>
+<text font-size="10.5" text-anchor="middle" x="500" y="52">active: own PC, registers, stack, heap, open files</text>
+<rect fill="#e8f0fc" height="62" rx="8" stroke="#1f5fbf" stroke-width="2" width="340" x="330" y="98"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="500" y="120">Process PID 2042 – billing for counter 2</text>
+<text font-size="10.5" text-anchor="middle" x="500" y="140">same program, but separate memory and state</text>
+</svg>
+<figcaption>Figure 1.2 – One program, two processes. Each process has its own ID (PID) and its own copy of everything that changes while running.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A <b>recipe</b> for biryani written in a book is the program. Two cooks in a big wedding kitchen each <b>actually cooking</b> biryani from that same recipe are two processes. Each cook has his own vessel, his own stage of cooking (“onions are frying”), his own ingredients on the counter. The recipe book itself never changes.</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+“A process is the same as a program.” <b>No.</b> A program is passive (a file). A process is active (a program being run, with state). One program → zero, one or many processes.</div>
+</section>
+<!-- ============================ 2. MEMORY LAYOUT ============================ -->
+<section>
+<h2>2. Process memory layout – text, data, heap, stack</h2>
+<p>When the OS creates a process, it gives it an <b>address space</b>: a private range of memory addresses. That space is divided into four main regions.</p>
+<figure>
+<svg height="320" viewbox="0 0 680 320" width="680">
+<defs><marker id="a3" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1d2430"></path></marker></defs>
+<text fill="#5b6575" font-size="10" text-anchor="end" x="80" y="28">high</text>
+<text fill="#5b6575" font-size="10" text-anchor="end" x="80" y="40">address</text>
+<text fill="#5b6575" font-size="10" text-anchor="end" x="80" y="296">low</text>
+<text fill="#5b6575" font-size="10" text-anchor="end" x="80" y="308">address</text>
+<rect fill="#fff3dc" height="50" stroke="#a05e00" stroke-width="2" width="200" x="90" y="15"></rect>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="190" y="45">Stack</text>
+<rect fill="#fff" height="100" stroke="#c9d2df" stroke-dasharray="4 3" width="200" x="90" y="65"></rect>
+<line marker-end="url(#a3)" stroke="#a05e00" stroke-width="2.5" x1="190" x2="190" y1="70" y2="100"></line>
+<text fill="#a05e00" font-size="10" x="200" y="92">grows down</text>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="190" y="118">free space</text>
+<line marker-end="url(#a3)" stroke="#1b7f4b" stroke-width="2.5" x1="190" x2="190" y1="160" y2="130"></line>
+<text fill="#1b7f4b" font-size="10" x="200" y="150">grows up</text>
+<rect fill="#e6f4ec" height="50" stroke="#1b7f4b" stroke-width="2" width="200" x="90" y="165"></rect>
+<text font-size="13" font-weight="bold" text-anchor="middle" x="190" y="195">Heap</text>
+<rect fill="#e8f0fc" height="40" stroke="#1f5fbf" width="200" x="90" y="215"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="190" y="240">Data (globals, static)</text>
+<rect fill="#f1f3f7" height="50" stroke="#5b6575" width="200" x="90" y="255"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="190" y="285">Text (code)</text>
+<g stroke="#c9d2df" stroke-width="1.5">
+<line x1="292" x2="318" y1="40" y2="40"></line><line x1="292" x2="318" y1="190" y2="190"></line>
+<line x1="292" x2="318" y1="235" y2="235"></line><line x1="292" x2="318" y1="280" y2="280"></line><line x1="292" x2="318" y1="115" y2="115"></line>
+</g>
+<g font-size="11">
+<text x="324" y="34">local variables, function arguments, return address</text>
+<text fill="#a05e00" x="324" y="50">one “frame” pushed per function call, popped on return</text>
+<text x="324" y="110">stack and heap grow towards each other</text>
+<text fill="#5b6575" x="324" y="124">(running out → stack overflow / out of memory)</text>
+<text x="324" y="184">objects created at run time: malloc(), new,</text>
+<text fill="#1b7f4b" x="324" y="200">Python lists and dicts – grows as you create objects</text>
+<text x="324" y="232">global and static variables, e.g. <tspan font-family="Menlo, monospace" font-size="10">int total = 0;</tspan></text>
+<text x="324" y="276">the machine instructions; read-only,</text>
+<text fill="#5b6575" x="324" y="292">can be shared by processes running the same program</text>
+</g>
+</svg>
+<figcaption>Figure 2.1 – The address space of one process. Heap grows with dynamic objects; stack grows with function calls.</figcaption>
+</figure>
+<div class="code">int total = 0;                  // Data  (global)
+void add_order(int qty) {       // the code itself lives in Text
+    int price = qty * 40;       // Stack (local variable of this call)
+    Order *o = malloc(sizeof(Order));  // pointer o on Stack, the Order object on Heap
+}</div>
+<table>
+<tr><th style="width:16%">Region</th><th>What lives there</th><th style="width:34%">It grows when …</th></tr>
+<tr><td><b>Text</b></td><td>compiled machine code</td><td>never (fixed size)</td></tr>
+<tr><td><b>Data</b></td><td>global and static variables</td><td>never (size known at compile time)</td></tr>
+<tr><td><b>Heap</b></td><td>dynamically created objects</td><td>the program creates more objects (and does not free them)</td></tr>
+<tr><td><b>Stack</b></td><td>local variables, parameters, return addresses</td><td>functions call deeper (recursion)</td></tr>
+</table>
+<div class="box tip"><b class="lbl">Exam tip (your quiz asked this)</b>
+“A long-running process keeps creating objects dynamically and memory keeps rising – which region to check first?” → the <b>heap</b> (often a memory leak: objects created but never freed). “Very deep recursion crashes” → the <b>stack</b> (stack overflow).</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+“Local variables of active function calls are on the heap.” <b>No</b> – they are on the <b>stack</b>. Only things you create dynamically (malloc / new) go to the heap. A pointer variable can be on the stack while the object it points to is on the heap.</div>
+</section>
+<!-- ============================ 3. STATES ============================ -->
+<section>
+<h2>3. Process states – the life of a process</h2>
+<p>A process is not running all the time. On a single CPU core, only <b>one</b> process can run at any instant. The others are either waiting for their turn on the CPU, or waiting for something else (disk, network, keyboard). The OS tracks this with a <b>state</b>.</p>
+<figure>
+<svg height="252" viewbox="0 0 680 252" width="680">
+<defs><marker id="a4" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1d2430"></path></marker></defs>
+<g font-size="12.5" font-weight="bold" text-anchor="middle">
+<rect fill="#f1f3f7" height="40" rx="20" stroke="#5b6575" stroke-width="2" width="100" x="10" y="40"></rect><text x="60" y="65">New</text>
+<rect fill="#e6f4ec" height="40" rx="20" stroke="#1b7f4b" stroke-width="2" width="110" x="180" y="40"></rect><text x="235" y="65">Ready</text>
+<rect fill="#1f5fbf" height="40" rx="20" width="110" x="400" y="40"></rect><text fill="#fff" x="455" y="65">Running</text>
+<rect fill="#f1f3f7" height="40" rx="20" stroke="#5b6575" stroke-width="2" width="100" x="570" y="40"></rect><text x="620" y="65">Terminated</text>
+<rect fill="#fff3dc" height="40" rx="20" stroke="#a05e00" stroke-width="2" width="150" x="280" y="180"></rect><text x="355" y="205">Waiting (Blocked)</text>
+</g>
+<g fill="none" stroke="#1d2430" stroke-width="1.8">
+<line marker-end="url(#a4)" x1="110" x2="177" y1="60" y2="60"></line>
+<line marker-end="url(#a4)" x1="290" x2="397" y1="52" y2="52"></line>
+<line marker-end="url(#a4)" x1="400" x2="293" y1="70" y2="70"></line>
+<line marker-end="url(#a4)" x1="510" x2="567" y1="60" y2="60"></line>
+<line marker-end="url(#a4)" x1="450" x2="400" y1="81" y2="177"></line>
+<line marker-end="url(#a4)" x1="310" x2="245" y1="178" y2="83"></line>
+</g>
+<g fill="#1d2430" font-size="10">
+<text text-anchor="middle" x="144" y="52">admitted</text>
+<text text-anchor="middle" x="345" y="34">scheduler dispatch</text>
+<text text-anchor="middle" x="345" y="96">interrupt / time slice over</text>
+<text text-anchor="middle" x="539" y="52">exit</text>
+<text x="440" y="132">waits for I/O or event</text>
+<text fill="#5b6575" x="440" y="145">(e.g. read() from disk)</text>
+<text text-anchor="end" x="268" y="132">I/O or event done</text>
+</g>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="340" y="244">No arrow from Waiting straight to Running, and none from Ready to Waiting.</text>
+</svg>
+<figcaption>Figure 3.1 – The five-state process model. Every arrow is a transition the OS performs.</figcaption>
+</figure>
+<table>
+<tr><th style="width:18%">State</th><th>Meaning</th></tr>
+<tr><td><b>New</b></td><td>being created; PCB being set up</td></tr>
+<tr><td><b>Ready</b></td><td>has everything it needs <b>except the CPU</b>; sitting in the ready queue</td></tr>
+<tr><td><b>Running</b></td><td>its instructions are executing on a CPU core right now</td></tr>
+<tr><td><b>Waiting / Blocked</b></td><td>cannot continue until some <b>event</b> happens: disk data arrives, a key is pressed, a child exits</td></tr>
+<tr><td><b>Terminated</b></td><td>finished; OS is cleaning up (or keeping its exit status for the parent)</td></tr>
+</table>
+<div class="box oneline"><b class="lbl">In one line – ready vs waiting</b>
+<b>Ready</b> = “I could run, just give me the CPU.” <b>Waiting</b> = “Even if you give me the CPU I can’t do anything; I need my data first.”</div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A railway reservation counter. People standing in the queue are <b>ready</b>. The person at the window is <b>running</b>. If the clerk says “go fill this form and get your ID photocopied”, that person steps aside and is <b>waiting</b>. When the photocopy is done he does not jump straight to the window – he <b>joins the queue again</b> (back to ready). The clerk may also say “time’s up, next person” – that is the <b>time slice over</b> arrow.</div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>“When the disk read completes, the process goes to Running.” <b>No</b> – it goes to <b>Ready</b>; the scheduler decides when it runs.</li>
+<li>“A ready process is waiting for I/O.” <b>No</b> – a ready process waits only for the CPU. Waiting for I/O = <b>Waiting/Blocked</b> state.</li>
+</ul></div>
+</section>
+<!-- ============================ 4. PCB + CONTEXT SWITCH ============================ -->
+<section>
+<h2>4. The PCB and the context switch</h2>
+<p>For every process, the kernel keeps a record called the <b>Process Control Block (PCB)</b> (in Linux it is called <code>task_struct</code>). The PCB is the process’s “file” in the OS office: everything the OS needs to manage, pause and resume it.</p>
+<figure>
+<svg height="222" viewbox="0 0 680 252" width="600">
+<rect fill="#fff" height="244" rx="8" stroke="#1f5fbf" stroke-width="2" width="300" x="20" y="4"></rect>
+<rect fill="#1f5fbf" height="26" rx="8" width="300" x="20" y="4"></rect>
+<text fill="#fff" font-size="12.5" font-weight="bold" text-anchor="middle" x="170" y="22">PCB of process 2041</text>
+<g font-size="11">
+<rect fill="#1f5fbf" height="64" width="8" x="28" y="36"></rect>
+<text x="44" y="49"><tspan font-weight="bold">PID</tspan>: 2041</text>
+<text x="44" y="70"><tspan font-weight="bold">PPID</tspan> (parent’s PID): 1876</text>
+<text x="44" y="91"><tspan font-weight="bold">State</tspan>: Ready</text>
+<rect fill="#a05e00" height="42" width="8" x="28" y="104"></rect>
+<text x="44" y="118"><tspan font-weight="bold">Program counter</tspan>: 0x4005A0</text>
+<text x="44" y="139"><tspan font-weight="bold">CPU registers</tspan>: R0…Rn, SP, flags</text>
+<rect fill="#1b7f4b" height="42" width="8" x="28" y="150"></rect>
+<text x="44" y="164"><tspan font-weight="bold">Memory info</tspan>: page table / limits</text>
+<text x="44" y="185"><tspan font-weight="bold">Open files</tspan>: 0, 1, 2, 3 → config.txt</text>
+<rect fill="#b3261e" height="18" width="8" x="28" y="196"></rect>
+<text x="44" y="209"><tspan font-weight="bold">Credentials</tspan>: UID 1001, GID 100</text>
+<rect fill="#5b6575" height="26" width="8" x="28" y="218"></rect>
+<text x="44" y="229"><tspan font-weight="bold">Scheduling</tspan>: priority, CPU time used</text>
+<text fill="#5b6575" font-size="10" x="44" y="242">+ accounting, signals, parent/child links</text>
+</g>
+<g font-size="11">
+<text fill="#1f5fbf" font-weight="bold" x="345" y="62">Identity &amp; state</text>
+<text x="345" y="77">who am I, who created me, what am I doing</text>
+<text fill="#a05e00" font-weight="bold" x="345" y="122">CPU context</text>
+<text x="345" y="137">saved here at a context switch, reloaded later</text>
+<text fill="#1b7f4b" font-weight="bold" x="345" y="168">Resources</text>
+<text x="345" y="183">which memory and which files it is using</text>
+<text fill="#b3261e" font-weight="bold" x="345" y="205">Security</text>
+<text x="453" y="205">UID/GID, checked for file permissions</text>
+<text fill="#5b6575" font-weight="bold" x="345" y="234">Scheduling info</text>
+<text x="453" y="234">used by the CPU scheduler (Ch 6)</text>
+</g>
+</svg>
+<figcaption>Figure 4.1 – Contents of a PCB, grouped by purpose.</figcaption>
+</figure>
+<div class="box tip"><b class="lbl">Exam tip – which PCB field answers the question?</b>
+<ul>
+<li>“Which process <b>created</b> this helper?” → its <b>PPID</b>. “Its own unique number?” → its <b>PID</b>.</li>
+<li>“Process can read a public file but gets <b>access denied</b> on a restricted one; suspect wrong user/group” → <b>credentials (UID/GID)</b>.</li>
+<li>“Where does the process resume after being paused?” → saved <b>program counter</b> and registers.</li>
+</ul></div>
+<h3>The context switch</h3>
+<p>When the OS takes the CPU away from one process and gives it to another, it must <b>save</b> the old process’s CPU context (PC, registers, flags) into its PCB and <b>load</b> the new process’s context from its PCB. This is a <b>context switch</b>. It happens on a timer interrupt (time slice over), when the running process blocks for I/O, or when it exits.</p>
+<figure>
+<svg height="150" viewbox="0 0 680 150" width="680">
+<defs><marker id="a5" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1d2430"></path></marker></defs>
+<g font-size="11.5" font-weight="bold">
+<text x="10" y="31">P1</text><text x="10" y="78">Kernel</text><text x="10" y="125">P2</text>
+</g>
+<rect fill="#1f5fbf" height="24" rx="4" width="150" x="80" y="15"></rect><text fill="#fff" font-size="11" text-anchor="middle" x="155" y="31">P1 running</text>
+<line stroke="#5b6575" stroke-dasharray="4 4" x1="230" x2="570" y1="27" y2="27"></line>
+<text fill="#5b6575" font-size="9.5" text-anchor="middle" x="400" y="21">P1 is Ready (its context sits in PCB1)</text>
+<rect fill="#1f5fbf" height="24" rx="4" width="100" x="570" y="15"></rect><text fill="#fff" font-size="11" text-anchor="middle" x="620" y="31">P1 resumes</text>
+<rect fill="#fdecea" height="24" rx="4" stroke="#b3261e" width="100" x="230" y="62"></rect><text font-size="9.5" text-anchor="middle" x="280" y="78">save P1, load P2</text>
+<rect fill="#fdecea" height="24" rx="4" stroke="#b3261e" width="100" x="470" y="62"></rect><text font-size="9.5" text-anchor="middle" x="520" y="78">save P2, load P1</text>
+<line stroke="#5b6575" stroke-dasharray="4 4" x1="80" x2="330" y1="121" y2="121"></line>
+<text fill="#5b6575" font-size="9.5" text-anchor="middle" x="205" y="137">P2 is Ready</text>
+<rect fill="#1b7f4b" height="24" rx="4" width="140" x="330" y="109"></rect><text fill="#fff" font-size="11" text-anchor="middle" x="400" y="125">P2 running</text>
+<g stroke="#1d2430" stroke-width="1.6">
+<line marker-end="url(#a5)" x1="230" x2="230" y1="40" y2="59"></line>
+<line marker-end="url(#a5)" x1="330" x2="330" y1="87" y2="106"></line>
+<line marker-end="url(#a5)" x1="470" x2="470" y1="108" y2="89"></line>
+<line marker-end="url(#a5)" x1="570" x2="570" y1="61" y2="42"></line>
+</g>
+<g fill="#1d2430" font-size="9.5">
+<text text-anchor="end" x="224" y="54">timer interrupt</text>
+<text x="336" y="102">dispatch P2</text>
+<text x="476" y="102">P2 blocks / time up</text>
+<text text-anchor="end" x="564" y="54">dispatch P1</text>
+</g>
+</svg>
+<figcaption>Figure 4.2 – Two context switches. Red boxes = switch time: the CPU is busy but no user program moves forward. P1 resumes exactly where it stopped because its PC and registers were saved in PCB1.</figcaption>
+</figure>
+<p>Why it costs time: registers must be stored and reloaded, the kernel scheduler code itself runs, the memory map changes (TLB entries flushed), and the new process starts with a “cold” cache. None of this is useful work for the user.</p>
+<h3>Worked examples – context-switch overhead</h3>
+<div class="formula">Round-robin: each process runs for a time slice q, then a switch takes s.
+  Overhead fraction = s / (q + s)
+  q = 4 ms, s = 1 ms  →  1 / (4 + 1) = 0.20 = 20 % of CPU time wasted
+  (Careful: s / q = 1/4 = 25 % is the common wrong answer.)
+
+Switch rate: 500 switches per second, each switch costs 20 µs
+  Time lost per second = 500 × 20 µs = 10,000 µs = 10 ms
+  Fraction = 10 ms / 1000 ms = 1 %</div>
+<div class="box tip"><b class="lbl">Exam tip (your quiz asked this)</b>
+“Monitoring shows frequent transitions between processes and CPU time is being eaten up” → the OS is doing <b>context switches</b>: saving the state of the running process into its PCB and loading another’s. Frequent switching = more <b>overhead</b>, less useful work. Remedies: fewer processes/threads, longer time slices, avoid needless blocking.</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+“During a context switch the CPU is still doing the user’s work.” <b>No</b> – it is pure overhead. Also, switching between <b>threads of the same process</b> is cheaper than between processes, because the memory map does not change.</div>
+</section>
+<!-- ============================ 5. DUAL MODE + SYSCALLS ============================ -->
+<section>
+<h2>5. Dual mode and system calls</h2>
+<p>The CPU has (at least) two modes, set by a <b>mode bit</b>:</p>
+<ul>
+<li><b>User mode</b> – normal programs run here. <b>Privileged instructions</b> (talk to devices, change memory maps, disable interrupts) are not allowed. If a program tries one, the CPU traps to the OS, which usually kills the program.</li>
+<li><b>Kernel mode</b> (supervisor mode) – only OS code runs here and can do anything.</li>
+</ul>
+<p>So how does a normal program read a file or send a network packet? It makes a <b>system call</b>: a controlled request to the kernel. The program executes a special <b>trap</b> instruction (<code>syscall</code> on x86-64, <code>svc</code> on ARM). That switches the CPU to kernel mode and jumps to a <b>fixed, OS-chosen entry point</b>, so a program can’t jump into the middle of the kernel.</p>
+<h3>Why apps must not touch hardware or kernel data directly</h3>
+<ul>
+<li><b>Protection</b>: if any app could program the disk controller or edit the kernel’s process table, one bug (or one virus) could crash the whole machine or read other users’ data.</li>
+<li><b>Fair sharing</b>: the kernel arbitrates between many programs that want the same device.</li>
+<li><b>Portability and maintainability</b>: documented system-call interfaces stay stable across OS versions and different hardware. Code that pokes kernel data structures breaks when the kernel changes.</li>
+</ul>
+<figure>
+<svg height="232" viewbox="0 0 680 232" width="680">
+<defs><marker id="a6" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1d2430"></path></marker></defs>
+<rect fill="#e8f0fc" height="95" rx="6" width="670" x="5" y="5"></rect>
+<text fill="#1f5fbf" font-size="11" font-weight="bold" x="15" y="22">USER MODE</text>
+<rect fill="#fff3dc" height="110" rx="6" width="670" x="5" y="116"></rect>
+<text fill="#a05e00" font-size="11" font-weight="bold" x="15" y="218">KERNEL MODE</text>
+<line stroke="#b3261e" stroke-dasharray="6 4" stroke-width="2" x1="5" x2="675" y1="108" y2="108"></line>
+<text fill="#b3261e" font-size="10" text-anchor="end" x="670" y="103">protection boundary</text>
+<g font-size="11" text-anchor="middle">
+<rect fill="#fff" height="50" rx="6" stroke="#1f5fbf" width="220" x="30" y="32"></rect>
+<text font-weight="bold" x="140" y="52">Your program</text>
+<text font-family="Menlo, monospace" font-size="10" x="140" y="70">n = read(fd, buf, 100);</text>
+<rect fill="#fff" height="50" rx="6" stroke="#1f5fbf" width="240" x="300" y="32"></rect>
+<text x="420" y="52">C library wrapper puts the call</text>
+<text x="420" y="68">number in a register, runs <tspan font-weight="bold">trap</tspan></text>
+<rect fill="#fff" height="50" rx="6" stroke="#a05e00" width="240" x="300" y="150"></rect>
+<text x="420" y="170">③ system-call table → read handler</text>
+<text x="420" y="186">checks fd and permissions</text>
+<rect fill="#a05e00" height="50" rx="6" width="100" x="570" y="150"></rect>
+<text fill="#fff" x="620" y="170">④ driver →</text>
+<text fill="#fff" x="620" y="186">disk / SSD</text>
+</g>
+<line marker-end="url(#a6)" stroke="#1d2430" stroke-width="1.8" x1="250" x2="297" y1="57" y2="57"></line>
+<text font-size="10" text-anchor="middle" x="274" y="50">①</text>
+<line marker-end="url(#a6)" stroke="#1d2430" stroke-width="2.2" x1="420" x2="420" y1="83" y2="147"></line>
+<text font-size="10" x="428" y="128">② trap: mode bit → kernel,</text>
+<text font-size="10" x="428" y="141">jump to fixed OS entry</text>
+<line marker-end="url(#a6)" stroke="#1d2430" stroke-width="1.8" x1="540" x2="567" y1="175" y2="175"></line>
+<path d="M300,188 L140,188 L140,85" fill="none" marker-end="url(#a6)" stroke="#1b7f4b" stroke-width="2.2"></path>
+<text fill="#1b7f4b" font-size="10" text-anchor="end" x="132" y="134">⑤ return-from-trap:</text>
+<text fill="#1b7f4b" font-size="10" text-anchor="end" x="132" y="147">back to user mode,</text>
+<text fill="#1b7f4b" font-size="10" text-anchor="end" x="132" y="160">n = bytes read, or −1</text>
+</svg>
+<figcaption>Figure 5.1 – Life of one system call. The program never touches the disk; the kernel does it on the program’s behalf after checking permissions.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A bank. You (user mode) can’t walk into the strong room. You fill a withdrawal slip (the system call) and hand it at the counter (the trap entry point). The cashier (kernel) checks your signature and balance (permissions), goes into the strong room, and hands you the cash or says “insufficient balance” (an error code). Either way, you are still standing in the bank – you weren’t thrown out.</div>
+<h3>Categories of system calls (Linux/UNIX examples)</h3>
+<table>
+<tr><th style="width:24%">Category</th><th>Examples</th></tr>
+<tr><td><b>Process control</b></td><td><code>fork()</code>, <code>exec()</code>, <code>exit()</code>, <code>wait()</code>, <code>kill()</code></td></tr>
+<tr><td><b>File management</b></td><td><code>open()</code>, <code>read()</code>, <code>write()</code>, <code>close()</code>, <code>lseek()</code>, <code>unlink()</code></td></tr>
+<tr><td><b>Device management</b></td><td><code>ioctl()</code>, <code>read()</code>/<code>write()</code> on a device file</td></tr>
+<tr><td><b>Information maintenance</b></td><td><code>getpid()</code>, <code>getppid()</code>, <code>time()</code>, <code>sleep()</code></td></tr>
+<tr><td><b>Communication</b></td><td><code>pipe()</code>, <code>shmget()</code>, <code>mmap()</code>, <code>socket()</code>, <code>send()</code>/<code>recv()</code></td></tr>
+<tr><td><b>Protection</b></td><td><code>chmod()</code>, <code>chown()</code>, <code>setuid()</code></td></tr>
+</table>
+<h3>The file workflow: open → read/write → close</h3>
+<figure>
+<svg height="150" viewbox="0 0 680 150" width="680">
+<defs><marker id="a7" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1d2430"></path></marker>
+<marker id="a7r" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"></path></marker></defs>
+<g font-size="11" text-anchor="middle">
+<rect fill="#e8f0fc" height="50" rx="6" stroke="#1f5fbf" width="160" x="10" y="18"></rect><text font-weight="bold" x="90" y="38">① open("config.txt")</text><text x="90" y="56">returns fd = 3</text>
+<rect fill="#e6f4ec" height="50" rx="6" stroke="#1b7f4b" width="170" x="215" y="18"></rect><text font-weight="bold" x="300" y="38">② read() / write()</text><text x="300" y="56">using fd 3, many times</text>
+<rect fill="#fff3dc" height="50" rx="6" stroke="#a05e00" width="130" x="430" y="18"></rect><text font-weight="bold" x="495" y="38">③ close(fd)</text><text x="495" y="56">frees the fd</text>
+<rect fill="#f1f3f7" height="50" rx="6" stroke="#5b6575" width="70" x="600" y="18"></rect><text font-weight="bold" x="635" y="48">done ✓</text>
+<rect fill="#fdecea" height="40" rx="6" stroke="#b3261e" width="420" x="10" y="100"></rect>
+<text x="220" y="118">open() returns <tspan font-weight="bold">−1</tspan> and sets errno (ENOENT = no such file, EACCES = no permission)</text>
+<text font-weight="bold" x="220" y="133">→ the program is still alive: check it, log it, use defaults or exit cleanly</text>
+</g>
+<line marker-end="url(#a7)" stroke="#1d2430" stroke-width="1.8" x1="170" x2="212" y1="43" y2="43"></line>
+<line marker-end="url(#a7)" stroke="#1d2430" stroke-width="1.8" x1="385" x2="427" y1="43" y2="43"></line>
+<line marker-end="url(#a7)" stroke="#1d2430" stroke-width="1.8" x1="560" x2="597" y1="43" y2="43"></line>
+<line marker-end="url(#a7r)" stroke="#b3261e" stroke-width="2" x1="90" x2="90" y1="69" y2="97"></line>
+<text fill="#b3261e" font-size="10" x="98" y="88">fails</text>
+<path d="M260,18 C260,4 340,4 340,16" fill="none" marker-end="url(#a7)" stroke="#1b7f4b" stroke-width="1.5"></path>
+</svg>
+<figcaption>Figure 5.2 – Basic file-management system calls, with the error path that programs must handle.</figcaption>
+</figure>
+<div class="code">int fd = open("config.txt", O_RDONLY);
+if (fd == -1) {                       // ALWAYS check the return value
+    perror("open config.txt");        // prints e.g. "No such file or directory"
+    use_default_settings();           // or exit(1) with a clear message
+} else {
+    ssize_t n = read(fd, buf, sizeof buf);  // bytes read; 0 = EOF; -1 = error
+    close(fd);                        // release the descriptor when done
+}</div>
+<div class="box oneline"><b class="lbl">In one line</b>
+A failed system call <b>does not kill your process</b>. It returns an error value (usually <b>−1</b>, with the reason in <code>errno</code>). It is the <b>program’s job</b> to check and handle it.</div>
+<div class="box trap"><b class="lbl">Common traps (asked in your quiz)</b>
+<ul>
+<li>“Every failed system call automatically terminates the process.” <b>False.</b> (Illegal memory access kills a process; a failed <code>open()</code> does not.)</li>
+<li>An app ignores a failed <code>open()</code> and carries on as if the file opened → wrong results. The fix is <b>check the return value and handle the error</b>, not “retry forever” or “run as root”.</li>
+<li>Not closing files leaks <b>file descriptors</b> → eventually “too many open files”.</li>
+<li>Changing protected OS state → <b>request it through a system call</b>, never write kernel memory directly.</li>
+</ul></div>
+</section>
+<!-- ============================ 6. FORK ============================ -->
+<section>
+<h2>6. fork() – creating a process, and counting processes</h2>
+<p>In UNIX/Linux, a new process is created with <code>fork()</code>. The calling process (the <b>parent</b>) is copied to make a <b>child</b>. The child gets a copy of the parent’s code, data, heap and stack (modern systems use <i>copy-on-write</i>, so pages are copied only when one of them writes), and the same open files. It gets its <b>own new PID</b>, and its PPID is the parent’s PID.</p>
+<p>The famous trick: <b>fork() is called once but returns twice</b> – once in the parent and once in the child – with different values. Both continue from the line right after <code>fork()</code>.</p>
+<figure>
+<svg height="230" viewbox="0 0 680 230" width="680">
+<defs><marker id="a8" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1d2430"></path></marker></defs>
+<rect fill="#e8f0fc" height="50" rx="8" stroke="#1f5fbf" stroke-width="2" width="220" x="230" y="8"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="340" y="28">Parent, PID 100</text>
+<text font-family="Menlo, monospace" font-size="11" text-anchor="middle" x="340" y="47">pid = fork();</text>
+<line marker-end="url(#a8)" stroke="#1d2430" stroke-width="1.8" x1="300" x2="180" y1="60" y2="122"></line>
+<line marker-end="url(#a8)" stroke="#1d2430" stroke-width="1.8" x1="380" x2="500" y1="60" y2="122"></line>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="340" y="96">one call,</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="340" y="109">two returns</text>
+<g font-size="11" text-anchor="middle">
+<rect fill="#e8f0fc" height="72" rx="8" stroke="#1f5fbf" width="270" x="30" y="125"></rect>
+<text font-weight="bold" x="165" y="145">Parent continues (PID 100)</text>
+<text x="165" y="164">fork() returned <tspan font-weight="bold">101</tspan> = the child’s PID</text>
+<text fill="#5b6575" x="165" y="182">→ runs the “pid &gt; 0” branch</text>
+<rect fill="#e6f4ec" height="72" rx="8" stroke="#1b7f4b" width="270" x="380" y="125"></rect>
+<text font-weight="bold" x="515" y="145">New child (PID 101, PPID 100)</text>
+<text x="515" y="164">fork() returned <tspan font-weight="bold">0</tspan></text>
+<text fill="#5b6575" x="515" y="182">→ runs the “pid == 0” branch</text>
+</g>
+<text fill="#b3261e" font-size="10.5" text-anchor="middle" x="340" y="220">If fork() fails (e.g. too many processes): it returns −1 in the parent and no child is created.</text>
+</svg>
+<figcaption>Figure 6.1 – fork() return values. The return value is how each copy knows who it is.</figcaption>
+</figure>
+<div class="code">pid_t pid = fork();
+if (pid &lt; 0)        { perror("fork"); }              // error: no child
+else if (pid == 0)  { printf("I am the child\n"); }  // child
+else                { printf("I am the parent of %d\n", pid); }   // parent</div>
+<div class="box oneline"><b class="lbl">In one line</b>
+fork() returns <b>0 in the child</b>, the <b>child’s PID (&gt; 0) in the parent</b>, and <b>−1</b> on failure.</div>
+<h3>Counting processes: fork(); fork(); fork();</h3>
+<p>Each fork() <b>doubles</b> the number of processes that reach it, because every existing process runs it. Draw the tree:</p>
+<figure>
+<svg height="224" viewbox="0 0 680 272" width="560">
+<g fill="#1f5fbf" font-size="10.5" font-weight="bold" text-anchor="middle">
+<text x="150" y="16">fork() #1</text><text x="300" y="16">fork() #2</text><text x="450" y="16">fork() #3</text><text fill="#1b7f4b" x="610" y="16">printf("hi\n")</text>
+</g>
+<g stroke="#c9d2df" stroke-dasharray="3 3"><line x1="150" x2="150" y1="22" y2="230"></line><line x1="300" x2="300" y1="22" y2="230"></line><line x1="450" x2="450" y1="22" y2="230"></line></g>
+<g fill="none" stroke="#1f5fbf" stroke-width="2">
+<line x1="60" x2="525" y1="40" y2="40"></line>
+<path d="M150,40 L150,144 L525,144"></path>
+<path d="M300,40 L300,92 L525,92"></path>
+<path d="M300,144 L300,196 L525,196"></path>
+<path d="M450,40 L450,66 L525,66"></path>
+<path d="M450,92 L450,118 L525,118"></path>
+<path d="M450,144 L450,170 L525,170"></path>
+<path d="M450,196 L450,222 L525,222"></path>
+</g>
+<rect fill="#1f5fbf" height="20" rx="4" width="42" x="18" y="30"></rect><text fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" x="39" y="44">P0</text>
+<g font-size="11" font-weight="bold" text-anchor="middle">
+<rect fill="#e8f0fc" height="18" rx="4" stroke="#1f5fbf" width="44" x="525" y="31"></rect><text x="547" y="44">P0</text>
+<rect fill="#e6f4ec" height="18" rx="4" stroke="#1b7f4b" width="44" x="525" y="57"></rect><text x="547" y="70">P4</text>
+<rect fill="#e6f4ec" height="18" rx="4" stroke="#1b7f4b" width="44" x="525" y="83"></rect><text x="547" y="96">P2</text>
+<rect fill="#e6f4ec" height="18" rx="4" stroke="#1b7f4b" width="44" x="525" y="109"></rect><text x="547" y="122">P6</text>
+<rect fill="#e6f4ec" height="18" rx="4" stroke="#1b7f4b" width="44" x="525" y="135"></rect><text x="547" y="148">P1</text>
+<rect fill="#e6f4ec" height="18" rx="4" stroke="#1b7f4b" width="44" x="525" y="161"></rect><text x="547" y="174">P5</text>
+<rect fill="#e6f4ec" height="18" rx="4" stroke="#1b7f4b" width="44" x="525" y="187"></rect><text x="547" y="200">P3</text>
+<rect fill="#e6f4ec" height="18" rx="4" stroke="#1b7f4b" width="44" x="525" y="213"></rect><text x="547" y="226">P7</text>
+</g>
+<g fill="#1b7f4b" font-size="11" text-anchor="middle">
+<text x="610" y="44">hi</text><text x="610" y="70">hi</text><text x="610" y="96">hi</text><text x="610" y="122">hi</text>
+<text x="610" y="148">hi</text><text x="610" y="174">hi</text><text x="610" y="200">hi</text><text x="610" y="226">hi</text>
+</g>
+<g fill="#5b6575" font-size="10" text-anchor="middle">
+<text x="150" y="245">after: 2 processes</text><text x="300" y="245">after: 4</text><text x="450" y="245">after: 8</text>
+</g>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="340" y="266">3 forks → 2³ = 8 processes (P0 + 7 new) → “hi” printed 8 times</text>
+</svg>
+<figcaption>Figure 6.2 – Fork tree. A vertical drop is a new child; every process that exists at a fork() column runs that fork.</figcaption>
+</figure>
+<h3>The counting rules</h3>
+<p class="small"><b>Convention:</b> each printf ends with <code>\n</code> and goes to a terminal, so it prints at once (no buffered text is copied into the child). Every fork() succeeds.</p>
+<div class="formula">n fork() calls one after another (or for(i=0; i&lt;n; i++) fork();)
+   total processes = 2^n      new processes created = 2^n − 1
+   e.g. n = 5 → 32 processes, 31 new
+
+printf AFTER the forks             → printed 2^n times
+printf INSIDE the loop, after fork → 2 + 4 + … + 2^n = 2^(n+1) − 2 times
+   e.g. for(i=0; i&lt;2; i++){ fork(); printf("x\n"); }  → 2 + 4 = 6 lines</div>
+<h3>Forks inside conditions – trace them, don’t guess</h3>
+<p>C evaluates <code>&amp;&amp;</code> and <code>||</code> left to right and <b>stops early</b> (short-circuit). Remember: in the child fork() is 0 (false), in the parent it is non-zero (true).</p>
+<div class="formula">if (fork() || fork()) fork();
+P0: fork#1 non-zero (true) → || stops → runs body fork#3 → creates C3
+C1 (child of fork#1) gets 0 → must evaluate fork#2:
+    C1 gets non-zero → true → runs body fork → creates C4
+    C2 (child of fork#2) gets 0 → false || false → no body
+Processes: P0, C1, C2, C3, C4 = 5 total (4 new)
+
+if (fork() == 0) fork();     → only the first child forks again → 3 total
+
+for (i = 0; i &lt; 3; i++) { if (fork() == 0) break; }
+   → each child breaks out at once; only the parent keeps looping
+   → parent + 3 children = 4 total (NOT 2^3 = 8)</div>
+<div class="box tip"><b class="lbl">Exam tip</b>
+For plain forks use 2<sup>n</sup>. The moment you see <code>if</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>break</code> or <code>pid == 0</code>, <b>draw a small tree</b> and trace each process separately. Read whether the question asks for <b>total</b> processes or <b>new/child</b> processes (total − 1).</div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>“3 forks create 3 processes” or “6 processes”. No: <b>8 total, 7 new</b>.</li>
+<li>“The child starts running from the beginning of main().” <b>No</b> – it starts from the instruction right after the fork(), with a copy of all variables.</li>
+<li>“Parent and child share the same variables.” <b>No</b> – each has its <b>own copy</b>. If the child changes <code>x</code>, the parent’s <code>x</code> is unchanged.</li>
+</ul></div>
+</section>
+<!-- ============================ 7. EXEC WAIT EXIT ============================ -->
+<section>
+<h2>7. exec(), wait(), exit(), zombies and orphans</h2>
+<p><code>fork()</code> only makes a copy of the <i>same</i> program. To run a <i>different</i> program, the child calls <code>exec()</code> (really a family: <code>execl</code>, <code>execvp</code>, <code>execve</code> …).</p>
+<ul>
+<li><b>exec() replaces</b> the current process’s code, data, heap and stack with a new program. The <b>PID stays the same</b>. It does <b>not</b> create a new process.</li>
+<li>If exec() succeeds it <b>never returns</b> (the old code is gone). If it returns, it failed (−1).</li>
+<li><b>exit(status)</b> ends the process and hands an exit status to the parent.</li>
+<li><b>wait()</b> / <code>waitpid()</code> makes the parent <b>block until a child finishes</b>, collects its exit status, and lets the OS free the child’s PCB entry.</li>
+</ul>
+<figure>
+<svg height="176" viewbox="0 0 680 176" width="680">
+<defs><marker id="a9" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1d2430"></path></marker></defs>
+<text font-size="11" font-weight="bold" x="10" y="40">Parent</text>
+<text font-size="11" font-weight="bold" x="10" y="135">Child</text>
+<rect fill="#1f5fbf" height="24" rx="4" width="110" x="60" y="26"></rect><text fill="#fff" font-size="10.5" text-anchor="middle" x="115" y="42">bash (PID 500)</text>
+<rect fill="#fff3dc" height="24" rx="4" stroke="#a05e00" stroke-dasharray="4 3" width="345" x="175" y="26"></rect>
+<text font-size="10.5" text-anchor="middle" x="347" y="42">calls wait() → Waiting (blocked) until the child exits</text>
+<rect fill="#1f5fbf" height="24" rx="4" width="110" x="560" y="26"></rect><text fill="#fff" font-size="10.5" text-anchor="middle" x="615" y="42">next prompt $</text>
+<line marker-end="url(#a9)" stroke="#1d2430" stroke-width="1.8" x1="170" x2="170" y1="52" y2="118"></line>
+<text font-size="10" font-weight="bold" x="176" y="90">fork()</text>
+<rect fill="#e8f0fc" height="24" rx="4" stroke="#1f5fbf" width="100" x="170" y="121"></rect><text font-size="10" text-anchor="middle" x="220" y="137">copy of bash, 501</text>
+<rect fill="#1b7f4b" height="24" rx="4" width="230" x="290" y="121"></rect><text fill="#fff" font-size="10.5" text-anchor="middle" x="405" y="137">now running “ls” – still PID 501</text>
+<line stroke="#b3261e" stroke-width="2.5" x1="280" x2="280" y1="112" y2="152"></line>
+<text fill="#b3261e" font-size="10" font-weight="bold" text-anchor="middle" x="280" y="106">exec("ls")</text>
+<text fill="#b3261e" font-size="9.5" text-anchor="middle" x="280" y="166">image replaced</text>
+<path d="M520,133 L540,133 L540,53" fill="none" marker-end="url(#a9)" stroke="#1d2430" stroke-width="1.8"></path>
+<text font-size="10" font-weight="bold" x="548" y="98">exit(0)</text>
+<text fill="#5b6575" font-size="9.5" x="548" y="111">wait() returns 501,</text>
+<text fill="#5b6575" font-size="9.5" x="548" y="123">status 0</text>
+</svg>
+<figcaption>Figure 7.1 – The fork + exec + wait pattern. This is exactly what your shell does every time you type a command.</figcaption>
+</figure>
+<div class="code">pid_t pid = fork();
+if (pid == 0) {                         // child
+    execlp("ls", "ls", "-l", NULL);     // replace me with ls
+    perror("exec failed");  exit(1);    // reached ONLY if exec failed
+} else if (pid &gt; 0) {                   // parent
+    int status;
+    waitpid(pid, &amp;status, 0);          // block until that child ends
+}</div>
+<table>
+<tr><th style="width:22%"></th><th>fork()</th><th>exec()</th></tr>
+<tr><td><b>New process?</b></td><td>yes, a child</td><td><b>no</b></td></tr>
+<tr><td><b>PID</b></td><td>child gets a new PID</td><td>unchanged</td></tr>
+<tr><td><b>Program running</b></td><td>same program (copy)</td><td>a different program</td></tr>
+<tr><td><b>Returns</b></td><td>twice (0 / child PID), −1 on error</td><td>never on success; −1 on error</td></tr>
+</table>
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“Use exec() alone to start a separate utility and keep managing it, since exec() creates a new process and keeps the original program.” <b>Wrong on both counts.</b> exec() replaces the caller’s image in the same process – the launcher itself would disappear. The correct pattern is <b>fork() first, then exec() in the child</b>; the parent keeps the child’s PID to monitor it and <b>wait()</b> for it.</div>
+<h3>Zombie vs orphan</h3>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+<b>Zombie</b>: a guest has finished his meal and left, but the waiter has not cleared the table and taken the bill, so the table still shows “occupied”. Too many such tables and the dhaba runs out of tables (the process table fills up). <b>Orphan</b>: the parent leaves the wedding hall early; the hall manager (init, PID 1) takes charge of the child and sees him off at the end.</div>
+<figure>
+<svg height="200" viewbox="0 0 680 200" width="680">
+<defs><marker id="a10" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1d2430"></path></marker></defs>
+<rect fill="#fff" height="190" rx="8" stroke="#c9d2df" width="325" x="5" y="5"></rect>
+<rect fill="#fff" height="190" rx="8" stroke="#c9d2df" width="325" x="350" y="5"></rect>
+<text fill="#b3261e" font-size="13" font-weight="bold" text-anchor="middle" x="167" y="26">Zombie</text>
+<text fill="#a05e00" font-size="13" font-weight="bold" text-anchor="middle" x="512" y="26">Orphan</text>
+<g font-size="11" text-anchor="middle">
+<rect fill="#e8f0fc" height="40" rx="6" stroke="#1f5fbf" width="195" x="70" y="38"></rect>
+<text font-weight="bold" x="167" y="55">Parent – still running</text><text x="167" y="70">busy, never calls wait()</text>
+<rect fill="#f1f3f7" height="40" rx="6" stroke="#5b6575" stroke-dasharray="4 3" width="195" x="70" y="110"></rect>
+<text font-weight="bold" x="167" y="127">Child – finished (state Z)</text><text x="167" y="142">only its PCB entry + exit status left</text>
+<rect fill="#f1f3f7" height="40" rx="6" stroke="#5b6575" stroke-dasharray="4 3" width="120" x="395" y="38"></rect>
+<text font-weight="bold" x="455" y="55">Parent</text><text x="455" y="70">exited first ✗</text>
+<rect fill="#e6f4ec" height="40" rx="6" stroke="#1b7f4b" width="120" x="545" y="38"></rect>
+<text font-weight="bold" x="605" y="55">init / systemd</text><text x="605" y="70">PID 1</text>
+<rect fill="#e8f0fc" height="40" rx="6" stroke="#1f5fbf" width="170" x="440" y="110"></rect>
+<text font-weight="bold" x="525" y="127">Child – still running</text><text x="525" y="142">new PPID = 1</text>
+</g>
+<line marker-end="url(#a10)" stroke="#1d2430" stroke-width="1.6" x1="167" x2="167" y1="80" y2="107"></line>
+<text fill="#5b6575" font-size="10" x="175" y="98">child calls exit()</text>
+<line stroke="#5b6575" stroke-dasharray="4 3" stroke-width="1.4" x1="455" x2="490" y1="80" y2="107"></line>
+<line marker-end="url(#a10)" stroke="#1b7f4b" stroke-width="2" x1="600" x2="565" y1="80" y2="107"></line>
+<text fill="#1b7f4b" font-size="10" x="600" y="99">adopts</text>
+<g font-size="10.5" text-anchor="middle">
+<text x="167" y="166">Child is dead, but not yet “collected”.</text>
+<text fill="#1b7f4b" font-weight="bold" x="167" y="182">Fix: parent must call wait() / waitpid()</text>
+<text x="512" y="166">Parent is gone, child lives on.</text>
+<text fill="#1b7f4b" font-weight="bold" x="512" y="182">init adopts it and later wait()s for it</text>
+</g>
+</svg>
+<figcaption>Figure 7.2 – Zombie = finished child not yet reaped. Orphan = running child whose parent died.</figcaption>
+</figure>
+<div class="box tip"><b class="lbl">Exam tip (your quiz asked these)</b>
+<ul>
+<li>“Parent must wait for the child to finish before continuing” → <b>wait()</b> / <b>waitpid()</b>.</li>
+<li>“Worker finished, but the parent must account for its completion so its lifecycle is handled” → worker becomes a <b>zombie</b> until the parent calls <b>wait()</b>, which reaps it and reads its exit status.</li>
+<li>“Many &lt;defunct&gt; entries in ps” → zombies; the parent is not calling wait().</li>
+</ul></div>
+<h3>The process tree – PID and PPID</h3>
+<figure>
+<svg height="262" viewbox="0 0 680 262" width="680">
+<g stroke="#5b6575" stroke-width="1.6">
+<line x1="340" x2="195" y1="50" y2="80"></line><line x1="340" x2="495" y1="50" y2="80"></line>
+<line x1="195" x2="195" y1="120" y2="145"></line><line x1="495" x2="495" y1="120" y2="145"></line>
+<line x1="195" x2="105" y1="185" y2="210"></line><line x1="195" x2="285" y1="185" y2="210"></line>
+</g>
+<g font-size="11" text-anchor="middle">
+<rect fill="#1f5fbf" height="40" rx="6" width="150" x="265" y="10"></rect><text fill="#fff" font-weight="bold" x="340" y="27">systemd / init</text><text fill="#fff" x="340" y="42">PID 1</text>
+<rect fill="#e8f0fc" height="40" rx="6" stroke="#1f5fbf" width="150" x="120" y="80"></rect><text font-weight="bold" x="195" y="97">sshd</text><text x="195" y="112">PID 812 · PPID 1</text>
+<rect fill="#e8f0fc" height="40" rx="6" stroke="#1f5fbf" width="150" x="420" y="80"></rect><text font-weight="bold" x="495" y="97">cron</text><text x="495" y="112">PID 640 · PPID 1</text>
+<rect fill="#e8f0fc" height="40" rx="6" stroke="#1f5fbf" width="150" x="120" y="145"></rect><text font-weight="bold" x="195" y="162">bash</text><text x="195" y="177">PID 2301 · PPID 812</text>
+<rect fill="#e8f0fc" height="40" rx="6" stroke="#1f5fbf" width="150" x="420" y="145"></rect><text font-weight="bold" x="495" y="162">backup.sh</text><text x="495" y="177">PID 3010 · PPID 640</text>
+<rect fill="#e6f4ec" height="40" rx="6" stroke="#1b7f4b" width="150" x="30" y="210"></rect><text font-weight="bold" x="105" y="227">python report.py</text><text x="105" y="242">PID 2400 · PPID 2301</text>
+<rect fill="#e6f4ec" height="40" rx="6" stroke="#1b7f4b" width="150" x="210" y="210"></rect><text font-weight="bold" x="285" y="227">ls</text><text x="285" y="242">PID 2405 · PPID 2301</text>
+</g>
+<g fill="#5b6575" font-size="10.5">
+<text x="420" y="218">Every process except PID 1 has a parent.</text>
+<text x="420" y="234">A child’s PPID = its parent’s PID.</text>
+<text x="420" y="250">See it with: ps -ef  or  pstree -p</text>
+</g>
+</svg>
+<figcaption>Figure 7.3 – A Linux process tree. To find who created a helper, read its PPID; its own identity is its PID.</figcaption>
+</figure>
+</section>
+<!-- ============================ 8. IPC ============================ -->
+<section>
+<h2>8. Inter-process communication (IPC) and mmap</h2>
+<p>Processes have separate address spaces, so one cannot simply read another’s variables. To cooperate they use <b>IPC</b> mechanisms provided by the kernel. Three you must know:</p>
+<figure>
+<svg height="215" viewbox="0 0 680 215" width="680">
+<defs><marker id="a11" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1d2430"></path></marker></defs>
+<rect fill="#fff" height="208" rx="8" stroke="#c9d2df" width="218" x="3" y="3"></rect>
+<rect fill="#fff" height="208" rx="8" stroke="#c9d2df" width="218" x="231" y="3"></rect>
+<rect fill="#fff" height="208" rx="8" stroke="#c9d2df" width="218" x="459" y="3"></rect>
+<g font-size="12.5" font-weight="bold" text-anchor="middle">
+<text fill="#1f5fbf" x="112" y="24">Pipe</text><text fill="#1b7f4b" x="340" y="24">Shared memory</text><text fill="#a05e00" x="568" y="24">Message passing</text>
+</g>
+<g font-size="11" font-weight="bold" text-anchor="middle">
+<rect fill="#e8f0fc" height="34" rx="5" stroke="#1f5fbf" width="54" x="13" y="40"></rect><text x="40" y="62">P1</text>
+<rect fill="#e8f0fc" height="34" rx="5" stroke="#1f5fbf" width="54" x="157" y="40"></rect><text x="184" y="62">P2</text>
+<rect fill="#e8f0fc" height="34" rx="5" stroke="#1f5fbf" width="54" x="243" y="40"></rect><text x="270" y="62">P1</text>
+<rect fill="#e8f0fc" height="34" rx="5" stroke="#1f5fbf" width="54" x="383" y="40"></rect><text x="410" y="62">P2</text>
+<rect fill="#e8f0fc" height="34" rx="5" stroke="#1f5fbf" width="54" x="469" y="40"></rect><text x="496" y="62">P1</text>
+<rect fill="#e8f0fc" height="34" rx="5" stroke="#1f5fbf" width="54" x="613" y="40"></rect><text x="640" y="62">P2</text>
+</g>
+<rect fill="#c9d9f5" height="14" rx="7" stroke="#1f5fbf" width="84" x="70" y="50"></rect>
+<line marker-end="url(#a11)" stroke="#1f5fbf" stroke-width="2" x1="74" x2="150" y1="57" y2="57"></line>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="112" y="88">kernel buffer</text>
+<rect fill="#e6f4ec" height="30" rx="5" stroke="#1b7f4b" stroke-width="2" width="100" x="290" y="100"></rect>
+<text font-size="10.5" font-weight="bold" text-anchor="middle" x="340" y="119">shared region</text>
+<line stroke="#1b7f4b" stroke-width="2" x1="270" x2="310" y1="75" y2="98"></line>
+<line stroke="#1b7f4b" stroke-width="2" x1="410" x2="370" y1="75" y2="98"></line>
+<rect fill="#fff3dc" height="26" rx="4" stroke="#a05e00" width="70" x="533" y="96"></rect>
+<text font-size="10" text-anchor="middle" x="568" y="113">msg queue</text>
+<path d="M496,76 L496,109 L530,109" fill="none" marker-end="url(#a11)" stroke="#a05e00" stroke-width="1.8"></path>
+<path d="M603,109 L640,109 L640,79" fill="none" marker-end="url(#a11)" stroke="#a05e00" stroke-width="1.8"></path>
+<text fill="#a05e00" font-size="9.5" x="500" y="92">send()</text>
+<text fill="#a05e00" font-size="9.5" text-anchor="end" x="634" y="92">receive()</text>
+<g font-size="10" text-anchor="middle">
+<text x="112" y="150">one-way stream of bytes</text>
+<text x="112" y="166">usually parent ↔ child</text>
+<text x="112" y="182">(named pipe / FIFO for others)</text>
+<text font-family="Menlo, monospace" x="112" y="200">ls | grep txt</text>
+<text x="340" y="150">both map the same memory</text>
+<text x="340" y="166">fastest: no kernel per access</text>
+<text fill="#b3261e" x="340" y="182">needs synchronisation (Ch 7)</text>
+<text font-family="Menlo, monospace" x="340" y="200">shmget() / mmap()</text>
+<text x="568" y="150">kernel copies each message</text>
+<text x="568" y="166">simpler, no shared variables</text>
+<text x="568" y="182">works across machines too</text>
+<text font-family="Menlo, monospace" x="568" y="200">msgsnd() / send()</text>
+</g>
+</svg>
+<figcaption>Figure 8.1 – Three IPC mechanisms.</figcaption>
+</figure>
+<table>
+<tr><th style="width:22%"></th><th>Pipe</th><th>Shared memory</th><th>Message passing</th></tr>
+<tr><td><b>Data form</b></td><td>byte stream</td><td>ordinary memory</td><td>discrete messages</td></tr>
+<tr><td><b>Kernel involved</b></td><td>every read/write</td><td>only at setup</td><td>every send/receive</td></tr>
+<tr><td><b>Speed</b></td><td>medium</td><td><b>fastest</b></td><td>slower (copying)</td></tr>
+<tr><td><b>Best for</b></td><td>producer → consumer stream</td><td>large data, same machine</td><td>small messages, distributed</td></tr>
+</table>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+<b>Pipe</b>: the chute in a building from the kitchen on top to the dining hall – things go in one end and come out the other, in order, one way. <b>Shared memory</b>: a whiteboard in the staff room that everyone can write on – very fast, but two people writing at the same spot at once makes a mess (needs a rule). <b>Message passing</b>: sending letters through the post office – the post office (kernel) carries each letter.</div>
+<div class="box tip"><b class="lbl">Exam tip (your quiz asked these)</b>
+<ul>
+<li>“Two processes on the same machine; one produces events, the other consumes them as a <b>straightforward stream</b>” → <b>pipe</b>.</li>
+<li>“Access a large file through a <b>memory-mapped region</b> instead of repeated read() calls” → <b>mmap()</b>.</li>
+<li>“Fastest IPC for large data on one machine” → <b>shared memory</b> (but you must synchronise).</li>
+</ul></div>
+<h3>mmap() – a file that looks like memory</h3>
+<p><code>mmap()</code> maps a file (or a piece of it) into the process’s address space. After that, the program reads and writes the file using <b>ordinary memory operations</b> like <code>p[5000]</code>, instead of calling <code>read()</code>/<code>write()</code> again and again. The OS loads pages of the file only when they are first touched (on a page fault, Ch 9). Two processes that map the same file with <code>MAP_SHARED</code> also get a form of shared memory.</p>
+<figure>
+<svg height="160" viewbox="0 0 680 160" width="680">
+<text font-size="11.5" font-weight="bold" text-anchor="middle" x="110" y="18">File on disk: sales.dat</text>
+<g fill="#f1f3f7" stroke="#5b6575">
+<rect height="30" width="45" x="20" y="28"></rect><rect fill="#e6f4ec" height="30" stroke="#1b7f4b" width="45" x="65" y="28"></rect><rect fill="#e6f4ec" height="30" stroke="#1b7f4b" width="45" x="110" y="28"></rect><rect height="30" width="45" x="155" y="28"></rect>
+</g>
+<g font-size="10" text-anchor="middle"><text x="42" y="47">page 0</text><text x="87" y="47">page 1</text><text x="132" y="47">page 2</text><text x="177" y="47">page 3</text></g>
+<text font-size="11.5" font-weight="bold" text-anchor="middle" x="510" y="18">Process address space</text>
+<rect fill="#fff" height="120" stroke="#1f5fbf" width="260" x="380" y="28"></rect>
+<rect fill="#fff3dc" height="22" stroke="#a05e00" width="260" x="380" y="28"></rect><text font-size="10" text-anchor="middle" x="510" y="43">stack</text>
+<rect fill="#e6f4ec" height="34" stroke="#1b7f4b" stroke-width="2" width="220" x="400" y="62"></rect>
+<text font-size="10.5" font-weight="bold" text-anchor="middle" x="510" y="77">mapped region</text>
+<text font-family="Menlo, monospace" font-size="10" text-anchor="middle" x="510" y="90">p[0] … p[size−1]</text>
+<rect fill="#e6f4ec" height="20" width="260" x="380" y="104"></rect><text font-size="10" text-anchor="middle" x="510" y="118">heap</text>
+<rect fill="#f1f3f7" height="24" width="260" x="380" y="124"></rect><text font-size="10" text-anchor="middle" x="510" y="140">data + text</text>
+<g stroke="#1b7f4b" stroke-dasharray="4 3" stroke-width="1.4"><line x1="200" x2="398" y1="43" y2="70"></line><line x1="200" x2="398" y1="58" y2="92"></line></g>
+<text font-family="Menlo, monospace" font-size="10.5" x="20" y="90">p = mmap(NULL, size, PROT_READ,</text>
+<text font-family="Menlo, monospace" font-size="10.5" x="20" y="104">         MAP_SHARED, fd, 0);</text>
+<text font-family="Menlo, monospace" font-size="10.5" x="20" y="122">total += p[5000];  // just memory</text>
+<text fill="#5b6575" font-size="10" x="20" y="142">pages are loaded on demand when first touched</text>
+</svg>
+<figcaption>Figure 8.2 – mmap() maps the file into memory; touched pages (green) are loaded by the OS.</figcaption>
+</figure>
+</section>
+<!-- ============================ 9. THREADS ============================ -->
+<section>
+<h2>9. Threads – many workers inside one process</h2>
+<p>A <b>thread</b> is a single sequence of execution inside a process. A process can have several threads running the same program at the same time. All threads of a process <b>share</b> its memory and resources, but each thread has its <b>own</b> stack, registers and program counter, because each is at a different point in the code.</p>
+<h3>Why use threads?</h3>
+<ul>
+<li><b>Responsiveness</b> – one thread waits for the network while another keeps the screen responsive.</li>
+<li><b>Resource sharing</b> – threads share memory automatically; no IPC needed.</li>
+<li><b>Economy</b> – creating a thread and switching between threads is much cheaper than creating or switching processes (no new address space).</li>
+<li><b>Scalability</b> – threads of one process can run in parallel on different cores.</li>
+</ul>
+<figure>
+<svg height="262" viewbox="0 0 680 262" width="680">
+<text font-size="11.5" font-weight="bold" text-anchor="middle" x="105" y="16">Single-threaded process</text>
+<text font-size="11.5" font-weight="bold" text-anchor="middle" x="450" y="16">Multi-threaded process (3 threads)</text>
+<rect fill="#fff" height="200" rx="8" stroke="#1f5fbf" stroke-width="2" width="190" x="10" y="24"></rect>
+<rect fill="#fff" height="200" rx="8" stroke="#1f5fbf" stroke-width="2" width="440" x="230" y="24"></rect>
+<g font-size="10.5" text-anchor="middle">
+<rect fill="#e6f4ec" height="32" stroke="#1b7f4b" width="82" x="20" y="34"></rect><text x="61" y="54">Code</text>
+<rect fill="#e6f4ec" height="32" stroke="#1b7f4b" width="82" x="108" y="34"></rect><text x="149" y="54">Data</text>
+<rect fill="#e6f4ec" height="32" stroke="#1b7f4b" width="82" x="20" y="70"></rect><text x="61" y="90">Heap</text>
+<rect fill="#e6f4ec" height="32" stroke="#1b7f4b" width="82" x="108" y="70"></rect><text x="149" y="90">Open files</text>
+<rect fill="#fff3dc" height="96" rx="5" stroke="#a05e00" width="100" x="55" y="118"></rect>
+<text x="105" y="138">Registers</text><text x="105" y="158">PC</text><text font-weight="bold" x="105" y="190">Stack</text>
+<rect fill="#e6f4ec" height="40" stroke="#1b7f4b" width="100" x="240" y="34"></rect><text x="290" y="58">Code</text>
+<rect fill="#e6f4ec" height="40" stroke="#1b7f4b" width="100" x="347" y="34"></rect><text x="397" y="51">Data</text><text x="397" y="65">(globals)</text>
+<rect fill="#e6f4ec" height="40" stroke="#1b7f4b" width="100" x="454" y="34"></rect><text x="504" y="58">Heap</text>
+<rect fill="#e6f4ec" height="40" stroke="#1b7f4b" width="100" x="561" y="34"></rect><text x="611" y="58">Open files</text>
+<rect fill="#fff3dc" height="114" rx="5" stroke="#a05e00" width="120" x="250" y="100"></rect>
+<rect fill="#fff3dc" height="114" rx="5" stroke="#a05e00" width="120" x="390" y="100"></rect>
+<rect fill="#fff3dc" height="114" rx="5" stroke="#a05e00" width="120" x="530" y="100"></rect>
+<text fill="#a05e00" font-weight="bold" x="310" y="118">Thread 1</text><text fill="#a05e00" font-weight="bold" x="450" y="118">Thread 2</text><text fill="#a05e00" font-weight="bold" x="590" y="118">Thread 3</text>
+<text x="310" y="140">Registers</text><text x="450" y="140">Registers</text><text x="590" y="140">Registers</text>
+<text x="310" y="160">PC</text><text x="450" y="160">PC</text><text x="590" y="160">PC</text>
+<text font-weight="bold" x="310" y="194">Stack</text><text font-weight="bold" x="450" y="194">Stack</text><text font-weight="bold" x="590" y="194">Stack</text>
+</g>
+<g font-size="10.5">
+<rect fill="#e6f4ec" height="12" stroke="#1b7f4b" width="12" x="150" y="238"></rect><text x="168" y="248">shared by all threads of the process</text>
+<rect fill="#fff3dc" height="12" stroke="#a05e00" width="12" x="390" y="238"></rect><text x="408" y="248">private to each thread</text>
+</g>
+</svg>
+<figcaption>Figure 9.1 – Threads share code, globals, heap and open files; each keeps its own stack, registers and PC.</figcaption>
+</figure>
+<table>
+<tr><th style="width:50%">Shared by all threads of a process</th><th>Private to each thread</th></tr>
+<tr><td>code (text)<br/>global and static variables (data)<br/>heap (dynamically created objects)<br/>open files, sockets, PID, credentials</td><td>stack (its local variables and call chain)<br/>registers<br/>program counter<br/>thread ID, thread state</td></tr>
+</table>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A restaurant kitchen (process) with three cooks (threads). They share the same kitchen, fridge, ingredients and order board (code, heap, globals, files). But each cook has his own chopping board and his own order slip saying which step he is on (stack, PC). If two cooks grab the same last tomato at once without talking, there is trouble – that is why shared data needs rules.</div>
+<h3>Shared data needs synchronisation</h3>
+<p>Because threads share globals and the heap, two threads can update the same variable at the same time. <code>count++</code> is really three steps: load, add 1, store. They can interleave:</p>
+<table>
+<tr><th style="width:12%">Time</th><th>Thread A</th><th>Thread B</th><th style="width:20%">count in memory</th></tr>
+<tr><td>1</td><td>load count (5)</td><td></td><td>5</td></tr>
+<tr><td>2</td><td></td><td>load count (5)</td><td>5</td></tr>
+<tr><td>3</td><td>add 1 → 6, store</td><td></td><td>6</td></tr>
+<tr><td>4</td><td></td><td>add 1 → 6, store</td><td style="background:#fdecea;"><b>6 (should be 7!)</b></td></tr>
+</table>
+<p>This is a <b>race condition</b> (a “lost update”). The fix is <b>synchronisation</b> – a mutex/lock around the update – which is the topic of Chapter 7.</p>
+<div class="box trap"><b class="lbl">Common traps (asked in your quiz)</b>
+<ul>
+<li>“Each thread has its own independent copy of the heap and global variables, so no synchronisation is needed.” <b>False.</b> Heap and globals are <b>shared</b>; that is exactly why synchronisation is needed.</li>
+<li>“Sharing one address space automatically guarantees thread safety.” <b>False.</b> Sharing makes communication easy, but <b>safety</b> needs locks or other synchronisation.</li>
+<li>“Threads share the stack.” <b>No</b> – each thread has its own stack.</li>
+</ul></div>
+<table>
+<tr><th style="width:24%"></th><th>Process</th><th>Thread</th></tr>
+<tr><td><b>Address space</b></td><td>its own, isolated</td><td>shares its process’s</td></tr>
+<tr><td><b>Create / switch cost</b></td><td>high</td><td>low</td></tr>
+<tr><td><b>Communication</b></td><td>needs IPC (pipe, shared memory …)</td><td>just use shared variables (with locks)</td></tr>
+<tr><td><b>A crash</b></td><td>usually affects only that process</td><td>can bring down the whole process</td></tr>
+</table>
+</section>
+<!-- ============================ 10. MODELS ============================ -->
+<section>
+<h2>10. User threads, kernel threads and threading models</h2>
+<ul>
+<li><b>User-level threads</b> are created and scheduled by a <b>thread library inside the process</b>. The kernel does not know they exist. Switching between them is very cheap.</li>
+<li><b>Kernel-level threads</b> are known to and scheduled by the <b>OS kernel</b>. The kernel can put them on different cores and can block one without blocking the others.</li>
+</ul>
+<p>A <b>threading model</b> says how user threads are mapped onto kernel threads.</p>
+<figure>
+<svg height="232" viewbox="0 0 680 232" width="680">
+<rect fill="#fff" height="226" rx="8" stroke="#c9d2df" width="218" x="3" y="3"></rect>
+<rect fill="#fff" height="226" rx="8" stroke="#c9d2df" width="218" x="231" y="3"></rect>
+<rect fill="#fff" height="226" rx="8" stroke="#c9d2df" width="218" x="459" y="3"></rect>
+<g font-size="12.5" font-weight="bold" text-anchor="middle">
+<text fill="#b3261e" x="112" y="24">Many-to-one</text><text fill="#1f5fbf" x="340" y="24">One-to-one</text><text fill="#1b7f4b" x="568" y="24">Many-to-many</text>
+</g>
+<g stroke="#c9d2df" stroke-dasharray="4 3"><line x1="8" x2="216" y1="100" y2="100"></line><line x1="236" x2="444" y1="100" y2="100"></line><line x1="464" x2="672" y1="100" y2="100"></line></g>
+<g fill="#5b6575" font-size="9"><text x="10" y="96">user space</text><text x="10" y="112">kernel</text></g>
+<g stroke="#1d2430" stroke-width="1.4">
+<line x1="40" x2="112" y1="62" y2="132"></line><line x1="85" x2="112" y1="62" y2="132"></line><line x1="130" x2="112" y1="62" y2="132"></line><line x1="175" x2="112" y1="62" y2="132"></line>
+<line x1="280" x2="280" y1="62" y2="132"></line><line x1="340" x2="340" y1="62" y2="132"></line><line x1="400" x2="400" y1="62" y2="132"></line>
+<line x1="490" x2="530" y1="62" y2="132"></line><line x1="535" x2="530" y1="62" y2="132"></line><line x1="535" x2="605" y1="62" y2="132"></line><line x1="580" x2="530" y1="62" y2="132"></line><line x1="580" x2="605" y1="62" y2="132"></line><line x1="625" x2="605" y1="62" y2="132"></line>
+</g>
+<g fill="#fff3dc" stroke="#a05e00" stroke-width="1.5">
+<circle cx="40" cy="52" r="11"></circle><circle cx="85" cy="52" r="11"></circle><circle cx="130" cy="52" r="11"></circle><circle cx="175" cy="52" r="11"></circle>
+<circle cx="280" cy="52" r="11"></circle><circle cx="340" cy="52" r="11"></circle><circle cx="400" cy="52" r="11"></circle>
+<circle cx="490" cy="52" r="11"></circle><circle cx="535" cy="52" r="11"></circle><circle cx="580" cy="52" r="11"></circle><circle cx="625" cy="52" r="11"></circle>
+</g>
+<g fill="#1f5fbf">
+<rect height="24" rx="3" width="30" x="97" y="132"></rect>
+<rect height="24" rx="3" width="30" x="265" y="132"></rect><rect height="24" rx="3" width="30" x="325" y="132"></rect><rect height="24" rx="3" width="30" x="385" y="132"></rect>
+<rect height="24" rx="3" width="30" x="515" y="132"></rect><rect height="24" rx="3" width="30" x="590" y="132"></rect>
+</g>
+<g font-size="10" text-anchor="middle">
+<text x="112" y="178">4 user threads → 1 kernel thread</text>
+<text fill="#b3261e" x="112" y="196">one blocking call blocks ALL</text>
+<text fill="#b3261e" x="112" y="212">cannot use 2 cores at once</text>
+<text x="340" y="178">each user thread → own kernel thread</text>
+<text fill="#1b7f4b" x="340" y="196">real parallelism, no blocking issue</text>
+<text fill="#5b6575" x="340" y="212">cost: one kernel thread per thread</text>
+<text x="568" y="178">M user threads → N kernel threads</text>
+<text fill="#1b7f4b" x="568" y="196">parallel and not blocked by one</text>
+<text fill="#5b6575" x="568" y="212">complex to implement</text>
+</g>
+</svg>
+<figcaption>Figure 10.1 – Orange circles = user threads, blue squares = kernel threads (what the OS schedules).</figcaption>
+</figure>
+<table>
+<tr><th style="width:18%">Model</th><th>Good</th><th>Bad</th><th style="width:22%">Examples</th></tr>
+<tr><td><b>Many-to-one</b></td><td>very cheap thread switching, all in user space</td><td>one blocking system call blocks every thread; no multi-core parallelism</td><td>old “green threads”, early Solaris</td></tr>
+<tr><td><b>One-to-one</b></td><td>true parallelism; one thread blocking does not stop the others</td><td>each thread costs a kernel thread; OS may limit the count</td><td>Linux (pthreads), Windows</td></tr>
+<tr><td><b>Many-to-many</b></td><td>many user threads, multiplexed on enough kernel threads; parallel and non-blocking</td><td>complex scheduling</td><td>Go’s goroutine scheduler (M:N)</td></tr>
+</table>
+<div class="box oneline"><b class="lbl">In one line</b>
+The kernel only schedules and blocks <b>kernel threads</b>. In many-to-one, the whole process looks like <b>one</b> kernel thread, so when any user thread makes a blocking call, the kernel blocks that one entity and <b>every</b> user thread stops.</div>
+<div class="box tip"><b class="lbl">Exam tip (your quiz asked this)</b>
+“A user-space runtime maps many threads onto a single kernel-scheduled entity; one thread blocks and the others can’t make progress – why?” → <b>many-to-one model</b>: the kernel sees only one schedulable entity, so a blocking call blocks all of them. Fixes: use a <b>one-to-one</b> (or many-to-many) model, or use <b>non-blocking / asynchronous I/O</b>.</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+“Many-to-one lets threads run in parallel on a multicore CPU.” <b>No</b> – only one kernel thread exists, so only one core can run the process at a time.</div>
+</section>
+<!-- ============================ 11. REVISION ============================ -->
+<section class="page-break">
+<h2>11. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3 style="margin-top:4px;">Remember</h3>
+<ul style="font-size:9.6pt;line-height:1.38;">
+<li>OS = <b>resource manager + abstraction + protection</b>. Kernel runs in kernel mode.</li>
+<li><b>Program</b> = passive file; <b>process</b> = program in execution.</li>
+<li>Layout: <b>text</b> (code), <b>data</b> (globals), <b>heap</b> (dynamic, grows up), <b>stack</b> (calls/locals, grows down).</li>
+<li>States: new → ready ⇄ running → terminated; running → waiting → <b>ready</b>.</li>
+<li><b>PCB</b>: PID, PPID, state, PC, registers, memory info, open files, <b>UID/GID</b>, scheduling info.</li>
+<li><b>Context switch</b>: save old context to PCB, load new. Pure overhead.</li>
+<li>System call = <b>trap</b> to kernel mode at a fixed entry. Failure → <b>−1 + errno</b>, process lives on.</li>
+<li>File: <b>open → read/write → close</b>.</li>
+<li><b>fork</b>: 0 child, child PID parent, −1 error. <b>exec</b>: replaces image, same PID. <b>wait</b>: parent blocks, reaps child.</li>
+<li><b>Zombie</b>: dead child, parent not waiting. <b>Orphan</b>: live child, parent dead → init adopts.</li>
+<li>IPC: <b>pipe</b> (stream), <b>shared memory</b> (fastest), <b>message passing</b>. <b>mmap</b> = file as memory.</li>
+<li>Threads share code, globals, heap, files; own <b>stack, registers, PC</b>. Shared data needs locks.</li>
+<li><b>Many-to-one</b>: one block blocks all. <b>One-to-one</b>: Linux, Windows.</li>
+</ul>
+</div>
+<div>
+<h3 style="margin-top:4px;">Formulas</h3>
+<div class="formula" style="font-size:9.8pt;">n forks in sequence:
+  total = 2^n
+  new   = 2^n − 1
+printf after n forks:
+  2^n times
+printf inside loop
+(after fork), n iters:
+  2^(n+1) − 2 times
+loop with "child break":
+  total = n + 1
+switch overhead
+  = s / (q + s)
+time lost per second
+  = switches × cost</div>
+</div>
+</div>
+<h3 style="margin-top:8px;">Symptom → answer map</h3>
+<table class="tight" style="font-size:9.3pt;">
+<tr><th>If the question says …</th><th>The answer is about …</th></tr>
+<tr><td>eligible to run, waiting only for the CPU</td><td>Ready state</td></tr>
+<tr><td>waiting for disk / network / keyboard</td><td>Waiting (Blocked) state</td></tr>
+<tr><td>frequent transitions between processes eat CPU time</td><td>context-switch overhead (save/load PCB state)</td></tr>
+<tr><td>dynamically created objects keep growing</td><td>heap</td></tr>
+<tr><td>who created this process / its own ID</td><td>PPID / PID</td></tr>
+<tr><td>access denied on a restricted file, suspect wrong user</td><td>credentials: UID / GID in the PCB</td></tr>
+<tr><td>app wants hardware or protected OS state</td><td>make a system call; kernel does it in kernel mode</td></tr>
+<tr><td>open() failed but program carried on</td><td>check return value (−1 / errno) and handle it</td></tr>
+<tr><td>parent must wait for child</td><td>wait() / waitpid()</td></tr>
+<tr><td>start another program and keep managing it</td><td>fork() then exec() in the child; parent waits</td></tr>
+<tr><td>finished child still in the process table</td><td>zombie – parent must wait()</td></tr>
+<tr><td>stream of data between two local processes</td><td>pipe</td></tr>
+<tr><td>access a file through memory instead of read()</td><td>mmap()</td></tr>
+<tr><td>one thread blocks and all threads stop</td><td>many-to-one threading model</td></tr>
+<tr><td>threads updating shared object give wrong values</td><td>shared heap/globals → need synchronisation</td></tr>
+</table>
+</section>
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1 id="workbook">Workbook – Chapter 5: Processes, Threads and System Calls</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 40 minutes · Don’t look back at the notes. For fork questions assume every printf ends in \n and prints immediately, and every fork() succeeds.</p>
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="1"><div class="stem"><span class="num">Q1.</span>Which statement best describes a process?</div>
+<div class="opts one"><label><input name="q1" type="radio" value="a"/><span>(a) An executable file stored on the disk</span></label><label><input name="q1" type="radio" value="b"/><span>(b) A program in execution, with its own state, memory and resources</span></label><label><input name="q1" type="radio" value="c"/><span>(c) A part of the kernel that schedules threads</span></label><label><input name="q1" type="radio" value="d"/><span>(d) A group of files that make up an application</span></label></div><div class="verdict"><b class="tag"></b> A process is a program in execution; the file on disk is only the program.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="2"><div class="stem"><span class="num">Q2.</span>The local variables of the functions that are currently active are stored in the:</div>
+<div class="opts"><label><input name="q2" type="radio" value="a"/><span>(a) text segment</span></label><label><input name="q2" type="radio" value="b"/><span>(b) heap</span></label><label><input name="q2" type="radio" value="c"/><span>(c) data segment</span></label><label><input name="q2" type="radio" value="d"/><span>(d) stack</span></label></div><div class="verdict"><b class="tag"></b> Each function call pushes a stack frame holding its local variables.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="3"><div class="stem"><span class="num">Q3.</span>In the child process, what value does a successful fork() return?</div>
+<div class="opts"><label><input name="q3" type="radio" value="a"/><span>(a) 0</span></label><label><input name="q3" type="radio" value="b"/><span>(b) the child’s own PID</span></label><label><input name="q3" type="radio" value="c"/><span>(c) the parent’s PID</span></label><label><input name="q3" type="radio" value="d"/><span>(d) −1</span></label></div><div class="verdict"><b class="tag"></b> fork() returns 0 in the child and the child’s PID in the parent.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="4"><div class="stem"><span class="num">Q4.</span>Which of the following is normally <b>not</b> kept in a process’s PCB?</div>
+<div class="opts one"><label><input name="q4" type="radio" value="a"/><span>(a) Process ID and parent process ID</span></label><label><input name="q4" type="radio" value="b"/><span>(b) Saved program counter and registers</span></label><label><input name="q4" type="radio" value="c"/><span>(c) The current contents of the CPU’s L1 cache</span></label><label><input name="q4" type="radio" value="d"/><span>(d) List of open files</span></label></div><div class="verdict"><b class="tag"></b> Cache contents are hardware state, not saved in the PCB. IDs, PC/registers and open files are.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="5"><div class="stem"><span class="num">Q5.</span>Which system call makes a parent block until one of its children terminates?</div>
+<div class="opts"><label><input name="q5" type="radio" value="a"/><span>(a) wait()</span></label><label><input name="q5" type="radio" value="b"/><span>(b) exec()</span></label><label><input name="q5" type="radio" value="c"/><span>(c) fork()</span></label><label><input name="q5" type="radio" value="d"/><span>(d) pipe()</span></label></div><div class="verdict"><b class="tag"></b> wait()/waitpid() block the parent until a child ends and collect its exit status.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="6"><div class="stem"><span class="num">Q6.</span>Which system call maps a file into a process’s address space so it can be accessed like memory?</div>
+<div class="opts"><label><input name="q6" type="radio" value="a"/><span>(a) open()</span></label><label><input name="q6" type="radio" value="b"/><span>(b) pipe()</span></label><label><input name="q6" type="radio" value="c"/><span>(c) lseek()</span></label><label><input name="q6" type="radio" value="d"/><span>(d) mmap()</span></label></div><div class="verdict"><b class="tag"></b> mmap() maps a file into the address space; it is then accessed with memory operations.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="7"><div class="stem"><span class="num">Q7.</span>The PPID of a process tells you:</div>
+<div class="opts one"><label><input name="q7" type="radio" value="a"/><span>(a) its priority level</span></label><label><input name="q7" type="radio" value="b"/><span>(b) the PID of the process that created it</span></label><label><input name="q7" type="radio" value="c"/><span>(c) the number of threads it has</span></label><label><input name="q7" type="radio" value="d"/><span>(d) the user who owns it</span></label></div><div class="verdict"><b class="tag"></b> PPID = parent process ID, the PID of the creator.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="8"><div class="stem"><span class="num">Q8.</span>Which sequence is the basic file-management system-call workflow?</div>
+<div class="opts one"><label><input name="q8" type="radio" value="a"/><span>(a) read → open → write → close</span></label><label><input name="q8" type="radio" value="b"/><span>(b) create a process → exec → read</span></label><label><input name="q8" type="radio" value="c"/><span>(c) open → read / write → close</span></label><label><input name="q8" type="radio" value="d"/><span>(d) write → close → open</span></label></div><div class="verdict"><b class="tag"></b> A file must be opened to get a descriptor, used with read/write, then closed.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="9"><div class="stem"><span class="num">Q9.</span>A zombie process is:</div>
+<div class="opts one"><label><input name="q9" type="radio" value="a"/><span>(a) a process whose parent has already terminated</span></label><label><input name="q9" type="radio" value="b"/><span>(b) a process stuck in an infinite loop</span></label><label><input name="q9" type="radio" value="c"/><span>(c) a process that is in the ready queue for too long</span></label><label><input name="q9" type="radio" value="d"/><span>(d) a child that has terminated but whose parent has not yet called wait()</span></label></div><div class="verdict"><b class="tag"></b> A zombie is a dead child whose exit status has not been collected. (a) describes an orphan.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="10"><div class="stem"><span class="num">Q10.</span>Which of these is <b>shared</b> by all threads of the same process?</div>
+<div class="opts one"><label><input name="q10" type="radio" value="a"/><span>(a) The heap and global variables</span></label><label><input name="q10" type="radio" value="b"/><span>(b) The stack</span></label><label><input name="q10" type="radio" value="c"/><span>(c) The program counter</span></label><label><input name="q10" type="radio" value="d"/><span>(d) The register values</span></label></div><div class="verdict"><b class="tag"></b> Heap and globals are shared; stack, PC and registers are private to each thread.</div></div>
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="11"><div class="stem"><span class="num">Q11.</span>A server handles each request in a separate process. During peak hours, monitoring shows very frequent transitions between processes, and engineers suspect these transitions are eating CPU time. Which explanation best describes the OS activity involved?</div>
+<div class="opts one"><label><input name="q11" type="radio" value="a"/><span>(a) The processes are being swapped between the heap and the stack</span></label><label><input name="q11" type="radio" value="b"/><span>(b) The kernel is recompiling the processes each time they run</span></label><label><input name="q11" type="radio" value="c"/><span>(c) The OS is performing context switches: saving the running process’s state in its PCB and loading another’s, which is overhead with no useful user work</span></label><label><input name="q11" type="radio" value="d"/><span>(d) Each transition creates a new process with fork()</span></label></div><div class="verdict"><b class="tag"></b> Frequent transitions = context switches: save state to the PCB, load another’s. Pure overhead.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="12"><div class="stem"><span class="num">Q12.</span>A developer’s user-space program tries to read a device by accessing a protected hardware register directly, and the operation is not permitted. Which approach follows the operating-system model?</div>
+<div class="opts one"><label><input name="q12" type="radio" value="a"/><span>(a) Request the operation through a system call, so the kernel performs it in kernel mode after checking permissions</span></label><label><input name="q12" type="radio" value="b"/><span>(b) Disable interrupts in the program and retry the access</span></label><label><input name="q12" type="radio" value="c"/><span>(c) Copy the device driver code into the application and run it there</span></label><label><input name="q12" type="radio" value="d"/><span>(d) Write directly into the kernel’s device table from the program</span></label></div><div class="verdict"><b class="tag"></b> User programs request hardware access through system calls; the kernel does it in kernel mode.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="13"><div class="stem"><span class="num">Q13.</span>An application launcher must start a separate utility and keep managing it. An engineer proposes calling exec() alone, believing it creates a new process and keeps the launcher running. Which explanation is correct?</div>
+<div class="opts one"><label><input name="q13" type="radio" value="a"/><span>(a) The proposal is correct; exec() creates a child and returns its PID</span></label><label><input name="q13" type="radio" value="b"/><span>(b) exec() replaces the launcher’s own image in the same process; the launcher should fork() first and call exec() in the child, keeping the child’s PID to manage and wait() for it</span></label><label><input name="q13" type="radio" value="c"/><span>(c) exec() creates a thread, not a process, so wait() cannot be used</span></label><label><input name="q13" type="radio" value="d"/><span>(d) The launcher should call exit() and then exec()</span></label></div><div class="verdict"><b class="tag"></b> exec() does not create a process, it replaces the caller. Use fork() + exec() in the child, then wait().</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="14"><div class="stem"><span class="num">Q14.</span>On a busy server, process X could execute right now but is waiting for its turn on the CPU. Process Y is waiting for data to arrive from a disk read. How should the OS classify them?</div>
+<div class="opts one"><label><input name="q14" type="radio" value="a"/><span>(a) X waiting, Y ready</span></label><label><input name="q14" type="radio" value="b"/><span>(b) Both waiting</span></label><label><input name="q14" type="radio" value="c"/><span>(c) X running, Y terminated</span></label><label><input name="q14" type="radio" value="d"/><span>(d) X ready, Y waiting (blocked)</span></label></div><div class="verdict"><b class="tag"></b> Waiting only for the CPU = ready. Waiting for an I/O event = waiting/blocked.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="15"><div class="stem"><span class="num">Q15.</span>A long-running analytics process keeps temporary variables for active function calls and also creates a growing collection of objects at run time. Diagnostics show the dynamically created objects cause most of the memory growth. Which part of the process’s memory should be investigated first?</div>
+<div class="opts"><label><input name="q15" type="radio" value="a"/><span>(a) Stack</span></label><label><input name="q15" type="radio" value="b"/><span>(b) Heap</span></label><label><input name="q15" type="radio" value="c"/><span>(c) Text segment</span></label><label><input name="q15" type="radio" value="d"/><span>(d) The PCB</span></label></div><div class="verdict"><b class="tag"></b> Dynamically created objects live on the heap; function-call variables are on the stack.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="16"><div class="stem"><span class="num">Q16.</span>A service process can read a public configuration file but gets “access denied” on a restricted file. The administrator suspects the process is running under an unexpected user or group. Which part of the process information is most relevant?</div>
+<div class="opts one"><label><input name="q16" type="radio" value="a"/><span>(a) The saved program counter</span></label><label><input name="q16" type="radio" value="b"/><span>(b) The scheduling priority</span></label><label><input name="q16" type="radio" value="c"/><span>(c) The credentials (user ID and group ID) recorded for the process</span></label><label><input name="q16" type="radio" value="d"/><span>(d) The size of the stack</span></label></div><div class="verdict"><b class="tag"></b> File-permission checks use the process’s UID/GID credentials stored with the process.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="17"><div class="stem"><span class="num">Q17.</span>A Linux service calls open() on a configuration file. The call fails because the file is missing, but the service continues as if the file were open and later produces wrong results. What is the most appropriate correction?</div>
+<div class="opts one"><label><input name="q17" type="radio" value="a"/><span>(a) Check open()’s return value; if it is −1, read errno and handle the error (clear message, safe default or clean exit) before using the file</span></label><label><input name="q17" type="radio" value="b"/><span>(b) Nothing; the kernel would have killed the process if the failure mattered</span></label><label><input name="q17" type="radio" value="c"/><span>(c) Run the service as root so open() can never fail</span></label><label><input name="q17" type="radio" value="d"/><span>(d) Call close() on the descriptor before reading</span></label></div><div class="verdict"><b class="tag"></b> A failed call returns −1 with errno; the program must check and handle it. Running as root does not create a missing file.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="18"><div class="stem"><span class="num">Q18.</span>A team uses a user-space threading library that maps many application threads onto a single kernel-scheduled entity. When one thread makes a blocking read, none of the other threads make progress. Which explanation fits best?</div>
+<div class="opts one"><label><input name="q18" type="radio" value="a"/><span>(a) The threads have a deadlock on the heap</span></label><label><input name="q18" type="radio" value="b"/><span>(b) The stack of the blocked thread has overflowed</span></label><label><input name="q18" type="radio" value="c"/><span>(c) The CPU has only one register set</span></label><label><input name="q18" type="radio" value="d"/><span>(d) It is the many-to-one model: the kernel sees one schedulable entity, so when it blocks, all user threads stop</span></label></div><div class="verdict"><b class="tag"></b> Many-to-one: one kernel entity for all user threads, so one blocking call blocks all.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="19"><div class="stem"><span class="num">Q19.</span>A monitoring tool has two processes on the same machine: one collects diagnostic events, the other consumes them. The design needs a straightforward one-way stream of data from the first to the second. Which mechanism should be considered first?</div>
+<div class="opts"><label><input name="q19" type="radio" value="a"/><span>(a) mmap() of a large file</span></label><label><input name="q19" type="radio" value="b"/><span>(b) A pipe</span></label><label><input name="q19" type="radio" value="c"/><span>(c) exec()</span></label><label><input name="q19" type="radio" value="d"/><span>(d) A zombie process</span></label></div><div class="verdict"><b class="tag"></b> A pipe gives a simple one-way byte stream between two processes on one machine.</div></div>
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="20"><div class="stem"><span class="num">Q20.</span>Using documented OS interfaces (system calls) instead of directly manipulating kernel data structures makes an application easier to maintain across compatible OS versions.</div><div class="tfopts"><label><input name="q20" type="radio" value="T"/><span>True</span></label><label><input name="q20" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Documented system-call interfaces stay stable; kernel internals change between versions.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="21"><div class="stem"><span class="num">Q21.</span>Every failed system call automatically terminates the calling process.</div><div class="tfopts"><label><input name="q21" type="radio" value="T"/><span>True</span></label><label><input name="q21" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> It returns an error (−1, errno). The process continues; it must handle the error.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="22"><div class="stem"><span class="num">Q22.</span>After a successful fork(), the value returned in the child process is 0.</div><div class="tfopts"><label><input name="q22" type="radio" value="T"/><span>True</span></label><label><input name="q22" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> 0 in the child, child’s PID in the parent.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="23"><div class="stem"><span class="num">Q23.</span>Because threads of a process share one address space, updates to a shared object are always thread-safe.</div><div class="tfopts"><label><input name="q23" type="radio" value="T"/><span>True</span></label><label><input name="q23" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Sharing makes data visible to all threads; safety still needs synchronisation (locks).</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="24"><div class="stem"><span class="num">Q24.</span>Each thread in a process has its own stack, register set and program counter.</div><div class="tfopts"><label><input name="q24" type="radio" value="T"/><span>True</span></label><label><input name="q24" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> These are each thread’s private execution context.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="25"><div class="stem"><span class="num">Q25.</span>When the disk I/O it was waiting for completes, a blocked process always moves directly to the Running state.</div><div class="tfopts"><label><input name="q25" type="radio" value="T"/><span>True</span></label><label><input name="q25" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> It moves to Ready; the scheduler later dispatches it. “Always directly” is the trap.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="26"><div class="stem"><span class="num">Q26.</span>During a context switch the CPU does no useful work for any user program.</div><div class="tfopts"><label><input name="q26" type="radio" value="T"/><span>True</span></label><label><input name="q26" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Saving and loading context is pure overhead; no user instruction runs.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="27"><div class="stem"><span class="num">Q27.</span>A successful exec() call always creates a new process with a new PID.</div><div class="tfopts"><label><input name="q27" type="radio" value="T"/><span>True</span></label><label><input name="q27" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> exec() replaces the image in the same process; the PID does not change.</div></div>
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="28"><div class="stem"><span class="num">Q28.</span>How many times is “hi” printed?<br/><code>int main() { fork(); fork(); fork(); printf("hi\n"); }</code></div>
+<div class="opts"><label><input name="q28" type="radio" value="a"/><span>(a) 3</span></label><label><input name="q28" type="radio" value="b"/><span>(b) 6</span></label><label><input name="q28" type="radio" value="c"/><span>(c) 8</span></label><label><input name="q28" type="radio" value="d"/><span>(d) 7</span></label></div><div class="verdict"><b class="tag"></b> 3 forks → 2³ = 8 processes, each prints once = 8.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="29"><div class="stem"><span class="num">Q29.</span>How many <b>new</b> processes (children, grandchildren …) are created by<br/><code>for (i = 0; i &lt; 4; i++) fork();</code></div>
+<div class="opts"><label><input name="q29" type="radio" value="a"/><span>(a) 15</span></label><label><input name="q29" type="radio" value="b"/><span>(b) 16</span></label><label><input name="q29" type="radio" value="c"/><span>(c) 4</span></label><label><input name="q29" type="radio" value="d"/><span>(d) 8</span></label></div><div class="verdict"><b class="tag"></b> 2⁴ = 16 processes in total; minus the original = 15 new.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="30"><div class="stem"><span class="num">Q30.</span>How many lines are printed in total?<br/><code>for (i = 0; i &lt; 3; i++) { fork(); printf("x\n"); }</code></div>
+<div class="opts"><label><input name="q30" type="radio" value="a"/><span>(a) 8</span></label><label><input name="q30" type="radio" value="b"/><span>(b) 6</span></label><label><input name="q30" type="radio" value="c"/><span>(c) 7</span></label><label><input name="q30" type="radio" value="d"/><span>(d) 14</span></label></div><div class="verdict"><b class="tag"></b> Iteration 1: 2 processes print, iteration 2: 4, iteration 3: 8 → 2 + 4 + 8 = 14 (= 2⁴ − 2).</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="31"><div class="stem"><span class="num">Q31.</span>How many processes exist in total (including the original) after<br/><code>if (fork() &amp;&amp; fork()) fork();</code></div>
+<div class="opts"><label><input name="q31" type="radio" value="a"/><span>(a) 3</span></label><label><input name="q31" type="radio" value="b"/><span>(b) 4</span></label><label><input name="q31" type="radio" value="c"/><span>(c) 5</span></label><label><input name="q31" type="radio" value="d"/><span>(d) 8</span></label></div><div class="verdict"><b class="tag"></b> P0 passes both forks and forks again (P0 + 3 children); child of fork 1 and child of fork 2 get 0 and stop → 4.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="32"><div class="stem"><span class="num">Q32.</span>How many processes exist in total (including the original) after<br/><code>for (i = 0; i &lt; 5; i++) { if (fork() == 0) break; }</code></div>
+<div class="opts"><label><input name="q32" type="radio" value="a"/><span>(a) 32</span></label><label><input name="q32" type="radio" value="b"/><span>(b) 5</span></label><label><input name="q32" type="radio" value="c"/><span>(c) 6</span></label><label><input name="q32" type="radio" value="d"/><span>(d) 31</span></label></div><div class="verdict"><b class="tag"></b> Each child breaks out at once; only the parent loops, creating 5 children → 5 + 1 = 6.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="33"><div class="stem"><span class="num">Q33.</span>Round robin: 9 ms time slice, 1 ms per context switch. What % of CPU time goes to switching?</div>
+<div class="opts"><label><input name="q33" type="radio" value="a"/><span>(a) 10 %</span></label><label><input name="q33" type="radio" value="b"/><span>(b) 11.1 %</span></label><label><input name="q33" type="radio" value="c"/><span>(c) 9 %</span></label><label><input name="q33" type="radio" value="d"/><span>(d) 1 %</span></label></div><div class="verdict"><b class="tag"></b> s / (q + s) = 1 / (9 + 1) = 10 %. (1/9 = 11.1 % wrongly divides by q only.)</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="34"><div class="stem"><span class="num">Q34.</span>1,000 context switches per second, 30 µs each. What fraction of each second is lost?</div>
+<div class="opts"><label><input name="q34" type="radio" value="a"/><span>(a) 30 %</span></label><label><input name="q34" type="radio" value="b"/><span>(b) 0.3 %</span></label><label><input name="q34" type="radio" value="c"/><span>(c) 0.03 %</span></label><label><input name="q34" type="radio" value="d"/><span>(d) 3 %</span></label></div><div class="verdict"><b class="tag"></b> 1,000 × 30 µs = 30,000 µs = 30 ms per 1,000 ms = 3 %.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="35"><div class="stem"><span class="num">Q35.</span>A parent forks 4 children and never calls wait(). All 4 children exit while the parent keeps running. How many zombies exist?</div>
+<div class="opts"><label><input name="q35" type="radio" value="a"/><span>(a) 0</span></label><label><input name="q35" type="radio" value="b"/><span>(b) 4</span></label><label><input name="q35" type="radio" value="c"/><span>(c) 5</span></label><label><input name="q35" type="radio" value="d"/><span>(d) 1</span></label></div><div class="verdict"><b class="tag"></b> Each finished child stays a zombie until reaped; the parent is alive and never waits → 4.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="36"><div class="stem"><span class="num">Q36.</span>How many lines in total are printed?<br/><code>printf("A\n"); fork(); printf("B\n"); fork(); printf("C\n");</code></div>
+<div class="opts"><label><input name="q36" type="radio" value="a"/><span>(a) 3</span></label><label><input name="q36" type="radio" value="b"/><span>(b) 6</span></label><label><input name="q36" type="radio" value="c"/><span>(c) 7</span></label><label><input name="q36" type="radio" value="d"/><span>(d) 8</span></label></div><div class="verdict"><b class="tag"></b> A printed by 1 process, B by 2, C by 4 → 1 + 2 + 4 = 7.</div></div>
+<div class="quizbar"><span class="status" id="quiz-status"></span><button id="quiz-reset" type="button">Reset</button><button class="primary" id="quiz-submit" type="button">Submit and show answers</button></div></section>
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break" id="results"><div class="result" id="quiz-result"><h1>Your result</h1><p>You scored <span class="scorebig" id="quiz-score"></span>. Each question above now shows the right answer and a short explanation. Press <b>Reset</b> to try again.</p><div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready for Chapter 6 (Scheduling). <b>26–31:</b> reread the trap boxes and redo the fork traces in Section 6. <b>Below 26:</b> reread Sections 3, 5, 6 and 9; they carry most of the marks.</div></div><details class="keywrap"><summary>Show the full answer key (spoiler)</summary><table class="key" style="break-inside:auto;">
+<tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+<tr><td>1</td><td>b</td><td>A process is a program in execution; the file on disk is only the program.</td></tr>
+<tr><td>2</td><td>d</td><td>Each function call pushes a stack frame holding its local variables.</td></tr>
+<tr><td>3</td><td>a</td><td>fork() returns 0 in the child and the child’s PID in the parent.</td></tr>
+<tr><td>4</td><td>c</td><td>Cache contents are hardware state, not saved in the PCB. IDs, PC/registers and open files are.</td></tr>
+<tr><td>5</td><td>a</td><td>wait()/waitpid() block the parent until a child ends and collect its exit status.</td></tr>
+<tr><td>6</td><td>d</td><td>mmap() maps a file into the address space; it is then accessed with memory operations.</td></tr>
+<tr><td>7</td><td>b</td><td>PPID = parent process ID, the PID of the creator.</td></tr>
+<tr><td>8</td><td>c</td><td>A file must be opened to get a descriptor, used with read/write, then closed.</td></tr>
+<tr><td>9</td><td>d</td><td>A zombie is a dead child whose exit status has not been collected. (a) describes an orphan.</td></tr>
+<tr><td>10</td><td>a</td><td>Heap and globals are shared; stack, PC and registers are private to each thread.</td></tr>
+<tr><td>11</td><td>c</td><td>Frequent transitions = context switches: save state to the PCB, load another’s. Pure overhead.</td></tr>
+<tr><td>12</td><td>a</td><td>User programs request hardware access through system calls; the kernel does it in kernel mode.</td></tr>
+<tr><td>13</td><td>b</td><td>exec() does not create a process, it replaces the caller. Use fork() + exec() in the child, then wait().</td></tr>
+<tr><td>14</td><td>d</td><td>Waiting only for the CPU = ready. Waiting for an I/O event = waiting/blocked.</td></tr>
+<tr><td>15</td><td>b</td><td>Dynamically created objects live on the heap; function-call variables are on the stack.</td></tr>
+<tr><td>16</td><td>c</td><td>File-permission checks use the process’s UID/GID credentials stored with the process.</td></tr>
+<tr><td>17</td><td>a</td><td>A failed call returns −1 with errno; the program must check and handle it. Running as root does not create a missing file.</td></tr>
+<tr><td>18</td><td>d</td><td>Many-to-one: one kernel entity for all user threads, so one blocking call blocks all.</td></tr>
+<tr><td>19</td><td>b</td><td>A pipe gives a simple one-way byte stream between two processes on one machine.</td></tr>
+<tr><td>20</td><td>T</td><td>Documented system-call interfaces stay stable; kernel internals change between versions.</td></tr>
+<tr><td>21</td><td>F</td><td>It returns an error (−1, errno). The process continues; it must handle the error.</td></tr>
+<tr><td>22</td><td>T</td><td>0 in the child, child’s PID in the parent.</td></tr>
+<tr><td>23</td><td>F</td><td>Sharing makes data visible to all threads; safety still needs synchronisation (locks).</td></tr>
+<tr><td>24</td><td>T</td><td>These are each thread’s private execution context.</td></tr>
+<tr><td>25</td><td>F</td><td>It moves to Ready; the scheduler later dispatches it. “Always directly” is the trap.</td></tr>
+<tr><td>26</td><td>T</td><td>Saving and loading context is pure overhead; no user instruction runs.</td></tr>
+<tr><td>27</td><td>F</td><td>exec() replaces the image in the same process; the PID does not change.</td></tr>
+<tr><td>28</td><td>c</td><td>3 forks → 2³ = 8 processes, each prints once = 8.</td></tr>
+<tr><td>29</td><td>a</td><td>2⁴ = 16 processes in total; minus the original = 15 new.</td></tr>
+<tr><td>30</td><td>d</td><td>Iteration 1: 2 processes print, iteration 2: 4, iteration 3: 8 → 2 + 4 + 8 = 14 (= 2⁴ − 2).</td></tr>
+<tr><td>31</td><td>b</td><td>P0 passes both forks and forks again (P0 + 3 children); child of fork 1 and child of fork 2 get 0 and stop → 4.</td></tr>
+<tr><td>32</td><td>c</td><td>Each child breaks out at once; only the parent loops, creating 5 children → 5 + 1 = 6.</td></tr>
+<tr><td>33</td><td>a</td><td>s / (q + s) = 1 / (9 + 1) = 10 %. (1/9 = 11.1 % wrongly divides by q only.)</td></tr>
+<tr><td>34</td><td>d</td><td>1,000 × 30 µs = 30,000 µs = 30 ms per 1,000 ms = 3 %.</td></tr>
+<tr><td>35</td><td>b</td><td>Each finished child stays a zombie until reaped; the parent is alive and never waits → 4.</td></tr>
+<tr><td>36</td><td>c</td><td>A printed by 1 process, B by 2, C by 4 → 1 + 2 + 4 = 7.</td></tr>
+</table></details></section>
+<nav class="topnav bottom"><a href="../../../index.html">Home</a><a href="index.html">FCS chapters</a><a href="ch04.html">← Chapter 4</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch06.html">Chapter 6 →</a></nav><script src="../../../assets/quiz.js"></script></body></html>

@@ -1,0 +1,17 @@
+{
+  "title": "Foundations of Computer Systems",
+  "short": "FCS",
+  "tag": "IIT Patna · M.S. Computer Science & Data Analytics · Semester 1 · ECS 5102",
+  "blurb": "Plain-English study notes with diagrams, exam tips and a 36-question practice workbook in every chapter.",
+  "chapters": [
+    {"id": "ch01", "title": "CPU Core"},
+    {"id": "ch02", "title": "Control Unit and Datapath"},
+    {"id": "ch03", "title": "Pipelining"},
+    {"id": "ch04", "title": "Memory Hierarchy, Cache, RISC/CISC and I/O"},
+    {"id": "ch05", "title": "Processes, Threads and System Calls"},
+    {"id": "ch06", "title": "CPU Scheduling"},
+    {"id": "ch07", "title": "Synchronization"},
+    {"id": "ch08", "title": "Deadlocks"},
+    {"id": "ch09", "title": "Memory Management"}
+  ]
+}
