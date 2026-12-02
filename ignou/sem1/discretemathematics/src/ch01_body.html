@@ -1,0 +1,1028 @@
+<style>
+  /* Descriptive workbook (1, 5 and 10 mark questions) instead of MCQs:
+     hide the MCQ score bar and result panel the build adds, style the model answers. */
+  .quizbar, #results { display: none !important; }
+  .dq { border: 1px solid #c9d2df; border-radius: 8px; padding: 10px 12px; margin: 10px 0; break-inside: avoid; }
+  .dq .stem { font-weight: 500; }
+  .dq .num { font-weight: bold; color: #13306b; margin-right: 4px; }
+  .dq .marks { float: right; font-size: 9.5pt; font-weight: bold; color: #a05e00; background: #fff3dc;
+    border-radius: 10px; padding: 1px 8px; margin-left: 8px; }
+  .dq details { margin-top: 8px; }
+  .dq summary { cursor: pointer; color: #1f5fbf; font-weight: bold; font-size: 10.5pt; }
+  .dq details[open] { background: #f6f9fe; border-left: 4px solid #1f5fbf; padding: 4px 10px 8px; border-radius: 4px; }
+  .dq details > :not(summary) { margin-top: 6px; }
+  svg { max-width: 100%; height: auto; }
+</style>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+  <div class="tag">IGNOU · MCA (New) · Semester 1 · MCS-212</div>
+  <h1>Discrete Mathematics</h1>
+  <div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 1: Graphs – Degree, Isomorphism and Subgraphs</b></div>
+  <div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">What a graph is, how to count with degrees, when two graphs are “the same”, and how to take a part of a graph</div>
+  <div>
+    <span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+    <span class="pill">Exam traps</span><span class="pill">1, 5 and 10 mark questions</span><span class="pill">Model answers</span>
+  </div>
+
+  <h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+  <svg width="680" height="125" viewBox="0 0 680 125">
+    <g font-size="9.5" text-anchor="middle">
+      <text x="128" y="13" font-size="11" font-weight="bold" fill="#1f5fbf">GRAPH THEORY (Block 4)</text>
+      <text x="368" y="13" font-size="11" font-weight="bold" fill="#a05e00">LOGIC</text>
+      <text x="576" y="13" font-size="11" font-weight="bold" fill="#1b7f4b">SETS AND COUNTING</text>
+      <rect x="5" y="22" width="58" height="56" rx="6" fill="#1f5fbf"/><text x="34" y="38" fill="#fff" font-weight="bold">Ch 1</text><text x="34" y="54" fill="#fff" font-weight="bold">Graph</text><text x="34" y="67" fill="#fff" font-weight="bold">basics</text>
+      <rect x="68" y="22" width="58" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="97" y="38">Ch 2</text><text x="97" y="54">Paths &amp;</text><text x="97" y="67">trees</text>
+      <rect x="131" y="22" width="58" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="160" y="38">Ch 3</text><text x="160" y="54">Euler &amp;</text><text x="160" y="67">Hamilton</text>
+      <rect x="194" y="22" width="58" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="223" y="38">Ch 4</text><text x="223" y="54">Colouring</text><text x="223" y="67">&amp; planar</text>
+      <rect x="276" y="22" width="58" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="305" y="38">Ch 5</text><text x="305" y="54">Prop.</text><text x="305" y="67">logic</text>
+      <rect x="339" y="22" width="58" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="368" y="38">Ch 6</text><text x="368" y="54">Methods</text><text x="368" y="67">of proof</text>
+      <rect x="402" y="22" width="58" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="431" y="38">Ch 7</text><text x="431" y="54">Boolean</text><text x="431" y="67">algebra</text>
+      <rect x="484" y="22" width="58" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="513" y="38">Ch 8</text><text x="513" y="54">Sets &amp;</text><text x="513" y="67">counting</text>
+      <rect x="547" y="22" width="58" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="576" y="38">Ch 9</text><text x="576" y="54">Pigeonhole</text><text x="576" y="67">&amp; incl-excl</text>
+      <rect x="610" y="22" width="58" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="639" y="38">Ch 10</text><text x="639" y="54">Recurrence</text><text x="639" y="67">relations</text>
+      <line x1="264" y1="20" x2="264" y2="82" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="472" y1="20" x2="472" y2="82" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <text x="340" y="102" font-size="10.5" fill="#5b6575">Syllabus: Block 4, Unit 1 – Basic Properties of Graphs (graphs, degree, regularity,</text>
+      <text x="340" y="117" font-size="10.5" fill="#5b6575">isomorphism, complement, subgraphs)</text>
+    </g>
+  </svg>
+
+  <div class="box oneline" style="margin-top:14px;">
+    <b class="lbl">What you will be able to answer after this chapter</b>
+    <ul>
+      <li>Define a graph, a (p, q)-graph, simple graph, multigraph and digraph, with examples.</li>
+      <li>Count edges of K<sub>n</sub>, C<sub>n</sub>, P<sub>n</sub>, stars and hypercubes without drawing them.</li>
+      <li>State and <b>prove the handshaking theorem</b>, and use it to show a graph cannot exist.</li>
+      <li>Find the complement of a graph and the number of its edges.</li>
+      <li>Construct an r-regular graph on p vertices, and say when it is impossible.</li>
+      <li>Show two graphs are isomorphic, or prove that they are not.</li>
+      <li>Tell a subgraph, a spanning subgraph and an induced subgraph apart.</li>
+    </ul>
+  </div>
+  <h3>What is inside</h3>
+  <ol class="toc" style="columns:2;">
+    <li>The big idea: dots and lines</li>
+    <li>What exactly is a graph</li>
+    <li>Special graphs you must know</li>
+    <li>Complement of a graph</li>
+    <li>Degree and the handshaking theorem</li>
+    <li>δ, Δ and degree sequences</li>
+    <li>Regular graphs</li>
+    <li>Isomorphism</li>
+    <li>Self-complementary graphs</li>
+    <li>Subgraphs</li>
+    <li>How many graphs are there?</li>
+    <li>Revision sheet</li>
+    <li>Workbook with model answers</li>
+  </ol>
+</section>
+
+<!-- ============================ 1. BIG IDEA ============================ -->
+<section class="page-break">
+<h2>1. The big idea: dots and lines</h2>
+<p>Many problems are about <b>things</b> and <b>which pairs of things are connected</b>. Railway stations and tracks. People and friendships. Computers and cables. Atoms and bonds. In all of these, the exact position and shape of a line does not matter. Only <b>who is joined to whom</b> matters.</p>
+<p>So we draw each thing as a dot (a <b>vertex</b>) and each connection as a line (an <b>edge</b>). This picture is called a <b>graph</b>. Graph theory started in 1736, when Euler solved the Königsberg bridge puzzle this way.</p>
+
+<figure>
+<svg width="680" height="205" viewBox="0 0 680 205">
+  <defs><marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <g stroke="#a05e00" stroke-width="4" stroke-linecap="round">
+    <line x1="90" y1="40" x2="45" y2="150"/><line x1="90" y1="40" x2="160" y2="115"/><line x1="90" y1="40" x2="265" y2="55"/>
+    <line x1="45" y1="150" x2="160" y2="115"/><line x1="160" y1="115" x2="240" y2="160"/><line x1="240" y1="160" x2="265" y2="55"/>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <rect x="60" y="30" width="60" height="20" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="90" y="44">Delhi</text>
+    <rect x="15" y="140" width="60" height="20" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="45" y="154">Jaipur</text>
+    <rect x="130" y="105" width="60" height="20" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="160" y="119">Agra</text>
+    <rect x="210" y="150" width="60" height="20" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="240" y="164">Kanpur</text>
+    <rect x="232" y="45" width="66" height="20" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="265" y="59">Lucknow</text>
+  </g>
+  <line x1="305" y1="100" x2="365" y2="100" stroke="#5b6575" stroke-width="2" marker-end="url(#g1)"/>
+  <text x="335" y="88" text-anchor="middle" font-size="9.5" fill="#5b6575">keep only</text>
+  <text x="335" y="118" text-anchor="middle" font-size="9.5" fill="#5b6575">who joins whom</text>
+  <g stroke="#1f5fbf" stroke-width="2">
+    <line x1="440" y1="40" x2="395" y2="150"/><line x1="440" y1="40" x2="510" y2="115"/><line x1="440" y1="40" x2="615" y2="55"/>
+    <line x1="395" y1="150" x2="510" y2="115"/><line x1="510" y1="115" x2="590" y2="160"/><line x1="590" y1="160" x2="615" y2="55"/>
+  </g>
+  <g fill="#1f5fbf"><circle cx="440" cy="40" r="6"/><circle cx="395" cy="150" r="6"/><circle cx="510" cy="115" r="6"/><circle cx="590" cy="160" r="6"/><circle cx="615" cy="55" r="6"/></g>
+  <g font-size="12" font-weight="bold"><text x="430" y="28">D</text><text x="378" y="165">J</text><text x="508" y="138">A</text><text x="598" y="176">K</text><text x="625" y="50">L</text></g>
+  <text x="155" y="196" text-anchor="middle" font-size="10.5" fill="#5b6575">Railway map</text>
+  <text x="510" y="196" text-anchor="middle" font-size="10.5" fill="#5b6575">V = {D, J, A, K, L} · E = {DJ, DA, DL, JA, AK, KL}</text>
+</svg>
+<figcaption>Figure 1.1 – A railway map becomes a graph with 5 vertices and 6 edges. We will reuse this graph later.</figcaption>
+</figure>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Your WhatsApp contacts. Each person is a dot. If two people have each other’s number, draw a line. Whether you draw the line straight or wavy, long or short, it says the same thing: “these two are connected”.</div>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+A graph records only <b>which pairs are joined</b>. Positions, lengths and shapes of lines carry no meaning.</div>
+</section>
+
+<!-- ============================ 2. DEFINITION ============================ -->
+<section>
+<h2>2. What exactly is a graph</h2>
+<p>An <b>(undirected) graph</b> G is a finite, non-empty set V of vertices together with a set E of edges, where each edge joins a pair of vertices. We write <b>G = (V(G), E(G))</b>, or just G = (V, E).</p>
+<p>If |V| = p and |E| = q, we call G a <b>(p, q)-graph</b>. So p = number of vertices, q = number of edges. The railway graph above is a (5, 6)-graph.</p>
+
+<h3>Words you must know</h3>
+<table>
+  <tr><th style="width:26%">Word</th><th>Meaning</th></tr>
+  <tr><td><b>Edge uv</b></td><td>The edge joining vertices u and v. In an undirected graph uv and vu are the same edge.</td></tr>
+  <tr><td><b>Adjacent vertices</b> (neighbours)</td><td>u and v are joined by an edge.</td></tr>
+  <tr><td><b>End points / incident</b></td><td>u and v are the end points of edge uv. The edge is <b>incident</b> with u and with v.</td></tr>
+  <tr><td><b>Adjacent edges</b></td><td>Two different edges that share a vertex.</td></tr>
+  <tr><td><b>Loop</b></td><td>An edge from a vertex to itself.</td></tr>
+  <tr><td><b>Parallel (multiple) edges</b></td><td>Two or more edges joining the same pair of vertices.</td></tr>
+  <tr><td><b>Simple graph</b></td><td>No loops and no parallel edges. <b>In this course “graph” means simple graph.</b></td></tr>
+  <tr><td><b>Multigraph</b></td><td>A graph that has parallel edges.</td></tr>
+  <tr><td><b>Directed graph (digraph)</b></td><td>Edges have a direction. An edge is an <b>ordered</b> pair (u, v), a member of V × V, so (u, v) ≠ (v, u).</td></tr>
+</table>
+
+<figure>
+<svg width="680" height="180" viewBox="0 0 680 180">
+  <defs><marker id="g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker></defs>
+  <g stroke="#1f5fbf" stroke-width="2" fill="none">
+    <line x1="40" y1="40" x2="130" y2="40"/><line x1="130" y1="40" x2="85" y2="120"/><line x1="85" y1="120" x2="40" y2="40"/>
+    <line x1="220" y1="90" x2="310" y2="90"/><path d="M220,90 C185,35 255,35 220,90"/>
+    <path d="M390,90 Q435,50 480,90"/><path d="M390,90 Q435,130 480,90"/><line x1="390" y1="90" x2="480" y2="90"/>
+    <line x1="560" y1="50" x2="641" y2="50" marker-end="url(#g2)"/><line x1="650" y1="50" x2="609" y2="122" marker-end="url(#g2)"/><line x1="605" y1="130" x2="564" y2="58" marker-end="url(#g2)"/>
+  </g>
+  <g fill="#1f5fbf">
+    <circle cx="40" cy="40" r="6"/><circle cx="130" cy="40" r="6"/><circle cx="85" cy="120" r="6"/>
+    <circle cx="220" cy="90" r="6"/><circle cx="310" cy="90" r="6"/>
+    <circle cx="390" cy="90" r="6"/><circle cx="480" cy="90" r="6"/>
+    <circle cx="560" cy="50" r="6"/><circle cx="650" cy="50" r="6"/><circle cx="605" cy="130" r="6"/>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <text x="85" y="152" font-weight="bold" fill="#1b7f4b">Simple graph ✓</text><text x="85" y="168" fill="#5b6575">no loop, no parallel</text>
+    <text x="265" y="152" font-weight="bold" fill="#b3261e">Has a loop</text><text x="265" y="168" fill="#5b6575">edge from a vertex to itself</text>
+    <text x="435" y="152" font-weight="bold" fill="#b3261e">Multigraph</text><text x="435" y="168" fill="#5b6575">3 parallel edges</text>
+    <text x="605" y="152" font-weight="bold" fill="#a05e00">Digraph</text><text x="605" y="168" fill="#5b6575">edges are one-way</text>
+  </g>
+</svg>
+<figcaption>Figure 2.1 – Four kinds of graph. Only the first one is a simple graph, which is what this course studies.</figcaption>
+</figure>
+
+<h3>The same graph can be drawn in many ways</h3>
+<figure>
+<svg width="680" height="185" viewBox="0 0 680 185">
+  <g stroke="#1f5fbf" stroke-width="2" fill="none">
+    <line x1="40" y1="30" x2="180" y2="30"/><line x1="180" y1="30" x2="180" y2="140"/><line x1="180" y1="140" x2="40" y2="140"/><line x1="40" y1="140" x2="40" y2="30"/><line x1="40" y1="30" x2="180" y2="140"/>
+    <line x1="340" y1="90" x2="270" y2="40"/><line x1="340" y1="90" x2="410" y2="40"/><line x1="340" y1="90" x2="340" y2="150"/><line x1="270" y1="40" x2="410" y2="40"/><line x1="410" y1="40" x2="340" y2="150"/>
+    <line x1="490" y1="100" x2="550" y2="100"/><line x1="550" y1="100" x2="610" y2="100"/><line x1="610" y1="100" x2="660" y2="100"/><path d="M490,100 Q550,30 610,100"/><path d="M490,100 Q575,170 660,100"/>
+  </g>
+  <g fill="#1f5fbf">
+    <circle cx="40" cy="30" r="6"/><circle cx="180" cy="30" r="6"/><circle cx="180" cy="140" r="6"/><circle cx="40" cy="140" r="6"/>
+    <circle cx="340" cy="90" r="6"/><circle cx="270" cy="40" r="6"/><circle cx="410" cy="40" r="6"/><circle cx="340" cy="150" r="6"/>
+    <circle cx="490" cy="100" r="6"/><circle cx="550" cy="100" r="6"/><circle cx="610" cy="100" r="6"/><circle cx="660" cy="100" r="6"/>
+  </g>
+  <g font-size="12" font-weight="bold">
+    <text x="24" y="24">u</text><text x="188" y="24">v</text><text x="188" y="152">x</text><text x="24" y="152">y</text>
+    <text x="350" y="94">u</text><text x="254" y="36">v</text><text x="418" y="36">x</text><text x="350" y="162">y</text>
+    <text x="482" y="120">u</text><text x="545" y="120">v</text><text x="606" y="120">x</text><text x="662" y="120">y</text>
+  </g>
+  <text x="340" y="180" text-anchor="middle" font-size="10.5" fill="#5b6575">All three: V = {u, v, x, y}, E = {uv, ux, uy, vx, xy}. One (4, 5)-graph, three drawings.</text>
+</svg>
+<figcaption>Figure 2.2 – A graph has no single “correct” drawing. Check the edge list, not the look.</figcaption>
+</figure>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+When asked “write V and E for this graph”, list every vertex once and every edge once (uv, not both uv and vu). Then state “G is a (p, q)-graph” with the counts. That alone earns the definition marks.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+In a simple graph with p vertices, at most every pair is joined, so <b>q ≤ p(p − 1)/2</b>. A “simple graph with 4 vertices and 7 edges” cannot exist, because 4 × 3 / 2 = 6. With loops or parallel edges (multigraphs) this limit does not apply.</div>
+</section>
+
+<!-- ============================ 3. SPECIAL GRAPHS ============================ -->
+<section>
+<h2>3. Special graphs you must know</h2>
+<ul>
+  <li><b>Complete graph K<sub>n</sub></b>: n vertices, every two vertices are adjacent. K<sub>3</sub> is a triangle.</li>
+  <li><b>Cycle C<sub>n</sub></b> (n ≥ 3): vertices x<sub>1</sub>, …, x<sub>n</sub> joined in a ring: x<sub>1</sub>x<sub>2</sub>, x<sub>2</sub>x<sub>3</sub>, …, x<sub>n−1</sub>x<sub>n</sub>, and x<sub>n</sub>x<sub>1</sub>.</li>
+  <li><b>Path P<sub>n</sub></b>: n vertices in a line, x<sub>1</sub>x<sub>2</sub>, …, x<sub>n−1</sub>x<sub>n</sub>. No vertex or edge repeats.</li>
+  <li><b>Star</b> (star topology, written K<sub>1,n</sub>): one centre joined to n outer vertices. Used in office LANs: every computer connects to one central switch.</li>
+</ul>
+
+<figure>
+<svg width="680" height="195" viewBox="0 0 680 195">
+  <g stroke="#1f5fbf" stroke-width="2">
+    <line x1="30" y1="45" x2="110" y2="45"/><line x1="110" y1="45" x2="110" y2="125"/><line x1="110" y1="125" x2="30" y2="125"/><line x1="30" y1="125" x2="30" y2="45"/><line x1="30" y1="45" x2="110" y2="125"/><line x1="110" y1="45" x2="30" y2="125"/>
+    <line x1="205" y1="40" x2="247.8" y2="71.1"/><line x1="205" y1="40" x2="231.5" y2="121.4"/><line x1="205" y1="40" x2="178.5" y2="121.4"/><line x1="205" y1="40" x2="162.2" y2="71.1"/>
+    <line x1="247.8" y1="71.1" x2="231.5" y2="121.4"/><line x1="247.8" y1="71.1" x2="178.5" y2="121.4"/><line x1="247.8" y1="71.1" x2="162.2" y2="71.1"/>
+    <line x1="231.5" y1="121.4" x2="178.5" y2="121.4"/><line x1="231.5" y1="121.4" x2="162.2" y2="71.1"/><line x1="178.5" y1="121.4" x2="162.2" y2="71.1"/>
+    <polygon points="340,40 379,62.5 379,107.5 340,130 301,107.5 301,62.5" fill="none"/>
+    <polyline points="430,110 465,60 500,110 535,60" fill="none"/>
+    <line x1="615" y1="85" x2="615" y2="40"/><line x1="615" y1="85" x2="657.8" y2="71.1"/><line x1="615" y1="85" x2="641.5" y2="121.4"/><line x1="615" y1="85" x2="588.5" y2="121.4"/><line x1="615" y1="85" x2="572.2" y2="71.1"/>
+  </g>
+  <g fill="#1f5fbf">
+    <circle cx="30" cy="45" r="5"/><circle cx="110" cy="45" r="5"/><circle cx="110" cy="125" r="5"/><circle cx="30" cy="125" r="5"/>
+    <circle cx="205" cy="40" r="5"/><circle cx="247.8" cy="71.1" r="5"/><circle cx="231.5" cy="121.4" r="5"/><circle cx="178.5" cy="121.4" r="5"/><circle cx="162.2" cy="71.1" r="5"/>
+    <circle cx="340" cy="40" r="5"/><circle cx="379" cy="62.5" r="5"/><circle cx="379" cy="107.5" r="5"/><circle cx="340" cy="130" r="5"/><circle cx="301" cy="107.5" r="5"/><circle cx="301" cy="62.5" r="5"/>
+    <circle cx="430" cy="110" r="5"/><circle cx="465" cy="60" r="5"/><circle cx="500" cy="110" r="5"/><circle cx="535" cy="60" r="5"/>
+    <circle cx="615" cy="85" r="6" fill="#a05e00"/><circle cx="615" cy="40" r="5"/><circle cx="657.8" cy="71.1" r="5"/><circle cx="641.5" cy="121.4" r="5"/><circle cx="588.5" cy="121.4" r="5"/><circle cx="572.2" cy="71.1" r="5"/>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <text x="70" y="163" font-weight="bold">K4: 6 edges</text><text x="70" y="179" fill="#5b6575">n(n−1)/2</text>
+    <text x="205" y="163" font-weight="bold">K5: 10 edges</text><text x="205" y="179" fill="#5b6575">n(n−1)/2</text>
+    <text x="340" y="163" font-weight="bold">C6: 6 edges</text><text x="340" y="179" fill="#5b6575">n edges</text>
+    <text x="482" y="163" font-weight="bold">P4: 3 edges</text><text x="482" y="179" fill="#5b6575">n − 1 edges</text>
+    <text x="615" y="163" font-weight="bold">Star K1,5: 5 edges</text><text x="615" y="179" fill="#5b6575">1 centre + n leaves</text>
+  </g>
+</svg>
+<figcaption>Figure 3.1 – The special graphs. Learn their edge counts; they come up in every numerical.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Graph</th><th>Vertices p</th><th>Edges q</th><th>Degree of each vertex</th></tr>
+  <tr><td><b>K<sub>n</sub></b> (complete)</td><td>n</td><td>n(n − 1)/2</td><td>n − 1 for all</td></tr>
+  <tr><td><b>C<sub>n</sub></b> (cycle, n ≥ 3)</td><td>n</td><td>n</td><td>2 for all</td></tr>
+  <tr><td><b>P<sub>n</sub></b> (path)</td><td>n</td><td>n − 1</td><td>2 inside, 1 at the two ends</td></tr>
+  <tr><td><b>K<sub>1,n</sub></b> (star)</td><td>n + 1</td><td>n</td><td>centre n, leaves 1</td></tr>
+  <tr><td><b>Q<sub>n</sub></b> (hypercube, Section 7)</td><td>2<sup>n</sup></td><td>n · 2<sup>n−1</sup></td><td>n for all</td></tr>
+  <tr><td><b>Petersen graph</b> (Section 7)</td><td>10</td><td>15</td><td>3 for all</td></tr>
+</table>
+
+<div class="formula">Worked examples
+K12 : q = 12 × 11 / 2 = 66 edges
+C12 : q = 12 edges      P12 : q = 11 edges
+star with 12 leaves : q = 12 edges
+Check K5 by counting ends:
+  each of 5 vertices meets 4 others → 5 × 4 = 20 ends
+  20 ends / 2 ends per edge = 10 edges ✓</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A cricket team’s pre-match handshakes. If all 11 players shake hands with each other once, that is K<sub>11</sub>: 11 × 10 / 2 = <b>55</b> handshakes. Not 110, because Rohit–Virat and Virat–Rohit is one handshake.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+Writing n(n − 1) for K<sub>n</sub>, forgetting to divide by 2. Every edge has two ends, so counting “each vertex × its neighbours” counts each edge twice.</div>
+</section>
+
+<!-- ============================ 4. COMPLEMENT ============================ -->
+<section>
+<h2>4. Complement of a graph</h2>
+<p>The <b>complement</b> Ḡ of a graph G has the <b>same vertices</b> as G. Two vertices are joined in Ḡ <b>exactly when they are not joined in G</b>.</p>
+<p>All possible pairs = p(p − 1)/2. G uses q of them, Ḡ gets the rest. So Ḡ is a (p, q̄)-graph with</p>
+<div class="formula" style="font-size:12pt;text-align:center;">q̄ = p(p − 1)/2 − q<br>d<sub>Ḡ</sub>(x) = p − 1 − d<sub>G</sub>(x)</div>
+<p>Why the degree rule: x can be joined to at most p − 1 others. Those it meets in G, it misses in Ḡ, and the other way round.</p>
+
+<figure>
+<svg width="680" height="205" viewBox="0 0 680 205">
+  <defs><marker id="g3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <polygon points="170,30 236.6,78.4 211.1,156.6 128.9,156.6 103.4,78.4" fill="none" stroke="#1f5fbf" stroke-width="2"/>
+  <g stroke="#a05e00" stroke-width="2">
+    <line x1="510" y1="30" x2="551.1" y2="156.6"/><line x1="510" y1="30" x2="468.9" y2="156.6"/>
+    <line x1="576.6" y1="78.4" x2="468.9" y2="156.6"/><line x1="576.6" y1="78.4" x2="443.4" y2="78.4"/>
+    <line x1="551.1" y1="156.6" x2="443.4" y2="78.4"/>
+  </g>
+  <g fill="#1f5fbf">
+    <circle cx="170" cy="30" r="6"/><circle cx="236.6" cy="78.4" r="6"/><circle cx="211.1" cy="156.6" r="6"/><circle cx="128.9" cy="156.6" r="6"/><circle cx="103.4" cy="78.4" r="6"/>
+  </g>
+  <g fill="#a05e00">
+    <circle cx="510" cy="30" r="6"/><circle cx="576.6" cy="78.4" r="6"/><circle cx="551.1" cy="156.6" r="6"/><circle cx="468.9" cy="156.6" r="6"/><circle cx="443.4" cy="78.4" r="6"/>
+  </g>
+  <g font-size="12" font-weight="bold">
+    <text x="164" y="20">x1</text><text x="246" y="80">x2</text><text x="218" y="174">x3</text><text x="106" y="174">x4</text><text x="80" y="80">x5</text>
+    <text x="504" y="20">x1</text><text x="586" y="80">x2</text><text x="558" y="174">x3</text><text x="446" y="174">x4</text><text x="420" y="80">x5</text>
+  </g>
+  <line x1="280" y1="100" x2="395" y2="100" stroke="#5b6575" stroke-width="2" marker-end="url(#g3)"/>
+  <text x="338" y="90" text-anchor="middle" font-size="11" fill="#5b6575">take the complement</text>
+  <text x="338" y="118" text-anchor="middle" font-size="10" fill="#5b6575">(10 − 5 = 5 edges)</text>
+  <text x="170" y="198" text-anchor="middle" font-size="11">C5: x1x2, x2x3, x3x4, x4x5, x5x1</text>
+  <text x="510" y="198" text-anchor="middle" font-size="11">C̄5: x1x3, x1x4, x2x4, x2x5, x3x5</text>
+</svg>
+<figcaption>Figure 4.1 – The complement of the pentagon C<sub>5</sub> is the pentagram. Follow it x1 → x3 → x5 → x2 → x4 → x1: it is again a 5-cycle.</figcaption>
+</figure>
+
+<figure>
+<svg width="680" height="175" viewBox="0 0 680 175">
+  <g stroke="#1f5fbf" stroke-width="2.5">
+    <line x1="50" y1="40" x2="150" y2="40"/><line x1="150" y1="40" x2="150" y2="130"/><line x1="150" y1="130" x2="50" y2="130"/>
+    <line x1="510" y1="40" x2="610" y2="40"/><line x1="610" y1="40" x2="610" y2="130"/><line x1="610" y1="130" x2="510" y2="130"/>
+  </g>
+  <g stroke="#a05e00" stroke-width="2.5" stroke-dasharray="6 4">
+    <line x1="280" y1="40" x2="380" y2="130"/><line x1="380" y1="40" x2="280" y2="130"/><line x1="280" y1="40" x2="280" y2="130"/>
+    <line x1="510" y1="40" x2="610" y2="130"/><line x1="610" y1="40" x2="510" y2="130"/><line x1="510" y1="40" x2="510" y2="130"/>
+  </g>
+  <g fill="#1f5fbf">
+    <circle cx="50" cy="40" r="6"/><circle cx="150" cy="40" r="6"/><circle cx="150" cy="130" r="6"/><circle cx="50" cy="130" r="6"/>
+    <circle cx="280" cy="40" r="6"/><circle cx="380" cy="40" r="6"/><circle cx="380" cy="130" r="6"/><circle cx="280" cy="130" r="6"/>
+    <circle cx="510" cy="40" r="6"/><circle cx="610" cy="40" r="6"/><circle cx="610" cy="130" r="6"/><circle cx="510" cy="130" r="6"/>
+  </g>
+  <g font-size="12" font-weight="bold">
+    <text x="34" y="34">a</text><text x="158" y="34">b</text><text x="158" y="146">c</text><text x="34" y="146">d</text>
+    <text x="264" y="34">a</text><text x="388" y="34">b</text><text x="388" y="146">c</text><text x="264" y="146">d</text>
+    <text x="494" y="34">a</text><text x="618" y="34">b</text><text x="618" y="146">c</text><text x="494" y="146">d</text>
+  </g>
+  <text x="215" y="92" text-anchor="middle" font-size="22" font-weight="bold" fill="#5b6575">+</text>
+  <text x="445" y="92" text-anchor="middle" font-size="22" font-weight="bold" fill="#5b6575">=</text>
+  <g font-size="11" text-anchor="middle">
+    <text x="100" y="166">G = P4: ab, bc, cd</text><text x="330" y="166" fill="#a05e00">Ḡ: ac, bd, ad (a path c–a–d–b)</text><text x="560" y="166">together: K4, all 6 edges</text>
+  </g>
+</svg>
+<figcaption>Figure 4.2 – G and Ḡ split the edges of K<sub>p</sub> between them. So q + q̄ = p(p − 1)/2 always.</figcaption>
+</figure>
+
+<div class="formula">Worked example
+G is a (7, 12)-graph. Pairs of vertices = 7 × 6 / 2 = 21.
+Edges of Ḡ = 21 − 12 = 9.
+A vertex of degree 5 in G has degree 7 − 1 − 5 = 1 in Ḡ.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A hostel floor of p students. Draw G = “has shared a tiffin with”. Then Ḡ = “has <b>not yet</b> shared a tiffin with”. Every pair of students is in exactly one of the two lists.</div>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+To write Ḡ from an edge list: list <b>all</b> pairs in order (u1u2, u1u3, …), then cross out the ones in E(G). What is left is E(Ḡ). Also remember the complement of Ḡ is G again.</div>
+</section>
+
+<!-- ============================ 5. DEGREE ============================ -->
+<section>
+<h2>5. Degree and the handshaking theorem</h2>
+<p>The <b>degree</b> d(x) of a vertex x is the number of edges incident with x. In a simple graph this is the same as the number of neighbours of x. The set of neighbours is written N<sub>G</sub>(x), so d(x) = |N<sub>G</sub>(x)|. In a (p, q)-graph, <b>0 ≤ d(x) ≤ p − 1</b>.</p>
+<ul>
+  <li><b>Even vertex</b>: even degree. <b>Odd vertex</b>: odd degree.</li>
+  <li><b>Isolated vertex</b>: degree 0 (no edges at all).</li>
+</ul>
+
+<figure>
+<svg width="680" height="215" viewBox="0 0 680 215">
+  <g stroke="#1f5fbf" stroke-width="2">
+    <line x1="80" y1="45" x2="35" y2="160"/><line x1="80" y1="45" x2="165" y2="125"/><line x1="80" y1="45" x2="275" y2="60"/>
+    <line x1="35" y1="160" x2="165" y2="125"/><line x1="165" y1="125" x2="245" y2="170"/><line x1="245" y1="170" x2="275" y2="60"/>
+  </g>
+  <g fill="#1f5fbf"><circle cx="80" cy="45" r="6"/><circle cx="35" cy="160" r="6"/><circle cx="165" cy="125" r="6"/><circle cx="245" cy="170" r="6"/><circle cx="275" cy="60" r="6"/></g>
+  <g font-size="12" font-weight="bold" fill="#a05e00">
+    <text x="62" y="30">D: 3</text><text x="45" y="185">J: 2</text><text x="174" y="116">A: 3</text><text x="196" y="195">K: 2</text><text x="285" y="52">L: 2</text>
+  </g>
+  <g font-size="12">
+    <text x="360" y="40" font-weight="bold">Add up the degrees</text>
+    <text x="360" y="62" font-family="Menlo, monospace">3 + 2 + 3 + 2 + 2 = 12</text>
+    <text x="360" y="88" font-weight="bold">Count the edges</text>
+    <text x="360" y="110" font-family="Menlo, monospace">DJ DA DL JA AK KL = 6</text>
+    <text x="360" y="134" font-weight="bold" fill="#1b7f4b">12 = 2 × 6 ✓</text>
+  </g>
+  <line x1="385" y1="165" x2="505" y2="165" stroke="#1f5fbf" stroke-width="3"/>
+  <circle cx="385" cy="165" r="8" fill="#a05e00"/><circle cx="505" cy="165" r="8" fill="#a05e00"/>
+  <g font-size="10.5" fill="#5b6575" text-anchor="middle"><text x="385" y="190">end 1</text><text x="505" y="190">end 2</text></g>
+  <text x="590" y="162" text-anchor="middle" font-size="10.5" fill="#5b6575">each edge adds 1 to</text>
+  <text x="590" y="176" text-anchor="middle" font-size="10.5" fill="#5b6575">the degree of BOTH</text>
+  <text x="590" y="190" text-anchor="middle" font-size="10.5" fill="#5b6575">of its ends</text>
+</svg>
+<figcaption>Figure 5.1 – The railway graph again, with degrees. The degree total is always twice the number of edges.</figcaption>
+</figure>
+
+<h3>Theorem (handshaking theorem)</h3>
+<div class="box oneline"><b class="lbl">Statement</b>
+If G is a (p, q)-graph with vertices v<sub>1</sub>, …, v<sub>p</sub>, then <b>d(v<sub>1</sub>) + d(v<sub>2</sub>) + … + d(v<sub>p</sub>) = 2q</b>. The sum of the degrees is twice the number of edges.</div>
+
+<h3>Proof (write this in the exam)</h3>
+<div class="formula">Let S = { (x, e) : x is an end point of edge e }.
+Count S in two ways.
+1. Vertex by vertex: vi is an end point of exactly d(vi)
+   edges, so |S| = d(v1) + d(v2) + … + d(vp).      ... (1)
+2. Edge by edge: every edge has exactly 2 end points,
+   so |S| = 2 + 2 + … + 2 (q times) = 2q.          ... (2)
+From (1) and (2):  d(v1) + … + d(vp) = 2q.              ∎</div>
+
+<h3>Corollaries</h3>
+<ol>
+  <li><b>The sum of the degrees of any graph is even.</b> (It equals 2q.)</li>
+  <li><b>Every graph has an even number of odd vertices.</b> Proof: split the sum into odd-degree and even-degree vertices. The even part is even, and the total 2q is even, so the odd part is even too. A sum of odd numbers is even only when there is an even count of them.</li>
+  <li><b>At any party, the number of people who shook hands an odd number of times is even.</b> (Person = vertex, handshake = edge.) This is where the name comes from.</li>
+</ol>
+
+<div class="formula">Worked example 1 – does such a graph exist?
+12 vertices: two of degree 1, three of degree 3,
+seven of degree 10.
+Sum = 2(1) + 3(3) + 7(10) = 2 + 9 + 70 = 81, odd.
+→ No such graph.
+(Also: 2 + 3 = 5 odd vertices, an odd number.)
+
+Worked example 2 – every vertex has degree k or k + 1
+m vertices of degree k, r of degree k + 1.
+m + r = p   and   km + (k + 1)r = 2q.
+Put r = p − m:  km + (k + 1)(p − m) = 2q
+             →  (k + 1)p − m = 2q
+             →  m = (k + 1)p − 2q
+Check: p = 10, q = 17, degrees 3 or 4
+       m = 4 × 10 − 34 = 6,  r = 10 − 6 = 4
+       6 × 3 + 4 × 4 = 34 = 2 × 17 ✓</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A wedding reception. Every handshake involves exactly two hands. If you ask every guest “how many hands did you shake?” and add the answers, you count every handshake twice. So the total must be even.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“Every vertex of a graph has even degree.” <b>No.</b> Only the <b>sum</b> is even. K<sub>4</sub> has all degrees 3.</li>
+  <li>“A graph can have exactly one odd vertex.” <b>Never</b>, by Corollary 2.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 6. DEGREE SEQUENCES ============================ -->
+<section>
+<h2>6. δ, Δ and degree sequences</h2>
+<ul>
+  <li><b>δ(G)</b> (small delta) = the <b>minimum</b> degree in G.</li>
+  <li><b>Δ(G)</b> (capital delta) = the <b>maximum</b> degree in G.</li>
+  <li><b>Degree sequence</b>: all the degrees written in non-increasing order, d<sub>1</sub> ≥ d<sub>2</sub> ≥ … ≥ d<sub>p</sub>.</li>
+</ul>
+<p>For the railway graph: degree sequence (3, 3, 2, 2, 2), δ = 2, Δ = 3.</p>
+
+<h3>Is a given list really a degree sequence?</h3>
+<p>Exams give you a list and ask “draw a simple graph with these degrees, or explain why none exists”. Run these checks in order.</p>
+<figure>
+<svg width="680" height="175" viewBox="0 0 680 175">
+  <defs><marker id="g4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <g font-size="11" text-anchor="middle">
+    <rect x="10" y="15" width="140" height="52" rx="7" fill="#e8f0fc" stroke="#1f5fbf"/><text x="80" y="37" font-weight="bold">1. Is any degree</text><text x="80" y="53" font-weight="bold">more than p − 1?</text>
+    <rect x="180" y="15" width="140" height="52" rx="7" fill="#e8f0fc" stroke="#1f5fbf"/><text x="250" y="37" font-weight="bold">2. Is the sum</text><text x="250" y="53" font-weight="bold">of degrees odd?</text>
+    <rect x="350" y="15" width="140" height="52" rx="7" fill="#e8f0fc" stroke="#1f5fbf"/><text x="420" y="37" font-weight="bold">3. A degree p − 1 and</text><text x="420" y="53" font-weight="bold">a degree 0 together?</text>
+    <rect x="520" y="15" width="150" height="52" rx="7" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="595" y="37" font-weight="bold">Try to draw it</text><text x="595" y="53">(or Havel–Hakimi below)</text>
+    <rect x="10" y="110" width="140" height="48" rx="7" fill="#fdecea" stroke="#b3261e"/><text x="80" y="130" font-weight="bold" fill="#b3261e">✗ Impossible</text><text x="80" y="146" font-size="10">only p − 1 others exist</text>
+    <rect x="180" y="110" width="140" height="48" rx="7" fill="#fdecea" stroke="#b3261e"/><text x="250" y="130" font-weight="bold" fill="#b3261e">✗ Impossible</text><text x="250" y="146" font-size="10">handshaking theorem</text>
+    <rect x="350" y="110" width="140" height="48" rx="7" fill="#fdecea" stroke="#b3261e"/><text x="420" y="130" font-weight="bold" fill="#b3261e">✗ Impossible</text><text x="420" y="146" font-size="10">p − 1 vertex must meet the 0</text>
+  </g>
+  <g stroke="#5b6575" stroke-width="2">
+    <line x1="150" y1="41" x2="178" y2="41" marker-end="url(#g4)"/><line x1="320" y1="41" x2="348" y2="41" marker-end="url(#g4)"/><line x1="490" y1="41" x2="518" y2="41" marker-end="url(#g4)"/>
+    <line x1="80" y1="67" x2="80" y2="108" marker-end="url(#g4)"/><line x1="250" y1="67" x2="250" y2="108" marker-end="url(#g4)"/><line x1="420" y1="67" x2="420" y2="108" marker-end="url(#g4)"/>
+  </g>
+  <g font-size="10" fill="#5b6575"><text x="155" y="34">no</text><text x="325" y="34">no</text><text x="495" y="34">no</text><text x="86" y="92">yes</text><text x="256" y="92">yes</text><text x="426" y="92">yes</text></g>
+</svg>
+<figcaption>Figure 6.1 – Quick checks for a degree sequence. Passing them all does not yet prove a graph exists; you must still draw one.</figcaption>
+</figure>
+
+<p><b>Havel–Hakimi method</b> (a sure test, useful for rough work): remove the largest degree d, subtract 1 from the next d degrees, re-sort, repeat. If you reach all zeros, a graph exists. If you get a negative number, or need more entries than are left, it does not.</p>
+
+<div class="formula">Worked example – IGNOU-style lists (p = number of entries)
+(3,2,2,2,1)    sum 10 → exists:
+               edges ab, ac, ad, bc, de
+(3,2,2,2,1,1)  sum 11 odd → impossible (handshaking)
+(4,3,2,1,0)    sum 10 → impossible: the degree-4 vertex
+               must meet all 4 others, but one has degree 0
+(4,4,3,3,2,2)  sum 18 → exists (Havel–Hakimi ends in 0s)
+(5,5,4,4,3,3)  sum 24 → exists: join a, b to everyone,
+               then add cd, ce, df.
+   degrees a 5, b 5, c 4, d 4, e 3, f 3 ✓</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+“The sum is even, so a graph exists.” <b>Not always.</b> (4, 3, 2, 1, 0) has an even sum but no simple graph. Even sum is <b>necessary</b>, not <b>sufficient</b>. (Note: the IGNOU block’s printed answer to E10(v) calls (5,5,4,4,3,3) impossible with an “odd sum”. The sum is actually 24 and the graph above shows it exists.)</div>
+</section>
+
+<!-- ============================ 7. REGULAR ============================ -->
+<section>
+<h2>7. Regular graphs</h2>
+<p>A graph is <b>r-regular</b> (regular of degree r) if <b>every vertex has degree exactly r</b>. A 3-regular graph is called a <b>cubic graph</b>.</p>
+<p>By the handshaking theorem, an r-regular graph on p vertices has <b>q = pr/2</b> edges. So <b>pr must be even</b>: at least one of p and r is even.</p>
+
+<figure>
+<svg width="680" height="205" viewBox="0 0 680 205">
+  <g stroke="#1f5fbf" stroke-width="2" fill="none">
+    <polygon points="80,45 127.6,72.5 127.6,127.5 80,155 32.4,127.5 32.4,72.5"/>
+    <line x1="185" y1="55" x2="275" y2="55"/><line x1="275" y1="55" x2="275" y2="145"/><line x1="275" y1="145" x2="185" y2="145"/><line x1="185" y1="145" x2="185" y2="55"/><line x1="185" y1="55" x2="275" y2="145"/><line x1="275" y1="55" x2="185" y2="145"/>
+    <polygon points="400,30 466.6,78.4 441.1,156.6 358.9,156.6 333.4,78.4"/>
+    <line x1="400" y1="30" x2="400" y2="68"/><line x1="466.6" y1="78.4" x2="430.4" y2="90.1"/><line x1="441.1" y1="156.6" x2="418.8" y2="125.9"/><line x1="358.9" y1="156.6" x2="381.2" y2="125.9"/><line x1="333.4" y1="78.4" x2="369.6" y2="90.1"/>
+    <polygon points="400,68 418.8,125.9 369.6,90.1 430.4,90.1 381.2,125.9" stroke="#a05e00"/>
+    <polygon points="520,80 600,80 600,160 520,160"/><polygon points="560,40 640,40 640,120 560,120"/>
+    <line x1="520" y1="80" x2="560" y2="40"/><line x1="600" y1="80" x2="640" y2="40"/><line x1="600" y1="160" x2="640" y2="120"/><line x1="520" y1="160" x2="560" y2="120"/>
+  </g>
+  <g fill="#1f5fbf">
+    <circle cx="80" cy="45" r="5"/><circle cx="127.6" cy="72.5" r="5"/><circle cx="127.6" cy="127.5" r="5"/><circle cx="80" cy="155" r="5"/><circle cx="32.4" cy="127.5" r="5"/><circle cx="32.4" cy="72.5" r="5"/>
+    <circle cx="185" cy="55" r="5"/><circle cx="275" cy="55" r="5"/><circle cx="275" cy="145" r="5"/><circle cx="185" cy="145" r="5"/>
+    <circle cx="400" cy="30" r="5"/><circle cx="466.6" cy="78.4" r="5"/><circle cx="441.1" cy="156.6" r="5"/><circle cx="358.9" cy="156.6" r="5"/><circle cx="333.4" cy="78.4" r="5"/>
+    <circle cx="400" cy="68" r="5"/><circle cx="430.4" cy="90.1" r="5"/><circle cx="418.8" cy="125.9" r="5"/><circle cx="381.2" cy="125.9" r="5"/><circle cx="369.6" cy="90.1" r="5"/>
+    <circle cx="520" cy="80" r="5"/><circle cx="600" cy="80" r="5"/><circle cx="600" cy="160" r="5"/><circle cx="520" cy="160" r="5"/>
+    <circle cx="560" cy="40" r="5"/><circle cx="640" cy="40" r="5"/><circle cx="640" cy="120" r="5"/><circle cx="560" cy="120" r="5"/>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <text x="80" y="185" font-weight="bold">C6: 2-regular</text><text x="80" y="199" fill="#5b6575">(6, 6)</text>
+    <text x="230" y="185" font-weight="bold">K4: 3-regular</text><text x="230" y="199" fill="#5b6575">(4, 6)</text>
+    <text x="400" y="185" font-weight="bold">Petersen: 3-regular</text><text x="400" y="199" fill="#5b6575">(10, 15)</text>
+    <text x="580" y="185" font-weight="bold">Cube Q3: 3-regular</text><text x="580" y="199" fill="#5b6575">(8, 12)</text>
+  </g>
+</svg>
+<figcaption>Figure 7.1 – Regular graphs. In each one every vertex has the same degree. K<sub>n</sub> is (n − 1)-regular; C<sub>n</sub> is 2-regular.</figcaption>
+</figure>
+
+<h3>The hypercube Q<sub>n</sub></h3>
+<p>Vertices of Q<sub>n</sub> are all strings of n bits (0s and 1s). Two strings are joined when they <b>differ in exactly one position</b>. Each string has n positions to flip, so Q<sub>n</sub> is <b>n-regular</b>. It has 2<sup>n</sup> vertices and 2<sup>n</sup> × n / 2 = <b>n · 2<sup>n−1</sup></b> edges. Hypercubes are used to link processors in parallel computers.</p>
+<figure>
+<svg width="680" height="205" viewBox="0 0 680 205">
+  <g stroke="#1f5fbf" stroke-width="2">
+    <line x1="40" y1="110" x2="120" y2="110"/>
+    <line x1="200" y1="160" x2="300" y2="160"/><line x1="300" y1="160" x2="300" y2="60"/><line x1="300" y1="60" x2="200" y2="60"/><line x1="200" y1="60" x2="200" y2="160"/>
+    <line x1="420" y1="170" x2="520" y2="170"/><line x1="520" y1="170" x2="520" y2="90"/><line x1="520" y1="90" x2="420" y2="90"/><line x1="420" y1="90" x2="420" y2="170"/>
+    <line x1="480" y1="120" x2="580" y2="120"/><line x1="580" y1="120" x2="580" y2="40"/><line x1="580" y1="40" x2="480" y2="40"/><line x1="480" y1="40" x2="480" y2="120"/>
+    <line x1="420" y1="170" x2="480" y2="120"/><line x1="520" y1="170" x2="580" y2="120"/><line x1="520" y1="90" x2="580" y2="40"/><line x1="420" y1="90" x2="480" y2="40"/>
+  </g>
+  <g fill="#1f5fbf">
+    <circle cx="40" cy="110" r="5"/><circle cx="120" cy="110" r="5"/>
+    <circle cx="200" cy="160" r="5"/><circle cx="300" cy="160" r="5"/><circle cx="300" cy="60" r="5"/><circle cx="200" cy="60" r="5"/>
+    <circle cx="420" cy="170" r="5"/><circle cx="520" cy="170" r="5"/><circle cx="520" cy="90" r="5"/><circle cx="420" cy="90" r="5"/>
+    <circle cx="480" cy="120" r="5"/><circle cx="580" cy="120" r="5"/><circle cx="580" cy="40" r="5"/><circle cx="480" cy="40" r="5"/>
+  </g>
+  <g font-size="11" font-family="Menlo, monospace">
+    <text x="34" y="98">0</text><text x="114" y="98">1</text>
+    <text x="180" y="178">00</text><text x="304" y="178">10</text><text x="304" y="54">11</text><text x="180" y="54">01</text>
+    <text x="392" y="186">000</text><text x="526" y="186">100</text><text x="526" y="104">110</text><text x="388" y="94">010</text>
+    <text x="486" y="134">001</text><text x="586" y="134">101</text><text x="586" y="36">111</text><text x="452" y="34">011</text>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <text x="80" y="140" font-weight="bold">Q1</text><text x="80" y="155" fill="#5b6575">2 vertices, 1 edge</text>
+    <text x="250" y="196" font-weight="bold">Q2: 4 vertices, 4 edges</text>
+    <text x="500" y="200" font-weight="bold">Q3: 8 vertices, 12 edges</text>
+  </g>
+  <text x="640" y="80" text-anchor="middle" font-size="10" fill="#5b6575">Q4:</text>
+  <text x="640" y="94" text-anchor="middle" font-size="10" fill="#5b6575">16 v,</text>
+  <text x="640" y="108" text-anchor="middle" font-size="10" fill="#5b6575">32 e</text>
+</svg>
+<figcaption>Figure 7.2 – Hypercubes. Every edge joins two labels that differ in exactly one bit.</figcaption>
+</figure>
+
+<h3>When does an r-regular graph on p vertices exist?</h3>
+<div class="box oneline"><b class="lbl">Result</b>
+For 0 ≤ r ≤ p − 1, an r-regular graph on p vertices exists <b>if and only if pr is even</b>.</div>
+<p>“Only if” is the handshaking theorem (2q = pr). “If” is shown by construction. Put the vertices x<sub>1</sub>, …, x<sub>p</sub> round a circle and count positions modulo p (so after x<sub>p</sub> comes x<sub>1</sub>).</p>
+<div class="formula">Case r even: join each xi to the next r/2 vertices,
+             xi+1, xi+2, …, xi+r/2.
+             r/2 edges forward + r/2 backward → degree r.
+Case r odd:  then p is even. Build the (r − 1)-regular
+             graph as above, then join each xi to the
+             opposite vertex xi+p/2 (i = 1 … p/2): +1 each.
+
+Examples (IGNOU):
+4-regular on 12: join xi to xi+1, xi+2.      q = 24
+5-regular on 12: also join xi to xi+6,
+                 i = 1 … 6.                  q = 30
+5-regular on 10: xi to xi+1, xi+2, xi+5.     q = 25
+3-regular on 7:  impossible, 7 × 3 = 21 is odd.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Seating guests round a dhaba table so that each person can pass dishes to exactly r others. With r = 2, everyone passes to the left and right neighbour (a cycle). For a larger even r, also pass to the person two seats away, and so on.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+“Every subgraph of a regular graph is regular.” <b>False.</b> Remove one edge from C<sub>5</sub>: you get the path P<sub>5</sub>, whose degrees are 1, 2, 2, 2, 1.</div>
+</section>
+
+<!-- ============================ 8. ISOMORPHISM ============================ -->
+<section>
+<h2>8. Isomorphism – when are two graphs “the same”?</h2>
+<p>Two graphs G and H are <b>isomorphic</b> (written G ≅ H) if there is a map f : V(G) → V(H) such that</p>
+<ol>
+  <li>f is <b>one-one and onto</b> (a bijection: it pairs the vertices perfectly), and</li>
+  <li><b>xy is an edge of G if and only if f(x)f(y) is an edge of H.</b></li>
+</ol>
+<p>So f only renames the vertices. It keeps every edge as an edge and every non-edge as a non-edge. We say f <b>preserves the structure</b> of G.</p>
+
+<figure>
+<svg width="680" height="190" viewBox="0 0 680 190">
+  <defs><marker id="g5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <g stroke="#1f5fbf" stroke-width="2.5">
+    <line x1="60" y1="40" x2="180" y2="40"/><line x1="180" y1="40" x2="180" y2="150"/><line x1="180" y1="150" x2="60" y2="150"/><line x1="60" y1="150" x2="60" y2="40"/>
+  </g>
+  <g stroke="#a05e00" stroke-width="2.5">
+    <line x1="330" y1="40" x2="450" y2="40"/><line x1="450" y1="40" x2="330" y2="150"/><line x1="330" y1="150" x2="450" y2="150"/><line x1="450" y1="150" x2="330" y2="40"/>
+  </g>
+  <g fill="#1f5fbf"><circle cx="60" cy="40" r="6"/><circle cx="180" cy="40" r="6"/><circle cx="180" cy="150" r="6"/><circle cx="60" cy="150" r="6"/></g>
+  <g fill="#a05e00"><circle cx="330" cy="40" r="6"/><circle cx="450" cy="40" r="6"/><circle cx="330" cy="150" r="6"/><circle cx="450" cy="150" r="6"/></g>
+  <g font-size="13" font-weight="bold">
+    <text x="44" y="34">a</text><text x="188" y="34">b</text><text x="188" y="166">c</text><text x="44" y="166">d</text>
+    <text x="314" y="34">1</text><text x="458" y="34">2</text><text x="314" y="166">3</text><text x="458" y="166">4</text>
+  </g>
+  <line x1="210" y1="95" x2="300" y2="95" stroke="#5b6575" stroke-width="2" marker-end="url(#g5)"/>
+  <text x="255" y="86" text-anchor="middle" font-size="13" font-style="italic" fill="#5b6575">f</text>
+  <text x="120" y="182" text-anchor="middle" font-size="11">G: a square (C4)</text>
+  <text x="390" y="182" text-anchor="middle" font-size="11">H: looks like an hourglass</text>
+  <g font-size="11.5" font-family="Menlo, monospace">
+    <text x="500" y="40">f(a)=1</text><text x="500" y="62">f(b)=2</text><text x="500" y="84">f(c)=3</text><text x="500" y="106">f(d)=4</text>
+    <text x="580" y="40">ab→12 ✓</text><text x="580" y="62">bc→23 ✓</text><text x="580" y="84">cd→34 ✓</text><text x="580" y="106">da→41 ✓</text>
+  </g>
+  <text x="580" y="138" text-anchor="middle" font-size="10.5" fill="#5b6575">non-edges ac, bd go to</text>
+  <text x="580" y="152" text-anchor="middle" font-size="10.5" fill="#5b6575">13, 24: non-edges in H ✓</text>
+</svg>
+<figcaption>Figure 8.1 – The two drawings look different, but f shows they are the same graph: both are C<sub>4</sub>.</figcaption>
+</figure>
+
+<h3>Properties an isomorphism keeps (invariants)</h3>
+<p>If G ≅ H, then all of these are the same for G and H. So if <b>any one differs</b>, the graphs are <b>not isomorphic</b>.</p>
+<table>
+  <tr><th style="width:5%">#</th><th>Invariant</th><th>How to use it</th></tr>
+  <tr><td>1</td><td>Number of vertices p and edges q</td><td>Count first; it is the fastest test.</td></tr>
+  <tr><td>2</td><td>Degree sequence (since d<sub>G</sub>(x) = d<sub>H</sub>(f(x)))</td><td>Sort the degrees of both and compare.</td></tr>
+  <tr><td>3</td><td>Number of cycles of each length, e.g. triangles (C<sub>3</sub>)</td><td>Count triangles, then 4-cycles.</td></tr>
+  <tr><td>4</td><td>How special vertices sit, e.g. “the two degree-3 vertices are adjacent”</td><td>An adjacent pair must map to an adjacent pair.</td></tr>
+  <tr><td>5</td><td>Being in one piece or several (connectedness, next chapter)</td><td>One graph splits, the other does not.</td></tr>
+</table>
+<p>Also, from Theorem 3 of the block: if f is an isomorphism, then f<sup>−1</sup> is an isomorphism from H to G, and the composition of two isomorphisms is an isomorphism.</p>
+
+<figure>
+<svg width="680" height="200" viewBox="0 0 680 200">
+  <g stroke="#1f5fbf" stroke-width="2" fill="none">
+    <polygon points="130,35 182,65 182,125 130,155 78,125 78,65"/>
+    <polygon points="370,45 420,135 320,135"/><polygon points="520,45 570,135 470,135"/>
+  </g>
+  <g fill="#1f5fbf">
+    <circle cx="130" cy="35" r="6"/><circle cx="182" cy="65" r="6"/><circle cx="182" cy="125" r="6"/><circle cx="130" cy="155" r="6"/><circle cx="78" cy="125" r="6"/><circle cx="78" cy="65" r="6"/>
+    <circle cx="370" cy="45" r="6"/><circle cx="420" cy="135" r="6"/><circle cx="320" cy="135" r="6"/>
+    <circle cx="520" cy="45" r="6"/><circle cx="570" cy="135" r="6"/><circle cx="470" cy="135" r="6"/>
+  </g>
+  <text x="252" y="92" text-anchor="middle" font-size="26" font-weight="bold" fill="#b3261e">≠</text>
+  <text x="252" y="114" text-anchor="middle" font-size="10" fill="#5b6575">same p, q</text>
+  <text x="252" y="127" text-anchor="middle" font-size="10" fill="#5b6575">same degrees</text>
+  <g font-size="11" text-anchor="middle">
+    <text x="130" y="180">C6: (6, 6), all degree 2</text><text x="130" y="195" fill="#1b7f4b" font-weight="bold">0 triangles, one piece</text>
+    <text x="445" y="180">two triangles: (6, 6), all degree 2</text><text x="445" y="195" fill="#b3261e" font-weight="bold">2 triangles, two pieces</text>
+  </g>
+</svg>
+<figcaption>Figure 8.2 – Same counts and same degree sequence, yet not isomorphic. Matching invariants is necessary, not sufficient.</figcaption>
+</figure>
+
+<div class="box tip"><b class="lbl">Exam tip – the two kinds of question</b>
+<ul>
+  <li><b>“Show G and H are isomorphic”</b> → write down a bijection f (vertex by vertex) and check every edge of G goes to an edge of H. Equal edge counts then finish it.</li>
+  <li><b>“Show G and H are not isomorphic”</b> → find <b>one invariant that differs</b> and name it: “G has a triangle but H has none, so no isomorphism can exist.”</li>
+</ul></div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+The same auto-rickshaw route map printed by two different agencies. One draws the city north-up, the other east-up, and they use different stop numbers. If you can match stop to stop so that every direct route matches, it is the same network.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“Same degree sequence, so isomorphic.” <b>No</b> (Figure 8.2). Butane and isobutane (C<sub>4</sub>H<sub>10</sub>) have the same atoms and degrees but are different molecules: in isobutane one carbon is bonded to the other three carbons; in butane none is.</li>
+  <li>“The drawings look different, so not isomorphic.” <b>No</b> (Figure 8.1). Only the edge structure counts.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 9. SELF-COMPLEMENTARY ============================ -->
+<section>
+<h2>9. Self-complementary graphs</h2>
+<p>A graph G is <b>self-complementary</b> if G ≅ Ḡ. You have already met two: <b>C<sub>5</sub></b> (Figure 4.1) and <b>P<sub>4</sub></b> (Figure 4.2).</p>
+<h3>Result: if G is a self-complementary (p, q)-graph, then 4 divides p or p − 1</h3>
+<div class="formula">G and Ḡ together use every pair once:
+   q + q̄ = p(p − 1)/2.
+G ≅ Ḡ means equal edge counts: q = q̄.
+So 2q = p(p − 1)/2, that is  p(p − 1) = 4q,
+and 4 divides p(p − 1).
+Only one of p, p − 1 is even, so the whole factor 4
+divides that one: 4 | p  or  4 | (p − 1).            ∎
+Also q = p(p − 1)/4:
+   p = 4 → q = 3 (P4)   p = 5 → q = 5 (C5)   p = 8 → q = 14</div>
+
+<figure>
+<svg width="680" height="110" viewBox="0 0 680 110">
+  <text x="340" y="16" text-anchor="middle" font-size="11.5" font-weight="bold">Which p can have a self-complementary graph? (p mod 4 = 0 or 1)</text>
+  <line x1="30" y1="55" x2="650" y2="55" stroke="#c9d2df" stroke-width="2"/>
+  <g font-size="12" text-anchor="middle" font-weight="bold">
+    <circle cx="40" cy="55" r="15" fill="#1b7f4b"/><text x="40" y="60" fill="#fff">1</text>
+    <circle cx="90" cy="55" r="15" fill="#f1f3f7" stroke="#c9d2df"/><text x="90" y="60">2</text>
+    <circle cx="140" cy="55" r="15" fill="#f1f3f7" stroke="#c9d2df"/><text x="140" y="60">3</text>
+    <circle cx="190" cy="55" r="15" fill="#1b7f4b"/><text x="190" y="60" fill="#fff">4</text>
+    <circle cx="240" cy="55" r="15" fill="#1b7f4b"/><text x="240" y="60" fill="#fff">5</text>
+    <circle cx="290" cy="55" r="15" fill="#f1f3f7" stroke="#c9d2df"/><text x="290" y="60">6</text>
+    <circle cx="340" cy="55" r="15" fill="#f1f3f7" stroke="#c9d2df"/><text x="340" y="60">7</text>
+    <circle cx="390" cy="55" r="15" fill="#1b7f4b"/><text x="390" y="60" fill="#fff">8</text>
+    <circle cx="440" cy="55" r="15" fill="#1b7f4b"/><text x="440" y="60" fill="#fff">9</text>
+    <circle cx="490" cy="55" r="15" fill="#f1f3f7" stroke="#c9d2df"/><text x="490" y="60">10</text>
+    <circle cx="540" cy="55" r="15" fill="#f1f3f7" stroke="#c9d2df"/><text x="540" y="60">11</text>
+    <circle cx="590" cy="55" r="15" fill="#1b7f4b"/><text x="590" y="60" fill="#fff">12</text>
+    <circle cx="640" cy="55" r="15" fill="#1b7f4b"/><text x="640" y="60" fill="#fff">13</text>
+  </g>
+  <g font-size="12" text-anchor="middle">
+    <text x="40" y="88" fill="#1b7f4b">✓</text><text x="90" y="88" fill="#b3261e">✗</text><text x="140" y="88" fill="#b3261e">✗</text><text x="190" y="88" fill="#1b7f4b">✓ P4</text><text x="240" y="88" fill="#1b7f4b">✓ C5</text>
+    <text x="290" y="88" fill="#b3261e">✗</text><text x="340" y="88" fill="#b3261e">✗</text><text x="390" y="88" fill="#1b7f4b">✓</text><text x="440" y="88" fill="#1b7f4b">✓</text>
+    <text x="490" y="88" fill="#b3261e">✗</text><text x="540" y="88" fill="#b3261e">✗</text><text x="590" y="88" fill="#1b7f4b">✓</text><text x="640" y="88" fill="#1b7f4b">✓</text>
+  </g>
+</svg>
+<figcaption>Figure 9.1 – Green p values allow a self-complementary graph; grey ones never do.</figcaption>
+</figure>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+The result is one-way in the exam’s wording: “self-complementary ⇒ p ≡ 0 or 1 (mod 4)”. A graph with p = 5 is <b>not automatically</b> self-complementary; K<sub>5</sub> certainly is not (its complement has no edges).</div>
+</section>
+
+<!-- ============================ 10. SUBGRAPHS ============================ -->
+<section>
+<h2>10. Subgraphs</h2>
+<p>Big systems are studied in parts: Indian Railways is split into zones such as Central and Western Railway. In the same way, we study parts of a graph.</p>
+<table>
+  <tr><th style="width:24%">Word</th><th>Definition</th></tr>
+  <tr><td><b>Subgraph</b> H of G</td><td>V(H) ⊆ V(G) and E(H) ⊆ E(G). Every vertex and every edge of H comes from G (and H must be a graph, so each edge’s ends are in V(H)).</td></tr>
+  <tr><td><b>Spanning subgraph</b></td><td>A subgraph with <b>all</b> the vertices of G: V(H) = V(G), E(H) ⊆ E(G).</td></tr>
+  <tr><td><b>Induced subgraph</b> ⟨S⟩<sub>G</sub></td><td>Pick a vertex set S ⊆ V(G), then take <b>every</b> edge of G whose both ends are in S. Two vertices of S are adjacent in ⟨S⟩ exactly when they are adjacent in G.</td></tr>
+  <tr><td><b>G − v</b></td><td>Delete vertex v and every edge at v. It is the subgraph induced by V(G) − {v}. For a set S, G − S = ⟨V(G) − S⟩.</td></tr>
+</table>
+
+<figure>
+<svg width="680" height="200" viewBox="0 0 680 200">
+  <!-- ghost of G in every panel -->
+  <g stroke="#dde3ec" stroke-width="1.5" stroke-dasharray="4 3">
+    <g id="hg"><line x1="65" y1="30" x2="30" y2="70"/><line x1="65" y1="30" x2="100" y2="70"/><line x1="30" y1="70" x2="100" y2="70"/><line x1="30" y1="70" x2="30" y2="140"/><line x1="100" y1="70" x2="100" y2="140"/><line x1="30" y1="140" x2="100" y2="140"/></g>
+    <use href="#hg" x="135"/><use href="#hg" x="270"/><use href="#hg" x="405"/><use href="#hg" x="540"/>
+  </g>
+  <g fill="#dde3ec"><g id="hv"><circle cx="65" cy="30" r="4"/><circle cx="30" cy="70" r="4"/><circle cx="100" cy="70" r="4"/><circle cx="30" cy="140" r="4"/><circle cx="100" cy="140" r="4"/></g>
+    <use href="#hv" x="135"/><use href="#hv" x="270"/><use href="#hv" x="405"/><use href="#hv" x="540"/></g>
+  <g stroke="#1f5fbf" stroke-width="2.5">
+    <line x1="65" y1="30" x2="30" y2="70"/><line x1="65" y1="30" x2="100" y2="70"/><line x1="30" y1="70" x2="100" y2="70"/><line x1="30" y1="70" x2="30" y2="140"/><line x1="100" y1="70" x2="100" y2="140"/><line x1="30" y1="140" x2="100" y2="140"/>
+    <line x1="200" y1="30" x2="165" y2="70"/>
+    <line x1="335" y1="30" x2="300" y2="70"/><line x1="300" y1="70" x2="300" y2="140"/><line x1="300" y1="140" x2="370" y2="140"/><line x1="370" y1="70" x2="370" y2="140"/>
+    <line x1="470" y1="30" x2="435" y2="70"/><line x1="435" y1="70" x2="435" y2="140"/>
+    <line x1="605" y1="30" x2="570" y2="70"/><line x1="570" y1="70" x2="570" y2="140"/><line x1="570" y1="140" x2="640" y2="140"/>
+  </g>
+  <g fill="#1f5fbf">
+    <circle cx="65" cy="30" r="6"/><circle cx="30" cy="70" r="6"/><circle cx="100" cy="70" r="6"/><circle cx="30" cy="140" r="6"/><circle cx="100" cy="140" r="6"/>
+    <circle cx="200" cy="30" r="6"/><circle cx="165" cy="70" r="6"/><circle cx="235" cy="70" r="6"/>
+    <circle cx="335" cy="30" r="6"/><circle cx="300" cy="70" r="6"/><circle cx="370" cy="70" r="6"/><circle cx="300" cy="140" r="6"/><circle cx="370" cy="140" r="6"/>
+    <circle cx="470" cy="30" r="6"/><circle cx="435" cy="70" r="6"/><circle cx="435" cy="140" r="6"/>
+    <circle cx="605" cy="30" r="6"/><circle cx="570" cy="70" r="6"/><circle cx="570" cy="140" r="6"/><circle cx="640" cy="140" r="6"/>
+  </g>
+  <g font-size="11" font-weight="bold">
+    <text x="61" y="20">a</text><text x="14" y="70">b</text><text x="106" y="70">c</text><text x="14" y="156">d</text><text x="106" y="156">e</text>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <text x="65" y="170" font-weight="bold">G: a (5, 6)-graph</text>
+    <text x="200" y="170" font-weight="bold">a subgraph</text><text x="200" y="186" fill="#5b6575">{a,b,c}, only ab</text>
+    <text x="335" y="170" font-weight="bold">spanning</text><text x="335" y="186" fill="#5b6575">all 5 vertices</text>
+    <text x="470" y="170" font-weight="bold">induced by {a,b,d}</text><text x="470" y="186" fill="#5b6575">all G-edges among them</text>
+    <text x="605" y="170" font-weight="bold">G − c</text><text x="605" y="186" fill="#5b6575">c and its 3 edges gone</text>
+  </g>
+</svg>
+<figcaption>Figure 10.1 – Grey dashed lines show the parts of G left out. The second panel is not induced: bc and ac are edges of G between chosen vertices, but they were dropped.</figcaption>
+</figure>
+
+<div class="formula">Useful facts
+G − v (G has n vertices, m edges, d(v) = k):
+   n − 1 vertices, m − k edges.
+G is a subgraph of itself; each single vertex {v} is too.
+Any subgraph H of G: Δ(H) ≤ Δ(G)
+   (a vertex can only lose neighbours).
+But δ(H) can exceed δ(G): G = C8 plus 2 pendant
+   vertices has δ = 1; the C8 inside it has δ = 2.
+Spanning subgraphs of a (p, q)-graph: 2^q
+   (any subset of the edges).
+Induced subgraphs: 2^p − 1
+   (any non-empty subset of the vertices).</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Your college WhatsApp group (G). A <b>spanning subgraph</b> keeps every member but only some of the chats. An <b>induced subgraph</b> is like making a “CSE only” group where every existing friendship between CSE students is kept automatically. <b>G − v</b> is what happens when one person leaves the group: all their chats go with them.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>Spanning means <b>same vertex set</b>, not “same edges”. G itself is a spanning subgraph of G, but so is G with every edge removed.</li>
+  <li>An induced subgraph may <b>not</b> leave out an edge of G between two chosen vertices. A subgraph may.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 11. COUNTING GRAPHS ============================ -->
+<section>
+<h2>11. How many graphs are there?</h2>
+<p>Take p fixed, named vertices. There are p(p − 1)/2 pairs, and for each pair you choose “edge” or “no edge”. So there are <b>2<sup>p(p−1)/2</sup></b> different <b>labelled</b> graphs on those p vertices. For p = 3 this is 2<sup>3</sup> = 8; for p = 4 it is 2<sup>6</sup> = 64.</p>
+<p>Many of these are isomorphic to each other. Up to isomorphism, there are only <b>4</b> graphs on 3 vertices (with 0, 1, 2 or 3 edges) and <b>11</b> graphs on 4 vertices:</p>
+
+<figure>
+<svg width="680" height="200" viewBox="0 0 680 200">
+  <g stroke="#1f5fbf" stroke-width="2">
+    <line x1="140" y1="25" x2="180" y2="25"/>
+    <line x1="250" y1="25" x2="290" y2="25"/><line x1="290" y1="25" x2="290" y2="65"/>
+    <line x1="360" y1="25" x2="400" y2="25"/><line x1="360" y1="65" x2="400" y2="65"/>
+    <line x1="470" y1="25" x2="510" y2="25"/><line x1="510" y1="25" x2="510" y2="65"/><line x1="510" y1="65" x2="470" y2="65"/>
+    <line x1="580" y1="25" x2="620" y2="25"/><line x1="580" y1="25" x2="620" y2="65"/><line x1="580" y1="25" x2="580" y2="65"/>
+    <line x1="85" y1="125" x2="125" y2="125"/><line x1="125" y1="125" x2="125" y2="165"/><line x1="85" y1="125" x2="125" y2="165"/>
+    <line x1="195" y1="125" x2="235" y2="125"/><line x1="235" y1="125" x2="235" y2="165"/><line x1="235" y1="165" x2="195" y2="165"/><line x1="195" y1="165" x2="195" y2="125"/>
+    <line x1="305" y1="125" x2="345" y2="125"/><line x1="345" y1="125" x2="345" y2="165"/><line x1="305" y1="125" x2="345" y2="165"/><line x1="345" y1="165" x2="305" y2="165"/>
+    <line x1="415" y1="125" x2="455" y2="125"/><line x1="455" y1="125" x2="455" y2="165"/><line x1="455" y1="165" x2="415" y2="165"/><line x1="415" y1="165" x2="415" y2="125"/><line x1="415" y1="125" x2="455" y2="165"/>
+    <line x1="525" y1="125" x2="565" y2="125"/><line x1="565" y1="125" x2="565" y2="165"/><line x1="565" y1="165" x2="525" y2="165"/><line x1="525" y1="165" x2="525" y2="125"/><line x1="525" y1="125" x2="565" y2="165"/><line x1="565" y1="125" x2="525" y2="165"/>
+  </g>
+  <g fill="#1f5fbf">
+    <g id="sq"><circle cx="30" cy="25" r="4"/><circle cx="70" cy="25" r="4"/><circle cx="70" cy="65" r="4"/><circle cx="30" cy="65" r="4"/></g>
+    <use href="#sq" x="110"/><use href="#sq" x="220"/><use href="#sq" x="330"/><use href="#sq" x="440"/><use href="#sq" x="550"/>
+    <use href="#sq" x="55" y="100"/><use href="#sq" x="165" y="100"/><use href="#sq" x="275" y="100"/><use href="#sq" x="385" y="100"/><use href="#sq" x="495" y="100"/>
+  </g>
+  <g font-size="10.5" text-anchor="middle" fill="#5b6575">
+    <text x="50" y="85">q = 0</text><text x="160" y="85">q = 1</text><text x="270" y="85">q = 2 (path)</text><text x="380" y="85">q = 2 (apart)</text><text x="490" y="85">q = 3 (P4)</text><text x="600" y="85">q = 3 (star)</text>
+    <text x="105" y="185">q = 3 (triangle)</text><text x="215" y="185">q = 4 (C4)</text><text x="325" y="185">q = 4 (paw)</text><text x="435" y="185">q = 5</text><text x="545" y="185">q = 6 (K4)</text>
+  </g>
+</svg>
+<figcaption>Figure 11.1 – The 11 non-isomorphic simple graphs on 4 vertices (counts by q: 1, 1, 2, 3, 2, 1, 1).</figcaption>
+</figure>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+Mixing up “how many graphs on 4 <b>labelled</b> vertices” (64) with “how many <b>non-isomorphic</b> graphs on 4 vertices” (11). Read whether the vertices are named.</div>
+</section>
+
+<!-- ============================ 12. REVISION ============================ -->
+<section class="page-break">
+<h2>12. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+  <li><b>(p, q)-graph</b>: p vertices, q edges. Simple = no loops, no parallel edges.</li>
+  <li>Drawings don’t matter; <b>only the edge list</b> does.</li>
+  <li><b>Handshaking</b>: Σ d(v) = 2q. Odd vertices come in an even number.</li>
+  <li>0 ≤ d(x) ≤ p − 1. δ = min degree, Δ = max degree.</li>
+  <li>Even degree sum is necessary, <b>not sufficient</b>, for a degree sequence.</li>
+  <li><b>Complement</b>: same vertices, the missing edges. q̄ = p(p−1)/2 − q.</li>
+  <li><b>r-regular</b> on p vertices exists ⇔ pr even (r ≤ p − 1).</li>
+  <li><b>Isomorphic</b>: bijection keeping edges and non-edges. Prove “not” with one differing invariant.</li>
+  <li><b>Self-complementary</b> ⇒ p ≡ 0 or 1 (mod 4). Examples P<sub>4</sub>, C<sub>5</sub>.</li>
+  <li><b>Spanning</b> = all vertices. <b>Induced</b> = all edges among chosen vertices.</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">Σ d(v) = 2q
+q ≤ p(p − 1)/2
+Kn : n(n − 1)/2 edges
+Cn : n     Pn : n − 1
+star K1,n : n edges
+Qn : 2^n vertices,
+     n·2^(n−1) edges
+r-regular : q = pr/2
+q̄ = p(p − 1)/2 − q
+dḠ(x) = p − 1 − dG(x)
+self-compl.: q = p(p−1)/4
+G − v : n − 1, m − d(v)
+m = (k + 1)p − 2q
+labelled graphs: 2^(p(p−1)/2)</div>
+</div>
+</div>
+
+<h3>Symptom → answer map</h3>
+<table>
+  <tr><th>If the question says …</th><th>The answer is about …</th></tr>
+  <tr><td>“sum of degrees is odd” / “exactly one odd vertex”</td><td>impossible, handshaking theorem</td></tr>
+  <tr><td>“how many edges, every vertex degree r”</td><td>q = pr/2</td></tr>
+  <tr><td>“r-regular graph on p vertices, construct or disprove”</td><td>pr odd → impossible; else circular construction</td></tr>
+  <tr><td>“degree in the complement”</td><td>p − 1 − d(x)</td></tr>
+  <tr><td>“edges in the complement”</td><td>p(p − 1)/2 − q</td></tr>
+  <tr><td>“same degree sequence, are they isomorphic?”</td><td>not necessarily; check triangles / adjacency of special vertices</td></tr>
+  <tr><td>“show isomorphic”</td><td>write the bijection f and check edges</td></tr>
+  <tr><td>“self-complementary, show p …”</td><td>q = q̄ ⇒ p(p − 1) = 4q</td></tr>
+  <tr><td>“same vertex set as G”</td><td>spanning subgraph</td></tr>
+  <tr><td>“all edges of G between vertices of S”</td><td>induced subgraph ⟨S⟩</td></tr>
+  <tr><td>“delete a vertex of degree k”</td><td>n − 1 vertices, m − k edges</td></tr>
+  <tr><td>“differ in exactly one bit”</td><td>hypercube Q<sub>n</sub>, n-regular</td></tr>
+</table>
+</section>
+
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1>Workbook – Chapter 1: Graphs – Degree, Isomorphism and Subgraphs</h1>
+<p class="small">23 questions · 100 marks · in the style of the IGNOU term-end paper · Try each one on paper first, then open the model answer.</p>
+<div class="box tip"><b class="lbl">How to use this workbook</b>
+<b>1-mark</b> answers are one line. <b>5-mark</b> answers need a definition or statement, the working, and a small figure where it helps (about half a page). <b>10-mark</b> answers need all parts, each with a reason. Mark yourself honestly: give the marks only if your answer has the same key steps as the model answer.<br>
+<b>80–100:</b> ready for Chapter 2. <b>55–79:</b> reread the trap boxes and Sections 5–8. <b>Below 55:</b> reread the whole chapter, then try again.</div>
+
+<div class="sec-head">Section A – 1-mark questions (Q1–Q10)</div>
+
+<div class="dq"><div class="stem"><span class="num">Q1.</span>What is meant by a (p, q)-graph? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>A graph with p vertices and q edges, i.e. |V| = p and |E| = q.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q2.</span>How many edges does the complete graph K<sub>10</sub> have? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>10 × 9 / 2 = <b>45</b> edges.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q3.</span>State the handshaking theorem. <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>In any (p, q)-graph, the sum of the degrees of all the vertices equals 2q (twice the number of edges).</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q4.</span>In a graph G on 9 vertices, a vertex x has degree 4. What is its degree in Ḡ? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>d<sub>Ḡ</sub>(x) = p − 1 − d<sub>G</sub>(x) = 9 − 1 − 4 = <b>4</b>.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q5.</span>Can a graph have exactly 3 vertices of odd degree? Give a reason. <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>No. Every graph has an even number of odd vertices (corollary of the handshaking theorem), and 3 is odd.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q6.</span>Define a regular graph and give one example. <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>A graph in which every vertex has the same degree r (r-regular). Example: K<sub>4</sub> is 3-regular (or C<sub>n</sub> is 2-regular, or the Petersen graph is 3-regular).</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q7.</span>What is a spanning subgraph? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>A subgraph H of G with V(H) = V(G) and E(H) ⊆ E(G): it keeps all the vertices of G and some (or all, or none) of its edges.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q8.</span>How many vertices and edges does the hypercube Q<sub>4</sub> have? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>2<sup>4</sup> = <b>16</b> vertices and 4 × 2<sup>3</sup> = <b>32</b> edges.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q9.</span>When is a graph called self-complementary? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>When it is isomorphic to its own complement, G ≅ Ḡ. Example: C<sub>5</sub>.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q10.</span>G has 8 vertices and 10 edges. How many edges does Ḡ have? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>8 × 7 / 2 − 10 = 28 − 10 = <b>18</b> edges.</p></details></div>
+
+<div class="sec-head">Section B – 5-mark questions (Q11–Q18)</div>
+
+<div class="dq"><div class="stem"><span class="num">Q11.</span>State and prove the handshaking theorem. Deduce that every graph has an even number of odd vertices. <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Statement.</b> If G is a (p, q)-graph with vertices v<sub>1</sub>, …, v<sub>p</sub>, then d(v<sub>1</sub>) + … + d(v<sub>p</sub>) = 2q.</p>
+<p><b>Proof.</b> Let S = {(x, e) : x ∈ V, e ∈ E, x is an end point of e}. Counting by vertices, v<sub>i</sub> is an end of exactly d(v<sub>i</sub>) edges, so |S| = Σ d(v<sub>i</sub>). Counting by edges, each edge has exactly two ends, so |S| = 2q. Hence Σ d(v<sub>i</sub>) = 2q. ∎</p>
+<p><b>Corollary.</b> Let v<sub>1</sub>, …, v<sub>t</sub> be the odd vertices, with d(v<sub>i</sub>) = 2c<sub>i</sub> + 1, and the rest even, with d(v<sub>j</sub>) = 2r<sub>j</sub>. Then 2q = 2(c<sub>1</sub> + … + c<sub>t</sub>) + t + 2(r<sub>t+1</sub> + … + r<sub>p</sub>). Everything except t is even, so t = 2q − (even) is even. ∎</p>
+<p class="small">Marks: statement 1, proof 2, corollary 2.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q12.</span>Define the complement of a graph. If G is a (p, q)-graph, find the number of edges of Ḡ. Show that C<sub>5</sub> is isomorphic to its complement. <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Definition.</b> Ḡ has V(Ḡ) = V(G) and E(Ḡ) = {xy : x ≠ y, xy ∉ E(G)}.</p>
+<p><b>Edges.</b> There are C(p, 2) = p(p − 1)/2 pairs of vertices; q of them are edges of G, so Ḡ has q̄ = p(p − 1)/2 − q edges.</p>
+<p><b>C<sub>5</sub>.</b> Let E(C<sub>5</sub>) = {x<sub>1</sub>x<sub>2</sub>, x<sub>2</sub>x<sub>3</sub>, x<sub>3</sub>x<sub>4</sub>, x<sub>4</sub>x<sub>5</sub>, x<sub>5</sub>x<sub>1</sub>}. Then E(C̄<sub>5</sub>) = {x<sub>1</sub>x<sub>3</sub>, x<sub>1</sub>x<sub>4</sub>, x<sub>2</sub>x<sub>4</sub>, x<sub>2</sub>x<sub>5</sub>, x<sub>3</sub>x<sub>5</sub>} (10 − 5 = 5 edges). Define f(x<sub>1</sub>) = x<sub>1</sub>, f(x<sub>2</sub>) = x<sub>3</sub>, f(x<sub>3</sub>) = x<sub>5</sub>, f(x<sub>4</sub>) = x<sub>2</sub>, f(x<sub>5</sub>) = x<sub>4</sub>. Then the edges of C<sub>5</sub> go to x<sub>1</sub>x<sub>3</sub>, x<sub>3</sub>x<sub>5</sub>, x<sub>5</sub>x<sub>2</sub>, x<sub>2</sub>x<sub>4</sub>, x<sub>4</sub>x<sub>1</sub>, which are exactly the 5 edges of C̄<sub>5</sub>. f is a bijection that maps edges onto edges (and so non-edges onto non-edges), hence C<sub>5</sub> ≅ C̄<sub>5</sub>. (Draw Figure 4.1.)</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q13.</span>For each sequence, draw a simple graph with that degree sequence or explain why none exists: (i) 3, 2, 2, 2, 1 (ii) 3, 2, 2, 2, 1, 1 (iii) 4, 3, 2, 1, 0 (iv) 5, 5, 4, 4, 3, 3. <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p>(i) Exists. Vertices a(3), b, c, d (2 each), e(1): edges ab, ac, ad, bc, de. Check degrees a 3, b 2, c 2, d 2, e 1 ✓ (5 edges, sum 10).</p>
+<p>(ii) Impossible. Sum = 11 is odd, contradicting the handshaking theorem (equivalently, it has 3 odd vertices).</p>
+<p>(iii) Impossible. p = 5, so the degree-4 vertex is adjacent to all the other 4 vertices, including the one of degree 0. Contradiction. (Note the sum, 10, is even, so the handshaking test alone does not catch this.)</p>
+<p>(iv) Exists. Join a and b to all other vertices (degree 5 each), then add cd, ce, df. Degrees: c 4, d 4, e 3, f 3 ✓ (12 edges, sum 24).</p>
+<p class="small">Note: the IGNOU block’s printed answer to the same list calls (iv) impossible because of an odd sum; the sum is 24, and the construction above shows it is possible.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q14.</span>Prove that if G is a self-complementary (p, q)-graph, then either p or p − 1 is divisible by 4. Give an example with p = 4. <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p>E(G) and E(Ḡ) are disjoint and together contain every pair of vertices, so q + q̄ = p(p − 1)/2. As G ≅ Ḡ, they have equal numbers of edges: q = q̄. So 2q = p(p − 1)/2, i.e. p(p − 1) = 4q, and 4 | p(p − 1). Exactly one of the consecutive numbers p, p − 1 is even, so the whole factor 4 divides that one: 4 | p or 4 | (p − 1). ∎</p>
+<p><b>Example p = 4:</b> the path P<sub>4</sub> a–b–c–d (edges ab, bc, cd). Its complement has edges ac, ad, bd, which form the path c–a–d–b, again a P<sub>4</sub>. So P<sub>4</sub> is self-complementary, with q = 4 × 3 / 4 = 3. (Draw Figure 4.2.)</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q15.</span>Define isomorphism of graphs. Show that the cycle C<sub>6</sub> and the graph made of two disjoint triangles are not isomorphic, although they have the same degree sequence. <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Definition.</b> G and H are isomorphic if there is a bijection f : V(G) → V(H) such that xy ∈ E(G) if and only if f(x)f(y) ∈ E(H).</p>
+<p>Both graphs have 6 vertices and 6 edges and every vertex has degree 2, so the degree sequences (2, 2, 2, 2, 2, 2) agree. Suppose f were an isomorphism from the two-triangle graph H to C<sub>6</sub>. A triangle {u, v, w} in H has edges uv, vw, wu, so f(u)f(v), f(v)f(w), f(w)f(u) would be edges of C<sub>6</sub>, giving a triangle in C<sub>6</sub>. But C<sub>6</sub> has no triangle (its only cycle has length 6). Contradiction, so they are not isomorphic. (Also: H is in two pieces, C<sub>6</sub> in one.) Draw Figure 8.2.</p>
+<p class="small">Marks: definition 1, same invariants shown 1, differing invariant with reason 2, figure 1.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q16.</span>Let G be a (p, q)-graph in which every vertex has degree k or k + 1. If G has m vertices of degree k, show that m = (k + 1)p − 2q. Hence find m when p = 10, q = 17, k = 3. <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p>Let r be the number of vertices of degree k + 1. Then m + r = p. By the handshaking theorem, km + (k + 1)r = 2q. Substituting r = p − m: km + (k + 1)(p − m) = 2q, so (k + 1)p − m = 2q, giving <b>m = (k + 1)p − 2q</b>. ∎</p>
+<p>For p = 10, q = 17, k = 3: m = 4 × 10 − 34 = <b>6</b>, and r = 4. Check: 6 × 3 + 4 × 4 = 34 = 2 × 17 ✓.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q17.</span>Define subgraph, spanning subgraph and induced subgraph, with an example of each. If v has degree k in a graph G with n vertices and m edges, how many vertices and edges does G − v have? <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Subgraph:</b> H with V(H) ⊆ V(G), E(H) ⊆ E(G). <b>Spanning:</b> a subgraph with V(H) = V(G). <b>Induced by S ⊆ V(G):</b> ⟨S⟩ with vertex set S and every edge of G having both ends in S.</p>
+<p><b>Example</b> (Figure 10.1): G has V = {a, b, c, d, e}, E = {ab, ac, bc, bd, ce, de}. ({a, b, c}, {ab}) is a subgraph (not induced, since ac, bc are missing). (V, {ab, bd, de, ce}) is spanning. ⟨{a, b, d}⟩ = ({a, b, d}, {ab, bd}) is induced.</p>
+<p><b>G − v</b> removes v and the k edges at v: it has <b>n − 1 vertices and m − k edges</b>.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q18.</span>Define the hypercube Q<sub>n</sub>. Show that Q<sub>n</sub> is n-regular with 2<sup>n</sup> vertices and n · 2<sup>n−1</sup> edges. Draw Q<sub>3</sub>. <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Definition.</b> The vertices of Q<sub>n</sub> are all n-tuples (a<sub>1</sub>, …, a<sub>n</sub>) with each a<sub>i</sub> ∈ {0, 1}; two are adjacent if they differ in exactly one coordinate.</p>
+<p><b>Vertices:</b> each of the n positions has 2 choices, so 2<sup>n</sup> vertices.</p>
+<p><b>Regular:</b> from any vertex, changing one of its n coordinates gives a neighbour, and every neighbour arises this way exactly once. So every vertex has degree n: Q<sub>n</sub> is n-regular.</p>
+<p><b>Edges:</b> by handshaking, 2q = 2<sup>n</sup> × n, so q = n · 2<sup>n−1</sup>. For Q<sub>3</sub>: 8 vertices, 12 edges. Draw the cube of Figure 7.2 with labels 000 … 111.</p></details></div>
+
+<div class="sec-head">Section C – 10-mark questions (Q19–Q23)</div>
+
+<div class="dq"><div class="stem"><span class="num">Q19.</span>(a) Define simple graph, multigraph and directed graph, with one example of each. (b) Blood group O can donate to A, B, AB and O; A and B can donate to themselves and to AB; AB can donate only to AB. Draw a digraph for this. (c) Find the number of edges of K<sub>n</sub>, C<sub>n</sub>, P<sub>n</sub> and the star K<sub>1,n</sub>, and draw K<sub>4</sub> and C<sub>5</sub>. <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>(a)</b> A <b>simple graph</b> is an undirected graph with no loops and no parallel edges, e.g. a triangle K<sub>3</sub>. A <b>multigraph</b> has parallel edges (two or more edges between the same pair), e.g. two towns joined by two different roads. A <b>directed graph</b> G = (V, E) has E ⊆ V × V, so edges are ordered pairs and (u, v) ≠ (v, u), e.g. one-way streets.</p>
+<p><b>(b)</b> Vertices O, A, B, AB. Arcs O→A, O→B, O→AB, A→AB, B→AB, and a loop at each of O, A, B, AB (each group can donate to itself). It is a digraph because donation goes one way only (A cannot donate to O).</p>
+<p><b>(c)</b> K<sub>n</sub>: every pair joined, C(n, 2) = n(n − 1)/2 edges. C<sub>n</sub>: n edges (x<sub>1</sub>x<sub>2</sub>, …, x<sub>n−1</sub>x<sub>n</sub>, x<sub>n</sub>x<sub>1</sub>). P<sub>n</sub>: n − 1 edges. K<sub>1,n</sub>: n edges (centre to each leaf). Draw K<sub>4</sub> as a square with both diagonals (6 edges) and C<sub>5</sub> as a pentagon (5 edges), as in Figures 3.1 and 4.1.</p>
+<p class="small">Marks: (a) 3, (b) 3, (c) 4.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q20.</span>Let p and r be integers with 0 ≤ r ≤ p − 1. Prove that an r-regular graph on p vertices exists if and only if pr is even. Construct a 4-regular and a 5-regular graph on 12 vertices, and say whether a 3-regular graph on 9 vertices exists. <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Only if.</b> If G is r-regular on p vertices, the handshaking theorem gives pr = Σ d(v) = 2q, which is even.</p>
+<p><b>If.</b> Place x<sub>1</sub>, …, x<sub>p</sub> on a circle and read indices modulo p.</p>
+<ul>
+  <li><i>r even:</i> join each x<sub>i</sub> to x<sub>i+1</sub>, x<sub>i+2</sub>, …, x<sub>i+r/2</sub>. Each vertex gets r/2 edges “forward” and r/2 edges “backward”. Since r/2 ≤ (p − 1)/2 &lt; p/2, the forward and backward neighbours are all different, so the graph is simple and r-regular.</li>
+  <li><i>r odd:</i> then pr even forces p even. Build the (r − 1)-regular graph as above (r − 1 is even), then join x<sub>i</sub> to the opposite vertex x<sub>i+p/2</sub> for i = 1, …, p/2. Since (r − 1)/2 &lt; p/2, these edges are new, and each vertex gains exactly 1. The result is r-regular.</li>
+</ul>
+<p><b>4-regular on 12:</b> join x<sub>i</sub> to x<sub>i+1</sub> and x<sub>i+2</sub> (indices mod 12). q = 12 × 4 / 2 = 24.<br>
+<b>5-regular on 12:</b> to the above add x<sub>i</sub>x<sub>i+6</sub> for i = 1, …, 6. q = 12 × 5 / 2 = 30.<br>
+<b>3-regular on 9:</b> pr = 27 is odd, so no such graph exists.</p>
+<p class="small">Marks: only-if 2, construction proof 4, the two examples 3, the last part 1.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q21.</span>(a) Define isomorphism and list four properties that an isomorphism preserves. (b) Show that the square C<sub>4</sub> with vertices a, b, c, d and the graph H with V = {1, 2, 3, 4}, E = {12, 23, 34, 41} drawn as an “hourglass” are isomorphic. (c) G has edges x<sub>1</sub>x<sub>2</sub>, x<sub>2</sub>x<sub>3</sub>, x<sub>3</sub>x<sub>4</sub>, x<sub>3</sub>x<sub>5</sub>, x<sub>4</sub>x<sub>5</sub>, x<sub>5</sub>x<sub>6</sub>; H has edges y<sub>1</sub>y<sub>2</sub>, y<sub>2</sub>y<sub>3</sub>, y<sub>2</sub>y<sub>4</sub>, y<sub>3</sub>y<sub>5</sub>, y<sub>4</sub>y<sub>5</sub>, y<sub>5</sub>y<sub>6</sub>. Show both have the same degree sequence but are not isomorphic. <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>(a)</b> f : V(G) → V(H) is an isomorphism if it is one-one and onto and xy ∈ E(G) ⇔ f(x)f(y) ∈ E(H). It preserves: (1) the numbers p and q; (2) degrees, d<sub>G</sub>(x) = d<sub>H</sub>(f(x)), so the degree sequence; (3) the number of cycles C<sub>k</sub> of each length; (4) adjacency between vertices of given degrees. Also f<sup>−1</sup> is an isomorphism, and a composition of isomorphisms is an isomorphism.</p>
+<p><b>(b)</b> E(C<sub>4</sub>) = {ab, bc, cd, da}. Take f(a) = 1, f(b) = 2, f(c) = 3, f(d) = 4. Then ab → 12, bc → 23, cd → 34, da → 41, all edges of H. Both have 4 edges, so f maps E(C<sub>4</sub>) onto E(H), and the non-edges ac, bd go to 13, 24, the non-edges of H. Hence C<sub>4</sub> ≅ H (Figure 8.1).</p>
+<figure>
+<svg width="560" height="150" viewBox="0 0 560 150">
+  <g stroke="#1f5fbf" stroke-width="2">
+    <line x1="20" y1="100" x2="70" y2="100"/><line x1="70" y1="100" x2="110" y2="30"/><line x1="110" y1="30" x2="150" y2="100"/><line x1="110" y1="30" x2="190" y2="30"/><line x1="150" y1="100" x2="190" y2="30"/><line x1="190" y1="30" x2="240" y2="100"/>
+    <line x1="320" y1="100" x2="370" y2="30"/><line x1="370" y1="30" x2="430" y2="55"/><line x1="370" y1="30" x2="430" y2="100"/><line x1="430" y1="55" x2="490" y2="30"/><line x1="430" y1="100" x2="490" y2="30"/><line x1="490" y1="30" x2="540" y2="100"/>
+  </g>
+  <g fill="#1f5fbf">
+    <circle cx="20" cy="100" r="5"/><circle cx="70" cy="100" r="5"/><circle cx="110" cy="30" r="6" fill="#a05e00"/><circle cx="150" cy="100" r="5"/><circle cx="190" cy="30" r="6" fill="#a05e00"/><circle cx="240" cy="100" r="5"/>
+    <circle cx="320" cy="100" r="5"/><circle cx="370" cy="30" r="6" fill="#a05e00"/><circle cx="430" cy="55" r="5"/><circle cx="430" cy="100" r="5"/><circle cx="490" cy="30" r="6" fill="#a05e00"/><circle cx="540" cy="100" r="5"/>
+  </g>
+  <g font-size="11" font-weight="bold">
+    <text x="14" y="118">x1</text><text x="64" y="118">x2</text><text x="104" y="20">x3</text><text x="144" y="118">x4</text><text x="184" y="20">x5</text><text x="234" y="118">x6</text>
+    <text x="314" y="118">y1</text><text x="364" y="20">y2</text><text x="424" y="46">y3</text><text x="424" y="118">y4</text><text x="484" y="20">y5</text><text x="534" y="118">y6</text>
+  </g>
+  <text x="130" y="146" text-anchor="middle" font-size="10.5" fill="#5b6575">G: degree-3 vertices x3, x5 adjacent</text>
+  <text x="430" y="146" text-anchor="middle" font-size="10.5" fill="#5b6575">H: degree-3 vertices y2, y5 not adjacent</text>
+</svg>
+</figure>
+<p><b>(c)</b> In G: d(x<sub>1</sub>) = 1, d(x<sub>2</sub>) = 2, d(x<sub>3</sub>) = 3, d(x<sub>4</sub>) = 2, d(x<sub>5</sub>) = 3, d(x<sub>6</sub>) = 1. In H: d(y<sub>1</sub>) = 1, d(y<sub>2</sub>) = 3, d(y<sub>3</sub>) = 2, d(y<sub>4</sub>) = 2, d(y<sub>5</sub>) = 3, d(y<sub>6</sub>) = 1. Both are (6, 6)-graphs with degree sequence 3, 3, 2, 2, 1, 1. An isomorphism preserves degrees, so it must send the degree-3 vertices x<sub>3</sub>, x<sub>5</sub> to y<sub>2</sub>, y<sub>5</sub>. But x<sub>3</sub>x<sub>5</sub> is an edge of G while y<sub>2</sub>y<sub>5</sub> is not an edge of H. So no isomorphism exists. ∎</p>
+<p class="small">Marks: (a) 3, (b) 3, (c) 4.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q22.</span>(a) Show that the complement of Ḡ is G. (b) Show that if G is a (p, q)-graph and x ∈ V(G), then d<sub>Ḡ</sub>(x) = p − 1 − d<sub>G</sub>(x). (c) Find Ḡ for G = ({u<sub>1</sub>, …, u<sub>5</sub>}, {u<sub>1</sub>u<sub>2</sub>, u<sub>1</sub>u<sub>3</sub>, u<sub>1</sub>u<sub>4</sub>, u<sub>1</sub>u<sub>5</sub>, u<sub>2</sub>u<sub>4</sub>, u<sub>2</sub>u<sub>5</sub>, u<sub>3</sub>u<sub>4</sub>, u<sub>3</sub>u<sub>5</sub>}). (d) If G is a (7, 12)-graph, how many edges has Ḡ? <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>(a)</b> The complement of Ḡ has vertex set V(Ḡ) = V(G). For x ≠ y: xy is an edge of the complement of Ḡ ⇔ xy ∉ E(Ḡ) ⇔ xy ∈ E(G). So it has exactly the edges of G, i.e. it is G. ∎</p>
+<p><b>(b)</b> N<sub>Ḡ</sub>(x) = {y ∈ V : y ≠ x, xy ∉ E(G)} = (V − {x}) − N<sub>G</sub>(x). So d<sub>Ḡ</sub>(x) = |V − {x}| − |N<sub>G</sub>(x)| = (p − 1) − d<sub>G</sub>(x). ∎</p>
+<p><b>(c)</b> The 10 pairs are u<sub>1</sub>u<sub>2</sub>, u<sub>1</sub>u<sub>3</sub>, u<sub>1</sub>u<sub>4</sub>, u<sub>1</sub>u<sub>5</sub>, u<sub>2</sub>u<sub>3</sub>, u<sub>2</sub>u<sub>4</sub>, u<sub>2</sub>u<sub>5</sub>, u<sub>3</sub>u<sub>4</sub>, u<sub>3</sub>u<sub>5</sub>, u<sub>4</sub>u<sub>5</sub>. G uses 8 of them; the missing two are u<sub>2</sub>u<sub>3</sub> and u<sub>4</sub>u<sub>5</sub>. So <b>Ḡ = ({u<sub>1</sub>, …, u<sub>5</sub>}, {u<sub>2</sub>u<sub>3</sub>, u<sub>4</sub>u<sub>5</sub>})</b>, with u<sub>1</sub> isolated. Check with (b): d<sub>G</sub>(u<sub>1</sub>) = 4, so d<sub>Ḡ</sub>(u<sub>1</sub>) = 4 − 4 = 0 ✓.</p>
+<p><b>(d)</b> 7 × 6 / 2 − 12 = 21 − 12 = <b>9</b>.</p>
+<p class="small">Marks: (a) 2, (b) 3, (c) 3, (d) 2.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q23.</span>(a) Show that for any subgraph H of G, Δ(H) ≤ Δ(G). (b) Give an example of a subgraph H of G with δ(G) &lt; δ(H) and Δ(H) &lt; Δ(G). (c) Is every subgraph of a regular graph regular? Justify. (d) How many spanning subgraphs does a (p, q)-graph have? How many labelled simple graphs are there on 4 given vertices, and how many up to isomorphism? <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>(a)</b> Choose x ∈ V(H) with d<sub>H</sub>(x) = Δ(H). Every edge of H is an edge of G, so N<sub>H</sub>(x) ⊆ N<sub>G</sub>(x). Hence Δ(H) = |N<sub>H</sub>(x)| ≤ |N<sub>G</sub>(x)| = d<sub>G</sub>(x) ≤ Δ(G). ∎</p>
+<p><b>(b)</b> Let G be the cycle C<sub>8</sub> with one extra pendant vertex attached to each of two cycle vertices. Then δ(G) = 1 (the pendant vertices) and Δ(G) = 3. Let H be the C<sub>8</sub> inside G. Then δ(H) = Δ(H) = 2, so δ(G) = 1 &lt; 2 = δ(H) and Δ(H) = 2 &lt; 3 = Δ(G).</p>
+<p><b>(c)</b> No. C<sub>5</sub> is 2-regular, but removing one edge gives the path P<sub>5</sub> with degrees 1, 2, 2, 2, 1, which is a subgraph that is not regular. (Some subgraphs are regular, e.g. G itself.)</p>
+<p><b>(d)</b> A spanning subgraph keeps all p vertices and any subset of the q edges, so there are <b>2<sup>q</sup></b>. On 4 named vertices there are C(4, 2) = 6 possible edges, so <b>2<sup>6</sup> = 64</b> labelled graphs. Up to isomorphism there are only <b>11</b> (Figure 11.1).</p>
+<p class="small">Marks: (a) 3, (b) 3, (c) 2, (d) 2.</p></details></div>
+</section>
+
+<!-- The build script expects an answer-key table; this chapter's answers are inline above,
+     so the table is empty and the section it produces is hidden by the style at the top. -->
+<section>
+<table class="key"><tr><th>Q</th><th>Ans</th><th>Why</th></tr></table>
+</section>

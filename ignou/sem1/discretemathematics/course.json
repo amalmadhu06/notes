@@ -1,0 +1,9 @@
+{
+  "title": "Discrete Mathematics",
+  "short": "DM",
+  "tag": "IGNOU · MCA (New) · Semester 1 · MCS-212",
+  "blurb": "Plain-English study notes with diagrams, exam tips, and 1, 5 and 10 mark practice questions with model answers in every chapter.",
+  "chapters": [
+    {"id": "ch01", "title": "Graphs: Degree, Isomorphism and Subgraphs"}
+  ]
+}
