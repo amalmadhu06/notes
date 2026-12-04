@@ -1,0 +1,17 @@
+{
+  "title": "Design and Analysis of Algorithms",
+  "short": "DAA",
+  "tag": "IIT Patna · M.S. Computer Science & Data Analytics · Semester 1 · ECS 5101",
+  "blurb": "Plain-English study notes with diagrams, exam tips and a 36-question practice workbook in every chapter.",
+  "chapters": [
+    {"id": "ch01", "title": "Algorithm Basics and Asymptotic Analysis"},
+    {"id": "ch02", "title": "Recurrences and Divide and Conquer"},
+    {"id": "ch03", "title": "Sorting and Order Statistics"},
+    {"id": "ch04", "title": "Data Structures and Search Trees"},
+    {"id": "ch05", "title": "Dynamic Programming"},
+    {"id": "ch06", "title": "Greedy, Backtracking and Branch and Bound"},
+    {"id": "ch07", "title": "Graph Traversal and Minimum Spanning Trees"},
+    {"id": "ch08", "title": "Shortest Paths and Network Flow"},
+    {"id": "ch09", "title": "NP-Completeness and Advanced Topics"}
+  ]
+}

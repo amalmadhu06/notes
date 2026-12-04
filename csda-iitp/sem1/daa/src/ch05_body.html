@@ -1,0 +1,1417 @@
+<!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+  <div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ECS 5101</div>
+  <h1>Design and Analysis of Algorithms</h1>
+  <div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 5: Dynamic Programming</b></div>
+  <div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">Solve each small subproblem once, write the answer in a table, and build the big answer from it: rod cutting, matrix chains, LCS, knapsack, edit distance and more</div>
+  <div>
+    <span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+    <span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+  </div>
+
+  <h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+  <svg width="680" height="120" viewBox="0 0 680 120">
+    <g font-size="10.5" text-anchor="middle">
+      <text x="153" y="14" font-size="11" font-weight="bold" fill="#a05e00">FOUNDATIONS</text>
+      <text x="378" y="14" font-size="11" font-weight="bold" fill="#1b7f4b">DESIGN TECHNIQUES</text>
+      <text x="528" y="14" font-size="11" font-weight="bold" fill="#1f5fbf">GRAPHS</text>
+      <text x="641" y="14" font-size="11" font-weight="bold" fill="#b3261e">HARDNESS</text>
+      <rect x="5" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="41" y="44">Ch 1</text><text x="41" y="60">Basics ✓</text>
+      <rect x="80" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="116" y="44">Ch 2</text><text x="116" y="60">Recursion ✓</text>
+      <rect x="155" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="191" y="44">Ch 3</text><text x="191" y="60">Sorting ✓</text>
+      <rect x="230" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="266" y="44">Ch 4</text><text x="266" y="60">Trees ✓</text>
+      <rect x="305" y="24" width="72" height="48" rx="6" fill="#1f5fbf"/><text x="341" y="44" fill="#fff" font-weight="bold">Ch 5</text><text x="341" y="60" fill="#fff" font-weight="bold">DP</text>
+      <rect x="380" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="416" y="44">Ch 6</text><text x="416" y="60">Greedy</text>
+      <rect x="455" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="491" y="44">Ch 7</text><text x="491" y="60">Graph/MST</text>
+      <rect x="530" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="566" y="44">Ch 8</text><text x="566" y="60">Path/Flow</text>
+      <rect x="605" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="641" y="44">Ch 9</text><text x="641" y="60">NP &amp; more</text>
+      <line x1="302.5" y1="22" x2="302.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="452.5" y1="22" x2="452.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="602.5" y1="22" x2="602.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <text x="340" y="100" font-size="10.5" fill="#5b6575">Syllabus: Problem solving strategies: recursion, dynamic programming (with links to greedy, divide and conquer)</text>
+    </g>
+  </svg>
+
+  <div class="box oneline" style="margin-top:14px;">
+    <b class="lbl">What you will be able to answer after this chapter</b>
+    <ul>
+      <li>Why plain recursive Fibonacci is <b>exponential</b> and why the same idea with a table is <b>Θ(n)</b>.</li>
+      <li>The two properties every DP problem has: <b>optimal substructure</b> and <b>overlapping subproblems</b>, and how DP differs from divide and conquer and greedy.</li>
+      <li><b>Memoization</b> (top-down) vs <b>tabulation</b> (bottom-up), and the 4-step CLRS recipe.</li>
+      <li>The classic tables: <b>rod cutting</b>, <b>matrix-chain</b>, <b>LCS</b>, <b>0/1 knapsack</b>, <b>edit distance</b>, <b>LIS</b> and <b>coin change</b>, with their running times.</li>
+      <li>Why greedy fails for 0/1 knapsack and for coins {1, 3, 4}, and why Θ(nW) is only <b>pseudo-polynomial</b>.</li>
+      <li>How to spot a DP question in an MCQ in under a minute.</li>
+    </ul>
+  </div>
+  <h3>What is inside</h3>
+  <ol class="toc" style="columns:2;">
+    <li>Why DP: the Fibonacci lesson</li>
+    <li>The two properties, and DP vs D&amp;C vs greedy</li>
+    <li>Memoization, tabulation and the 4-step recipe</li>
+    <li>Rod cutting</li>
+    <li>Matrix-chain multiplication</li>
+    <li>Longest common subsequence</li>
+    <li>0/1 knapsack</li>
+    <li>Edit distance</li>
+    <li>Longest increasing subsequence</li>
+    <li>Coin change</li>
+    <li>DP on graphs (preview) and spotting DP</li>
+    <li>Revision sheet</li>
+    <li>Workbook and answer key</li>
+  </ol>
+</section>
+
+<!-- ============================ 1. WHY DP ============================ -->
+<section class="page-break">
+<h2>1. Why dynamic programming? The Fibonacci lesson</h2>
+<p>Chapter 2 taught you to break a problem into smaller ones and recurse. That works beautifully when the smaller problems are <b>different</b> from each other, as in merge sort. But sometimes the recursion keeps asking the <b>same</b> small question again and again. Dynamic programming (DP) is the cure: <b>answer each small question once, write the answer down, and reuse it</b>.</p>
+<p>The standard first example is the Fibonacci numbers: F(0) = 0, F(1) = 1 and F(n) = F(n − 1) + F(n − 2). The recursive code copies the definition exactly:</p>
+
+<div class="formula">FIB(n)                              // plain recursion, no table
+1  if n ≤ 1
+2      return n
+3  return FIB(n − 1) + FIB(n − 2)</div>
+
+<figure>
+<svg width="680" height="320" viewBox="0 0 680 320">
+  <line x1="348" y1="40" x2="198" y2="71" stroke="#7a8699" stroke-width="1.5"/>
+  <line x1="348" y1="40" x2="497" y2="71" stroke="#7a8699" stroke-width="1.5"/>
+  <line x1="198" y1="95" x2="122" y2="126" stroke="#7a8699" stroke-width="1.5"/>
+  <line x1="198" y1="95" x2="275" y2="126" stroke="#7a8699" stroke-width="1.5"/>
+  <line x1="497" y1="95" x2="435" y2="126" stroke="#7a8699" stroke-width="1.5"/>
+  <line x1="497" y1="95" x2="560" y2="126" stroke="#7a8699" stroke-width="1.5"/>
+  <line x1="122" y1="150" x2="75" y2="181" stroke="#7a8699" stroke-width="1.5"/>
+  <line x1="122" y1="150" x2="170" y2="181" stroke="#7a8699" stroke-width="1.5"/>
+  <line x1="275" y1="150" x2="240" y2="181" stroke="#7a8699" stroke-width="1.5"/>
+  <line x1="275" y1="150" x2="310" y2="181" stroke="#7a8699" stroke-width="1.5"/>
+  <line x1="435" y1="150" x2="400" y2="181" stroke="#7a8699" stroke-width="1.5"/>
+  <line x1="435" y1="150" x2="470" y2="181" stroke="#7a8699" stroke-width="1.5"/>
+  <line x1="75" y1="205" x2="40" y2="236" stroke="#7a8699" stroke-width="1.5"/>
+  <line x1="75" y1="205" x2="110" y2="236" stroke="#7a8699" stroke-width="1.5"/>
+  <g font-size="12" text-anchor="middle">
+    <rect x="325" y="16" width="46" height="24" rx="5" fill="#1f5fbf" stroke="#1f5fbf"/><text x="348" y="32" fill="#fff" font-weight="bold">F(5)</text>
+    <rect x="175" y="71" width="46" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="198" y="87">F(4)</text>
+    <rect x="474" y="71" width="46" height="24" rx="5" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="497" y="87" font-weight="bold">F(3)</text>
+    <rect x="99" y="126" width="46" height="24" rx="5" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="122" y="142" font-weight="bold">F(3)</text>
+    <rect x="252" y="126" width="46" height="24" rx="5" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="275" y="142" font-weight="bold">F(2)</text>
+    <rect x="412" y="126" width="46" height="24" rx="5" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="435" y="142" font-weight="bold">F(2)</text>
+    <rect x="537" y="126" width="46" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="560" y="142">F(1)</text>
+    <rect x="52" y="181" width="46" height="24" rx="5" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="75" y="197" font-weight="bold">F(2)</text>
+    <rect x="147" y="181" width="46" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="170" y="197">F(1)</text>
+    <rect x="217" y="181" width="46" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="240" y="197">F(1)</text>
+    <rect x="287" y="181" width="46" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="310" y="197">F(0)</text>
+    <rect x="377" y="181" width="46" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="400" y="197">F(1)</text>
+    <rect x="447" y="181" width="46" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="470" y="197">F(0)</text>
+    <rect x="17" y="236" width="46" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="40" y="252">F(1)</text>
+    <rect x="87" y="236" width="46" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="110" y="252">F(0)</text>
+  </g>
+  <g font-size="11">
+    <rect x="200" y="262" width="14" height="12" fill="#fff3dc" stroke="#a05e00"/><text x="220" y="272">F(3) computed 2 times</text>
+    <rect x="380" y="262" width="14" height="12" fill="#e6f4ec" stroke="#1b7f4b"/><text x="400" y="272">F(2) computed 3 times</text>
+  </g>
+  <text x="340" y="300" text-anchor="middle" font-size="11" fill="#5b6575">15 calls for n = 5, but only 6 different questions: F(0) … F(5). The waste grows exponentially.</text>
+  <text x="545" y="190" font-size="10.5" fill="#5b6575">F(1): 5 times</text>
+  <text x="545" y="206" font-size="10.5" fill="#5b6575">F(0): 3 times</text>
+</svg>
+<figcaption>Figure 1.1 – Recursion tree of FIB(5). The orange and green boxes are repeated work: the whole F(3) subtree is built twice, F(2) three times.</figcaption>
+</figure>
+
+<p>How bad is it? Let C(n) be the number of calls FIB(n) makes. Then C(0) = C(1) = 1 and C(n) = C(n − 1) + C(n − 2) + 1, which works out to <b>C(n) = 2F(n + 1) − 1</b>. Fibonacci numbers grow like φ<sup>n</sup> with φ = (1 + √5)/2 ≈ 1.618, so the running time is <b>Θ(φ<sup>n</sup>)</b>: exponential.</p>
+
+<div class="formula">Calls made by plain FIB(n):   C(n) = 2·F(n + 1) − 1
+n = 4: 2·F(5) − 1 = 2·5 − 1  = 9
+n = 5: 2·F(6) − 1 = 2·8 − 1  = 15
+n = 6: 2·F(7) − 1 = 2·13 − 1 = 25
+n = 40: about 3.3 × 10⁸ calls   (but only 41 different values F(0) … F(40))</div>
+
+<p>Now keep a table F[0..n] and fill it from the left. Each entry needs two earlier entries and one addition:</p>
+
+<div class="formula">BOTTOM-UP-FIB(n)                    // dynamic programming
+1  let F[0..n] be a new array
+2  F[0] = 0;  F[1] = 1
+3  for i = 2 to n
+4      F[i] = F[i − 1] + F[i − 2]
+5  return F[n]                       // Θ(n) time, Θ(n) space
+                                     // (keep only the last two → Θ(1) space)</div>
+
+<figure>
+<svg width="680" height="150" viewBox="0 0 680 150">
+  <line x1="60" y1="120" x2="660" y2="120" stroke="#5b6575" stroke-width="1.5"/>
+  <line x1="60" y1="120" x2="60" y2="15" stroke="#5b6575" stroke-width="1.5"/>
+  <text x="360" y="140" text-anchor="middle" font-size="10.5" fill="#5b6575">n = 5, 10, 15, 20, 25, 30 (bar height = work, log scale)</text>
+  <g font-size="10.5" text-anchor="middle">
+    <rect x="90" y="108" width="28" height="12" fill="#b3261e"/><rect x="120" y="115" width="28" height="5" fill="#1b7f4b"/><text x="119" y="100">15 · 6</text>
+    <rect x="190" y="90" width="28" height="30" fill="#b3261e"/><rect x="220" y="110" width="28" height="10" fill="#1b7f4b"/><text x="219" y="82">177 · 11</text>
+    <rect x="290" y="72" width="28" height="48" fill="#b3261e"/><rect x="320" y="108" width="28" height="12" fill="#1b7f4b"/><text x="319" y="64">1,973 · 16</text>
+    <rect x="390" y="54" width="28" height="66" fill="#b3261e"/><rect x="420" y="105" width="28" height="15" fill="#1b7f4b"/><text x="419" y="46">21,891 · 21</text>
+    <rect x="490" y="36" width="28" height="84" fill="#b3261e"/><rect x="520" y="104" width="28" height="16" fill="#1b7f4b"/><text x="519" y="28">242,785 · 26</text>
+    <rect x="590" y="18" width="28" height="102" fill="#b3261e"/><rect x="620" y="103" width="28" height="17" fill="#1b7f4b"/><text x="600" y="12">2.7 million · 31</text>
+  </g>
+  <g font-size="11">
+    <rect x="70" y="18" width="12" height="10" fill="#b3261e"/><text x="88" y="27">plain recursion: calls</text>
+    <rect x="70" y="36" width="12" height="10" fill="#1b7f4b"/><text x="88" y="45">DP table: entries</text>
+  </g>
+</svg>
+<figcaption>Figure 1.2 – Calls made by plain FIB vs entries filled by the DP table. The red bars grow by about ×11 for every +5 in n; the green bars grow by 5.</figcaption>
+</figure>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A railway enquiry clerk. Hundreds of passengers ask “When does the Rajdhani leave?” A foolish clerk phones the control room for every single passenger. A smart clerk phones once, <b>writes the answer on the board</b>, and everyone else just reads the board. The board is the DP table.</div>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+DP = recursion + a table. Count the <b>distinct</b> subproblems and the work per subproblem; their product is the running time. For Fibonacci: (n + 1) subproblems × Θ(1) each = <b>Θ(n)</b>.</div>
+</section>
+
+<!-- ============================ 2. TWO PROPERTIES ============================ -->
+<section>
+<h2>2. The two properties, and how DP differs from divide and conquer and greedy</h2>
+<p>A problem is a good fit for DP when it has <b>both</b> of these properties:</p>
+<table>
+  <tr><th style="width:26%">Property</th><th>Meaning in plain words</th><th style="width:28%">Example</th></tr>
+  <tr><td><b>Optimal substructure</b></td><td>An optimal solution to the big problem is made of <b>optimal solutions to smaller subproblems</b>. If a part were not optimal, you could swap in a better part and improve the whole.</td><td>A shortest path from A to C through B uses a shortest path from A to B.</td></tr>
+  <tr><td><b>Overlapping subproblems</b></td><td>The recursion asks the <b>same subproblems many times</b>. The number of <b>distinct</b> subproblems is small (usually polynomial).</td><td>FIB(5) asks for F(2) three times.</td></tr>
+</table>
+
+<figure>
+<svg width="680" height="215" viewBox="0 0 680 215">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <g font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="110" y="16" fill="#1f5fbf">Divide and conquer</text>
+    <text x="340" y="16" fill="#1b7f4b">Dynamic programming</text>
+    <text x="570" y="16" fill="#a05e00">Greedy</text>
+  </g>
+  <!-- D&C tree -->
+  <g font-size="11" text-anchor="middle">
+    <rect x="85" y="30" width="50" height="22" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="110" y="45">1..8</text>
+    <rect x="35" y="80" width="50" height="22" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="60" y="95">1..4</text>
+    <rect x="135" y="80" width="50" height="22" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="160" y="95">5..8</text>
+    <rect x="10" y="130" width="44" height="22" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="32" y="145">1..2</text>
+    <rect x="64" y="130" width="44" height="22" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="86" y="145">3..4</text>
+    <rect x="114" y="130" width="44" height="22" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="136" y="145">5..6</text>
+    <rect x="168" y="130" width="44" height="22" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="190" y="145">7..8</text>
+  </g>
+  <g stroke="#7a8699" stroke-width="1.5">
+    <line x1="100" y1="52" x2="64" y2="80"/><line x1="120" y1="52" x2="156" y2="80"/>
+    <line x1="52" y1="102" x2="34" y2="130"/><line x1="68" y1="102" x2="84" y2="130"/>
+    <line x1="152" y1="102" x2="138" y2="130"/><line x1="168" y1="102" x2="188" y2="130"/>
+  </g>
+  <text x="110" y="178" text-anchor="middle" font-size="10.5" fill="#5b6575">subproblems are disjoint;</text>
+  <text x="110" y="192" text-anchor="middle" font-size="10.5" fill="#5b6575">each is met once → no table</text>
+  <!-- DP DAG -->
+  <g font-size="11" text-anchor="middle">
+    <rect x="315" y="30" width="50" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/><text x="340" y="45">F(5)</text>
+    <rect x="265" y="75" width="50" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/><text x="290" y="90">F(4)</text>
+    <rect x="365" y="75" width="50" height="22" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="390" y="90" font-weight="bold">F(3)</text>
+    <rect x="265" y="120" width="50" height="22" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="290" y="135" font-weight="bold">F(2)</text>
+    <rect x="365" y="120" width="50" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/><text x="390" y="135">F(1)</text>
+  </g>
+  <g stroke="#5b6575" stroke-width="1.5" fill="none">
+    <line x1="330" y1="52" x2="300" y2="73" marker-end="url(#a1)"/>
+    <line x1="350" y1="52" x2="380" y2="73" marker-end="url(#a1)"/>
+    <line x1="315" y1="86" x2="362" y2="86" marker-end="url(#a1)"/>
+    <line x1="290" y1="97" x2="290" y2="118" marker-end="url(#a1)"/>
+    <line x1="380" y1="97" x2="306" y2="119" marker-end="url(#a1)"/>
+    <line x1="390" y1="97" x2="390" y2="118" marker-end="url(#a1)"/>
+  </g>
+  <text x="340" y="178" text-anchor="middle" font-size="10.5" fill="#5b6575">subproblems are shared (a DAG);</text>
+  <text x="340" y="192" text-anchor="middle" font-size="10.5" fill="#5b6575">solve each once, store it</text>
+  <!-- greedy chain -->
+  <g font-size="11" text-anchor="middle">
+    <rect x="530" y="30" width="80" height="22" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="570" y="45">problem</text>
+    <rect x="530" y="75" width="80" height="22" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="570" y="90">1 subproblem</text>
+    <rect x="530" y="120" width="80" height="22" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="570" y="135">1 subproblem</text>
+  </g>
+  <g stroke="#a05e00" stroke-width="1.5">
+    <line x1="570" y1="52" x2="570" y2="73" marker-end="url(#a1)"/>
+    <line x1="570" y1="97" x2="570" y2="118" marker-end="url(#a1)"/>
+  </g>
+  <g font-size="10" fill="#a05e00"><text x="578" y="67">greedy choice</text><text x="578" y="112">greedy choice</text></g>
+  <text x="570" y="178" text-anchor="middle" font-size="10.5" fill="#5b6575">make one choice, never look</text>
+  <text x="570" y="192" text-anchor="middle" font-size="10.5" fill="#5b6575">back → one path, no table</text>
+</svg>
+<figcaption>Figure 2.1 – Three shapes of solving. D&amp;C splits into fresh pieces; DP shares pieces; greedy follows a single chain of choices.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:18%"></th><th>Divide and conquer</th><th>Dynamic programming</th><th>Greedy</th></tr>
+  <tr><td><b>Subproblems</b></td><td>independent (disjoint)</td><td><b>overlapping</b></td><td>one at a time</td></tr>
+  <tr><td><b>Choices</b></td><td>none, just split</td><td>tries <b>all</b> choices, keeps the best</td><td>takes the locally best one, never revisits</td></tr>
+  <tr><td><b>Needs</b></td><td>a way to split and combine</td><td>optimal substructure + overlap</td><td>optimal substructure + <b>greedy-choice property</b></td></tr>
+  <tr><td><b>Memory</b></td><td>recursion stack</td><td>a table of answers</td><td>usually little</td></tr>
+  <tr><td><b>Examples</b></td><td>merge sort, quicksort, binary search, max-subarray (D&amp;C)</td><td>rod cutting, LCS, 0/1 knapsack, matrix chain, Floyd–Warshall</td><td>Kruskal, Prim, Dijkstra, Huffman, fractional knapsack</td></tr>
+</table>
+
+<div class="box trap"><b class="lbl">Common trap (your quiz asked this)</b>
+Your quiz asked which approach <b>Kruskal’s</b> algorithm uses, with “Dynamic Programming” as a wrong option. Kruskal is <b>greedy</b>: it picks the cheapest safe edge and never reconsiders. Another quiz question asked about the <b>divide-and-conquer</b> maximum-subarray method. The Θ(n) <b>Kadane</b> method for the same problem is really DP (Chapter 2 mentioned this). Same problem, different strategies: read which method the question names.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+“Merge sort would be faster with memoization.” <b>No.</b> Merge sort’s subproblems never repeat (each sub-array is sorted once), so a table only adds overhead. DP helps <b>only when subproblems overlap</b>. Also: “optimal substructure alone means use DP” is wrong. Greedy and D&amp;C problems have it too; the overlap is what makes DP pay off.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Planning a Delhi → Chennai train trip through Nagpur. If your Delhi → Chennai route is the fastest, then its Delhi → Nagpur part must also be the fastest Delhi → Nagpur route; otherwise you would swap in the faster part. That is <b>optimal substructure</b>. Many different trips (to Chennai, to Hyderabad, to Bengaluru) all reuse the same best Delhi → Nagpur part. That is <b>overlap</b>.</div>
+</section>
+
+<!-- ============================ 3. MEMO vs TABULATION ============================ -->
+<section>
+<h2>3. Memoization vs tabulation, and the 4-step recipe</h2>
+<p>There are two ways to make sure each subproblem is solved only once.</p>
+<ul>
+  <li><b>Top-down with memoization.</b> Keep the natural recursion, but before solving a subproblem, look it up in a table (the “memo”). If it is there, return it. If not, solve it, store it, then return it.</li>
+  <li><b>Bottom-up (tabulation).</b> Sort the subproblems by size and fill the table from the smallest up, so whatever you need is always ready. No recursion at all.</li>
+</ul>
+
+<div class="two">
+<div class="formula">MEMO-FIB(n, memo)          // top-down
+1  if memo[n] ≠ NIL
+2      return memo[n]     // reuse
+3  if n ≤ 1
+4      r = n
+5  else r = MEMO-FIB(n−1, memo)
+6         + MEMO-FIB(n−2, memo)
+7  memo[n] = r            // store
+8  return r</div>
+<div class="formula">BOTTOM-UP-FIB(n)           // bottom-up
+1  F[0] = 0;  F[1] = 1
+2  for i = 2 to n
+3      F[i] = F[i−1] + F[i−2]
+4  return F[n]
+
+// both: Θ(n) time, Θ(n) table
+// memo version also uses a
+// Θ(n)-deep recursion stack</div>
+</div>
+
+<figure>
+<svg width="680" height="170" viewBox="0 0 680 170">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker>
+    <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker>
+  </defs>
+  <text x="10" y="20" font-size="12" font-weight="bold" fill="#1f5fbf">Top-down: start at F(5), recurse down, store on the way back</text>
+  <g font-size="12" text-anchor="middle">
+    <rect x="80" y="62" width="70" height="34" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="115" y="84">F(0)</text>
+    <rect x="170" y="62" width="70" height="34" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="205" y="84">F(1)</text>
+    <rect x="260" y="62" width="70" height="34" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="295" y="84">F(2)</text>
+    <rect x="350" y="62" width="70" height="34" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="385" y="84">F(3)</text>
+    <rect x="440" y="62" width="70" height="34" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="475" y="84">F(4)</text>
+    <rect x="530" y="62" width="70" height="34" rx="5" fill="#1f5fbf"/><text x="565" y="84" fill="#fff" font-weight="bold">F(5)</text>
+  </g>
+  <path d="M565,60 Q520,32 477,58" fill="none" stroke="#1f5fbf" stroke-width="1.8" marker-end="url(#a2)"/>
+  <path d="M475,60 Q430,32 387,58" fill="none" stroke="#1f5fbf" stroke-width="1.8" marker-end="url(#a2)"/>
+  <path d="M385,60 Q340,32 297,58" fill="none" stroke="#1f5fbf" stroke-width="1.8" marker-end="url(#a2)"/>
+  <path d="M295,60 Q250,32 207,58" fill="none" stroke="#1f5fbf" stroke-width="1.8" marker-end="url(#a2)"/>
+  <text x="620" y="50" font-size="10" fill="#1f5fbf">calls go</text><text x="620" y="62" font-size="10" fill="#1f5fbf">leftwards</text>
+  <path d="M120,98 Q160,130 200,100" fill="none" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#a3)"/>
+  <path d="M210,98 Q250,130 290,100" fill="none" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#a3)"/>
+  <path d="M300,98 Q340,130 380,100" fill="none" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#a3)"/>
+  <path d="M390,98 Q430,130 470,100" fill="none" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#a3)"/>
+  <path d="M480,98 Q520,130 560,100" fill="none" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#a3)"/>
+  <text x="10" y="150" font-size="12" font-weight="bold" fill="#1b7f4b">Bottom-up: fill F(0), F(1), F(2) … left to right, so the two cells each one needs are ready</text>
+  <text x="10" y="166" font-size="10.5" fill="#5b6575">Same 6 cells either way. Top-down visits them by need; bottom-up visits them in a fixed order.</text>
+</svg>
+<figcaption>Figure 3.1 – The subproblem graph for Fibonacci. Top-down follows the blue arrows down and fills cells on return; bottom-up follows the green arrows directly.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:24%"></th><th>Top-down (memoization)</th><th>Bottom-up (tabulation)</th></tr>
+  <tr><td><b>Order</b></td><td>decided by the recursion</td><td>you must choose a valid order (small to big)</td></tr>
+  <tr><td><b>Subproblems solved</b></td><td style="background:#e6f4ec;">only the ones actually needed</td><td>all of them</td></tr>
+  <tr><td><b>Overhead</b></td><td>function calls, recursion stack</td><td style="background:#e6f4ec;">simple loops, smaller constant</td></tr>
+  <tr><td><b>Asymptotic time</b></td><td colspan="2" style="text-align:center;">usually the <b>same</b> (e.g. rod cutting Θ(n²) both ways)</td></tr>
+  <tr><td><b>Easier to write</b></td><td>yes, copy the recurrence</td><td>needs the order worked out</td></tr>
+</table>
+
+<h3>The 4-step CLRS recipe</h3>
+<figure>
+<svg width="680" height="110" viewBox="0 0 680 110">
+  <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <g font-size="11" text-anchor="middle">
+    <rect x="5" y="15" width="150" height="62" rx="8" fill="#e8f0fc" stroke="#1f5fbf"/>
+    <text x="80" y="35" font-weight="bold">① Characterise</text><text x="80" y="52">the structure of an</text><text x="80" y="67">optimal solution</text>
+    <rect x="178" y="15" width="150" height="62" rx="8" fill="#e8f0fc" stroke="#1f5fbf"/>
+    <text x="253" y="35" font-weight="bold">② Recurrence</text><text x="253" y="52">define the optimal</text><text x="253" y="67">value recursively</text>
+    <rect x="351" y="15" width="150" height="62" rx="8" fill="#e6f4ec" stroke="#1b7f4b"/>
+    <text x="426" y="35" font-weight="bold">③ Compute</text><text x="426" y="52">the value, usually</text><text x="426" y="67">bottom-up in a table</text>
+    <rect x="524" y="15" width="150" height="62" rx="8" fill="#fff3dc" stroke="#a05e00"/>
+    <text x="599" y="35" font-weight="bold">④ Reconstruct</text><text x="599" y="52">the solution itself</text><text x="599" y="67">from saved choices</text>
+  </g>
+  <g stroke="#5b6575" stroke-width="2">
+    <line x1="155" y1="46" x2="176" y2="46" marker-end="url(#a4)"/>
+    <line x1="328" y1="46" x2="349" y2="46" marker-end="url(#a4)"/>
+    <line x1="501" y1="46" x2="522" y2="46" marker-end="url(#a4)"/>
+  </g>
+  <text x="340" y="100" text-anchor="middle" font-size="10.5" fill="#5b6575">Step ④ is needed only when the solution itself is asked; it uses a choice table (s, or LCS arrows b).</text>
+</svg>
+<figcaption>Figure 3.2 – The four steps of developing a DP algorithm (CLRS).</figcaption>
+</figure>
+
+<div class="box tip"><b class="lbl">Exam tip – running time of any DP in one line</b>
+Time = (number of distinct subproblems) × (number of choices per subproblem). Rod cutting: n subproblems × up to n choices = Θ(n²). LCS: mn cells × O(1) = Θ(mn). Matrix chain: Θ(n²) cells × up to n splits = Θ(n³). Space = size of the table.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Packing tiffin for a big family. <b>Top-down</b>: start from “what does everyone want for lunch?”, and whenever you need roti, check if roti is already made before kneading dough. <b>Bottom-up</b>: make all the roti first, then the sabzi, then pack, in a fixed order, so nothing is ever missing when you need it.</div>
+</section>
+
+<!-- ============================ 4. ROD CUTTING ============================ -->
+<section>
+<h2>4. Rod cutting</h2>
+<p>A steel company buys long rods and sells them in pieces. A piece of length i inches sells for p<sub>i</sub> rupees. Given a rod of length n, how should you cut it to earn the most? (A cut is free; “no cut” is allowed.) We use the CLRS price table:</p>
+
+<table style="text-align:center;">
+  <tr><th>length i</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+  <tr><th>price p<sub>i</sub></th><td>1</td><td>5</td><td>8</td><td>9</td><td>10</td><td>17</td><td>17</td><td>20</td><td>24</td><td>30</td></tr>
+</table>
+
+<figure>
+<svg width="680" height="175" viewBox="0 0 680 175">
+  <g font-size="11" text-anchor="middle">
+    <!-- row 1 -->
+    <rect x="10" y="20" width="140" height="22" fill="#e8f0fc" stroke="#1f5fbf"/><text x="80" y="35">4</text>
+    <text x="80" y="60">9</text>
+    <rect x="180" y="20" width="35" height="22" fill="#e8f0fc" stroke="#1f5fbf"/><text x="197" y="35">1</text>
+    <rect x="215" y="20" width="105" height="22" fill="#e8f0fc" stroke="#1f5fbf"/><text x="267" y="35">3</text>
+    <text x="250" y="60">1 + 8 = 9</text>
+    <rect x="350" y="20" width="70" height="22" fill="#1b7f4b" stroke="#fff"/><text x="385" y="35" fill="#fff" font-weight="bold">2</text>
+    <rect x="420" y="20" width="70" height="22" fill="#1b7f4b" stroke="#fff"/><text x="455" y="35" fill="#fff" font-weight="bold">2</text>
+    <text x="420" y="60" font-weight="bold" fill="#1b7f4b">5 + 5 = 10 ✓</text>
+    <rect x="520" y="20" width="105" height="22" fill="#e8f0fc" stroke="#1f5fbf"/><text x="572" y="35">3</text>
+    <rect x="625" y="20" width="35" height="22" fill="#e8f0fc" stroke="#1f5fbf"/><text x="642" y="35">1</text>
+    <text x="590" y="60">8 + 1 = 9</text>
+    <!-- row 2 -->
+    <rect x="10" y="90" width="35" height="22" fill="#fff3dc" stroke="#a05e00"/><text x="27" y="105">1</text>
+    <rect x="45" y="90" width="35" height="22" fill="#fff3dc" stroke="#a05e00"/><text x="62" y="105">1</text>
+    <rect x="80" y="90" width="70" height="22" fill="#fff3dc" stroke="#a05e00"/><text x="115" y="105">2</text>
+    <text x="80" y="130">1+1+5 = 7</text>
+    <rect x="180" y="90" width="35" height="22" fill="#fff3dc" stroke="#a05e00"/><text x="197" y="105">1</text>
+    <rect x="215" y="90" width="70" height="22" fill="#fff3dc" stroke="#a05e00"/><text x="250" y="105">2</text>
+    <rect x="285" y="90" width="35" height="22" fill="#fff3dc" stroke="#a05e00"/><text x="302" y="105">1</text>
+    <text x="250" y="130">1+5+1 = 7</text>
+    <rect x="350" y="90" width="70" height="22" fill="#fff3dc" stroke="#a05e00"/><text x="385" y="105">2</text>
+    <rect x="420" y="90" width="35" height="22" fill="#fff3dc" stroke="#a05e00"/><text x="437" y="105">1</text>
+    <rect x="455" y="90" width="35" height="22" fill="#fff3dc" stroke="#a05e00"/><text x="472" y="105">1</text>
+    <text x="420" y="130">5+1+1 = 7</text>
+    <rect x="520" y="90" width="35" height="22" fill="#fff3dc" stroke="#a05e00"/><rect x="555" y="90" width="35" height="22" fill="#fff3dc" stroke="#a05e00"/>
+    <rect x="590" y="90" width="35" height="22" fill="#fff3dc" stroke="#a05e00"/><rect x="625" y="90" width="35" height="22" fill="#fff3dc" stroke="#a05e00"/>
+    <text x="537" y="105">1</text><text x="572" y="105">1</text><text x="607" y="105">1</text><text x="642" y="105">1</text>
+    <text x="590" y="130">1+1+1+1 = 4</text>
+  </g>
+  <text x="340" y="162" text-anchor="middle" font-size="10.5" fill="#5b6575">n − 1 cut points, each cut or not → 2^(n−1) ways. n = 4: 2³ = 8 ways. Best: 2 + 2, revenue 10.</text>
+</svg>
+<figcaption>Figure 4.1 – All 8 ways to cut a rod of length 4 (CLRS prices). Checking every way is exponential, so we need something smarter.</figcaption>
+</figure>
+
+<p><b>Step 1 (structure).</b> In an optimal cutting, look at the <b>first piece</b>; say it has length i. The rest, of length n − i, must itself be cut optimally (otherwise improve it). <b>Step 2 (recurrence).</b> Try every first piece:</p>
+<div class="formula">r₀ = 0
+rₙ = max over 1 ≤ i ≤ n of ( pᵢ + rₙ₋ᵢ )</div>
+
+<p>Plain recursion (CUT-ROD) re-solves the same lengths over and over: it makes T(n) = 1 + Σ<sub>j=0..n−1</sub> T(j) = <b>2<sup>n</sup></b> calls. <b>Step 3 (compute)</b> bottom-up instead, and <b>step 4</b> remembers the best first piece s[j]:</p>
+
+<div class="formula">EXTENDED-BOTTOM-UP-CUT-ROD(p, n)
+1  let r[0..n] and s[1..n] be new arrays
+2  r[0] = 0
+3  for j = 1 to n                     // solve length j
+4      q = −∞
+5      for i = 1 to j                 // try first piece i
+6          if q &lt; p[i] + r[j − i]
+7              q = p[i] + r[j − i];  s[j] = i
+8      r[j] = q
+9  return r and s                     // Θ(n²) time, Θ(n) space</div>
+
+<table style="text-align:center;">
+  <tr><th>length j</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+  <tr><th>best revenue r<sub>j</sub></th><td>0</td><td>1</td><td>5</td><td>8</td><td style="background:#e6f4ec;"><b>10</b></td><td>13</td><td>17</td><td>18</td><td style="background:#e6f4ec;"><b>22</b></td><td>25</td><td>30</td></tr>
+  <tr><th>first piece s[j]</th><td>–</td><td>1</td><td>2</td><td>3</td><td>2</td><td>2</td><td>6</td><td>1</td><td>2</td><td>3</td><td>10</td></tr>
+</table>
+
+<div class="formula">Worked: r₄ = max( p₁+r₃, p₂+r₂, p₃+r₁, p₄+r₀ )
+           = max( 1+8,  5+5,  8+1,  9+0 ) = max(9, 10, 9, 9) = 10   (s[4] = 2)
+Reconstruct n = 8: s[8] = 2 → piece 2, left 6;  s[6] = 6 → piece 6, left 0
+         pieces 2 + 6 → revenue 5 + 17 = 22 = r₈ ✓
+         n = 7: s[7] = 1 → 1, left 6 → 6.  Pieces 1 + 6 → 1 + 17 = 18 ✓</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+<ul>
+  <li>“The best rod cut always uses the piece with the highest price per inch.” <b>No.</b> Length 3 has the best density (8/3 ≈ 2.67 vs 5/2 = 2.5 for length 2), but for n = 4 that greedy choice gives 3 + 1 → 9, while 2 + 2 → 10.</li>
+  <li>Number of <b>cuttings</b> = 2<sup>n−1</sup>; number of <b>calls</b> of plain CUT-ROD = 2<sup>n</sup>. Don’t mix them.</li>
+</ul></div>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+Rod cutting: r<sub>n</sub> = max<sub>i</sub>(p<sub>i</sub> + r<sub>n−i</sub>), n subproblems × n choices = <b>Θ(n²)</b>, either top-down with memo or bottom-up.</div>
+</section>
+
+<!-- ============================ 5. MATRIX CHAIN ============================ -->
+<section class="page-break">
+<h2>5. Matrix-chain multiplication</h2>
+<p>Multiplying a p × q matrix by a q × r matrix takes <b>p · q · r</b> scalar multiplications, and the answer is p × r. Matrix multiplication is <b>associative</b>, so (AB)C and A(BC) give the <b>same answer</b>. But they can cost <b>very different</b> amounts. The problem: given a chain A<sub>1</sub> A<sub>2</sub> … A<sub>n</sub>, where A<sub>i</sub> is p<sub>i−1</sub> × p<sub>i</sub>, choose the parenthesization with the fewest scalar multiplications. (We only <i>decide the order</i>; we don’t multiply yet.)</p>
+
+<figure>
+<svg width="680" height="160" viewBox="0 0 680 160">
+  <text x="10" y="18" font-size="11.5" fill="#5b6575">A₁ is 10 × 100, A₂ is 100 × 5, A₃ is 5 × 50   →   dimension list p = ⟨10, 100, 5, 50⟩</text>
+  <g font-size="11.5">
+    <rect x="10" y="32" width="320" height="110" rx="8" fill="#e6f4ec" stroke="#1b7f4b"/>
+    <text x="170" y="52" text-anchor="middle" font-weight="bold" fill="#1b7f4b">✓ ((A₁ A₂) A₃)</text>
+    <text x="25" y="76">A₁A₂: 10 · 100 · 5 = 5,000  → 10 × 5</text>
+    <text x="25" y="96">(A₁A₂)A₃: 10 · 5 · 50 = 2,500</text>
+    <text x="25" y="124" font-weight="bold">total = 7,500</text>
+    <rect x="350" y="32" width="320" height="110" rx="8" fill="#fdecea" stroke="#b3261e"/>
+    <text x="510" y="52" text-anchor="middle" font-weight="bold" fill="#b3261e">✗ (A₁ (A₂ A₃))</text>
+    <text x="365" y="76">A₂A₃: 100 · 5 · 50 = 25,000 → 100 × 50</text>
+    <text x="365" y="96">A₁(A₂A₃): 10 · 100 · 50 = 50,000</text>
+    <text x="365" y="124" font-weight="bold">total = 75,000  (10 times more)</text>
+  </g>
+</svg>
+<figcaption>Figure 5.1 – Same product, same answer, ten times the work. The order of multiplication matters (CLRS example).</figcaption>
+</figure>
+
+<p><b>How many orders are there?</b> The number of full parenthesizations of n matrices is P(1) = 1, P(n) = Σ<sub>k=1..n−1</sub> P(k) P(n − k). This is the <b>Catalan number C(n − 1)</b>: 1, 1, 2, 5, 14, 42 … for n = 1, 2, 3, 4, 5, 6. It grows like Ω(4<sup>n</sup>/n<sup>3/2</sup>), so trying all of them is hopeless. (Chapter 4 met the same numbers: 5 binary trees with 3 nodes, 14 with 4.)</p>
+
+<p><b>Structure.</b> The last multiplication in an optimal order splits the chain at some k: (A<sub>i</sub> … A<sub>k</sub>)(A<sub>k+1</sub> … A<sub>j</sub>). Each half must itself be bracketed optimally. Let m[i, j] be the minimum cost for A<sub>i..j</sub>:</p>
+
+<div class="formula">m[i, i] = 0
+m[i, j] = min over i ≤ k &lt; j of ( m[i, k] + m[k+1, j] + p(i−1) · p(k) · p(j) )
+s[i, j] = the k that gives the minimum   (used to print the brackets)</div>
+
+<p>Fill the table by <b>chain length</b> l = 2, 3, …, n, because m[i, j] needs only shorter chains. There are Θ(n²) cells and each tries up to n − 1 splits: <b>Θ(n³) time, Θ(n²) space</b>.</p>
+
+<h3>Worked example: p = ⟨5, 4, 6, 2, 7⟩</h3>
+<p class="small">A<sub>1</sub> = 5×4, A<sub>2</sub> = 4×6, A<sub>3</sub> = 6×2, A<sub>4</sub> = 2×7.</p>
+<div class="formula">l = 2:  m[1,2] = 5·4·6 = 120     m[2,3] = 4·6·2 = 48     m[3,4] = 6·2·7 = 84
+l = 3:  m[1,3] = min( k=1: 0 + 48 + 5·4·2 = 88 ,  k=2: 120 + 0 + 5·6·2 = 180 )
+               = 88   (s = 1)
+        m[2,4] = min( k=2: 0 + 84 + 4·6·7 = 252 ,  k=3: 48 + 0 + 4·2·7 = 104 )
+               = 104  (s = 3)
+l = 4:  m[1,4] = min( k=1: 0 + 104 + 5·4·7 = 244
+                      k=2: 120 + 84 + 5·6·7 = 414
+                      k=3: 88 + 0 + 5·2·7   = 158 )  = 158   (s = 3)
+Brackets: s[1,4] = 3 → (A₁A₂A₃)(A₄);  s[1,3] = 1 → (A₁(A₂A₃))
+Answer:   ((A₁(A₂A₃))A₄)  with 158 scalar multiplications</div>
+
+<figure>
+<svg width="680" height="215" viewBox="0 0 680 215">
+  <g font-size="12" text-anchor="middle">
+    <text x="180" y="18" font-weight="bold">m[i, j] = min cost</text>
+    <text x="90" y="40" font-size="11" fill="#1f5fbf" font-weight="bold">j=1</text>
+    <text x="150" y="40" font-size="11" fill="#1f5fbf" font-weight="bold">j=2</text>
+    <text x="210" y="40" font-size="11" fill="#1f5fbf" font-weight="bold">j=3</text>
+    <text x="270" y="40" font-size="11" fill="#1f5fbf" font-weight="bold">j=4</text>
+    <text x="44" y="69" font-size="11" fill="#a05e00" font-weight="bold">i=1</text>
+    <rect x="60" y="48" width="60" height="32" fill="#f1f3f7" stroke="#c9d2df"/><text x="90" y="69">0</text>
+    <rect x="120" y="48" width="60" height="32" fill="#e8f0fc" stroke="#1f5fbf"/><text x="150" y="69">120</text>
+    <rect x="180" y="48" width="60" height="32" fill="#e8f0fc" stroke="#1f5fbf"/><text x="210" y="69">88</text>
+    <rect x="240" y="48" width="60" height="32" fill="#1b7f4b" stroke="#1b7f4b"/><text x="270" y="69" fill="#fff" font-weight="bold">158</text>
+    <text x="44" y="101" font-size="11" fill="#a05e00" font-weight="bold">i=2</text>
+    <rect x="120" y="80" width="60" height="32" fill="#f1f3f7" stroke="#c9d2df"/><text x="150" y="101">0</text>
+    <rect x="180" y="80" width="60" height="32" fill="#e8f0fc" stroke="#1f5fbf"/><text x="210" y="101">48</text>
+    <rect x="240" y="80" width="60" height="32" fill="#e8f0fc" stroke="#1f5fbf"/><text x="270" y="101">104</text>
+    <text x="44" y="133" font-size="11" fill="#a05e00" font-weight="bold">i=3</text>
+    <rect x="180" y="112" width="60" height="32" fill="#f1f3f7" stroke="#c9d2df"/><text x="210" y="133">0</text>
+    <rect x="240" y="112" width="60" height="32" fill="#e8f0fc" stroke="#1f5fbf"/><text x="270" y="133">84</text>
+    <text x="44" y="165" font-size="11" fill="#a05e00" font-weight="bold">i=4</text>
+    <rect x="240" y="144" width="60" height="32" fill="#f1f3f7" stroke="#c9d2df"/><text x="270" y="165">0</text>
+    <text x="520" y="18" font-weight="bold">s[i, j] = best split k</text>
+    <text x="430" y="40" font-size="11" fill="#1f5fbf" font-weight="bold">j=1</text>
+    <text x="490" y="40" font-size="11" fill="#1f5fbf" font-weight="bold">j=2</text>
+    <text x="550" y="40" font-size="11" fill="#1f5fbf" font-weight="bold">j=3</text>
+    <text x="610" y="40" font-size="11" fill="#1f5fbf" font-weight="bold">j=4</text>
+    <text x="384" y="69" font-size="11" fill="#a05e00" font-weight="bold">i=1</text>
+    <rect x="460" y="48" width="60" height="32" fill="#e8f0fc" stroke="#1f5fbf"/><text x="490" y="69">1</text>
+    <rect x="520" y="48" width="60" height="32" fill="#e8f0fc" stroke="#1f5fbf"/><text x="550" y="69">1</text>
+    <rect x="580" y="48" width="60" height="32" fill="#1b7f4b" stroke="#1b7f4b"/><text x="610" y="69" fill="#fff" font-weight="bold">3</text>
+    <text x="384" y="101" font-size="11" fill="#a05e00" font-weight="bold">i=2</text>
+    <rect x="520" y="80" width="60" height="32" fill="#e8f0fc" stroke="#1f5fbf"/><text x="550" y="101">2</text>
+    <rect x="580" y="80" width="60" height="32" fill="#e8f0fc" stroke="#1f5fbf"/><text x="610" y="101">3</text>
+    <text x="384" y="133" font-size="11" fill="#a05e00" font-weight="bold">i=3</text>
+    <rect x="580" y="112" width="60" height="32" fill="#e8f0fc" stroke="#1f5fbf"/><text x="610" y="133">3</text>
+    <text x="384" y="165" font-size="11" fill="#a05e00" font-weight="bold">i=4</text>
+  </g>
+  <text x="340" y="195" text-anchor="middle" font-size="10.5" fill="#5b6575">Fill one diagonal at a time: chain length 1 (zeros), then 2, then 3, then 4. Only the upper triangle is used.</text>
+</svg>
+<figcaption>Figure 5.2 – The m and s tables for p = ⟨5, 4, 6, 2, 7⟩. The answer sits in the top-right corner m[1, n].</figcaption>
+</figure>
+
+<div class="formula">MATRIX-CHAIN-ORDER(p, n)
+1  for i = 1 to n:  m[i, i] = 0
+2  for l = 2 to n                           // chain length
+3      for i = 1 to n − l + 1
+4          j = i + l − 1;  m[i, j] = ∞
+5          for k = i to j − 1               // try each split
+6              q = m[i, k] + m[k+1, j] + p[i−1]·p[k]·p[j]
+7              if q &lt; m[i, j]:  m[i, j] = q;  s[i, j] = k
+8  return m and s                           // Θ(n³) time, Θ(n²) space</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>Matrix A<sub>i</sub> is <b>p<sub>i−1</sub> × p<sub>i</sub></b>, so n matrices need a list of <b>n + 1</b> numbers. The cost term is p<sub>i−1</sub>·p<sub>k</sub>·p<sub>j</sub>, not p<sub>i</sub>·p<sub>k</sub>·p<sub>j</sub>.</li>
+  <li>“Associativity means every order costs the same.” <b>No</b>: same answer, different cost.</li>
+  <li>The DP finds the best <b>order</b>; it does not make each product faster. Time Θ(n³) is the time to fill the table, not to multiply the matrices.</li>
+  <li>Number of orders = <b>C(n − 1)</b>, not C(n). For 4 matrices: C(3) = 5.</li>
+</ul></div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Merging bundles at a courier hub. Joining a small bundle to a big one is cheap; joining two huge ones is costly. The total effort depends on which bundles you join first, even though you always end with the same single bundle.</div>
+</section>
+
+<!-- ============================ 6. LCS ============================ -->
+<section>
+<h2>6. Longest common subsequence (LCS)</h2>
+<p>A <b>subsequence</b> of a string keeps some characters <b>in their original order</b> but may skip characters in between. A <b>substring</b> must be <b>contiguous</b> (no gaps). Given X = x<sub>1</sub>…x<sub>m</sub> and Y = y<sub>1</sub>…y<sub>n</sub>, the LCS problem asks for a longest sequence that is a subsequence of both.</p>
+
+<figure>
+<svg width="680" height="150" viewBox="0 0 680 150">
+  <g font-size="14" font-family="Menlo, monospace" text-anchor="middle">
+    <text x="30" y="40" font-size="12" font-family="sans-serif" font-weight="bold">X</text>
+    <text x="30" y="100" font-size="12" font-family="sans-serif" font-weight="bold">Y</text>
+    <rect x="50" y="22" width="34" height="28" fill="#f1f3f7" stroke="#c9d2df"/><text x="67" y="42">A</text>
+    <rect x="84" y="22" width="34" height="28" fill="#1b7f4b"/><text x="101" y="42" fill="#fff" font-weight="bold">B</text>
+    <rect x="118" y="22" width="34" height="28" fill="#1b7f4b"/><text x="135" y="42" fill="#fff" font-weight="bold">C</text>
+    <rect x="152" y="22" width="34" height="28" fill="#1b7f4b"/><text x="169" y="42" fill="#fff" font-weight="bold">B</text>
+    <rect x="186" y="22" width="34" height="28" fill="#f1f3f7" stroke="#c9d2df"/><text x="203" y="42">D</text>
+    <rect x="220" y="22" width="34" height="28" fill="#1b7f4b"/><text x="237" y="42" fill="#fff" font-weight="bold">A</text>
+    <rect x="254" y="22" width="34" height="28" fill="#f1f3f7" stroke="#c9d2df"/><text x="271" y="42">B</text>
+    <rect x="50" y="82" width="34" height="28" fill="#1b7f4b"/><text x="67" y="102" fill="#fff" font-weight="bold">B</text>
+    <rect x="84" y="82" width="34" height="28" fill="#f1f3f7" stroke="#c9d2df"/><text x="101" y="102">D</text>
+    <rect x="118" y="82" width="34" height="28" fill="#1b7f4b"/><text x="135" y="102" fill="#fff" font-weight="bold">C</text>
+    <rect x="152" y="82" width="34" height="28" fill="#f1f3f7" stroke="#c9d2df"/><text x="169" y="102">A</text>
+    <rect x="186" y="82" width="34" height="28" fill="#1b7f4b"/><text x="203" y="102" fill="#fff" font-weight="bold">B</text>
+    <rect x="220" y="82" width="34" height="28" fill="#1b7f4b"/><text x="237" y="102" fill="#fff" font-weight="bold">A</text>
+  </g>
+  <g stroke="#1b7f4b" stroke-width="1.5" stroke-dasharray="3 2">
+    <line x1="101" y1="50" x2="67" y2="82"/><line x1="135" y1="50" x2="135" y2="82"/>
+    <line x1="169" y1="50" x2="203" y2="82"/><line x1="237" y1="50" x2="237" y2="82"/>
+  </g>
+  <text x="170" y="135" text-anchor="middle" font-size="11" fill="#1b7f4b" font-weight="bold">common subsequence BCBA, length 4 (gaps allowed)</text>
+  <g font-size="11.5">
+    <rect x="330" y="22" width="340" height="108" rx="8" fill="#fff3dc" stroke="#a05e00"/>
+    <text x="345" y="44" font-weight="bold" fill="#a05e00">Longest common SUBSTRING (no gaps)</text>
+    <text x="345" y="64">“AB” (X positions 1–2, Y positions 4–5)</text>
+    <text x="345" y="82">or “BD” (X 4–5, Y 1–2): length only 2</text>
+    <text x="345" y="102" fill="#5b6575">recurrence: equal → diagonal + 1, else 0;</text>
+    <text x="345" y="120" fill="#5b6575">answer = largest cell, not the corner</text>
+  </g>
+</svg>
+<figcaption>Figure 6.1 – Subsequence vs substring for X = ABCBDAB, Y = BDCABA. LCS length 4; longest common substring length 2.</figcaption>
+</figure>
+
+<p>Brute force would list all 2<sup>m</sup> subsequences of X and test each against Y: exponential. Instead, compare the <b>last characters</b>:</p>
+<ul>
+  <li>If x<sub>m</sub> = y<sub>n</sub>, that character ends some LCS. Find the LCS of the two shorter prefixes and add 1.</li>
+  <li>If they differ, at least one of them is not in the LCS. Drop x<sub>m</sub> or drop y<sub>n</sub>, and keep the better.</li>
+</ul>
+<div class="formula">c[i, j] = 0                                   if i = 0 or j = 0
+c[i, j] = c[i−1, j−1] + 1          (↖)        if xᵢ = yⱼ
+c[i, j] = max( c[i−1, j] (↑),  c[i, j−1] (←) )  if xᵢ ≠ yⱼ</div>
+
+<figure>
+<svg width="680" height="290" viewBox="0 0 680 290">
+  <g font-size="12" text-anchor="middle">
+    <text x="40" y="20" font-size="10" fill="#5b6575">j →</text><text x="14" y="36" font-size="10" fill="#5b6575">i</text>
+    <text x="93" y="20" font-size="10" fill="#5b6575">0</text>
+    <text x="139" y="20" font-size="10" fill="#5b6575">1</text>
+    <text x="139" y="36" font-weight="bold" fill="#1f5fbf">B</text>
+    <text x="185" y="20" font-size="10" fill="#5b6575">2</text>
+    <text x="185" y="36" font-weight="bold" fill="#1f5fbf">D</text>
+    <text x="231" y="20" font-size="10" fill="#5b6575">3</text>
+    <text x="231" y="36" font-weight="bold" fill="#1f5fbf">C</text>
+    <text x="277" y="20" font-size="10" fill="#5b6575">4</text>
+    <text x="277" y="36" font-weight="bold" fill="#1f5fbf">A</text>
+    <text x="323" y="20" font-size="10" fill="#5b6575">5</text>
+    <text x="323" y="36" font-weight="bold" fill="#1f5fbf">B</text>
+    <text x="369" y="20" font-size="10" fill="#5b6575">6</text>
+    <text x="369" y="36" font-weight="bold" fill="#1f5fbf">A</text>
+    <text x="14" y="61" font-size="10" fill="#5b6575">0</text>
+    <rect x="70" y="44" width="46" height="26" fill="#f1f3f7" stroke="#c9d2df"/>
+    <text x="93" y="61">0</text>
+    <rect x="116" y="44" width="46" height="26" fill="#f1f3f7" stroke="#c9d2df"/>
+    <text x="139" y="61">0</text>
+    <rect x="162" y="44" width="46" height="26" fill="#f1f3f7" stroke="#c9d2df"/>
+    <text x="185" y="61">0</text>
+    <rect x="208" y="44" width="46" height="26" fill="#f1f3f7" stroke="#c9d2df"/>
+    <text x="231" y="61">0</text>
+    <rect x="254" y="44" width="46" height="26" fill="#f1f3f7" stroke="#c9d2df"/>
+    <text x="277" y="61">0</text>
+    <rect x="300" y="44" width="46" height="26" fill="#f1f3f7" stroke="#c9d2df"/>
+    <text x="323" y="61">0</text>
+    <rect x="346" y="44" width="46" height="26" fill="#f1f3f7" stroke="#c9d2df"/>
+    <text x="369" y="61">0</text>
+    <text x="14" y="87" font-size="10" fill="#5b6575">1</text>
+    <text x="40" y="87" font-weight="bold" fill="#a05e00">A</text>
+    <rect x="70" y="70" width="46" height="26" fill="#f1f3f7" stroke="#c9d2df"/>
+    <text x="93" y="87">0</text>
+    <rect x="116" y="70" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="139" y="87">↑0</text>
+    <rect x="162" y="70" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="185" y="87">↑0</text>
+    <rect x="208" y="70" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="231" y="87">↑0</text>
+    <rect x="254" y="70" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="277" y="87">↖1</text>
+    <rect x="300" y="70" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="323" y="87">←1</text>
+    <rect x="346" y="70" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="369" y="87">↖1</text>
+    <text x="14" y="113" font-size="10" fill="#5b6575">2</text>
+    <text x="40" y="113" font-weight="bold" fill="#a05e00">B</text>
+    <rect x="70" y="96" width="46" height="26" fill="#f1f3f7" stroke="#c9d2df"/>
+    <text x="93" y="113">0</text>
+    <rect x="116" y="96" width="46" height="26" fill="#1b7f4b" stroke="#1b7f4b"/>
+    <text x="139" y="113" fill="#fff" font-weight="bold">↖1</text>
+    <rect x="162" y="96" width="46" height="26" fill="#e6f4ec" stroke="#1b7f4b"/>
+    <text x="185" y="113">←1</text>
+    <rect x="208" y="96" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="231" y="113">←1</text>
+    <rect x="254" y="96" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="277" y="113">↑1</text>
+    <rect x="300" y="96" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="323" y="113">↖2</text>
+    <rect x="346" y="96" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="369" y="113">←2</text>
+    <text x="14" y="139" font-size="10" fill="#5b6575">3</text>
+    <text x="40" y="139" font-weight="bold" fill="#a05e00">C</text>
+    <rect x="70" y="122" width="46" height="26" fill="#f1f3f7" stroke="#c9d2df"/>
+    <text x="93" y="139">0</text>
+    <rect x="116" y="122" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="139" y="139">↑1</text>
+    <rect x="162" y="122" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="185" y="139">↑1</text>
+    <rect x="208" y="122" width="46" height="26" fill="#1b7f4b" stroke="#1b7f4b"/>
+    <text x="231" y="139" fill="#fff" font-weight="bold">↖2</text>
+    <rect x="254" y="122" width="46" height="26" fill="#e6f4ec" stroke="#1b7f4b"/>
+    <text x="277" y="139">←2</text>
+    <rect x="300" y="122" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="323" y="139">↑2</text>
+    <rect x="346" y="122" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="369" y="139">↑2</text>
+    <text x="14" y="165" font-size="10" fill="#5b6575">4</text>
+    <text x="40" y="165" font-weight="bold" fill="#a05e00">B</text>
+    <rect x="70" y="148" width="46" height="26" fill="#f1f3f7" stroke="#c9d2df"/>
+    <text x="93" y="165">0</text>
+    <rect x="116" y="148" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="139" y="165">↖1</text>
+    <rect x="162" y="148" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="185" y="165">↑1</text>
+    <rect x="208" y="148" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="231" y="165">↑2</text>
+    <rect x="254" y="148" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="277" y="165">↑2</text>
+    <rect x="300" y="148" width="46" height="26" fill="#1b7f4b" stroke="#1b7f4b"/>
+    <text x="323" y="165" fill="#fff" font-weight="bold">↖3</text>
+    <rect x="346" y="148" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="369" y="165">←3</text>
+    <text x="14" y="191" font-size="10" fill="#5b6575">5</text>
+    <text x="40" y="191" font-weight="bold" fill="#a05e00">D</text>
+    <rect x="70" y="174" width="46" height="26" fill="#f1f3f7" stroke="#c9d2df"/>
+    <text x="93" y="191">0</text>
+    <rect x="116" y="174" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="139" y="191">↑1</text>
+    <rect x="162" y="174" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="185" y="191">↖2</text>
+    <rect x="208" y="174" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="231" y="191">↑2</text>
+    <rect x="254" y="174" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="277" y="191">↑2</text>
+    <rect x="300" y="174" width="46" height="26" fill="#e6f4ec" stroke="#1b7f4b"/>
+    <text x="323" y="191">↑3</text>
+    <rect x="346" y="174" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="369" y="191">↑3</text>
+    <text x="14" y="217" font-size="10" fill="#5b6575">6</text>
+    <text x="40" y="217" font-weight="bold" fill="#a05e00">A</text>
+    <rect x="70" y="200" width="46" height="26" fill="#f1f3f7" stroke="#c9d2df"/>
+    <text x="93" y="217">0</text>
+    <rect x="116" y="200" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="139" y="217">↑1</text>
+    <rect x="162" y="200" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="185" y="217">↑2</text>
+    <rect x="208" y="200" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="231" y="217">↑2</text>
+    <rect x="254" y="200" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="277" y="217">↖3</text>
+    <rect x="300" y="200" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="323" y="217">↑3</text>
+    <rect x="346" y="200" width="46" height="26" fill="#1b7f4b" stroke="#1b7f4b"/>
+    <text x="369" y="217" fill="#fff" font-weight="bold">↖4</text>
+    <text x="14" y="243" font-size="10" fill="#5b6575">7</text>
+    <text x="40" y="243" font-weight="bold" fill="#a05e00">B</text>
+    <rect x="70" y="226" width="46" height="26" fill="#f1f3f7" stroke="#c9d2df"/>
+    <text x="93" y="243">0</text>
+    <rect x="116" y="226" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="139" y="243">↖1</text>
+    <rect x="162" y="226" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="185" y="243">↑2</text>
+    <rect x="208" y="226" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="231" y="243">↑2</text>
+    <rect x="254" y="226" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="277" y="243">↑3</text>
+    <rect x="300" y="226" width="46" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="323" y="243">↖4</text>
+    <rect x="346" y="226" width="46" height="26" fill="#e6f4ec" stroke="#1b7f4b"/>
+    <text x="369" y="243">↑4</text>
+  </g>
+  <g font-size="11">
+    <text x="420" y="50" font-weight="bold">Fill rule for cell c[i, j]</text>
+    <text x="420" y="70">x<tspan font-size="8">i</tspan> = y<tspan font-size="8">j</tspan> → ↖ c[i−1, j−1] + 1</text>
+    <text x="420" y="88">else take the bigger of</text>
+    <text x="420" y="104">   ↑ c[i−1, j]  and  ← c[i, j−1]</text>
+    <text x="420" y="120" fill="#5b6575">(tie → ↑, as in CLRS)</text>
+    <text x="420" y="150" font-weight="bold">Trace back from c[7, 6] = 4</text>
+    <text x="420" y="170">follow the arrows; at every</text>
+    <text x="420" y="186">dark ↖ cell write that letter</text>
+    <text x="420" y="210">collected in reverse: A, B, C, B</text>
+    <text x="420" y="230" font-weight="bold" fill="#1b7f4b">LCS = B C B A  (length 4)</text>
+  </g>
+</svg>
+<figcaption>Figure 6.2 – The CLRS LCS table for X = ABCBDAB (rows) and Y = BDCABA (columns). Green cells are the trace-back path from c[7, 6]; dark cells are the ↖ moves that output a letter.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:30%">Cost</th><th>Value</th></tr>
+  <tr><td><b>Time to fill</b></td><td>Θ(mn): mn cells, O(1) work each</td></tr>
+  <tr><td><b>Space</b></td><td>Θ(mn) for the full table; only <b>two rows</b>, Θ(min(m, n)), if you need just the length</td></tr>
+  <tr><td><b>Printing one LCS</b></td><td>O(m + n): every step of the trace-back decreases i or j</td></tr>
+</table>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>LCS is a <b>subsequence</b>, not a substring. The letters need not be next to each other.</li>
+  <li>The LCS may be <b>not unique</b> (BCBA, BCAB and BDAB all have length 4 here). Its <b>length</b> is unique.</li>
+  <li>On a tie (↑ value = ← value) CLRS goes <b>↑</b>. Choosing ← is also correct but may print a different LCS.</li>
+  <li>The table is (m + 1) × (n + 1) because of the row and column of zeros.</li>
+</ul></div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Two friends list the stations they passed on separate train trips. The LCS is the longest list of stations both passed <b>in the same order</b>, even if one friend’s train stopped at extra stations in between. Git’s <code>diff</code> uses this idea to show which lines stayed the same.</div>
+</section>
+
+<!-- ============================ 7. KNAPSACK ============================ -->
+<section>
+<h2>7. 0/1 knapsack</h2>
+<p>A thief (or a delivery van) has capacity W. There are n items; item i has weight w<sub>i</sub> and value v<sub>i</sub>. Each item is taken <b>whole or not at all</b> (0/1). Maximise the total value without going over W. Let K[i, w] be the best value using only items 1..i with capacity w:</p>
+
+<div class="formula">K[0, w] = 0   and   K[i, 0] = 0
+K[i, w] = K[i−1, w]                                   if wᵢ &gt; w  (can't fit)
+K[i, w] = max( K[i−1, w],  vᵢ + K[i−1, w − wᵢ] )      otherwise
+              skip item i   take item i</div>
+
+<h3>Worked example: W = 5, items (w, v) = (2, 3), (3, 4), (4, 5), (5, 6)</h3>
+<figure>
+<svg width="680" height="215" viewBox="0 0 680 215">
+  <g font-size="12" text-anchor="middle">
+    <text x="55" y="30" font-size="10.5" fill="#5b6575">item (w, v)</text>
+    <text x="152" y="30" font-weight="bold" fill="#1f5fbf">w=0</text>
+    <text x="196" y="30" font-weight="bold" fill="#1f5fbf">w=1</text>
+    <text x="240" y="30" font-weight="bold" fill="#1f5fbf">w=2</text>
+    <text x="284" y="30" font-weight="bold" fill="#1f5fbf">w=3</text>
+    <text x="328" y="30" font-weight="bold" fill="#1f5fbf">w=4</text>
+    <text x="372" y="30" font-weight="bold" fill="#1f5fbf">w=5</text>
+    <text x="55" y="58" font-size="11">i = 0 (none)</text>
+    <rect x="130" y="40" width="44" height="28" fill="#e6f4ec" stroke="#1b7f4b"/><text x="152" y="58" font-weight="bold">0</text>
+    <rect x="174" y="40" width="44" height="28" fill="#f1f3f7" stroke="#c9d2df"/><text x="196" y="58">0</text>
+    <rect x="218" y="40" width="44" height="28" fill="#f1f3f7" stroke="#c9d2df"/><text x="240" y="58">0</text>
+    <rect x="262" y="40" width="44" height="28" fill="#f1f3f7" stroke="#c9d2df"/><text x="284" y="58">0</text>
+    <rect x="306" y="40" width="44" height="28" fill="#f1f3f7" stroke="#c9d2df"/><text x="328" y="58">0</text>
+    <rect x="350" y="40" width="44" height="28" fill="#f1f3f7" stroke="#c9d2df"/><text x="372" y="58">0</text>
+    <text x="55" y="86" font-size="11">i = 1 (2, 3)</text>
+    <rect x="130" y="68" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="152" y="86">0</text>
+    <rect x="174" y="68" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="196" y="86">0</text>
+    <rect x="218" y="68" width="44" height="28" fill="#1b7f4b" stroke="#1b7f4b"/><text x="240" y="86" fill="#fff" font-weight="bold">3</text>
+    <rect x="262" y="68" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="284" y="86">3</text>
+    <rect x="306" y="68" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="328" y="86">3</text>
+    <rect x="350" y="68" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="372" y="86">3</text>
+    <text x="55" y="114" font-size="11">i = 2 (3, 4)</text>
+    <rect x="130" y="96" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="152" y="114">0</text>
+    <rect x="174" y="96" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="196" y="114">0</text>
+    <rect x="218" y="96" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="240" y="114">3</text>
+    <rect x="262" y="96" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="284" y="114">4</text>
+    <rect x="306" y="96" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="328" y="114">4</text>
+    <rect x="350" y="96" width="44" height="28" fill="#1b7f4b" stroke="#1b7f4b"/><text x="372" y="114" fill="#fff" font-weight="bold">7</text>
+    <text x="55" y="142" font-size="11">i = 3 (4, 5)</text>
+    <rect x="130" y="124" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="152" y="142">0</text>
+    <rect x="174" y="124" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="196" y="142">0</text>
+    <rect x="218" y="124" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="240" y="142">3</text>
+    <rect x="262" y="124" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="284" y="142">4</text>
+    <rect x="306" y="124" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="328" y="142">5</text>
+    <rect x="350" y="124" width="44" height="28" fill="#e6f4ec" stroke="#1b7f4b"/><text x="372" y="142" font-weight="bold">7</text>
+    <text x="55" y="170" font-size="11">i = 4 (5, 6)</text>
+    <rect x="130" y="152" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="152" y="170">0</text>
+    <rect x="174" y="152" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="196" y="170">0</text>
+    <rect x="218" y="152" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="240" y="170">3</text>
+    <rect x="262" y="152" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="284" y="170">4</text>
+    <rect x="306" y="152" width="44" height="28" fill="#fff" stroke="#c9d2df"/><text x="328" y="170">5</text>
+    <rect x="350" y="152" width="44" height="28" fill="#e6f4ec" stroke="#1b7f4b"/><text x="372" y="170" font-weight="bold">7</text>
+  </g>
+  <g font-size="10.5">
+    <text x="405" y="50" font-weight="bold">Trace back from K[4, 5] = 7</text>
+    <text x="405" y="70">K[4,5] = K[3,5] → item 4 not taken</text>
+    <text x="405" y="88">K[3,5] = K[2,5] → item 3 not taken</text>
+    <text x="405" y="106">K[2,5] = 7 ≠ K[1,5] = 3 → take item 2</text>
+    <text x="405" y="124">   move to K[1, 5 − 3] = K[1,2]</text>
+    <text x="405" y="142">K[1,2] = 3 ≠ K[0,2] = 0 → take item 1</text>
+    <text x="405" y="166" font-weight="bold" fill="#1b7f4b">Items 1 + 2: weight 5, value 7</text>
+  </g>
+  <text x="340" y="200" text-anchor="middle" font-size="10.5" fill="#5b6575">dark = trace-back “took item i” · light green = on trace-back path · (n + 1)(W + 1) = 30 cells</text>
+</svg>
+<figcaption>Figure 7.1 – The 0/1 knapsack table. Each row adds one item; each cell asks “skip or take?” and reads only the row above.</figcaption>
+</figure>
+
+<div class="formula">Row 2, w = 5: max( K[1,5] = 3 ,  4 + K[1, 5−3] = 4 + 3 = 7 ) = 7   (take item 2)
+Row 3, w = 5: max( K[2,5] = 7 ,  5 + K[2, 1] = 5 + 0 = 5 ) = 7     (skip item 3)
+Row 4, w = 5: max( K[3,5] = 7 ,  6 + K[3, 0] = 6 + 0 = 6 ) = 7     (skip item 4)</div>
+
+<h3>Why greedy fails here, and why Θ(nW) is “pseudo-polynomial”</h3>
+<figure>
+<svg width="680" height="200" viewBox="0 0 680 200">
+  <text x="10" y="18" font-size="11" fill="#5b6575">W = 50 · item 1: 10 kg, ₹60 (6/kg) · item 2: 20 kg, ₹100 (5/kg) · item 3: 30 kg, ₹120 (4/kg)</text>
+  <g font-size="11" text-anchor="middle">
+    <text x="110" y="42" font-weight="bold" fill="#b3261e">✗ 0/1 greedy by ₹/kg</text>
+    <rect x="40" y="52" width="140" height="100" fill="none" stroke="#5b6575" stroke-dasharray="4 3"/>
+    <rect x="40" y="132" width="140" height="20" fill="#e8f0fc" stroke="#1f5fbf"/><text x="110" y="146">item 1 (10)</text>
+    <rect x="40" y="92" width="140" height="40" fill="#e8f0fc" stroke="#1f5fbf"/><text x="110" y="116">item 2 (20)</text>
+    <text x="110" y="70" fill="#b3261e">20 kg empty;</text><text x="110" y="84" fill="#b3261e">item 3 won't fit</text>
+    <text x="110" y="172" font-weight="bold">₹160</text>
+
+    <text x="340" y="42" font-weight="bold" fill="#1b7f4b">✓ 0/1 optimal (DP)</text>
+    <rect x="270" y="52" width="140" height="100" fill="none" stroke="#5b6575" stroke-dasharray="4 3"/>
+    <rect x="270" y="112" width="140" height="40" fill="#e6f4ec" stroke="#1b7f4b"/><text x="340" y="136">item 2 (20)</text>
+    <rect x="270" y="52" width="140" height="60" fill="#e6f4ec" stroke="#1b7f4b"/><text x="340" y="86">item 3 (30)</text>
+    <text x="340" y="172" font-weight="bold" fill="#1b7f4b">₹220</text>
+
+    <text x="570" y="42" font-weight="bold" fill="#a05e00">Fractional: greedy ✓</text>
+    <rect x="500" y="52" width="140" height="100" fill="none" stroke="#5b6575" stroke-dasharray="4 3"/>
+    <rect x="500" y="132" width="140" height="20" fill="#fff3dc" stroke="#a05e00"/><text x="570" y="146">item 1 (10)</text>
+    <rect x="500" y="92" width="140" height="40" fill="#fff3dc" stroke="#a05e00"/><text x="570" y="116">item 2 (20)</text>
+    <rect x="500" y="52" width="140" height="40" fill="#fff3dc" stroke="#a05e00"/><text x="570" y="76">⅔ of item 3 (20)</text>
+    <text x="570" y="172" font-weight="bold">₹160 + ₹80 = ₹240</text>
+  </g>
+  <text x="340" y="190" text-anchor="middle" font-size="10.5" fill="#5b6575">When items can be cut (dal, rice) greedy is optimal. When they can't (laptops, gold bars) you need DP.</text>
+</svg>
+<figcaption>Figure 7.2 – The CLRS example. Greedy by value per kg is optimal for fractional knapsack (Chapter 6) but not for 0/1 knapsack.</figcaption>
+</figure>
+
+<p>The DP fills (n + 1)(W + 1) cells with O(1) work each: <b>Θ(nW) time and space</b>. This <i>looks</i> polynomial, but it is not polynomial in the <b>input size</b>. The number W is written with only about lg W bits. If W has b bits, W can be as large as 2<sup>b</sup>, so the time is Θ(n · 2<sup>b</sup>): exponential in the length of the input. An algorithm that is polynomial in the <b>numeric value</b> of the input, but not in its <b>bit length</b>, is called <b>pseudo-polynomial</b>. The 0/1 knapsack (decision version) is NP-complete, so no truly polynomial algorithm is known (Chapter 9).</p>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“Θ(nW) is polynomial, so P = NP is solved.” <b>No</b>: it is pseudo-polynomial, exponential in the number of bits of W.</li>
+  <li>“Greedy by value/weight works for 0/1 knapsack.” <b>No</b> (₹160 vs ₹220 above). It works for <b>fractional</b> knapsack.</li>
+  <li>To take item i, look at row <b>i − 1</b> (K[i−1, w − w<sub>i</sub>]), never row i. Using row i lets you take the same item again; that is the <b>unbounded</b> knapsack.</li>
+</ul></div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Packing a suitcase for a 15 kg airline limit. You can’t carry half a pressure cooker. For each item you ask: “Is my best bag better with it or without it?”, and the answer for a smaller bag tells you what is left. That “with or without” question is the whole DP.</div>
+</section>
+
+<!-- ============================ 8. EDIT DISTANCE ============================ -->
+<section>
+<h2>8. Edit distance</h2>
+<p>The <b>edit distance</b> (Levenshtein distance) between strings A (length m) and B (length n) is the smallest number of single-character <b>insertions</b>, <b>deletions</b> and <b>replacements</b> that turn A into B. Each operation costs 1. Spell-checkers, DNA comparison and “did you mean …?” searches use it.</p>
+<p>Let D[i, j] be the distance between the first i characters of A and the first j characters of B. Look at what happens to the last character:</p>
+
+<div class="two">
+<figure style="margin:0;">
+<svg width="330" height="200" viewBox="0 0 330 200">
+  <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <g font-size="12" text-anchor="middle">
+    <rect x="60" y="30" width="90" height="44" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="105" y="50">D[i−1, j−1]</text><text x="105" y="66" font-size="10" fill="#5b6575">diagonal</text>
+    <rect x="190" y="30" width="90" height="44" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="235" y="50">D[i−1, j]</text><text x="235" y="66" font-size="10" fill="#5b6575">up</text>
+    <rect x="60" y="120" width="90" height="44" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="105" y="140">D[i, j−1]</text><text x="105" y="156" font-size="10" fill="#5b6575">left</text>
+    <rect x="190" y="120" width="90" height="44" rx="5" fill="#1f5fbf"/><text x="235" y="147" fill="#fff" font-weight="bold">D[i, j]</text>
+  </g>
+  <g stroke="#5b6575" stroke-width="2">
+    <line x1="150" y1="74" x2="188" y2="118" marker-end="url(#a5)"/>
+    <line x1="235" y1="74" x2="235" y2="118" marker-end="url(#a5)"/>
+    <line x1="150" y1="142" x2="188" y2="142" marker-end="url(#a5)"/>
+  </g>
+  <g font-size="10.5">
+    <text x="62" y="94" fill="#1b7f4b">+0 match /</text><text x="62" y="106" fill="#1b7f4b">+1 replace</text>
+    <text x="242" y="100" fill="#b3261e">+1 delete aᵢ</text>
+    <text x="150" y="182" fill="#a05e00">+1 insert bⱼ</text>
+  </g>
+</svg>
+<figcaption>Figure 8.1 – Each cell reads its three neighbours.</figcaption>
+</figure>
+<div class="formula" style="margin-top:0;">D[i, 0] = i     (delete all i)
+D[0, j] = j     (insert all j)
+D[i, j] = min(
+   D[i−1, j] + 1,        delete aᵢ
+   D[i, j−1] + 1,        insert bⱼ
+   D[i−1, j−1] + δ )     δ = 0 if
+                         aᵢ = bⱼ,
+                         else 1
+Time Θ(mn), space Θ(mn)
+(two rows if only the
+ distance is needed)</div>
+</div>
+
+<h3>Worked example: kitten → sitting = 3</h3>
+<table style="font-size:10pt;text-align:center;width:auto;">
+  <tr><th></th><th>""</th><th>s</th><th>i</th><th>t</th><th>t</th><th>i</th><th>n</th><th>g</th></tr>
+  <tr><th>&quot;&quot;</th><td style="background:#e6f4ec;"><b>0</b></td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+  <tr><th>k</th><td>1</td><td style="background:#e6f4ec;"><b>1</b></td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+  <tr><th>i</th><td>2</td><td>2</td><td style="background:#e6f4ec;"><b>1</b></td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+  <tr><th>t</th><td>3</td><td>3</td><td>2</td><td style="background:#e6f4ec;"><b>1</b></td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+  <tr><th>t</th><td>4</td><td>4</td><td>3</td><td>2</td><td style="background:#e6f4ec;"><b>1</b></td><td>2</td><td>3</td><td>4</td></tr>
+  <tr><th>e</th><td>5</td><td>5</td><td>4</td><td>3</td><td>2</td><td style="background:#e6f4ec;"><b>2</b></td><td>3</td><td>4</td></tr>
+  <tr><th>n</th><td>6</td><td>6</td><td>5</td><td>4</td><td>3</td><td>3</td><td style="background:#e6f4ec;"><b>2</b></td><td style="background:#e6f4ec;"><b>3</b></td></tr>
+</table>
+<p class="small">Rows: kitten (A). Columns: sitting (B). Green cells show one optimal path: replace k → s (1), match i, t, t (still 1), replace e → i (2), match n (2), insert g (3).</p>
+
+<div class="formula">kitten → sitten   (replace k with s)    1
+sitten → sittin   (replace e with i)    2
+sittin → sitting  (insert g at end)     3   = D[6, 7]</div>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+<ul>
+  <li>The first row is 0, 1, 2, …, n and the first column is 0, 1, 2, …, m. If an option’s table starts with zeros everywhere, it is the LCS table, not edit distance.</li>
+  <li>Quick bounds: |m − n| ≤ distance ≤ max(m, n). For kitten (6) and sitting (7): 1 ≤ 3 ≤ 7 ✓.</li>
+  <li>If only insert and delete are allowed (no replace), distance = m + n − 2 · LCS(A, B).</li>
+</ul></div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+Swapping two neighbouring letters (“ab” → “ba”) is <b>not</b> one Levenshtein operation; it costs 2 (two replacements). A swap is allowed only in the <b>Damerau–Levenshtein</b> variant. Also, edit distance is <b>minimised</b>, while LCS is <b>maximised</b>; mixing up min and max in a recurrence is a favourite wrong option.</div>
+</section>
+
+<!-- ============================ 9. LIS ============================ -->
+<section>
+<h2>9. Longest increasing subsequence (LIS)</h2>
+<p>Given an array A[1..n], find the longest subsequence whose values are <b>strictly increasing</b>. As with LCS, a subsequence may skip elements but must keep their order. Define L[i] = length of the longest increasing subsequence that <b>ends exactly at A[i]</b>:</p>
+
+<div class="formula">L[i] = 1 + max{ L[j] : j &lt; i and A[j] &lt; A[i] }     (take max of an empty set as 0)
+answer = max over all i of L[i]                    Θ(n²) time, Θ(n) space</div>
+
+<figure>
+<svg width="680" height="175" viewBox="0 0 680 175">
+  <defs><marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <g font-size="12.5" text-anchor="middle">
+    <text x="50" y="30" font-size="11" fill="#5b6575">i</text><text x="50" y="72" font-weight="bold">A[i]</text><text x="50" y="132" font-weight="bold">L[i]</text>
+    <text x="125" y="30" font-size="11" fill="#5b6575">1</text>
+    <rect x="100" y="50" width="50" height="34" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="125" y="72">5</text>
+    <rect x="100" y="112" width="50" height="30" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="125" y="132">1</text>
+    <text x="185" y="30" font-size="11" fill="#5b6575">2</text>
+    <rect x="160" y="50" width="50" height="34" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="185" y="72" font-weight="bold">2</text>
+    <rect x="160" y="112" width="50" height="30" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="185" y="132">1</text>
+    <text x="245" y="30" font-size="11" fill="#5b6575">3</text>
+    <rect x="220" y="50" width="50" height="34" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="245" y="72">8</text>
+    <rect x="220" y="112" width="50" height="30" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="245" y="132">2</text>
+    <text x="305" y="30" font-size="11" fill="#5b6575">4</text>
+    <rect x="280" y="50" width="50" height="34" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="305" y="72">6</text>
+    <rect x="280" y="112" width="50" height="30" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="305" y="132">2</text>
+    <text x="365" y="30" font-size="11" fill="#5b6575">5</text>
+    <rect x="340" y="50" width="50" height="34" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="365" y="72" font-weight="bold">3</text>
+    <rect x="340" y="112" width="50" height="30" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="365" y="132">2</text>
+    <text x="425" y="30" font-size="11" fill="#5b6575">6</text>
+    <rect x="400" y="50" width="50" height="34" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="425" y="72" font-weight="bold">6</text>
+    <rect x="400" y="112" width="50" height="30" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="425" y="132">3</text>
+    <text x="485" y="30" font-size="11" fill="#5b6575">7</text>
+    <rect x="460" y="50" width="50" height="34" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="485" y="72" font-weight="bold">9</text>
+    <rect x="460" y="112" width="50" height="30" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="485" y="132">4</text>
+    <text x="545" y="30" font-size="11" fill="#5b6575">8</text>
+    <rect x="520" y="50" width="50" height="34" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="545" y="72">7</text>
+    <rect x="520" y="112" width="50" height="30" rx="4" fill="#fff3dc" stroke="#a05e00"/><text x="545" y="132">4</text>
+  </g>
+  <path d="M185,48 Q275.0,26 361,48" fill="none" stroke="#1b7f4b" stroke-width="2" marker-end="url(#a9)"/>
+  <path d="M365,48 Q395.0,34 421,48" fill="none" stroke="#1b7f4b" stroke-width="2" marker-end="url(#a9)"/>
+  <path d="M425,48 Q455.0,34 481,48" fill="none" stroke="#1b7f4b" stroke-width="2" marker-end="url(#a9)"/>
+  <text x="340" y="165" text-anchor="middle" font-size="10.5" fill="#5b6575">L[i] = length of the longest increasing subsequence ENDING at A[i]. Answer = max L[i] = 4 (e.g. 2, 3, 6, 9)</text>
+</svg>
+<figcaption>Figure 9.1 – LIS of A = ⟨5, 2, 8, 6, 3, 6, 9, 7⟩. Each L[i] looks back at every smaller earlier value. The green chain 2 → 3 → 6 → 9 is one LIS.</figcaption>
+</figure>
+
+<div class="formula">L[3] (A = 8): earlier smaller values 5 (L=1), 2 (L=1)            → 1 + 1 = 2
+L[6] (A = 6): earlier smaller values 5, 2, 3 (L = 1, 1, 2)       → 1 + 2 = 3
+L[7] (A = 9): earlier smaller: all of 5,2,8,6,3,6 (best L = 3)   → 1 + 3 = 4
+L[8] (A = 7): earlier smaller 5,2,6,3,6 (best L = 3, the 2nd 6)  → 1 + 3 = 4</div>
+
+<h3>The faster Θ(n lg n) method (know that it exists)</h3>
+<p>Keep an array <b>tails</b>, where tails[k] is the smallest possible last value of an increasing subsequence of length k. For each new value, <b>binary search</b> for the first tail ≥ it and replace that tail (or append if none). The final length of tails is the LIS length. For our array: [5] → [2] → [2, 8] → [2, 6] → [2, 3] → [2, 3, 6] → [2, 3, 6, 9] → [2, 3, 6, 7]: length 4. n steps × O(lg n) search = <b>Θ(n lg n)</b>.</p>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>The answer is <b>max L[i]</b>, not L[n]. Here L[8] happens to be 4, but in ⟨3, 4, 1⟩ L[3] = 1 while the LIS is 2.</li>
+  <li>Longest increasing <b>subsequence</b> ≠ longest increasing <b>run</b> (contiguous). The run version is a simple Θ(n) scan.</li>
+  <li>In the Θ(n lg n) method, the tails array is <b>not always</b> a real increasing subsequence of A; only its <b>length</b> is guaranteed.</li>
+</ul></div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Picking a team photo from a line of students so that heights increase from left to right, without changing anyone’s place in the line. L[i] answers: “if this student stands at the right end, how long can the photo row be?”</div>
+</section>
+
+<!-- ============================ 10. COIN CHANGE ============================ -->
+<section>
+<h2>10. Coin change: fewest coins and number of ways</h2>
+<p>Coins of denominations d<sub>1</sub>, …, d<sub>k</sub> (unlimited supply) and an amount A. Two classic questions, two recurrences:</p>
+
+<table>
+  <tr><th style="width:20%"></th><th>Fewest coins M[x]</th><th>Number of ways W[x] (order doesn’t matter)</th></tr>
+  <tr><td><b>Base</b></td><td>M[0] = 0</td><td>W[0] = 1 (the empty way)</td></tr>
+  <tr><td><b>Recurrence</b></td><td>M[x] = 1 + min over coins d ≤ x of M[x − d]<br>(∞ if no coin fits)</td><td>for each coin d: for x = d to A: W[x] = W[x] + W[x − d]</td></tr>
+  <tr><td><b>Time</b></td><td colspan="2" style="text-align:center;">Θ(k · A) for both: pseudo-polynomial, like knapsack</td></tr>
+</table>
+
+<figure>
+<svg width="680" height="200" viewBox="0 0 680 200">
+  <g font-size="12.5" text-anchor="middle">
+    <text x="45" y="45" font-weight="bold">x</text><text x="45" y="83" font-weight="bold">M[x]</text>
+    <text x="125" y="45" fill="#1f5fbf" font-weight="bold">0</text>
+    <rect x="90" y="60" width="70" height="34" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="125" y="83">0</text>
+    <text x="205" y="45" fill="#1f5fbf" font-weight="bold">1</text>
+    <rect x="170" y="60" width="70" height="34" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="205" y="83">1</text>
+    <text x="205" y="112" font-size="10.5" fill="#5b6575">1</text>
+    <text x="285" y="45" fill="#1f5fbf" font-weight="bold">2</text>
+    <rect x="250" y="60" width="70" height="34" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="285" y="83">2</text>
+    <text x="285" y="112" font-size="10.5" fill="#5b6575">1+1</text>
+    <text x="365" y="45" fill="#1f5fbf" font-weight="bold">3</text>
+    <rect x="330" y="60" width="70" height="34" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="365" y="83">1</text>
+    <text x="365" y="112" font-size="10.5" fill="#5b6575">3</text>
+    <text x="445" y="45" fill="#1f5fbf" font-weight="bold">4</text>
+    <rect x="410" y="60" width="70" height="34" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="445" y="83">1</text>
+    <text x="445" y="112" font-size="10.5" fill="#5b6575">4</text>
+    <text x="525" y="45" fill="#1f5fbf" font-weight="bold">5</text>
+    <rect x="490" y="60" width="70" height="34" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="525" y="83">2</text>
+    <text x="525" y="112" font-size="10.5" fill="#5b6575">4+1</text>
+    <text x="605" y="45" fill="#1f5fbf" font-weight="bold">6</text>
+    <rect x="570" y="60" width="70" height="34" rx="4" fill="#1b7f4b" stroke="#1b7f4b"/><text x="605" y="83" fill="#fff" font-weight="bold">2</text>
+    <text x="605" y="112" font-size="10.5" fill="#5b6575">3+3</text>
+  </g>
+  <g font-size="11.5">
+    <rect x="90" y="132" width="250" height="52" rx="6" fill="#fdecea" stroke="#b3261e"/>
+    <text x="215" y="152" text-anchor="middle" fill="#b3261e" font-weight="bold">✗ Greedy (largest coin first)</text>
+    <text x="215" y="172" text-anchor="middle">6 = 4 + 1 + 1 → 3 coins</text>
+    <rect x="370" y="132" width="250" height="52" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/>
+    <text x="495" y="152" text-anchor="middle" fill="#1b7f4b" font-weight="bold">✓ DP table above</text>
+    <text x="495" y="172" text-anchor="middle">6 = 3 + 3 → 2 coins</text>
+  </g>
+</svg>
+<figcaption>Figure 10.1 – Fewest coins with denominations {1, 3, 4}. M[6] = 1 + min(M[5], M[3], M[2]) = 1 + min(2, 1, 2) = 2.</figcaption>
+</figure>
+
+<h3>Counting ways: coins {1, 2, 5}, amount 5</h3>
+<table style="text-align:center;">
+  <tr><th>amount x</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+  <tr><td>start</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+  <tr><td>after coin 1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+  <tr><td>after coin 2</td><td>1</td><td>1</td><td>2</td><td>2</td><td>3</td><td>3</td></tr>
+  <tr><td>after coin 5</td><td>1</td><td>1</td><td>2</td><td>2</td><td>3</td><td style="background:#e6f4ec;"><b>4</b></td></tr>
+</table>
+<p class="small">The 4 ways: 5 · 2+2+1 · 2+1+1+1 · 1+1+1+1+1. Each row only adds ways that use the new coin, so every combination is counted once.</p>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“Largest coin first is always optimal.” Only for <b>canonical</b> systems such as Indian coins {1, 2, 5, 10}. For {1, 3, 4} and amount 6, greedy gives 4 + 1 + 1 (3 coins) but 3 + 3 (2 coins) is best.</li>
+  <li>Loop order matters for counting. <b>Coins outside, amounts inside</b> counts combinations (2+1 = 1+2). Amounts outside, coins inside counts <b>ordered</b> sequences: for {1, 2} and amount 3 that gives 3 (1+1+1, 1+2, 2+1) instead of 2.</li>
+</ul></div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A kirana shop owner giving change. With normal rupee coins, “give the biggest coin that fits” always works. In a made-up country with ₹1, ₹3 and ₹4 coins, the same habit wastes coins, so a careful owner would keep a small cheat-sheet (the DP table) for every amount up to 100.</div>
+</section>
+
+<!-- ============================ 11. GRAPHS + SPOTTING ============================ -->
+<section>
+<h2>11. DP on graphs (preview) and how to spot a DP question</h2>
+<p>Two shortest-path algorithms you will study in Chapter 8 are really DP. Here is only the idea, so you can recognise them as DP in an MCQ.</p>
+
+<div class="two">
+<figure style="margin:0;">
+<svg width="330" height="190" viewBox="0 0 330 190">
+  <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker>
+  <marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker></defs>
+  <circle cx="50" cy="120" r="20" fill="#e8f0fc" stroke="#1f5fbf"/><text x="50" y="125" text-anchor="middle" font-size="13" font-weight="bold">i</text>
+  <circle cx="280" cy="120" r="20" fill="#e8f0fc" stroke="#1f5fbf"/><text x="280" y="125" text-anchor="middle" font-size="13" font-weight="bold">j</text>
+  <circle cx="165" cy="35" r="20" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="165" y="40" text-anchor="middle" font-size="13" font-weight="bold">k</text>
+  <line x1="70" y1="120" x2="258" y2="120" stroke="#1f5fbf" stroke-width="2" marker-end="url(#a7)"/>
+  <line x1="66" y1="107" x2="147" y2="45" stroke="#1b7f4b" stroke-width="2" marker-end="url(#a6)"/>
+  <line x1="183" y1="45" x2="264" y2="107" stroke="#1b7f4b" stroke-width="2" marker-end="url(#a6)"/>
+  <text x="165" y="140" text-anchor="middle" font-size="10.5" fill="#1f5fbf">best i→j using only 1..k−1</text>
+  <text x="60" y="68" font-size="10.5" fill="#1b7f4b">i→k</text>
+  <text x="240" y="68" font-size="10.5" fill="#1b7f4b">k→j</text>
+  <text x="165" y="168" text-anchor="middle" font-size="10.5" fill="#5b6575">Is it shorter to go through k?</text>
+  <text x="165" y="184" text-anchor="middle" font-size="10.5" fill="#5b6575">keep the smaller of the two</text>
+</svg>
+<figcaption>Figure 11.1 – Floyd–Warshall’s one question per (i, j, k).</figcaption>
+</figure>
+<div>
+<div class="formula" style="margin-top:0;">Floyd–Warshall (all pairs)
+d⁽⁰⁾ᵢⱼ = w(i, j)
+d⁽ᵏ⁾ᵢⱼ = min( d⁽ᵏ⁻¹⁾ᵢⱼ ,
+              d⁽ᵏ⁻¹⁾ᵢₖ + d⁽ᵏ⁻¹⁾ₖⱼ )
+k = 1..V → Θ(V³) time,
+           Θ(V²) space
+
+Bellman–Ford (one source)
+dᵢ(v) = shortest s→v using
+        at most i edges
+dᵢ(v) = min( dᵢ₋₁(v),
+     min over (u,v) of dᵢ₋₁(u) + w(u,v) )
+V − 1 rounds → Θ(VE)</div>
+</div>
+</div>
+
+<div class="box tip"><b class="lbl">Exam tip – strategy labels</b>
+Floyd–Warshall and Bellman–Ford = <b>DP</b>. Dijkstra, Prim, Kruskal = <b>greedy</b>. Merge sort, quicksort, binary search, Strassen = <b>divide and conquer</b>. N-queens, sudoku = <b>backtracking</b> (Chapter 6).</div>
+
+<h3>How to spot a DP question in under a minute</h3>
+<figure>
+<svg width="680" height="215" viewBox="0 0 680 215">
+  <defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <g font-size="11" text-anchor="middle">
+    <rect x="10" y="20" width="190" height="50" rx="8" fill="#e8f0fc" stroke="#1f5fbf"/>
+    <text x="105" y="40" font-weight="bold">Asks for a best / count</text><text x="105" y="56">(min, max, number of ways)?</text>
+    <rect x="245" y="20" width="190" height="50" rx="8" fill="#e8f0fc" stroke="#1f5fbf"/>
+    <text x="340" y="40" font-weight="bold">Answer built from answers</text><text x="340" y="56">to smaller versions?</text>
+    <rect x="480" y="20" width="190" height="50" rx="8" fill="#e8f0fc" stroke="#1f5fbf"/>
+    <text x="575" y="40" font-weight="bold">Same smaller versions</text><text x="575" y="56">needed again and again?</text>
+    <rect x="480" y="120" width="190" height="50" rx="8" fill="#1b7f4b"/>
+    <text x="575" y="140" fill="#fff" font-weight="bold">Dynamic programming</text><text x="575" y="156" fill="#fff">table of subproblem answers</text>
+    <rect x="245" y="120" width="190" height="50" rx="8" fill="#fff3dc" stroke="#a05e00"/>
+    <text x="340" y="140" font-weight="bold">Divide and conquer</text><text x="340" y="156">(pieces never repeat)</text>
+    <rect x="10" y="120" width="190" height="50" rx="8" fill="#fff3dc" stroke="#a05e00"/>
+    <text x="105" y="140" font-weight="bold">Greedy?</text><text x="105" y="156">only if a safe choice is proved</text>
+  </g>
+  <g stroke="#5b6575" stroke-width="2" fill="none">
+    <line x1="200" y1="45" x2="243" y2="45" marker-end="url(#a8)"/>
+    <line x1="435" y1="45" x2="478" y2="45" marker-end="url(#a8)"/>
+    <line x1="575" y1="70" x2="575" y2="118" marker-end="url(#a8)"/>
+    <path d="M520,70 L520,95 L340,95 L340,118" marker-end="url(#a8)"/>
+    <path d="M300,70 L300,85 L105,85 L105,118" marker-end="url(#a8)"/>
+  </g>
+  <g font-size="10.5">
+    <text x="222" y="38" text-anchor="middle" fill="#1b7f4b">yes</text>
+    <text x="457" y="38" text-anchor="middle" fill="#1b7f4b">yes</text>
+    <text x="583" y="98" fill="#1b7f4b">yes</text>
+    <text x="430" y="90" text-anchor="middle" fill="#b3261e">no</text>
+    <text x="200" y="102" text-anchor="middle" fill="#5b6575">one choice is enough?</text>
+  </g>
+  <text x="340" y="198" text-anchor="middle" font-size="10.5" fill="#5b6575">Key words: minimum cost, maximum profit, number of ways, longest, cannot be split, subsequence.</text>
+</svg>
+<figcaption>Figure 11.2 – A quick decision path. Optimal substructure (box 2) plus overlap (box 3) means DP.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Problem</th><th>Subproblem</th><th>Time</th><th>Space</th></tr>
+  <tr><td>Fibonacci</td><td>F(i)</td><td>Θ(n)</td><td>Θ(n), or Θ(1)</td></tr>
+  <tr><td>Rod cutting</td><td>r<sub>j</sub>, rod of length j</td><td>Θ(n²)</td><td>Θ(n)</td></tr>
+  <tr><td>Matrix chain</td><td>m[i, j], chain A<sub>i..j</sub></td><td>Θ(n³)</td><td>Θ(n²)</td></tr>
+  <tr><td>LCS</td><td>c[i, j], prefixes X<sub>i</sub>, Y<sub>j</sub></td><td>Θ(mn)</td><td>Θ(mn)</td></tr>
+  <tr><td>0/1 knapsack</td><td>K[i, w], items 1..i, capacity w</td><td>Θ(nW) pseudo-poly</td><td>Θ(nW)</td></tr>
+  <tr><td>Edit distance</td><td>D[i, j], prefixes</td><td>Θ(mn)</td><td>Θ(mn)</td></tr>
+  <tr><td>LIS</td><td>L[i], ending at i</td><td>Θ(n²) (Θ(n lg n) possible)</td><td>Θ(n)</td></tr>
+  <tr><td>Coin change</td><td>M[x] or W[x], amount x</td><td>Θ(kA) pseudo-poly</td><td>Θ(A)</td></tr>
+  <tr><td>Floyd–Warshall</td><td>d<sup>(k)</sup><sub>ij</sub></td><td>Θ(V³)</td><td>Θ(V²)</td></tr>
+  <tr><td>Bellman–Ford</td><td>d<sub>i</sub>(v), ≤ i edges</td><td>Θ(VE)</td><td>Θ(V)</td></tr>
+</table>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+If a question says “minimum / maximum / number of ways”, the items “cannot be split”, and the same smaller question keeps coming back, think <b>DP</b>; then time = subproblems × choices.</div>
+</section>
+
+<!-- ============================ 12. REVISION ============================ -->
+<section class="page-break">
+<h2>12. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+  <li><b>DP</b> = recursion + table; each distinct subproblem solved <b>once</b>.</li>
+  <li>Needs <b>optimal substructure</b> + <b>overlapping subproblems</b>. D&amp;C: subproblems disjoint. Greedy: one choice, needs greedy-choice property.</li>
+  <li><b>Top-down</b> (memo) solves only needed subproblems; <b>bottom-up</b> has smaller constants. Same Θ usually.</li>
+  <li>CLRS recipe: characterise → recurrence → compute → reconstruct.</li>
+  <li>Plain FIB: 2F(n+1) − 1 calls, Θ(φ<sup>n</sup>). DP: Θ(n).</li>
+  <li>Rod cutting Θ(n²); CLRS r<sub>4</sub> = 10, r<sub>8</sub> = 22; naive 2<sup>n</sup> calls, 2<sup>n−1</sup> cuttings.</li>
+  <li>Matrix chain Θ(n³) time, Θ(n²) space; A<sub>i</sub> is p<sub>i−1</sub> × p<sub>i</sub>; orders = C(n − 1).</li>
+  <li>LCS Θ(mn); ABCBDAB / BDCABA → 4 (BCBA). Subsequence ≠ substring.</li>
+  <li>0/1 knapsack Θ(nW) <b>pseudo-polynomial</b>; greedy fails (₹160 vs ₹220).</li>
+  <li>Edit distance kitten → sitting = 3; first row/column 0, 1, 2 ….</li>
+  <li>LIS Θ(n²) (Θ(n lg n) with binary search); answer = max L[i].</li>
+  <li>Coins {1, 3, 4}, 6: greedy 3 coins, DP 2. Floyd–Warshall, Bellman–Ford = DP.</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">Fib calls  C(n) = 2F(n+1) − 1
+Rod   rₙ = max (pᵢ + rₙ₋ᵢ)
+Chain m[i,j] = min over k of
+      m[i,k] + m[k+1,j]
+      + p(i−1)·p(k)·p(j)
+LCS   equal: c[i−1,j−1] + 1
+      else: max(up, left)
+Knap  K[i,w] = max(K[i−1,w],
+      vᵢ + K[i−1,w−wᵢ])
+Edit  D = min(up+1, left+1,
+      diag + [aᵢ ≠ bⱼ])
+LIS   L[i] = 1 + max L[j],
+      j &lt; i, A[j] &lt; A[i]
+Coins M[x] = 1 + min M[x−d]
+FW    d⁽ᵏ⁾ = min(d⁽ᵏ⁻¹⁾ᵢⱼ,
+      d⁽ᵏ⁻¹⁾ᵢₖ + d⁽ᵏ⁻¹⁾ₖⱼ)
+Time = subproblems × choices</div>
+</div>
+</div>
+
+<h3>Symptom → answer map</h3>
+<table>
+  <tr><th>If the question says …</th><th>The answer is about …</th></tr>
+  <tr><td>recursive code is exponentially slow, same calls repeat</td><td>overlapping subproblems → memoize / DP</td></tr>
+  <tr><td>subproblems never repeat (merge sort)</td><td>divide and conquer, a table won’t help</td></tr>
+  <tr><td>“top-down with a lookup table”</td><td>memoization</td></tr>
+  <tr><td>best way to bracket a product of matrices</td><td>matrix-chain DP, Θ(n³)</td></tr>
+  <tr><td>number of bracketings of n matrices</td><td>Catalan C(n − 1): 2, 5, 14 for n = 3, 4, 5</td></tr>
+  <tr><td>common letters in the same order, gaps allowed</td><td>LCS, Θ(mn)</td></tr>
+  <tr><td>items cannot be split, capacity limit</td><td>0/1 knapsack DP, Θ(nW) pseudo-polynomial</td></tr>
+  <tr><td>items can be split</td><td>fractional knapsack, greedy by value/weight</td></tr>
+  <tr><td>insert / delete / replace to turn one word into another</td><td>edit distance, Θ(mn)</td></tr>
+  <tr><td>longest rising sequence, gaps allowed</td><td>LIS, Θ(n²) or Θ(n lg n)</td></tr>
+  <tr><td>largest-coin-first gives too many coins</td><td>non-canonical coins → coin-change DP</td></tr>
+  <tr><td>all-pairs shortest paths, “through vertex k”</td><td>Floyd–Warshall (DP), Θ(V³)</td></tr>
+</table>
+</section>
+
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1>Workbook – Chapter 5: Dynamic Programming</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 40 minutes · Don’t look back at the notes.</p>
+
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+
+<div class="q"><div class="stem"><span class="num">Q1.</span>Which two properties must a problem have for dynamic programming to be useful?</div>
+<div class="opts one"><div>(a) Optimal substructure and overlapping subproblems</div><div>(b) Greedy-choice property and sorted input</div><div>(c) Independent subproblems and a single base case</div><div>(d) A balanced recursion tree and integer inputs</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q2.</span>What is the main difference between dynamic programming and divide and conquer?</div>
+<div class="opts one"><div>(a) DP always uses recursion; divide and conquer never does</div><div>(b) Divide and conquer stores every subproblem answer in a table</div><div>(c) DP works only on arrays of numbers</div><div>(d) DP subproblems overlap, so each is solved once and stored; D&amp;C subproblems are independent</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q3.</span>“Memoization” means:</div>
+<div class="opts one"><div>(a) keeping the natural recursion, but storing each subproblem’s answer and looking it up before solving it again</div><div>(b) filling a table from the smallest subproblem to the largest using loops</div><div>(c) making the locally best choice at each step</div><div>(d) sorting the subproblems before solving them</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q4.</span>What is the running time of the plain recursive Fibonacci function FIB(n) = FIB(n−1) + FIB(n−2)?</div>
+<div class="opts"><div>(a) Θ(n)</div><div>(b) Θ(n lg n)</div><div>(c) Θ(φ<sup>n</sup>), exponential</div><div>(d) Θ(n²)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q5.</span>The bottom-up MATRIX-CHAIN-ORDER algorithm for n matrices runs in:</div>
+<div class="opts"><div>(a) Θ(n³) time</div><div>(b) Θ(n²) time</div><div>(c) Θ(2<sup>n</sup>) time</div><div>(d) Θ(n lg n) time</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q6.</span>The 0/1 knapsack DP runs in Θ(nW). Why is it called pseudo-polynomial?</div>
+<div class="opts one"><div>(a) It uses pseudo-random numbers to choose items</div><div>(b) It is polynomial only when n is small</div><div>(c) Its running time is exponential in n</div><div>(d) W can be exponential in the number of bits used to write W</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q7.</span>In the CLRS LCS table, a “↖” arrow in cell c[i, j] means:</div>
+<div class="opts one"><div>(a) c[i−1, j] and c[i, j−1] were equal</div><div>(b) x<sub>i</sub> = y<sub>j</sub>, so c[i, j] = c[i−1, j−1] + 1 and that character is in the LCS</div><div>(c) the cell is in row 0 or column 0</div><div>(d) x<sub>i</sub> ≠ y<sub>j</sub> and the left value was larger</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q8.</span>Which statement about the knapsack problem is correct?</div>
+<div class="opts one"><div>(a) Greedy by value/weight is optimal for the 0/1 version</div><div>(b) The fractional version needs a Θ(nW) DP table</div><div>(c) Greedy by value/weight is optimal for the fractional version, but the 0/1 version needs DP</div><div>(d) Both versions need exhaustive search over all 2<sup>n</sup> subsets</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q9.</span>Which operations does the standard (Levenshtein) edit distance allow, each at cost 1?</div>
+<div class="opts one"><div>(a) Insert and delete only</div><div>(b) Replace and swap of adjacent characters</div><div>(c) Insert, delete and replace</div><div>(d) Insert, delete, replace and swap of adjacent characters</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q10.</span>The number of ways to fully parenthesize a chain of n matrices is:</div>
+<div class="opts"><div>(a) the Catalan number C(n − 1)</div><div>(b) n!</div><div>(c) 2<sup>n</sup></div><div>(d) n(n − 1)/2</div></div></div>
+
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+
+<div class="q"><div class="stem"><span class="num">Q11.</span>A fitness app counts the ways to climb n stairs taking 1 or 2 steps at a time, using ways(n) = ways(n−1) + ways(n−2) written as plain recursion. For n = 50 it runs for minutes. Which explanation and fix are right?</div>
+<div class="opts one"><div>(a) The recursion is too deep; convert it to a while loop with the same calls</div><div>(b) The code has an infinite loop; add a base case for n = 3</div><div>(c) The problem has no optimal substructure, so no fast method exists</div><div>(d) The same subproblems are recomputed exponentially often; memoize or fill a table to get Θ(n)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q12.</span>A logistics firm loads a truck with a 15-tonne limit. Each crate has a weight and a profit and cannot be opened or split. They want the most profitable load. Which approach should they use?</div>
+<div class="opts one"><div>(a) Greedy by profit per tonne; it is always optimal</div><div>(b) 0/1 knapsack DP over (crates considered, capacity left)</div><div>(c) Fractional knapsack greedy</div><div>(d) Binary search on total profit</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q13.</span>A keyboard app suggests the dictionary word that needs the fewest typed-letter insertions, deletions or substitutions to match what the user typed. Which algorithm fits?</div>
+<div class="opts"><div>(a) Edit distance DP</div><div>(b) LCS only</div><div>(c) Longest common substring</div><div>(d) Longest increasing subsequence</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q14.</span>A genomics lab wants the longest sequence of bases that appears in two DNA strands in the same order, with other bases allowed in between. Which problem is this?</div>
+<div class="opts"><div>(a) Longest common substring</div><div>(b) Edit distance</div><div>(c) Longest common subsequence</div><div>(d) Matrix-chain multiplication</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q15.</span>A token machine uses coins {1, 3, 4}. Its “largest coin first” code returns 3 coins for amount 6. An engineer says “greedy is always optimal for coins”. What should be done?</div>
+<div class="opts one"><div>(a) Keep greedy; 3 coins is optimal for 6</div><div>(b) Sort coins in ascending order and run greedy again</div><div>(c) Use the LIS algorithm on the coin values</div><div>(d) Use the DP M[x] = 1 + min M[x − d]; it finds 3 + 3, only 2 coins</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q16.</span>An analytics pipeline multiplies four matrices of very different shapes. A teammate says: “Matrix multiplication is associative, so any order costs the same; just go left to right.” What is the right response?</div>
+<div class="opts one"><div>(a) Correct; associativity means equal cost</div><div>(b) The result is the same, but the cost depends on the order; use matrix-chain DP to choose it</div><div>(c) Always multiply the two smallest matrices first; this greedy rule is optimal</div><div>(d) Use Strassen’s method, after which order never matters</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q17.</span>A stock-analysis site wants the longest list of trading days, not necessarily consecutive, on which the closing price strictly rises from each chosen day to the next. Which method fits?</div>
+<div class="opts one"><div>(a) LIS DP in Θ(n²), or Θ(n lg n) with binary search</div><div>(b) Kadane’s maximum-subarray scan</div><div>(c) Edit distance between the price list and its sorted copy</div><div>(d) Merge sort followed by counting</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q18.</span>A DP has 10<sup>6</sup> possible states, but from the starting problem only a few thousand are ever reached. The code is top-down with memoization. A reviewer asks to rewrite it bottom-up “because bottom-up is always faster”. Best reply?</div>
+<div class="opts one"><div>(a) Agree; bottom-up is always asymptotically faster</div><div>(b) Memoization makes the running time exponential, so rewrite</div><div>(c) Bottom-up would give different answers</div><div>(d) Top-down solves only the reachable subproblems, so here it does far less work; bottom-up wins only when most states are needed</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q19.</span>A railway planner has two jobs: (1) lay cable to connect all stations with minimum total length; (2) precompute shortest travel times between every pair of stations. Which pairing of strategy is right?</div>
+<div class="opts one"><div>(a) (1) DP; (2) greedy</div><div>(b) both greedy</div><div>(c) (1) greedy, e.g. Kruskal; (2) DP, e.g. Floyd–Warshall</div><div>(d) both backtracking</div></div></div>
+
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q"><div class="stem"><span class="num">Q20.</span>Every recursive algorithm becomes asymptotically faster when memoization is added.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q21.</span>The memoized and the bottom-up versions of rod cutting both run in Θ(n²) time.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q22.</span>Taking the largest coin first always gives the fewest coins, for any set of denominations.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q23.</span>Two strings can have more than one LCS, but all of them have the same length.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q24.</span>The 0/1 knapsack DP with n items and capacity W fills (n + 1)(W + 1) table entries.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q25.</span>Dynamic programming can only be used for optimisation (minimum or maximum) problems.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q26.</span>Floyd–Warshall is a dynamic-programming algorithm that runs in Θ(V³) time.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q27.</span>A longest common subsequence must always be made of characters that are next to each other in both strings.</div><div class="tf">True / False</div></div>
+
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+
+<div class="q"><div class="stem"><span class="num">Q28.</span>Plain recursive FIB with base cases FIB(0) and FIB(1). How many calls in total (including the first) does FIB(6) make?</div>
+<div class="opts"><div>(a) 15</div><div>(b) 25</div><div>(c) 13</div><div>(d) 63</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q29.</span>Rod prices p<sub>1</sub> = 2, p<sub>2</sub> = 5, p<sub>3</sub> = 7, p<sub>4</sub> = 8. What is the maximum revenue for a rod of length 4?</div>
+<div class="opts"><div>(a) 8</div><div>(b) 10</div><div>(c) 9</div><div>(d) 12</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q30.</span>Matrices A (2 × 3), B (3 × 4), C (4 × 5). What is the minimum number of scalar multiplications to compute ABC?</div>
+<div class="opts"><div>(a) 90</div><div>(b) 60</div><div>(c) 120</div><div>(d) 64</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q31.</span>In how many different ways can a chain of 5 matrices be fully parenthesized?</div>
+<div class="opts"><div>(a) 5</div><div>(b) 42</div><div>(c) 14</div><div>(d) 120</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q32.</span>What is the length of the LCS of X = PQRS and Y = PRQS?</div>
+<div class="opts"><div>(a) 2</div><div>(b) 3</div><div>(c) 4</div><div>(d) 1</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q33.</span>0/1 knapsack with capacity W = 4 and items (weight, value) = (1, 2), (2, 3), (3, 5). What is the maximum value?</div>
+<div class="opts"><div>(a) 5</div><div>(b) 10</div><div>(c) 8</div><div>(d) 7</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q34.</span>What is the edit distance (insert, delete, replace, each cost 1) from TEA to EAT?</div>
+<div class="opts"><div>(a) 2</div><div>(b) 3</div><div>(c) 1</div><div>(d) 0</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q35.</span>What is the length of the longest strictly increasing subsequence of ⟨4, 1, 3, 2, 5⟩?</div>
+<div class="opts"><div>(a) 2</div><div>(b) 5</div><div>(c) 3</div><div>(d) 4</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q36.</span>Coins {1, 2, 3}, unlimited supply. In how many ways can you make 4 if order does not matter?</div>
+<div class="opts"><div>(a) 3</div><div>(b) 4</div><div>(c) 7</div><div>(d) 5</div></div></div>
+</section>
+
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break">
+<h1>Answer key with short explanations</h1>
+<table class="key" style="break-inside:auto;">
+  <tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+  <tr><td>1</td><td>a</td><td>DP needs optimal substructure (build the best from best parts) and overlapping subproblems (so the table pays off).</td></tr>
+  <tr><td>2</td><td>d</td><td>DP stores answers to shared subproblems; D&amp;C splits into disjoint pieces that never repeat.</td></tr>
+  <tr><td>3</td><td>a</td><td>Memoization = top-down recursion plus a lookup table. Option (b) describes bottom-up tabulation.</td></tr>
+  <tr><td>4</td><td>c</td><td>Calls C(n) = 2F(n+1) − 1, which grows like φ<sup>n</sup>, φ ≈ 1.618.</td></tr>
+  <tr><td>5</td><td>a</td><td>Θ(n²) cells m[i, j], each trying up to n − 1 splits k: Θ(n³). Space is Θ(n²).</td></tr>
+  <tr><td>6</td><td>d</td><td>W takes only about lg W bits to write; Θ(nW) = Θ(n·2<sup>b</sup>) for a b-bit W.</td></tr>
+  <tr><td>7</td><td>b</td><td>↖ is used when x<sub>i</sub> = y<sub>j</sub>: c[i, j] = c[i−1, j−1] + 1, and the trace-back prints that letter.</td></tr>
+  <tr><td>8</td><td>c</td><td>Fractional: greedy by v/w is optimal. 0/1: greedy can fail (₹160 vs ₹220), so use K[i, w] DP.</td></tr>
+  <tr><td>9</td><td>c</td><td>Levenshtein: insert, delete, replace. Adjacent swap is only in Damerau–Levenshtein.</td></tr>
+  <tr><td>10</td><td>a</td><td>P(n) = Σ P(k)P(n−k) gives Catalan C(n − 1): 1, 1, 2, 5, 14 …</td></tr>
+  <tr><td>11</td><td>d</td><td>ways(n) is a Fibonacci-type recurrence; plain recursion repeats subproblems exponentially. A table gives n subproblems × O(1) = Θ(n).</td></tr>
+  <tr><td>12</td><td>b</td><td>Crates can’t be split → 0/1 knapsack; K[i, w] = max(K[i−1, w], v<sub>i</sub> + K[i−1, w − w<sub>i</sub>]).</td></tr>
+  <tr><td>13</td><td>a</td><td>Fewest insert/delete/substitute operations is exactly edit distance: D = min(up + 1, left + 1, diag + δ).</td></tr>
+  <tr><td>14</td><td>c</td><td>Same order, gaps allowed = subsequence → LCS with c[i, j] recurrence, Θ(mn).</td></tr>
+  <tr><td>15</td><td>d</td><td>{1, 3, 4} is not canonical. M[6] = 1 + min(M[5], M[3], M[2]) = 1 + min(2, 1, 2) = 2.</td></tr>
+  <tr><td>16</td><td>b</td><td>Associativity keeps the result, not the cost (7,500 vs 75,000 in the CLRS example). m[i, j] = min<sub>k</sub>(m[i,k] + m[k+1,j] + p<sub>i−1</sub>p<sub>k</sub>p<sub>j</sub>).</td></tr>
+  <tr><td>17</td><td>a</td><td>Not consecutive + strictly rising = LIS; L[i] = 1 + max L[j] over j &lt; i with A[j] &lt; A[i].</td></tr>
+  <tr><td>18</td><td>d</td><td>Memoization visits only subproblems that are needed; bottom-up fills every cell. Same order of growth only when all states are needed.</td></tr>
+  <tr><td>19</td><td>c</td><td>MST is greedy (Kruskal/Prim, your quiz asked this). All-pairs shortest paths by Floyd–Warshall is DP.</td></tr>
+  <tr><td>20</td><td>F</td><td>Only overlapping subproblems benefit. Merge sort’s subproblems never repeat, so memoization adds only overhead.</td></tr>
+  <tr><td>21</td><td>T</td><td>n subproblems × up to n choices each, both ways: Θ(n²).</td></tr>
+  <tr><td>22</td><td>F</td><td>{1, 3, 4} with amount 6: greedy uses 3 coins, the optimum is 2.</td></tr>
+  <tr><td>23</td><td>T</td><td>BCBA, BCAB, BDAB are all LCSs of ABCBDAB and BDCABA, each of length 4.</td></tr>
+  <tr><td>24</td><td>T</td><td>Rows i = 0..n and columns w = 0..W.</td></tr>
+  <tr><td>25</td><td>F</td><td>DP also counts: number of coin-change ways W[x] += W[x − d], Fibonacci, stair-climbing ways.</td></tr>
+  <tr><td>26</td><td>T</td><td>d<sup>(k)</sup><sub>ij</sub> = min(d<sup>(k−1)</sup><sub>ij</sub>, d<sup>(k−1)</sup><sub>ik</sub> + d<sup>(k−1)</sup><sub>kj</sub>) over V values of k, V² pairs each.</td></tr>
+  <tr><td>27</td><td>F</td><td>A subsequence may have gaps; “next to each other” describes a substring.</td></tr>
+  <tr><td>28</td><td>b</td><td>C(n) = C(n−1) + C(n−2) + 1 = 2F(n+1) − 1 = 2·F(7) − 1 = 2·13 − 1 = 25. (15 is for n = 5.)</td></tr>
+  <tr><td>29</td><td>b</td><td>r<sub>n</sub> = max(p<sub>i</sub> + r<sub>n−i</sub>): r<sub>1</sub> = 2, r<sub>2</sub> = 5, r<sub>3</sub> = 7, r<sub>4</sub> = max(2+7, 5+5, 7+2, 8+0) = 10 (2 + 2).</td></tr>
+  <tr><td>30</td><td>d</td><td>(AB)C = 2·3·4 + 2·4·5 = 24 + 40 = 64; A(BC) = 3·4·5 + 2·3·5 = 60 + 30 = 90. Min = 64.</td></tr>
+  <tr><td>31</td><td>c</td><td>P(n) = C(n − 1); C(4) = 14. (42 would be 6 matrices.)</td></tr>
+  <tr><td>32</td><td>b</td><td>c[i, j]: equal → diagonal + 1, else max(up, left). Corner c[4, 4] = 3, e.g. PQS or PRS.</td></tr>
+  <tr><td>33</td><td>d</td><td>K[i, w] = max(K[i−1, w], v<sub>i</sub> + K[i−1, w − w<sub>i</sub>]); K[3, 4] = max(K[2, 4] = 5, 5 + K[2, 1] = 5 + 2) = 7: items 1 and 3.</td></tr>
+  <tr><td>34</td><td>a</td><td>D = min(up + 1, left + 1, diag + δ); D[3, 3] = 2: delete the leading T, insert T at the end.</td></tr>
+  <tr><td>35</td><td>c</td><td>L[i] = 1 + max L[j] (A[j] &lt; A[i]): L = 1, 1, 2, 2, 3. Max = 3 (1, 3, 5 or 1, 2, 5).</td></tr>
+  <tr><td>36</td><td>b</td><td>Coins outside, amounts inside: W[x] += W[x − d] gives W[4] = 4: 1+1+1+1, 1+1+2, 2+2, 1+3. (7 counts ordered sequences.)</td></tr>
+</table>
+
+<div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready for Chapter 6 (Greedy, Backtracking and Branch and Bound). <b>26–31:</b> reread the trap boxes and redo the worked tables in Sections 5–7. <b>Below 26:</b> reread Sections 2, 3, 6 and 7; they carry most of the marks.</div>
+</section>

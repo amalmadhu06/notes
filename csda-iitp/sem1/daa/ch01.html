@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAA Ch1 – Algorithm Basics and Asymptotic Analysis</title>
+<link rel="stylesheet" href="../../../assets/notes.css"><link rel="stylesheet" href="../../../assets/web.css">
+</head><body data-quiz="csda-iitp/sem1/daa/ch01"><nav class="topnav"><a href="../../../index.html">Home</a><a href="index.html">DAA chapters</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch02.html">Chapter 2 →</a></nav><!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+<div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ECS 5101</div>
+<h1>Design and Analysis of Algorithms</h1>
+<div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 1: Algorithm Basics and Asymptotic Analysis</b></div>
+<div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">What an algorithm is, how to prove it correct, and how to measure its speed with Big-O, Ω and Θ</div>
+<div>
+<span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+<span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+</div>
+<h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+<svg height="120" viewbox="0 0 680 120" width="680">
+<g font-size="10.5" text-anchor="middle">
+<text fill="#a05e00" font-size="11" font-weight="bold" x="153" y="14">FOUNDATIONS</text>
+<text fill="#1b7f4b" font-size="11" font-weight="bold" x="378" y="14">DESIGN TECHNIQUES</text>
+<text fill="#1f5fbf" font-size="11" font-weight="bold" x="528" y="14">GRAPHS</text>
+<text fill="#b3261e" font-size="11" font-weight="bold" x="641" y="14">HARDNESS</text>
+<rect fill="#1f5fbf" height="48" rx="6" width="72" x="5" y="24"></rect><text fill="#fff" font-weight="bold" x="41" y="44">Ch 1</text><text fill="#fff" font-weight="bold" x="41" y="60">Basics</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="80" y="24"></rect><text x="116" y="44">Ch 2</text><text x="116" y="60">Recursion</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="155" y="24"></rect><text x="191" y="44">Ch 3</text><text x="191" y="60">Sorting</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="230" y="24"></rect><text x="266" y="44">Ch 4</text><text x="266" y="60">Trees</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="305" y="24"></rect><text x="341" y="44">Ch 5</text><text x="341" y="60">DP</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="380" y="24"></rect><text x="416" y="44">Ch 6</text><text x="416" y="60">Greedy</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="455" y="24"></rect><text x="491" y="44">Ch 7</text><text x="491" y="60">Graph/MST</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="530" y="24"></rect><text x="566" y="44">Ch 8</text><text x="566" y="60">Path/Flow</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="605" y="24"></rect><text x="641" y="44">Ch 9</text><text x="641" y="60">NP &amp; more</text>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="302.5" x2="302.5" y1="22" y2="76"></line>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="452.5" x2="452.5" y1="22" y2="76"></line>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="602.5" x2="602.5" y1="22" y2="76"></line>
+<text fill="#5b6575" font-size="10.5" x="340" y="100">Syllabus: Complexity analysis – Big O, omega, theta; what an algorithm is; insertion sort as the first example</text>
+</g>
+</svg>
+<div class="box oneline" style="margin-top:14px;">
+<b class="lbl">What you will be able to answer after this chapter</b>
+<ul>
+<li>What makes a set of steps an <b>algorithm</b>, and why it need not be written in any programming language (your quiz asked this).</li>
+<li>How <b>insertion sort</b> works, line by line, and how to trace it on an array.</li>
+<li>The three stages of a <b>loop-invariant</b> proof: initialization, maintenance, termination.</li>
+<li>Best, worst and average case, with insertion sort Θ(n), Θ(n²) and Θ(n + inversions).</li>
+<li>The exact definitions of <b>O, Ω, Θ, o, ω</b>, and how to order any list of functions by growth.</li>
+<li>How to count the running time of nested, dependent and doubling loops.</li>
+</ul>
+</div>
+<h3>What is inside</h3>
+<ol class="toc" style="columns:2;">
+<li>What an algorithm is</li>
+<li>Pseudocode and the RAM model</li>
+<li>Insertion sort, traced step by step</li>
+<li>Loop invariants: proving it correct</li>
+<li>Best, worst and average case</li>
+<li>Growth of functions</li>
+<li>Big-O, Big-Ω and Θ</li>
+<li>Little-o, little-ω and the rules</li>
+<li>Ordering common functions</li>
+<li>Analysing loops</li>
+<li>Space, in-place and stable</li>
+<li>Revision sheet</li>
+<li>Workbook and answer key</li>
+</ol>
+</section>
+<!-- ============================ 1. ALGORITHM ============================ -->
+<section class="page-break">
+<h2>1. What an algorithm is</h2>
+<p>An <b>algorithm</b> is a finite list of clear steps that takes some <b>input</b> and produces the correct <b>output</b> for it. Sorting is the standard example: the input is a list of numbers, and the output is the same numbers in increasing order. One particular input (say 5, 2, 4, 6, 1, 3) is called an <b>instance</b> of the problem.</p>
+<figure>
+<svg height="210" viewbox="0 0 680 210" width="680">
+<defs><marker id="a1" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<rect fill="#f1f3f7" height="70" rx="8" stroke="#5b6575" width="140" x="10" y="30"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="80" y="56">Input</text>
+<text font-family="Menlo, monospace" font-size="12" text-anchor="middle" x="80" y="78">5 2 4 6 1 3</text>
+<line marker-end="url(#a1)" stroke="#5b6575" stroke-width="2" x1="150" x2="196" y1="65" y2="65"></line>
+<rect fill="#1f5fbf" height="90" rx="8" width="280" x="200" y="20"></rect>
+<text fill="#fff" font-size="14" font-weight="bold" text-anchor="middle" x="340" y="50">Algorithm</text>
+<text fill="#fff" font-size="11" text-anchor="middle" x="340" y="72">a finite sequence of exact steps</text>
+<text fill="#fff" font-size="11" text-anchor="middle" x="340" y="90">(English, pseudocode, flowchart …)</text>
+<line marker-end="url(#a1)" stroke="#5b6575" stroke-width="2" x1="480" x2="526" y1="65" y2="65"></line>
+<rect fill="#e6f4ec" height="70" rx="8" stroke="#1b7f4b" width="140" x="530" y="30"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="600" y="56">Output</text>
+<text font-family="Menlo, monospace" font-size="12" text-anchor="middle" x="600" y="78">1 2 3 4 5 6</text>
+<g font-size="11" text-anchor="middle">
+<rect fill="#fff3dc" height="50" rx="6" stroke="#a05e00" width="124" x="10" y="135"></rect><text font-weight="bold" x="72" y="155">Finiteness</text><text font-size="10" x="72" y="172">always stops</text>
+<rect fill="#fff3dc" height="50" rx="6" stroke="#a05e00" width="124" x="145" y="135"></rect><text font-weight="bold" x="207" y="155">Definiteness</text><text font-size="10" x="207" y="172">each step is exact</text>
+<rect fill="#fff3dc" height="50" rx="6" stroke="#a05e00" width="124" x="280" y="135"></rect><text font-weight="bold" x="342" y="155">Input</text><text font-size="10" x="342" y="172">zero or more</text>
+<rect fill="#fff3dc" height="50" rx="6" stroke="#a05e00" width="124" x="415" y="135"></rect><text font-weight="bold" x="477" y="155">Output</text><text font-size="10" x="477" y="172">at least one</text>
+<rect fill="#fff3dc" height="50" rx="6" stroke="#a05e00" width="124" x="550" y="135"></rect><text font-weight="bold" x="612" y="155">Effectiveness</text><text font-size="10" x="612" y="172">doable by hand</text>
+</g>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="340" y="203">The five properties every algorithm must have (Knuth’s list)</text>
+</svg>
+<figcaption>Figure 1.1 – An algorithm turns an input into the correct output in a finite number of exact, doable steps.</figcaption>
+</figure>
+<table>
+<tr><th style="width:22%">Property</th><th>Meaning in plain words</th></tr>
+<tr><td><b>Finiteness</b></td><td>It must stop after a finite number of steps for every valid input.</td></tr>
+<tr><td><b>Definiteness</b></td><td>Every step is precise. “Add a little salt” is not definite; “add 2 g salt” is.</td></tr>
+<tr><td><b>Input</b></td><td>Zero or more quantities given before it starts.</td></tr>
+<tr><td><b>Output</b></td><td>One or more results that have a clear relation to the input.</td></tr>
+<tr><td><b>Effectiveness</b></td><td>Each step is basic enough to be done exactly, in finite time, even with pen and paper.</td></tr>
+</table>
+<h3>Algorithm vs program</h3>
+<table>
+<tr><th style="width:22%"></th><th>Algorithm</th><th>Program</th></tr>
+<tr><td><b>Written in</b></td><td>any form: English, pseudocode, flowchart</td><td>a particular programming language (C, Python …)</td></tr>
+<tr><td><b>Must stop?</b></td><td>yes, always (finiteness)</td><td>not necessarily (an OS or a web server runs forever)</td></tr>
+<tr><td><b>Depends on machine?</b></td><td>no</td><td>yes: compiler, hardware, OS</td></tr>
+<tr><td><b>Studied by</b></td><td>analysis (count steps)</td><td>testing and profiling (measure seconds)</td></tr>
+</table>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A recipe for masala chai. The recipe is the <b>algorithm</b>: it can be written in Hindi, English or as pictures, and it is still the same recipe. One particular cook making chai in one particular kitchen is the <b>program</b> running on a machine. A good recipe says “boil for 3 minutes”, not “boil for some time” (definiteness), and it ends with a cup of chai (output, finiteness).</div>
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“An algorithm must be written in a particular programming language.” <b>False.</b> An algorithm is language-independent. Pseudocode, plain English or a flowchart are all fine, as long as every step is definite and effective.</div>
+<p>Two more words you will meet everywhere:</p>
+<ul>
+<li>An algorithm is <b>correct</b> if, for <b>every</b> input instance, it stops with the correct output. One wrong instance is enough to make it incorrect.</li>
+<li>The <b>input size n</b> depends on the problem: number of items for sorting, number of bits for multiplying two numbers, number of vertices and edges for a graph.</li>
+</ul>
+</section>
+<!-- ============================ 2. PSEUDOCODE & RAM ============================ -->
+<section>
+<h2>2. Pseudocode and the RAM model – how we count steps</h2>
+<p>We write algorithms in <b>pseudocode</b>: a mix of English and programming style that any programmer can read. This course follows CLRS conventions:</p>
+<ul>
+<li><b>Indentation</b> shows the block structure (no braces).</li>
+<li>Arrays are <b>1-indexed</b>: A[1 . . n]. A[i . . j] is the subarray from i to j.</li>
+<li><code>for i = 2 to n</code> runs i = 2, 3, …, n. After the loop ends, i = n + 1 (the value that failed the test).</li>
+<li><code>=</code> means assign, <code>==</code> means compare. Variables are local to the procedure.</li>
+<li>Boolean <code>and</code> / <code>or</code> are <b>short-circuit</b>: in “j &gt; 0 and A[j] &gt; key”, A[j] is never read when j = 0.</li>
+</ul>
+<p>To count steps we need a model of the machine. We use the <b>RAM (Random Access Machine) model</b>:</p>
+<figure>
+<svg height="190" viewbox="0 0 680 190" width="680">
+<defs><marker id="a2" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"></path></marker></defs>
+<rect fill="#1f5fbf" height="80" rx="8" width="150" x="10" y="40"></rect>
+<text fill="#fff" font-size="13" font-weight="bold" text-anchor="middle" x="85" y="70">One processor</text>
+<text fill="#fff" font-size="10.5" text-anchor="middle" x="85" y="88">one instruction</text>
+<text fill="#fff" font-size="10.5" text-anchor="middle" x="85" y="102">after another</text>
+<line marker-end="url(#a2)" stroke="#1f5fbf" stroke-width="2.5" x1="160" x2="226" y1="80" y2="80"></line>
+<line marker-end="url(#a2)" stroke="#1f5fbf" stroke-width="2.5" x1="226" x2="162" y1="92" y2="92"></line>
+<text fill="#1f5fbf" font-size="10" text-anchor="middle" x="193" y="72">1 step</text>
+<g font-family="Menlo, monospace" font-size="11" text-anchor="middle">
+<rect fill="#e8f0fc" height="34" stroke="#1f5fbf" width="44" x="230" y="62"></rect><text x="252" y="84">5</text>
+<rect fill="#e8f0fc" height="34" stroke="#1f5fbf" width="44" x="274" y="62"></rect><text x="296" y="84">2</text>
+<rect fill="#e8f0fc" height="34" stroke="#1f5fbf" width="44" x="318" y="62"></rect><text x="340" y="84">4</text>
+<rect fill="#e8f0fc" height="34" stroke="#1f5fbf" width="44" x="362" y="62"></rect><text x="384" y="84">6</text>
+<rect fill="#e8f0fc" height="34" stroke="#1f5fbf" width="44" x="406" y="62"></rect><text x="428" y="84">…</text>
+</g>
+<g fill="#5b6575" font-size="9.5" text-anchor="middle"><text x="252" y="56">1</text><text x="296" y="56">2</text><text x="340" y="56">3</text><text x="384" y="56">4</text></g>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="330" y="116">memory: any cell A[i] read or written in 1 step</text>
+<g font-size="10.5" text-anchor="middle">
+<rect fill="#e6f4ec" height="26" rx="5" stroke="#1b7f4b" width="190" x="480" y="14"></rect><text x="575" y="31">+ − × ÷ on a number: 1 step</text>
+<rect fill="#e6f4ec" height="26" rx="5" stroke="#1b7f4b" width="190" x="480" y="46"></rect><text x="575" y="63">compare two values: 1 step</text>
+<rect fill="#e6f4ec" height="26" rx="5" stroke="#1b7f4b" width="190" x="480" y="78"></rect><text x="575" y="95">assign / copy: 1 step</text>
+<rect fill="#e6f4ec" height="26" rx="5" stroke="#1b7f4b" width="190" x="480" y="110"></rect><text x="575" y="127">call / return: 1 step</text>
+<rect fill="#fdecea" height="26" rx="5" stroke="#b3261e" width="190" x="480" y="142"></rect><text x="575" y="159">“sort the list”: NOT 1 step</text>
+</g>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="240" y="160">No cache, no parallel cores: every basic operation costs a constant.</text>
+</svg>
+<figcaption>Figure 2.1 – The RAM model. Each basic operation takes constant time, so running time = number of basic steps.</figcaption>
+</figure>
+<p>The <b>running time</b> T(n) of an algorithm on an input is the number of basic steps it executes. CLRS gives line k a constant cost c<sub>k</sub> and multiplies by how many <b>times</b> the line runs. Here is the idea on a tiny loop that adds up an array:</p>
+<table>
+<tr><th style="width:46%">Pseudocode</th><th style="width:14%">Cost</th><th style="width:14%">Times</th><th>Why</th></tr>
+<tr><td><code>sum = 0</code></td><td>c<sub>1</sub></td><td>1</td><td>runs once</td></tr>
+<tr><td><code>for i = 1 to n</code></td><td>c<sub>2</sub></td><td>n + 1</td><td>the test runs once more, when it fails</td></tr>
+<tr><td><code>    sum = sum + A[i]</code></td><td>c<sub>3</sub></td><td>n</td><td>once per iteration</td></tr>
+<tr><td><code>return sum</code></td><td>c<sub>4</sub></td><td>1</td><td>runs once</td></tr>
+</table>
+<div class="formula">T(n) = c1 + c2(n + 1) + c3·n + c4 = (c2 + c3)·n + (c1 + c2 + c4) = a·n + b
+→ a linear function of n. We will soon just write T(n) = Θ(n).</div>
+<div class="box tip"><b class="lbl">Exam tip</b>
+A loop header <code>for i = 1 to n</code> is tested <b>n + 1</b> times, but its body runs <b>n</b> times. MCQs that ask “how many times is line 2 executed” are testing exactly this off-by-one.</div>
+</section>
+<!-- ============================ 3. INSERTION SORT ============================ -->
+<section>
+<h2>3. Insertion sort, traced step by step</h2>
+<p>Insertion sort is the first algorithm in CLRS. It sorts the way you arrange playing cards in your hand: pick up the next card and slide it left into its correct place among the cards you already hold.</p>
+<div class="formula">INSERTION-SORT(A, n)                       // A[1..n], 1-indexed (CLRS 4th ed.)
+1  for i = 2 to n
+2      key = A[i]                         // the card we pick up
+3      j = i − 1                          // start comparing just to its left
+4      while j &gt; 0 and A[j] &gt; key         // bigger cards ...
+5          A[j + 1] = A[j]                // ... shift one place right
+6          j = j − 1
+7      A[j + 1] = key                     // drop the card into the gap</div>
+<p class="small">The 3rd edition of CLRS swaps the names (outer j, inner i). The logic is identical. Here <b>i</b> is the outer index and <b>j</b> the inner, matching the “A[j] &gt; key” wording in your quiz.</p>
+<p>Before iteration i, the prefix A[1 . . i − 1] is already sorted. The loop takes <b>key = A[i]</b>, shifts every larger element of the prefix one place right, and drops the key into the gap. Let us trace A = [5, 2, 4, 6, 1, 3].</p>
+<figure>
+<svg height="290" viewbox="0 0 680 290" width="680">
+<g fill="#5b6575" font-size="10" text-anchor="middle">
+<text x="190" y="18">1</text><text x="234" y="18">2</text><text x="278" y="18">3</text><text x="322" y="18">4</text><text x="366" y="18">5</text><text x="410" y="18">6</text>
+</g>
+<g font-size="11.5">
+<text font-weight="bold" x="10" y="47">start</text>
+<text x="10" y="85">i = 2, key = 2</text>
+<text x="10" y="123">i = 3, key = 4</text>
+<text x="10" y="161">i = 4, key = 6</text>
+<text x="10" y="199">i = 5, key = 1</text>
+<text x="10" y="237">i = 6, key = 3</text>
+</g>
+<g font-family="Menlo, monospace" font-size="13" stroke-width="1.5" text-anchor="middle">
+<!-- start -->
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="170" y="26"></rect><text x="190" y="46">5</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="214" y="26"></rect><text x="234" y="46">2</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="258" y="26"></rect><text x="278" y="46">4</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="302" y="26"></rect><text x="322" y="46">6</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="346" y="26"></rect><text x="366" y="46">1</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="390" y="26"></rect><text x="410" y="46">3</text>
+<!-- i=2 -->
+<rect fill="#fff3dc" height="30" rx="4" stroke="#a05e00" width="40" x="170" y="64"></rect><text font-weight="bold" x="190" y="84">2</text>
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="214" y="64"></rect><text x="234" y="84">5</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="258" y="64"></rect><text x="278" y="84">4</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="302" y="64"></rect><text x="322" y="84">6</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="346" y="64"></rect><text x="366" y="84">1</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="390" y="64"></rect><text x="410" y="84">3</text>
+<!-- i=3 -->
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="170" y="102"></rect><text x="190" y="122">2</text>
+<rect fill="#fff3dc" height="30" rx="4" stroke="#a05e00" width="40" x="214" y="102"></rect><text font-weight="bold" x="234" y="122">4</text>
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="258" y="102"></rect><text x="278" y="122">5</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="302" y="102"></rect><text x="322" y="122">6</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="346" y="102"></rect><text x="366" y="122">1</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="390" y="102"></rect><text x="410" y="122">3</text>
+<!-- i=4 -->
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="170" y="140"></rect><text x="190" y="160">2</text>
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="214" y="140"></rect><text x="234" y="160">4</text>
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="258" y="140"></rect><text x="278" y="160">5</text>
+<rect fill="#fff3dc" height="30" rx="4" stroke="#a05e00" width="40" x="302" y="140"></rect><text font-weight="bold" x="322" y="160">6</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="346" y="140"></rect><text x="366" y="160">1</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="390" y="140"></rect><text x="410" y="160">3</text>
+<!-- i=5 -->
+<rect fill="#fff3dc" height="30" rx="4" stroke="#a05e00" width="40" x="170" y="178"></rect><text font-weight="bold" x="190" y="198">1</text>
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="214" y="178"></rect><text x="234" y="198">2</text>
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="258" y="178"></rect><text x="278" y="198">4</text>
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="302" y="178"></rect><text x="322" y="198">5</text>
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="346" y="178"></rect><text x="366" y="198">6</text>
+<rect fill="#f1f3f7" height="30" rx="4" stroke="#c9d2df" width="40" x="390" y="178"></rect><text x="410" y="198">3</text>
+<!-- i=6 -->
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="170" y="216"></rect><text x="190" y="236">1</text>
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="214" y="216"></rect><text x="234" y="236">2</text>
+<rect fill="#fff3dc" height="30" rx="4" stroke="#a05e00" width="40" x="258" y="216"></rect><text font-weight="bold" x="278" y="236">3</text>
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="302" y="216"></rect><text x="322" y="236">4</text>
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="346" y="216"></rect><text x="366" y="236">5</text>
+<rect fill="#e6f4ec" height="30" rx="4" stroke="#1b7f4b" width="40" x="390" y="216"></rect><text x="410" y="236">6</text>
+</g>
+<g fill="#5b6575" font-size="11">
+<text x="445" y="46">sorted prefix = A[1..1]</text>
+<text x="445" y="84">5 shifts right · 1 shift</text>
+<text x="445" y="122">5 shifts right · 1 shift</text>
+<text x="445" y="160">6 &gt; 5, nothing moves · 0 shifts</text>
+<text x="445" y="198">6, 5, 4, 2 shift · 4 shifts</text>
+<text x="445" y="236">6, 5, 4 shift · 3 shifts</text>
+</g>
+<g font-size="10.5">
+<rect fill="#e6f4ec" height="12" stroke="#1b7f4b" width="14" x="170" y="262"></rect><text x="190" y="272">sorted prefix</text>
+<rect fill="#fff3dc" height="12" stroke="#a05e00" width="14" x="280" y="262"></rect><text x="300" y="272">key in its new place</text>
+<rect fill="#f1f3f7" height="12" stroke="#c9d2df" width="14" x="420" y="262"></rect><text x="440" y="272">not yet seen</text>
+<text font-weight="bold" x="540" y="272">total = 9 shifts</text>
+</g>
+</svg>
+<figcaption>Figure 3.1 – Insertion sort on [5, 2, 4, 6, 1, 3]. Each row is the array <b>after</b> that iteration of the outer loop.</figcaption>
+</figure>
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“What is the array after the <b>third</b> iteration?” The outer loop starts at i = 2, so the third iteration is <b>i = 4</b>, not i = 3. For [5, 2, 4, 6, 1, 3] the answer is <b>[2, 4, 5, 6, 1, 3]</b>, which happens to be the same as after the second iteration, because 6 does not move. Count iterations from i = 2.</div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Arranging cards during a game of rummy at home. Your left hand already holds sorted cards. You pick the next card from the table, run it from right to left past every card bigger than it, and slot it in. You never touch the cards still lying on the table.</div>
+<div class="box oneline"><b class="lbl">In one line</b>
+Insertion sort grows a sorted prefix one element at a time: <b>pick key = A[i], shift bigger elements right, insert key in the gap</b>. Each shift fixes exactly one <b>inversion</b>.</div>
+</section>
+<!-- ============================ 4. LOOP INVARIANTS ============================ -->
+<section>
+<h2>4. Loop invariants: proving the algorithm is correct</h2>
+<p>Tracing one example shows the algorithm works on <b>that</b> input. To show it works on <b>every</b> input, we use a <b>loop invariant</b>: a statement that is true before every iteration of a loop. For insertion sort the invariant is:</p>
+<div class="formula">Invariant: at the start of each iteration of the for loop (lines 1–7),
+           A[1 .. i−1] holds the elements originally in A[1 .. i−1],
+           but in sorted order.</div>
+<figure>
+<svg height="90" viewbox="0 0 680 90" width="680">
+<rect fill="#e6f4ec" height="36" stroke="#1b7f4b" stroke-width="1.5" width="300" x="20" y="20"></rect>
+<text font-size="12" text-anchor="middle" x="170" y="43">A[1 .. i−1]: already sorted</text>
+<rect fill="#fff3dc" height="36" stroke="#a05e00" stroke-width="2" width="60" x="320" y="20"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="350" y="43">A[i]</text>
+<rect fill="#f1f3f7" height="36" stroke="#c9d2df" stroke-width="1.5" width="280" x="380" y="20"></rect>
+<text font-size="12" text-anchor="middle" x="520" y="43">A[i+1 .. n]: untouched</text>
+<text fill="#5b6575" font-size="10.5" x="20" y="76">1</text><text fill="#5b6575" font-size="10.5" text-anchor="middle" x="350" y="76">i (next key)</text><text fill="#5b6575" font-size="10.5" text-anchor="end" x="660" y="76">n</text>
+</svg>
+<figcaption>Figure 4.1 – What the invariant says about the array just before iteration i.</figcaption>
+</figure>
+<p>A loop-invariant proof has exactly <b>three stages</b>:</p>
+<figure>
+<svg height="200" viewbox="0 0 680 200" width="680">
+<defs><marker id="a3" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<rect fill="#e8f0fc" height="100" rx="8" stroke="#1f5fbf" stroke-width="2" width="190" x="10" y="40"></rect>
+<text fill="#1f5fbf" font-size="13" font-weight="bold" text-anchor="middle" x="105" y="64">① Initialization</text>
+<text font-size="10.5" text-anchor="middle" x="105" y="86">true before the</text>
+<text font-size="10.5" text-anchor="middle" x="105" y="100">first iteration</text>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="105" y="124">i = 2: A[1..1] is one</text>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="105" y="136">element, so sorted</text>
+<line marker-end="url(#a3)" stroke="#5b6575" stroke-width="2" x1="200" x2="241" y1="90" y2="90"></line>
+<rect fill="#fff3dc" height="100" rx="8" stroke="#a05e00" stroke-width="2" width="190" x="245" y="40"></rect>
+<text fill="#a05e00" font-size="13" font-weight="bold" text-anchor="middle" x="340" y="64">② Maintenance</text>
+<text font-size="10.5" text-anchor="middle" x="340" y="86">true before an iteration</text>
+<text font-size="10.5" text-anchor="middle" x="340" y="100">⇒ true before the next</text>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="340" y="124">shifting + inserting key</text>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="340" y="136">makes A[1..i] sorted</text>
+<path d="M300,140 C300,180 380,180 380,144" fill="none" marker-end="url(#a3)" stroke="#a05e00" stroke-width="2"></path>
+<text fill="#a05e00" font-size="10" text-anchor="middle" x="340" y="194">repeats every iteration</text>
+<line marker-end="url(#a3)" stroke="#5b6575" stroke-width="2" x1="435" x2="476" y1="90" y2="90"></line>
+<rect fill="#e6f4ec" height="100" rx="8" stroke="#1b7f4b" stroke-width="2" width="190" x="480" y="40"></rect>
+<text fill="#1b7f4b" font-size="13" font-weight="bold" text-anchor="middle" x="575" y="64">③ Termination</text>
+<text font-size="10.5" text-anchor="middle" x="575" y="86">when the loop stops, the</text>
+<text font-size="10.5" text-anchor="middle" x="575" y="100">invariant gives the answer</text>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="575" y="124">i = n+1: A[1..n] is</text>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="575" y="136">sorted ✓</text>
+<text fill="#5b6575" font-size="11" text-anchor="middle" x="340" y="20">① + ② is just mathematical induction; ③ is where induction stops and pays off</text>
+</svg>
+<figcaption>Figure 4.2 – The three stages of a loop-invariant proof, shown for insertion sort.</figcaption>
+</figure>
+<table>
+<tr><th style="width:20%">Stage</th><th style="width:38%">What you must show</th><th>For insertion sort</th></tr>
+<tr><td><b>Initialization</b></td><td>The invariant is true <b>before the first</b> iteration.</td><td>i = 2: A[1..1] has one element, which is trivially sorted.</td></tr>
+<tr><td><b>Maintenance</b></td><td>If it is true before an iteration, it stays true <b>before the next</b> one.</td><td>The while loop moves A[i−1], A[i−2], … (all bigger than key) one place right, and key goes into the gap. Now A[1..i] is sorted. Then i increases by 1.</td></tr>
+<tr><td><b>Termination</b></td><td>The loop ends, and the invariant at that moment gives a useful property.</td><td>The loop ends when i = n + 1. Putting i = n + 1 into the invariant: A[1..n] is sorted. That is the whole array. ✓</td></tr>
+</table>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A line of dominoes. <b>Initialization</b> = the first domino falls. <b>Maintenance</b> = each falling domino knocks the next one over. Together they guarantee every domino falls. <b>Termination</b> = the line is finite, so the chain ends, and when it ends you can say “all dominoes are down”.</div>
+<div class="box trap"><b class="lbl">Common traps (asked in your quizzes)</b>
+<ul>
+<li>The stages are <b>Initialization, Maintenance, Termination</b>. Wrong options use “Base, Induction, Conclusion” or “Precondition, Loop, Postcondition”.</li>
+<li><b>Maintenance</b> = “if true before an iteration, it remains true after it (before the next)”. “True before the first iteration” is <b>initialization</b>, not maintenance.</li>
+<li>“Proving the loop terminates is enough to prove correctness.” <b>False.</b> Stopping is not the same as stopping with the <b>right answer</b>. You need the invariant too.</li>
+<li>For a <b>recursive</b> algorithm (like F(n) = n·F(n−1) for n!), the same induction idea needs a <b>correct base case</b>. Chapter 2 uses this.</li>
+</ul></div>
+</section>
+<!-- ============================ 5. CASES ============================ -->
+<section>
+<h2>5. Best, worst and average case</h2>
+<p>The running time depends not only on n but also on <b>which</b> input of size n we get. Insertion sort on a sorted array finishes almost at once; on a reversed array it shifts everything. So we talk about three cases:</p>
+<ul>
+<li><b>Worst case</b>: the <b>maximum</b> running time over all inputs of size n. This is the default meaning of “the running time”. It is a guarantee: it will never be slower.</li>
+<li><b>Best case</b>: the <b>minimum</b> over all inputs of size n. Nice to know, but it promises little.</li>
+<li><b>Average case</b>: the <b>expected</b> running time when inputs come from some probability distribution (usually “all orders equally likely”).</li>
+</ul>
+<h3>Insertion sort in each case</h3>
+<p>Let t<sub>i</sub> be the number of times the while test on line 4 runs in iteration i. Each test either shifts an element or stops the loop, so t<sub>i</sub> = (shifts in iteration i) + 1, except that when j reaches 0 the test on A[j] is skipped. The total number of <b>shifts</b> is always equal to the number of <b>inversions</b> (pairs i &lt; j with A[i] &gt; A[j]).</p>
+<table>
+<tr><th style="width:16%">Case</th><th style="width:22%">Input looks like</th><th style="width:20%">Shifts</th><th style="width:22%">Comparisons A[j] &gt; key</th><th>Time</th></tr>
+<tr><td><b>Best</b></td><td>already sorted</td><td>0</td><td>n − 1</td><td style="background:#e6f4ec;"><b>Θ(n)</b></td></tr>
+<tr><td><b>Worst</b></td><td>reverse sorted</td><td>n(n−1)/2</td><td>n(n−1)/2</td><td style="background:#fdecea;"><b>Θ(n²)</b></td></tr>
+<tr><td><b>Average</b></td><td>random order</td><td>≈ n(n−1)/4</td><td>≈ n²/4</td><td><b>Θ(n²)</b></td></tr>
+<tr><td><b>General</b></td><td>I inversions</td><td>I</td><td>between I and I + n − 1</td><td><b>Θ(n + I)</b></td></tr>
+</table>
+<figure>
+<svg height="230" viewbox="0 0 680 230" width="680">
+<line stroke="#5b6575" stroke-width="1.5" x1="60" x2="480" y1="190" y2="190"></line>
+<line stroke="#5b6575" stroke-width="1.5" x1="60" x2="60" y1="190" y2="25"></line>
+<g fill="#5b6575" font-size="10" text-anchor="middle">
+<text x="60" y="205">0</text><text x="140" y="205">4</text><text x="220" y="205">8</text><text x="300" y="205">12</text><text x="380" y="205">16</text><text x="460" y="205">20</text>
+<text x="270" y="222">n (number of elements)</text>
+</g>
+<g fill="#5b6575" font-size="10" text-anchor="end">
+<text x="54" y="193">0</text><text x="54" y="114">100</text><text x="54" y="42">190</text>
+</g>
+<text fill="#5b6575" font-size="10" text-anchor="middle" transform="rotate(-90 20 110)" x="20" y="110">shifts / comparisons</text>
+<polyline fill="none" points="60,190 140,185.2 220,167.6 300,137.2 380,94 460,38" stroke="#b3261e" stroke-width="2.5"></polyline>
+<polyline fill="none" points="60,190 140,187.6 220,178.8 300,163.6 380,142 460,114" stroke="#a05e00" stroke-dasharray="6 4" stroke-width="2.5"></polyline>
+<line stroke="#1b7f4b" stroke-width="2.5" x1="80" x2="460" y1="190" y2="174.8"></line>
+<g font-size="11" font-weight="bold">
+<text fill="#b3261e" x="468" y="42">worst: n(n−1)/2 = 190</text>
+<text fill="#a05e00" x="468" y="118">average: ≈ n(n−1)/4 = 95</text>
+<text fill="#1b7f4b" x="468" y="178">best: n − 1 = 19</text>
+</g>
+</svg>
+<figcaption>Figure 5.1 – Insertion sort work for n = 0 … 20. Worst and average are both quadratic (average is about half the worst). Best is a straight line.</figcaption>
+</figure>
+<div class="formula">Worst case comparisons = 1 + 2 + … + (n − 1) = n(n − 1)/2
+  n = 6  → 15        n = 10 → 45        n = 100 → 4,950
+Best case comparisons  = n − 1   (one failed test per iteration)
+  n = 6  → 5         n = 10 → 9         n = 100 → 99</div>
+<h3>Linear search – a second example</h3>
+<p>Scan A[1], A[2], … until you find x. If x is present and equally likely to be at any of the n positions, finding it at position k costs k comparisons:</p>
+<div class="formula">Average (successful) = (1 + 2 + … + n) / n = (n(n + 1)/2) / n = (n + 1)/2
+Best = 1 (x is first)     Worst = n (x is last, or x is absent)
+e.g. n = 9 → (9 + 1)/2 = 5 comparisons on average</div>
+<div class="box tip"><b class="lbl">Exam tips (from your quizzes)</b>
+<ul>
+<li>Insertion sort best case (already sorted) = <b>Θ(n)</b>, which is also O(n). Not Θ(1): it still has to look at every element once.</li>
+<li>If only a few elements are out of place, the time is <b>Θ(n + I)</b>, I = number of inversions. Few inversions → almost linear.</li>
+<li>Expected comparisons for successful linear search = <b>(n + 1)/2</b>.</li>
+<li>“Insertion sort does Θ(n³) work on every input” and “insertion sort is Θ(n²) on every input” are both <b>false</b>.</li>
+</ul></div>
+<div class="box trap"><b class="lbl">Common trap</b>
+Mixing up “case” and “notation”. Best/worst/average are about <b>which input</b>. O/Ω/Θ are about <b>how we bound a function</b>. You can give a Θ bound for the best case (Θ(n)) and a Θ bound for the worst case (Θ(n²)). “Big-O means worst case” is a sloppy habit, not a definition.</div>
+</section>
+<!-- ============================ 6. GROWTH ============================ -->
+<section>
+<h2>6. Growth of functions – why we drop constants</h2>
+<p>Exact step counts like 3n² + 10n + 7 depend on the machine, the compiler and how you count. What does not depend on them is <b>how fast the count grows as n becomes large</b>. That is the <b>order of growth</b>, and studying it is called <b>asymptotic analysis</b>.</p>
+<figure>
+<svg height="260" viewbox="0 0 680 260" width="680">
+<line stroke="#5b6575" stroke-width="1.5" x1="60" x2="470" y1="230" y2="230"></line>
+<line stroke="#5b6575" stroke-width="1.5" x1="60" x2="60" y1="230" y2="20"></line>
+<g fill="#5b6575" font-size="10" text-anchor="middle">
+<text x="60" y="245">0</text><text x="140" y="245">2</text><text x="220" y="245">4</text><text x="300" y="245">6</text><text x="380" y="245">8</text><text x="460" y="245">10</text>
+<text x="265" y="258">n</text>
+</g>
+<g fill="#5b6575" font-size="10" text-anchor="end"><text x="54" y="233">0</text><text x="54" y="133">50</text><text x="54" y="34">100</text></g>
+<polyline fill="none" points="100,230 140,228 220,226 380,224 460,223.4" stroke="#1b7f4b" stroke-width="2.5"></polyline>
+<line stroke="#1f5fbf" stroke-width="2.5" x1="60" x2="460" y1="230" y2="210"></line>
+<polyline fill="none" points="100,230 140,226 220,214 300,199 380,182 460,163.6" stroke="#a05e00" stroke-width="2.5"></polyline>
+<polyline fill="none" points="60,230 140,222 220,198 300,158 380,102 460,30" stroke="#7a3fb0" stroke-width="2.5"></polyline>
+<polyline fill="none" points="60,228 140,222 220,198 260,166 300,102 325.6,30" stroke="#b3261e" stroke-width="2.5"></polyline>
+<g font-size="11" font-weight="bold">
+<text fill="#b3261e" x="332" y="32">2ⁿ</text>
+<text fill="#7a3fb0" x="466" y="34">n²</text>
+<text fill="#a05e00" x="466" y="167">n log n</text>
+<text fill="#1f5fbf" x="466" y="212">n</text>
+<text fill="#1b7f4b" x="466" y="228">log n</text>
+</g>
+<g fill="#5b6575" font-size="10.5">
+<text x="520" y="60">2ⁿ and n² meet at</text>
+<text x="520" y="74">n = 2 and n = 4;</text>
+<text x="520" y="88">then 2ⁿ runs away</text>
+<text x="520" y="120">For small n the order</text>
+<text x="520" y="134">can look different.</text>
+<text x="520" y="148">Asymptotics is about</text>
+<text x="520" y="162">large n only.</text>
+</g>
+</svg>
+<figcaption>Figure 6.1 – Common growth rates for n = 0 … 10 (log base 2). Even at n = 10, the gap between the curves is already huge.</figcaption>
+</figure>
+<p>The clearest way to feel growth rates is to <b>double the input</b> and watch what happens to the time:</p>
+<table>
+<tr><th style="width:20%">T(n)</th><th style="width:26%">When n doubles, T becomes</th><th>n = 1,024 → 2,048 (log base 2)</th></tr>
+<tr><td>log n</td><td>T + 1 (adds a constant)</td><td>10 → 11</td></tr>
+<tr><td>n</td><td>2 × T</td><td>1,024 → 2,048</td></tr>
+<tr><td>n log n</td><td style="background:#fff3dc;"><b>a little more than 2 × T</b></td><td>10,240 → 22,528 (× 2.2)</td></tr>
+<tr><td>n²</td><td>4 × T</td><td>≈ 1.05 million → ≈ 4.19 million</td></tr>
+<tr><td>n³</td><td>8 × T</td><td>≈ 1.07 billion → ≈ 8.59 billion</td></tr>
+<tr><td>2ⁿ</td><td>T² (squares!)</td><td>2¹⁰²⁴ → 2²⁰⁴⁸</td></tr>
+</table>
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“A Θ(n log n) algorithm takes <b>exactly</b> twice as long when n doubles.” <b>False.</b> 2n·log(2n) = 2n(log n + 1) = 2·n log n + 2n, so it is a bit <b>more</b> than double. Also, Θ hides constants and lower-order terms, so no Θ bound can promise “exactly” anything.</div>
+<h3>Why constants and lower-order terms are dropped</h3>
+<div class="formula">T(n) = 3n² + 10n + 7
+  n = 10     : 300 + 100 + 7          = 407         (n² part = 74 %)
+  n = 1,000  : 3,000,000 + 10,000 + 7 = 3,010,007   (n² part = 99.7 %)
+For large n the 3n² term is almost everything, and the factor 3 depends on
+the machine. So we say T(n) = Θ(n²): "grows like n squared".</div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Comparing an auto-rickshaw with a train for a Patna–Delhi trip. Over 2 km in city traffic the auto may win: the train has a fixed “setup cost” (getting to the station, waiting). Over 1,000 km nobody asks how fast you reach the station. The <b>rate</b> decides everything. Asymptotic analysis looks only at the long trip.</div>
+<div class="box tip"><b class="lbl">Exam tip (asked in your quiz)</b>
+“Asymptotic analysis ignores constant factors and lower-order terms” → <b>True</b>. It studies the growth of running time <b>as n grows large</b>, which is why an algorithm with a bigger constant but a smaller growth rate always wins for large enough n.</div>
+</section>
+<!-- ============================ 7. O, OMEGA, THETA ============================ -->
+<section class="page-break">
+<h2>7. Big-O, Big-Ω and Θ – the formal definitions</h2>
+<p>Asymptotic notation gives a precise meaning to “grows like”. In each definition, <b>c</b> is a positive constant you are allowed to choose, and <b>n₀</b> is a point after which the inequality must hold <b>for every</b> n. What happens before n₀ does not matter. All functions here are non-negative for large n.</p>
+<table>
+<tr><th style="width:16%">Notation</th><th style="width:44%">Definition</th><th>Read it as</th></tr>
+<tr><td><b>f(n) = O(g(n))</b></td><td>there exist c &gt; 0 and n₀ such that 0 ≤ f(n) ≤ c·g(n) for all n ≥ n₀</td><td><b>upper bound</b>: f grows no faster than g</td></tr>
+<tr><td><b>f(n) = Ω(g(n))</b></td><td>there exist c &gt; 0 and n₀ such that 0 ≤ c·g(n) ≤ f(n) for all n ≥ n₀</td><td><b>lower bound</b>: f grows at least as fast as g</td></tr>
+<tr><td><b>f(n) = Θ(g(n))</b></td><td>there exist c₁, c₂ &gt; 0 and n₀ such that 0 ≤ c₁·g(n) ≤ f(n) ≤ c₂·g(n) for all n ≥ n₀</td><td><b>tight bound</b>: f grows exactly like g</td></tr>
+</table>
+<figure>
+<svg height="210" viewbox="0 0 680 210" width="680">
+<!-- O panel -->
+<text fill="#1f5fbf" font-size="12" font-weight="bold" text-anchor="middle" x="170" y="14">f(n) = O(g(n))</text>
+<line stroke="#5b6575" stroke-width="1.5" x1="30" x2="315" y1="170" y2="170"></line>
+<line stroke="#5b6575" stroke-width="1.5" x1="30" x2="30" y1="170" y2="22"></line>
+<line stroke="#5b6575" stroke-dasharray="4 3" x1="120" x2="120" y1="24" y2="170"></line>
+<line stroke="#1f5fbf" stroke-width="2.5" x1="30" x2="310" y1="165" y2="30"></line>
+<path d="M30,100 C60,70 90,130 120,122 S220,95 310,62" fill="none" stroke="#b3261e" stroke-width="2.5"></path>
+<text fill="#1f5fbf" font-size="11.5" font-weight="bold" text-anchor="end" x="262" y="32">c·g(n)</text>
+<text fill="#b3261e" font-size="11.5" font-weight="bold" text-anchor="end" x="305" y="88">f(n)</text>
+<text font-size="11" text-anchor="middle" x="120" y="184">n₀</text>
+<text font-size="11" x="318" y="174">n</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="170" y="202">after n₀, f stays on or below c·g</text>
+<!-- Omega panel -->
+<text fill="#1b7f4b" font-size="12" font-weight="bold" text-anchor="middle" x="520" y="14">f(n) = Ω(g(n))</text>
+<line stroke="#5b6575" stroke-width="1.5" x1="380" x2="665" y1="170" y2="170"></line>
+<line stroke="#5b6575" stroke-width="1.5" x1="380" x2="380" y1="170" y2="22"></line>
+<line stroke="#5b6575" stroke-dasharray="4 3" x1="470" x2="470" y1="24" y2="170"></line>
+<line stroke="#1b7f4b" stroke-width="2.5" x1="380" x2="660" y1="150" y2="80"></line>
+<path d="M380,165 C410,120 440,150 470,128 S560,85 660,50" fill="none" stroke="#b3261e" stroke-width="2.5"></path>
+<text fill="#b3261e" font-size="11.5" font-weight="bold" text-anchor="end" x="655" y="40">f(n)</text>
+<text fill="#1b7f4b" font-size="11.5" font-weight="bold" text-anchor="end" x="655" y="108">c·g(n)</text>
+<text font-size="11" text-anchor="middle" x="470" y="184">n₀</text>
+<text font-size="11" x="668" y="174">n</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="520" y="202">after n₀, f stays on or above c·g</text>
+</svg>
+<figcaption>Figure 7.1 – Big-O caps f from above; Big-Ω holds it up from below. Left of the dashed line n₀ anything is allowed.</figcaption>
+</figure>
+<figure>
+<svg height="215" viewbox="0 0 680 215" width="680">
+<line stroke="#5b6575" stroke-width="1.5" x1="60" x2="465" y1="190" y2="190"></line>
+<line stroke="#5b6575" stroke-width="1.5" x1="60" x2="60" y1="190" y2="20"></line>
+<line stroke="#5b6575" stroke-dasharray="4 3" x1="160" x2="160" y1="22" y2="190"></line>
+<polygon fill="#e8f0fc" opacity="0.7" points="160,140 460,35 460,125 160,170"></polygon>
+<line stroke="#1f5fbf" stroke-width="2.5" x1="60" x2="460" y1="175" y2="35"></line>
+<line stroke="#1b7f4b" stroke-width="2.5" x1="60" x2="460" y1="185" y2="125"></line>
+<path d="M60,120 C100,180 130,120 160,142 S300,120 460,80" fill="none" stroke="#b3261e" stroke-width="2.5"></path>
+<g font-size="11.5" font-weight="bold">
+<text fill="#1f5fbf" x="466" y="39">c₂·g(n)</text>
+<text fill="#b3261e" x="466" y="84">f(n)</text>
+<text fill="#1b7f4b" x="466" y="129">c₁·g(n)</text>
+</g>
+<text font-size="11" text-anchor="middle" x="160" y="205">n₀</text>
+<text font-size="11" x="470" y="194">n</text>
+<g fill="#5b6575" font-size="10.5">
+<text x="528" y="60">After n₀, f is squeezed</text>
+<text x="528" y="74">into the shaded band</text>
+<text x="528" y="88">between two multiples</text>
+<text x="528" y="102">of the same g.</text>
+<text x="528" y="130">Θ = O and Ω</text>
+<text x="528" y="144">at the same time.</text>
+</g>
+</svg>
+<figcaption>Figure 7.2 – Θ is a sandwich: f(n) = Θ(g(n)) means c₁·g(n) ≤ f(n) ≤ c₂·g(n) for all n ≥ n₀.</figcaption>
+</figure>
+<div class="box oneline"><b class="lbl">In one line</b>
+<b>O = upper bound (≤)</b>, <b>Ω = lower bound (≥)</b>, <b>Θ = both (=)</b>. Theorem: f(n) = Θ(g(n)) if and only if f(n) = O(g(n)) and f(n) = Ω(g(n)).</div>
+<h3>Worked example – proving a Θ bound by finding c and n₀</h3>
+<div class="formula">Claim: f(n) = 3n² + 10n = Θ(n²)
+
+Upper (O):  want 3n² + 10n ≤ c·n².  Take c = 4: need 10n ≤ n², i.e. n ≥ 10.
+            So c₂ = 4, n₀ = 10 works.   Check n = 10: 300 + 100 = 400 ≤ 4·100 ✓
+Lower (Ω):  3n² + 10n ≥ 3n² for all n ≥ 1, so c₁ = 3, n₀ = 1 works.
+Together:   3n² ≤ 3n² + 10n ≤ 4n² for all n ≥ 10  →  f(n) = Θ(n²) ✓
+
+Other (c, n₀) pairs also work, e.g. c₂ = 13, n₀ = 1. You only need ONE pair.</div>
+<div class="formula">Showing something is NOT O: is n² = O(n)?
+Suppose n² ≤ c·n for all n ≥ n₀. Divide by n: n ≤ c for all n ≥ n₀.
+That is impossible, since n keeps growing past any fixed c. So n² ≠ O(n).</div>
+<div class="box tip"><b class="lbl">Exam tips (from your quizzes)</b>
+<ul>
+<li>Big-O is an <b>asymptotic upper bound</b>; Ω is an <b>asymptotic lower bound</b>; Θ is a <b>tight</b> bound.</li>
+<li>For a polynomial, the tight bound is the highest power: 7n³ + 4n² + 100 = <b>Θ(n³)</b>. Not Θ(n⁴) (that is only an O), not Θ(n²).</li>
+<li>O is not unique: n = O(n), n = O(n²), n = O(2ⁿ) are <b>all true</b>. The MCQ usually wants the <b>tightest</b> one.</li>
+</ul></div>
+<div class="box trap"><b class="lbl">Common trap</b>
+“f(n) = O(g(n))” uses “=” but it really means “f belongs to the set O(g(n))”. It is one-way: n = O(n²) is true, but you can never flip it to “O(n²) = n”, and it does <b>not</b> imply n² = O(n).</div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Booking a train ticket. “The journey takes <b>at most</b> 20 hours” is an O bound: true even if it actually takes 12. “The journey takes <b>at least</b> 10 hours” is an Ω bound. “It takes between 11 and 13 hours” is a Θ bound: the only kind that tells you what really happens.</div>
+</section>
+<!-- ============================ 8. LITTLE o, omega ============================ -->
+<section>
+<h2>8. Little-o, little-ω and the rules of the game</h2>
+<p>Big-O allows “equal growth” (n = O(n)). Sometimes we want a <b>strict</b> statement: f grows <b>strictly slower</b> than g. That is little-o.</p>
+<table>
+<tr><th style="width:18%">Notation</th><th style="width:48%">Definition</th><th>Limit form (when the limit exists)</th></tr>
+<tr><td><b>f(n) = o(g(n))</b></td><td>for <b>every</b> c &gt; 0 there is an n₀ with 0 ≤ f(n) &lt; c·g(n) for all n ≥ n₀</td><td>lim f(n)/g(n) = 0</td></tr>
+<tr><td><b>f(n) = ω(g(n))</b></td><td>for <b>every</b> c &gt; 0 there is an n₀ with 0 ≤ c·g(n) &lt; f(n) for all n ≥ n₀</td><td>lim f(n)/g(n) = ∞</td></tr>
+</table>
+<p>Notice the difference: in O, <b>some</b> c must work; in o, <b>every</b> c (even 0.0001) must work. So 2n² = O(n²) but 2n² ≠ o(n²).</p>
+<figure>
+<svg height="130" viewbox="0 0 680 130" width="680">
+<g text-anchor="middle">
+<rect fill="#e6f4ec" height="80" rx="8" stroke="#1b7f4b" width="120" x="15" y="20"></rect>
+<text font-size="13" font-weight="bold" x="75" y="46">f = o(g)</text><text fill="#1b7f4b" font-size="18" font-weight="bold" x="75" y="70">f &lt; g</text><text fill="#5b6575" font-size="10" x="75" y="90">strictly slower</text>
+<rect fill="#e8f0fc" height="80" rx="8" stroke="#1f5fbf" width="120" x="145" y="20"></rect>
+<text font-size="13" font-weight="bold" x="205" y="46">f = O(g)</text><text fill="#1f5fbf" font-size="18" font-weight="bold" x="205" y="70">f ≤ g</text><text fill="#5b6575" font-size="10" x="205" y="90">no faster</text>
+<rect fill="#1f5fbf" height="80" rx="8" width="120" x="275" y="20"></rect>
+<text fill="#fff" font-size="13" font-weight="bold" x="335" y="46">f = Θ(g)</text><text fill="#fff" font-size="18" font-weight="bold" x="335" y="70">f = g</text><text fill="#fff" font-size="10" x="335" y="90">same rate</text>
+<rect fill="#fff3dc" height="80" rx="8" stroke="#a05e00" width="120" x="405" y="20"></rect>
+<text font-size="13" font-weight="bold" x="465" y="46">f = Ω(g)</text><text fill="#a05e00" font-size="18" font-weight="bold" x="465" y="70">f ≥ g</text><text fill="#5b6575" font-size="10" x="465" y="90">no slower</text>
+<rect fill="#fdecea" height="80" rx="8" stroke="#b3261e" width="120" x="535" y="20"></rect>
+<text font-size="13" font-weight="bold" x="595" y="46">f = ω(g)</text><text fill="#b3261e" font-size="18" font-weight="bold" x="595" y="70">f &gt; g</text><text fill="#5b6575" font-size="10" x="595" y="90">strictly faster</text>
+</g>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="340" y="122">The analogy compares growth rates, like comparing two real numbers a and b.</text>
+</svg>
+<figcaption>Figure 8.1 – The five notations line up with the five comparison signs.</figcaption>
+</figure>
+<h3>The limit test – the fastest way to compare two functions</h3>
+<figure>
+<svg height="180" viewbox="0 0 680 180" width="680">
+<defs><marker id="a4" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<rect fill="#1f5fbf" height="60" rx="8" width="170" x="10" y="60"></rect>
+<text fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" x="95" y="86">Work out</text>
+<text fill="#fff" font-size="12" text-anchor="middle" x="95" y="104">lim f(n) / g(n)</text>
+<line marker-end="url(#a4)" stroke="#5b6575" stroke-width="2" x1="180" x2="256" y1="80" y2="34"></line>
+<line marker-end="url(#a4)" stroke="#5b6575" stroke-width="2" x1="180" x2="256" y1="90" y2="90"></line>
+<line marker-end="url(#a4)" stroke="#5b6575" stroke-width="2" x1="180" x2="256" y1="100" y2="146"></line>
+<g font-size="10.5">
+<rect fill="#e6f4ec" height="40" rx="6" stroke="#1b7f4b" width="410" x="260" y="14"></rect>
+<text x="272" y="39"><tspan font-weight="bold">= 0</tspan>  →  f = o(g), so f = O(g) but f ≠ Ω(g)   e.g. n² vs n³</text>
+<rect fill="#e8f0fc" height="40" rx="6" stroke="#1f5fbf" width="410" x="260" y="70"></rect>
+<text x="272" y="95"><tspan font-weight="bold">= k, 0 &lt; k &lt; ∞</tspan>  →  f = Θ(g)   e.g. 3n² + n vs n²</text>
+<rect fill="#fdecea" height="40" rx="6" stroke="#b3261e" width="410" x="260" y="126"></rect>
+<text x="272" y="151"><tspan font-weight="bold">= ∞</tspan>  →  f = ω(g), so f = Ω(g) but f ≠ O(g)   e.g. 2ⁿ vs n¹⁰</text>
+</g>
+</svg>
+<figcaption>Figure 8.2 – The limit test. Use L’Hôpital’s rule when both f and g go to infinity.</figcaption>
+</figure>
+<div class="formula">Example: n log n vs n^1.5
+  (n log n) / n^1.5 = log n / √n → 0   (log grows slower than any power)
+  So n log n = o(n^1.5): n log n grows strictly slower.</div>
+<h3>Properties you can use without proof</h3>
+<table>
+<tr><th style="width:26%">Rule</th><th>Statement</th></tr>
+<tr><td><b>Transitivity</b></td><td>f = O(g) and g = O(h) ⇒ f = O(h). Same for Ω, Θ, o, ω.</td></tr>
+<tr><td><b>Reflexivity</b></td><td>f = O(f), f = Ω(f), f = Θ(f). (Not true for o and ω: f ≠ o(f).)</td></tr>
+<tr><td><b>Symmetry</b></td><td>f = Θ(g) ⇔ g = Θ(f).</td></tr>
+<tr><td><b>Transpose symmetry</b></td><td>f = O(g) ⇔ g = Ω(f); and f = o(g) ⇔ g = ω(f).</td></tr>
+<tr><td><b>Sum rule</b></td><td>f + g = Θ(max(f, g)). The bigger term wins: n² + n log n = Θ(n²).</td></tr>
+<tr><td><b>Product rule</b></td><td>f₁ = O(g₁) and f₂ = O(g₂) ⇒ f₁·f₂ = O(g₁·g₂). A loop of n iterations doing O(log n) work each is O(n log n).</td></tr>
+<tr><td><b>Constants</b></td><td>c·f = Θ(f) for any constant c &gt; 0.</td></tr>
+</table>
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“f(n) = O(n²) and g(n) = Ω(n³). What is <b>necessarily</b> true?” Answer: <b>f(n) = o(g(n))</b>. Reason: f ≤ c₁n² and g ≥ c₂n³ for large n, so f/g ≤ (c₁/c₂)/n → 0. The wrong options are f = Ω(g), g = O(f) and f = Θ(g): each claims f grows at least as fast as g, which is impossible here.</div>
+<div class="box tip"><b class="lbl">Exam tip</b>
+Unlike real numbers, two functions need not be comparable at all. n and n<sup>1 + sin n</sup> swing above and below each other forever, so neither is O of the other. MCQs rarely use this, but it is why “for any f and g, either f = O(g) or g = O(f)” is <b>false</b>.</div>
+</section>
+<!-- ============================ 9. ORDERING ============================ -->
+<section>
+<h2>9. Ordering common functions</h2>
+<p>Most “arrange in increasing order of growth” questions use only these functions. Learn the ladder by heart:</p>
+<figure>
+<svg height="150" viewbox="0 0 680 150" width="680">
+<defs><marker id="a5" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<rect fill="#e6f4ec" height="44" rx="6" width="430" x="10" y="30"></rect>
+<rect fill="#fdecea" height="44" rx="6" width="230" x="440" y="30"></rect>
+<text fill="#1b7f4b" font-size="11" font-weight="bold" text-anchor="middle" x="225" y="22">polynomial or better: “efficient”</text>
+<text fill="#b3261e" font-size="11" font-weight="bold" text-anchor="middle" x="555" y="22">exponential and worse</text>
+<g font-size="12.5" font-weight="bold" text-anchor="middle">
+<text x="42" y="57">1</text><text x="106" y="57">log n</text><text x="170" y="57">√n</text><text x="234" y="57">n</text><text x="298" y="57">n log n</text><text x="362" y="57">n²</text><text x="418" y="57">n³</text>
+<text x="480" y="57">2ⁿ</text><text x="555" y="57">n!</text><text x="630" y="57">nⁿ</text>
+</g>
+<line marker-end="url(#a5)" stroke="#5b6575" stroke-width="2" x1="10" x2="660" y1="92" y2="92"></line>
+<text fill="#5b6575" font-size="10" text-anchor="end" x="664" y="88">faster growth</text>
+<g fill="#5b6575" font-size="9.5" text-anchor="middle">
+<text x="42" y="112">1</text><text x="106" y="112">6</text><text x="170" y="112">8</text><text x="234" y="112">64</text><text x="298" y="112">384</text><text x="362" y="112">4,096</text><text x="418" y="112">262,144</text>
+<text x="480" y="112">1.8×10¹⁹</text><text x="555" y="112">1.3×10⁸⁹</text><text x="630" y="112">3.9×10¹¹⁵</text>
+</g>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="340" y="138">Second row: the value of each function at n = 64 (log base 2).</text>
+</svg>
+<figcaption>Figure 9.1 – The growth ladder: 1 &lt; log n &lt; √n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ &lt; n! &lt; nⁿ. Each one is little-o of the next.</figcaption>
+</figure>
+<h3>Rules that settle almost every comparison</h3>
+<table>
+<tr><th style="width:38%">Rule</th><th>Example</th></tr>
+<tr><td>Any power of log is beaten by any positive power of n: (log n)<sup>k</sup> = o(n<sup>ε</sup>)</td><td>(log n)¹⁰⁰ = o(n<sup>0.01</sup>); log² n = o(√n)</td></tr>
+<tr><td>Any polynomial is beaten by any exponential: n<sup>k</sup> = o(a<sup>n</sup>) for a &gt; 1</td><td>n¹⁰⁰ = o(1.01ⁿ)</td></tr>
+<tr><td>Bigger exponential base wins: a<sup>n</sup> = o(b<sup>n</sup>) if a &lt; b</td><td>2ⁿ = o(3ⁿ)</td></tr>
+<tr><td><b>Log base does not matter</b>: log<sub>a</sub> n = log<sub>b</sub> n / log<sub>b</sub> a</td><td>log₂ n, log₁₀ n, ln n are all Θ(log n)</td></tr>
+<tr><td>log of a power: log(n<sup>k</sup>) = k log n</td><td>log(n³) = Θ(log n)</td></tr>
+<tr><td><b>log n! = Θ(n log n)</b> (Stirling)</td><td>used for the sorting lower bound in Chapter 3</td></tr>
+<tr><td>A constant <b>added</b> in the exponent is harmless; a constant <b>multiplied</b> in it is not</td><td>2<sup>n+1</sup> = 2·2ⁿ = Θ(2ⁿ), but 2<sup>2n</sup> = 4ⁿ ≠ O(2ⁿ)</td></tr>
+<tr><td>Simplify a<sup>log n</sup> first</td><td>2<sup>log₂ n</sup> = n,  4<sup>log₂ n</sup> = n²</td></tr>
+</table>
+<div class="formula">Why log n! = Θ(n log n):
+  Upper: n! = 1·2·…·n ≤ n·n·…·n = nⁿ          → log n! ≤ n log n
+  Lower: the top n/2 factors are each ≥ n/2,  so n! ≥ (n/2)^(n/2)
+                                              → log n! ≥ (n/2)·log(n/2) = Ω(n log n)</div>
+<h3>Worked example – put these in increasing order of growth</h3>
+<div class="formula">f1 = 2^(2n)   f2 = log(n³)   f3 = 1000   f4 = 2^(log₂ n)   f5 = log(n!)
+f6 = √n       f7 = n!        f8 = 4^(log₂ n)   f9 = 2^(n+1)
+
+Step 1 – simplify:  f1 = 4ⁿ   f2 = 3 log n   f3 = Θ(1)   f4 = n   f5 = Θ(n log n)
+                    f6 = √n   f7 = n!        f8 = n²    f9 = Θ(2ⁿ)
+Step 2 – use the ladder:
+   f3 &lt; f2 &lt; f6 &lt; f4 &lt; f5 &lt; f8 &lt; f9 &lt; f1 &lt; f7
+   1  &lt; log n &lt; √n &lt; n &lt; n log n &lt; n² &lt; 2ⁿ &lt; 4ⁿ &lt; n!</div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>“2<sup>n+1</sup> grows faster than 2ⁿ.” <b>No</b>, it is just 2 × 2ⁿ, so Θ(2ⁿ). But 2<sup>2n</sup> = (2ⁿ)² <b>is</b> much faster.</li>
+<li>“log₂ n grows faster than log₁₀ n.” Only by the constant factor log₂ 10 ≈ 3.32, so they are both Θ(log n).</li>
+<li>“√n is smaller than log n.” <b>No.</b> For small n it can look that way (n = 16 gives 4 and 4), but √n wins for large n.</li>
+</ul></div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Money growing in different ways. log n is a salary hike of ₹1 every time your savings double. n is a fixed monthly deposit. n² is a deposit that itself grows every month. 2ⁿ is a chit fund that doubles every month. Over a few months they look similar; over years, the doubling one leaves everyone behind.</div>
+</section>
+<!-- ============================ 10. LOOPS ============================ -->
+<section>
+<h2>10. Analysing loops</h2>
+<p>Most running-time questions are just loops. The method is always the same: <b>count how many times the innermost statement runs</b>, write it as a sum, and simplify with the formulas below. (Recursive algorithms need recurrences; that is Chapter 2.)</p>
+<figure>
+<svg height="235" viewbox="0 0 680 235" width="680">
+<g font-size="11.5" font-weight="bold" text-anchor="middle">
+<text fill="#1f5fbf" x="100" y="18">Nested, independent</text>
+<text fill="#a05e00" x="325" y="18">Nested, dependent (j ≤ i)</text>
+<text fill="#1b7f4b" x="565" y="18">Doubling (i = 2·i)</text>
+</g>
+<!-- square grid 6x6 -->
+<g fill="#e8f0fc" stroke="#1f5fbf">
+<rect height="26" width="26" x="22" y="30"></rect><rect height="26" width="26" x="48" y="30"></rect><rect height="26" width="26" x="74" y="30"></rect><rect height="26" width="26" x="100" y="30"></rect><rect height="26" width="26" x="126" y="30"></rect><rect height="26" width="26" x="152" y="30"></rect>
+<rect height="26" width="26" x="22" y="56"></rect><rect height="26" width="26" x="48" y="56"></rect><rect height="26" width="26" x="74" y="56"></rect><rect height="26" width="26" x="100" y="56"></rect><rect height="26" width="26" x="126" y="56"></rect><rect height="26" width="26" x="152" y="56"></rect>
+<rect height="26" width="26" x="22" y="82"></rect><rect height="26" width="26" x="48" y="82"></rect><rect height="26" width="26" x="74" y="82"></rect><rect height="26" width="26" x="100" y="82"></rect><rect height="26" width="26" x="126" y="82"></rect><rect height="26" width="26" x="152" y="82"></rect>
+<rect height="26" width="26" x="22" y="108"></rect><rect height="26" width="26" x="48" y="108"></rect><rect height="26" width="26" x="74" y="108"></rect><rect height="26" width="26" x="100" y="108"></rect><rect height="26" width="26" x="126" y="108"></rect><rect height="26" width="26" x="152" y="108"></rect>
+<rect height="26" width="26" x="22" y="134"></rect><rect height="26" width="26" x="48" y="134"></rect><rect height="26" width="26" x="74" y="134"></rect><rect height="26" width="26" x="100" y="134"></rect><rect height="26" width="26" x="126" y="134"></rect><rect height="26" width="26" x="152" y="134"></rect>
+<rect height="26" width="26" x="22" y="160"></rect><rect height="26" width="26" x="48" y="160"></rect><rect height="26" width="26" x="74" y="160"></rect><rect height="26" width="26" x="100" y="160"></rect><rect height="26" width="26" x="126" y="160"></rect><rect height="26" width="26" x="152" y="160"></rect>
+</g>
+<!-- triangle -->
+<g fill="#fff3dc" stroke="#a05e00">
+<rect height="26" width="26" x="248" y="30"></rect>
+<rect height="26" width="26" x="248" y="56"></rect><rect height="26" width="26" x="274" y="56"></rect>
+<rect height="26" width="26" x="248" y="82"></rect><rect height="26" width="26" x="274" y="82"></rect><rect height="26" width="26" x="300" y="82"></rect>
+<rect height="26" width="26" x="248" y="108"></rect><rect height="26" width="26" x="274" y="108"></rect><rect height="26" width="26" x="300" y="108"></rect><rect height="26" width="26" x="326" y="108"></rect>
+<rect height="26" width="26" x="248" y="134"></rect><rect height="26" width="26" x="274" y="134"></rect><rect height="26" width="26" x="300" y="134"></rect><rect height="26" width="26" x="326" y="134"></rect><rect height="26" width="26" x="352" y="134"></rect>
+<rect height="26" width="26" x="248" y="160"></rect><rect height="26" width="26" x="274" y="160"></rect><rect height="26" width="26" x="300" y="160"></rect><rect height="26" width="26" x="326" y="160"></rect><rect height="26" width="26" x="352" y="160"></rect><rect height="26" width="26" x="378" y="160"></rect>
+</g>
+<g fill="#5b6575" font-size="10" text-anchor="end">
+<text x="243" y="47">i=1</text><text x="243" y="73">i=2</text><text x="243" y="99">i=3</text><text x="243" y="125">i=4</text><text x="243" y="151">i=5</text><text x="243" y="177">i=6</text>
+</g>
+<!-- doubling line -->
+<line stroke="#5b6575" stroke-width="1.5" x1="460" x2="670" y1="120" y2="120"></line>
+<g fill="#1b7f4b"><circle cx="473" cy="120" r="5"></circle><circle cx="486" cy="120" r="5"></circle><circle cx="512" cy="120" r="5"></circle><circle cx="564" cy="120" r="5"></circle><circle cx="668" cy="120" r="5"></circle></g>
+<g fill="none" stroke="#1b7f4b" stroke-width="1.5">
+<path d="M473,114 Q479,104 486,114"></path><path d="M486,114 Q499,96 512,114"></path><path d="M512,114 Q538,80 564,114"></path><path d="M564,114 Q616,56 668,114"></path>
+</g>
+<g font-size="10" text-anchor="middle"><text x="473" y="138">1</text><text x="488" y="138">2</text><text x="512" y="138">4</text><text x="564" y="138">8</text><text x="664" y="138">16</text></g>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="565" y="160">n = 16: i = 1, 2, 4, 8 → 4 jumps</text>
+<g font-size="10.5" text-anchor="middle">
+<text x="100" y="204">n × n boxes</text><text font-weight="bold" x="100" y="220">= n² → Θ(n²)</text>
+<text x="325" y="204">1 + 2 + … + n</text><text font-weight="bold" x="325" y="220">= n(n+1)/2 → Θ(n²)</text>
+<text x="565" y="204">jumps until i ≥ n</text><text font-weight="bold" x="565" y="220">= ⌈log₂ n⌉ → Θ(log n)</text>
+</g>
+</svg>
+<figcaption>Figure 10.1 – Three basic loop shapes (n = 6 for the grids). Half a square is still Θ(n²); doubling the counter gives a logarithm.</figcaption>
+</figure>
+<table>
+<tr><th style="width:42%">Loop pattern</th><th style="width:30%">Count of the inner statement</th><th>Order</th></tr>
+<tr><td><code>for i = 1 to n</code></td><td>n</td><td>Θ(n)</td></tr>
+<tr><td><code>for i = 1 to n: for j = 1 to n</code></td><td>n · n = n²</td><td>Θ(n²)</td></tr>
+<tr><td><code>for i = 1 to n: for j = 1 to i</code></td><td>1 + 2 + … + n = n(n+1)/2</td><td>Θ(n²)</td></tr>
+<tr><td><code>for i = 1 to n: for j = i+1 to n</code></td><td>(n−1) + … + 1 + 0 = n(n−1)/2</td><td>Θ(n²)</td></tr>
+<tr><td><code>i = 1; while i &lt; n: i = 2·i</code></td><td>⌈log₂ n⌉</td><td>Θ(log n)</td></tr>
+<tr><td><code>i = n; while i &gt; 1: i = ⌊i/2⌋</code></td><td>⌊log₂ n⌋</td><td>Θ(log n)</td></tr>
+<tr><td><code>for i = 1 to n: (j = 1; while j &lt; n: j = 2·j)</code></td><td>n · ⌈log₂ n⌉</td><td>Θ(n log n)</td></tr>
+<tr><td><code>i = 1; while i·i ≤ n: i = i + 1</code></td><td>⌊√n⌋</td><td>Θ(√n)</td></tr>
+<tr><td><code>i = 2; while i &lt; n: i = i·i</code></td><td>about log₂ log₂ n</td><td>Θ(log log n)</td></tr>
+<tr><td>two loops one <b>after</b> the other: Θ(n²) then Θ(n)</td><td>n² + n</td><td>Θ(n²) (sum rule)</td></tr>
+</table>
+<h3>Two patterns that fool people</h3>
+<figure>
+<svg height="100" viewbox="0 0 680 100" width="680">
+<g font-size="11" text-anchor="middle">
+<rect fill="#1f5fbf" height="32" width="320" x="10" y="20"></rect><text fill="#fff" font-weight="bold" x="170" y="41">n</text>
+<rect fill="#4a7fd1" height="32" width="160" x="330" y="20"></rect><text fill="#fff" x="410" y="41">n/2</text>
+<rect fill="#7a9fd9" height="32" width="80" x="490" y="20"></rect><text fill="#fff" x="530" y="41">n/4</text>
+<rect fill="#a3bde6" height="32" width="40" x="570" y="20"></rect><text x="590" y="41">n/8</text>
+<rect fill="#c5d6f0" height="32" width="20" x="610" y="20"></rect>
+<rect fill="#e8f0fc" height="32" width="10" x="630" y="20"></rect>
+</g>
+<line stroke="#b3261e" stroke-dasharray="4 3" stroke-width="1.5" x1="10" x2="650" y1="66" y2="66"></line>
+<line stroke="#b3261e" stroke-width="1.5" x1="650" x2="650" y1="58" y2="74"></line>
+<text fill="#b3261e" font-size="11" text-anchor="middle" x="330" y="86">n + n/2 + n/4 + … &lt; 2n, so the total is Θ(n), not Θ(n log n)</text>
+</svg>
+<figcaption>Figure 10.2 – Outer loop halves i (i = n, n/2, n/4, …) and the inner loop runs i times. The pieces add up to less than 2n.</figcaption>
+</figure>
+<div class="formula">Pattern A (halving outer, inner runs i times):
+  i = n; while i ≥ 1: (for j = 1 to i: work); i = ⌊i/2⌋
+  total = n + n/2 + n/4 + … + 1 &lt; 2n                → Θ(n)
+
+Pattern B (inner step grows with i):
+  for i = 1 to n: (for j = 1 to n step i: work)
+  total ≈ n/1 + n/2 + n/3 + … + n/n = n·H(n) ≈ n ln n → Θ(n log n)</div>
+<h3>Sum formulas to keep handy</h3>
+<div class="formula">1 + 2 + … + n            = n(n + 1)/2                = Θ(n²)
+1² + 2² + … + n²         = n(n + 1)(2n + 1)/6        = Θ(n³)
+1 + 2 + 4 + … + 2^k      = 2^(k+1) − 1               (doubling sum ≈ 2 × last term)
+1 + x + x² + … (0≤x&lt;1)   ≤ 1/(1 − x)                 = Θ(1)
+1 + 1/2 + 1/3 + … + 1/n  = H(n) = ln n + O(1)        = Θ(log n)</div>
+<h3>Worked example – exact count</h3>
+<div class="formula">count = 0
+for i = 1 to n
+    for j = i + 1 to n
+        count = count + 1
+
+i = 1 → n − 1 times,  i = 2 → n − 2 times, …,  i = n → 0 times
+count = (n − 1) + (n − 2) + … + 0 = n(n − 1)/2
+n = 10 → 45      n = 20 → 190      Order: Θ(n²)</div>
+<div class="box tip"><b class="lbl">Exam tip – the 10-second method</b>
+<ul>
+<li>Counter goes up or down by a <b>constant</b> (i = i + 1, i = i − 3) → about <b>n</b> iterations.</li>
+<li>Counter is <b>multiplied or divided</b> by a constant (i = 2i, i = i/3) → about <b>log n</b> iterations.</li>
+<li>Counter is <b>squared</b> (i = i²) → about <b>log log n</b> iterations.</li>
+<li>Nested loops <b>multiply</b>; loops one after another <b>add</b> (then keep the biggest).</li>
+</ul></div>
+<div class="box trap"><b class="lbl">Common trap</b>
+“The inner loop runs only up to i, so the nested loop is faster than Θ(n²).” <b>No.</b> 1 + 2 + … + n = n(n+1)/2 is half of n², and halves are constants. It is still <b>Θ(n²)</b>.</div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Guessing a number between 1 and 1,000 when your friend says “higher” or “lower”. Each guess halves the range, so about 10 guesses are enough (2¹⁰ = 1,024). Any loop whose range halves or whose counter doubles behaves the same way: <b>log n</b> steps.</div>
+</section>
+<!-- ============================ 11. SPACE ============================ -->
+<section>
+<h2>11. Space complexity, in-place and stable</h2>
+<p>Time is not the only cost. <b>Space complexity</b> is the amount of memory an algorithm needs, measured with the same O, Ω, Θ notation. We usually count the <b>auxiliary space</b>: memory used <b>besides</b> the input itself. The recursion stack counts: a recursion that goes n levels deep uses Θ(n) stack space even if each level stores only a few variables.</p>
+<ul>
+<li>An algorithm is <b>in-place</b> if it needs only <b>O(1)</b> extra memory (a few variables), rearranging the input inside its own array. Insertion sort is in-place: it only needs <code>key</code>, <code>i</code> and <code>j</code>.</li>
+<li>A sorting algorithm is <b>stable</b> if elements with <b>equal keys</b> keep their original relative order in the output.</li>
+</ul>
+<figure>
+<svg height="212" viewbox="0 0 680 212" width="680">
+<defs><marker id="a6" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="120" y="18">Input</text>
+<g font-family="Menlo, monospace" font-size="12" text-anchor="middle">
+<rect fill="#e8f0fc" height="32" rx="4" stroke="#1f5fbf" stroke-width="2" width="44" x="30" y="28"></rect><text font-weight="bold" x="52" y="49">3a</text>
+<rect fill="#f1f3f7" height="32" rx="4" stroke="#c9d2df" width="44" x="76" y="28"></rect><text x="98" y="49">1</text>
+<rect fill="#fff3dc" height="32" rx="4" stroke="#a05e00" stroke-width="2" width="44" x="122" y="28"></rect><text font-weight="bold" x="144" y="49">3b</text>
+<rect fill="#f1f3f7" height="32" rx="4" stroke="#c9d2df" width="44" x="168" y="28"></rect><text x="190" y="49">2</text>
+</g>
+<line marker-end="url(#a6)" stroke="#5b6575" stroke-width="2" x1="215" x2="300" y1="44" y2="44"></line>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="257" y="36">sort by number</text>
+<text fill="#1b7f4b" font-size="12" font-weight="bold" text-anchor="middle" x="430" y="18">✓ Stable (A[j] &gt; key)</text>
+<g font-family="Menlo, monospace" font-size="12" text-anchor="middle">
+<rect fill="#f1f3f7" height="32" rx="4" stroke="#c9d2df" width="44" x="340" y="28"></rect><text x="362" y="49">1</text>
+<rect fill="#f1f3f7" height="32" rx="4" stroke="#c9d2df" width="44" x="386" y="28"></rect><text x="408" y="49">2</text>
+<rect fill="#e8f0fc" height="32" rx="4" stroke="#1f5fbf" stroke-width="2" width="44" x="432" y="28"></rect><text font-weight="bold" x="454" y="49">3a</text>
+<rect fill="#fff3dc" height="32" rx="4" stroke="#a05e00" stroke-width="2" width="44" x="478" y="28"></rect><text font-weight="bold" x="500" y="49">3b</text>
+</g>
+<text fill="#1b7f4b" font-size="10.5" x="530" y="49">3a still before 3b</text>
+<text fill="#b3261e" font-size="12" font-weight="bold" text-anchor="middle" x="430" y="92">✗ Unstable (A[j] ≥ key)</text>
+<g font-family="Menlo, monospace" font-size="12" text-anchor="middle">
+<rect fill="#f1f3f7" height="32" rx="4" stroke="#c9d2df" width="44" x="340" y="102"></rect><text x="362" y="123">1</text>
+<rect fill="#f1f3f7" height="32" rx="4" stroke="#c9d2df" width="44" x="386" y="102"></rect><text x="408" y="123">2</text>
+<rect fill="#fff3dc" height="32" rx="4" stroke="#a05e00" stroke-width="2" width="44" x="432" y="102"></rect><text font-weight="bold" x="454" y="123">3b</text>
+<rect fill="#e8f0fc" height="32" rx="4" stroke="#1f5fbf" stroke-width="2" width="44" x="478" y="102"></rect><text font-weight="bold" x="500" y="123">3a</text>
+</g>
+<text fill="#b3261e" font-size="10.5" x="530" y="123">equal keys flipped</text>
+<path d="M215,52 Q260,118 330,118" fill="none" marker-end="url(#a6)" stroke="#5b6575" stroke-dasharray="4 3" stroke-width="1.5"></path>
+<g fill="#5b6575" font-size="10.5">
+<text x="20" y="156">With ≥: when key = 3b meets A[j] = 3a, the test 3a ≥ 3b is true,</text>
+<text x="20" y="170">so 3a is shifted right and 3b lands in front of it.</text>
+<text x="20" y="188">With &gt;: the test 3a &gt; 3b is false, the loop stops, and 3b stays behind 3a.</text>
+<text x="20" y="202">Both versions still sort correctly.</text>
+</g>
+</svg>
+<figcaption>Figure 11.1 – Stability. “3a” and “3b” have the same key 3; the letter only marks which came first.</figcaption>
+</figure>
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“Insertion sort uses the test A[j] &gt; key (not ≥). What does this imply?” → <b>It remains stable.</b> The strict “&gt;” stops at an equal element, so equal keys never jump over each other. It does not make the algorithm incorrect, and the best case is still Θ(n).</div>
+<table>
+<tr><th style="width:22%">Algorithm</th><th style="width:22%">Extra space</th><th style="width:16%">In-place?</th><th style="width:14%">Stable?</th><th>Covered in</th></tr>
+<tr><td>Insertion sort</td><td>Θ(1)</td><td>yes</td><td>yes</td><td>this chapter</td></tr>
+<tr><td>Merge sort</td><td>Θ(n) for merging</td><td>no</td><td>yes</td><td>Chapters 2–3</td></tr>
+<tr><td>Heap sort</td><td>Θ(1)</td><td>yes</td><td>no</td><td>Chapter 3</td></tr>
+<tr><td>Quicksort</td><td>Θ(log n) stack on average, Θ(n) worst</td><td>yes (usually counted so)</td><td>no</td><td>Chapter 3</td></tr>
+</table>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Sorting tiffin boxes on a shelf by delivery area. <b>In-place</b> = you rearrange them on the same shelf, holding at most one box in your hand. <b>Not in-place</b> = you need a second empty shelf to copy them onto. <b>Stable</b> = two boxes for the same area stay in the order they were packed, so the first-packed one still goes out first.</div>
+<div class="box oneline"><b class="lbl">In one line</b>
+Insertion sort: <b>correct, in-place (Θ(1) extra), stable</b>; time <b>Θ(n)</b> best, <b>Θ(n²)</b> worst and average, <b>Θ(n + I)</b> in general.</div>
+</section>
+<!-- ============================ 12. REVISION ============================ -->
+<section class="page-break">
+<h2>12. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+<li><b>Algorithm</b> = finite, definite, effective steps; 0+ inputs, 1+ outputs. <b>Language-independent.</b></li>
+<li><b>RAM model</b>: each basic operation = 1 step; running time = number of steps.</li>
+<li><b>Insertion sort</b>: key = A[i], shift bigger elements right, insert. Outer loop starts at i = 2.</li>
+<li>Invariant stages: <b>Initialization, Maintenance, Termination</b>. Termination alone ≠ correctness.</li>
+<li>Insertion sort: best <b>Θ(n)</b> (sorted), worst <b>Θ(n²)</b> (reversed), average Θ(n²), general <b>Θ(n + I)</b>.</li>
+<li>Linear search, successful, uniform: <b>(n + 1)/2</b> comparisons on average.</li>
+<li><b>O ≤ upper</b>, <b>Ω ≥ lower</b>, <b>Θ = tight</b>, <b>o &lt;</b>, <b>ω &gt;</b>.</li>
+<li>Θ ⇔ O and Ω together. Drop constants and lower-order terms.</li>
+<li>1 &lt; log n &lt; √n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ &lt; n! &lt; nⁿ.</li>
+<li>Log base doesn’t matter; 2<sup>n+1</sup> = Θ(2ⁿ) but 2<sup>2n</sup> = 4ⁿ is bigger.</li>
+<li>A[j] &gt; key keeps insertion sort <b>stable</b>; it is <b>in-place</b> (Θ(1) extra).</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">O: f ≤ c·g        for n ≥ n₀
+Ω: f ≥ c·g        for n ≥ n₀
+Θ: c₁g ≤ f ≤ c₂g  for n ≥ n₀
+lim f/g = 0  → o
+lim f/g = k  → Θ
+lim f/g = ∞  → ω
+Σ i      = n(n+1)/2
+Σ i²     = n(n+1)(2n+1)/6
+Σ 2^i    = 2^(k+1) − 1
+H(n)     = ln n + O(1)
+log n!   = Θ(n log n)
+i = 2i loop: ⌈log₂ n⌉ times
+worst ins. sort: n(n−1)/2
+linear search: (n+1)/2</div>
+</div>
+</div>
+<h3>Symptom → answer map</h3>
+<table>
+<tr><th>If the question says …</th><th>The answer is about …</th></tr>
+<tr><td>“must an algorithm be written in a programming language?”</td><td>No – algorithms are language-independent</td></tr>
+<tr><td>Big-O / Ω / Θ “represents what bound?”</td><td>upper / lower / tight</td></tr>
+<tr><td>three stages of a loop-invariant proof</td><td>initialization, maintenance, termination</td></tr>
+<tr><td>“true before an iteration ⇒ true after it”</td><td>maintenance</td></tr>
+<tr><td>insertion sort on an already sorted array</td><td>Θ(n) best case</td></tr>
+<tr><td>only a few elements out of place</td><td>Θ(n + I), I = inversions</td></tr>
+<tr><td>array after the k-th iteration of insertion sort</td><td>outer loop starts at i = 2, so k-th iteration ends with A[1..k+1] sorted</td></tr>
+<tr><td>A[j] &gt; key instead of ≥</td><td>remains stable (and correct)</td></tr>
+<tr><td>f = O(n²), g = Ω(n³)</td><td>f = o(g)</td></tr>
+<tr><td>time when n doubles: “exactly twice” for n log n?</td><td>false – a bit more than twice</td></tr>
+<tr><td>tight bound of a polynomial</td><td>Θ(highest power)</td></tr>
+<tr><td>counter multiplied or divided each step</td><td>Θ(log n) iterations</td></tr>
+<tr><td>inner loop runs to i (dependent)</td><td>still Θ(n²)</td></tr>
+<tr><td>average successful linear search</td><td>(n + 1)/2</td></tr>
+</table>
+</section>
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1 id="workbook">Workbook – Chapter 1: Algorithm Basics and Asymptotics</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 40 minutes · Don’t look back at the notes.</p>
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="1"><div class="stem"><span class="num">Q1.</span>The statement f(n) = O(g(n)) gives:</div>
+<div class="opts"><label><input name="q1" type="radio" value="a"/><span>(a) a tight bound on f(n)</span></label><label><input name="q1" type="radio" value="b"/><span>(b) a lower bound on f(n)</span></label><label><input name="q1" type="radio" value="c"/><span>(c) an asymptotic upper bound on f(n)</span></label><label><input name="q1" type="radio" value="d"/><span>(d) the exact running time</span></label></div><div class="verdict"><b class="tag"></b> Big-O is an asymptotic upper bound: f ≤ c·g for all n ≥ n₀.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="2"><div class="stem"><span class="num">Q2.</span>Which property of an algorithm says that every step must be precise and unambiguous?</div>
+<div class="opts"><label><input name="q2" type="radio" value="a"/><span>(a) Definiteness</span></label><label><input name="q2" type="radio" value="b"/><span>(b) Finiteness</span></label><label><input name="q2" type="radio" value="c"/><span>(c) Effectiveness</span></label><label><input name="q2" type="radio" value="d"/><span>(d) Output</span></label></div><div class="verdict"><b class="tag"></b> Definiteness: each step is exact and unambiguous.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="3"><div class="stem"><span class="num">Q3.</span>A loop-invariant proof of correctness has which three stages?</div>
+<div class="opts one"><label><input name="q3" type="radio" value="a"/><span>(a) Base case, Induction step, Conclusion</span></label><label><input name="q3" type="radio" value="b"/><span>(b) Precondition, Loop body, Postcondition</span></label><label><input name="q3" type="radio" value="c"/><span>(c) Input, Process, Output</span></label><label><input name="q3" type="radio" value="d"/><span>(d) Initialization, Maintenance, Termination</span></label></div><div class="verdict"><b class="tag"></b> Initialization, maintenance, termination.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="4"><div class="stem"><span class="num">Q4.</span>What is the running time of insertion sort when the input array is already sorted in increasing order?</div>
+<div class="opts"><label><input name="q4" type="radio" value="a"/><span>(a) Θ(1)</span></label><label><input name="q4" type="radio" value="b"/><span>(b) Θ(n)</span></label><label><input name="q4" type="radio" value="c"/><span>(c) Θ(n log n)</span></label><label><input name="q4" type="radio" value="d"/><span>(d) Θ(n²)</span></label></div><div class="verdict"><b class="tag"></b> Sorted input: one failed comparison per iteration, n − 1 in all, so Θ(n).</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="5"><div class="stem"><span class="num">Q5.</span>Which notation is used for an asymptotic <b>lower</b> bound on f(n)?</div>
+<div class="opts"><label><input name="q5" type="radio" value="a"/><span>(a) O(g(n))</span></label><label><input name="q5" type="radio" value="b"/><span>(b) Ω(g(n))</span></label><label><input name="q5" type="radio" value="c"/><span>(c) o(g(n))</span></label><label><input name="q5" type="radio" value="d"/><span>(d) O(1)</span></label></div><div class="verdict"><b class="tag"></b> Ω gives a lower bound: c·g ≤ f for all n ≥ n₀.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="6"><div class="stem"><span class="num">Q6.</span>In a loop-invariant proof, the <b>maintenance</b> step shows that:</div>
+<div class="opts one"><label><input name="q6" type="radio" value="a"/><span>(a) the invariant is true before the first iteration</span></label><label><input name="q6" type="radio" value="b"/><span>(b) the loop stops after a finite number of iterations</span></label><label><input name="q6" type="radio" value="c"/><span>(c) the running time has a lower bound</span></label><label><input name="q6" type="radio" value="d"/><span>(d) if the invariant is true before an iteration, it is still true before the next iteration</span></label></div><div class="verdict"><b class="tag"></b> Maintenance: true before an iteration ⇒ true before the next. (a) is initialization.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="7"><div class="stem"><span class="num">Q7.</span>Which assumption is part of the RAM model used to analyse algorithms?</div>
+<div class="opts one"><label><input name="q7" type="radio" value="a"/><span>(a) Each basic operation such as add, compare or assign takes constant time</span></label><label><input name="q7" type="radio" value="b"/><span>(b) Memory access time depends on the cache level</span></label><label><input name="q7" type="radio" value="c"/><span>(c) Several instructions run in parallel on many cores</span></label><label><input name="q7" type="radio" value="d"/><span>(d) Sorting n numbers counts as a single step</span></label></div><div class="verdict"><b class="tag"></b> RAM model: one processor, every basic operation costs a constant, no cache, no parallelism.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="8"><div class="stem"><span class="num">Q8.</span>In the comparison analogy, f(n) = o(g(n)) corresponds to:</div>
+<div class="opts"><label><input name="q8" type="radio" value="a"/><span>(a) f ≤ g</span></label><label><input name="q8" type="radio" value="b"/><span>(b) f = g</span></label><label><input name="q8" type="radio" value="c"/><span>(c) f &lt; g</span></label><label><input name="q8" type="radio" value="d"/><span>(d) f ≥ g</span></label></div><div class="verdict"><b class="tag"></b> o is strict: f grows strictly slower than g, like a &lt; b.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="9"><div class="stem"><span class="num">Q9.</span>What is the tight bound of f(n) = 6n³ + 50n² log n + 1000?</div>
+<div class="opts"><label><input name="q9" type="radio" value="a"/><span>(a) Θ(n² log n)</span></label><label><input name="q9" type="radio" value="b"/><span>(b) Θ(n³ log n)</span></label><label><input name="q9" type="radio" value="c"/><span>(c) Θ(n³)</span></label><label><input name="q9" type="radio" value="d"/><span>(d) Θ(1000)</span></label></div><div class="verdict"><b class="tag"></b> n² log n = o(n³), so the n³ term dominates: Θ(n³).</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="10"><div class="stem"><span class="num">Q10.</span>An algorithm rearranges an array using only a fixed number of extra variables, whatever the value of n. Its auxiliary space is:</div>
+<div class="opts"><label><input name="q10" type="radio" value="a"/><span>(a) Θ(1)</span></label><label><input name="q10" type="radio" value="b"/><span>(b) Θ(log n)</span></label><label><input name="q10" type="radio" value="c"/><span>(c) Θ(n)</span></label><label><input name="q10" type="radio" value="d"/><span>(d) Θ(n²)</span></label></div><div class="verdict"><b class="tag"></b> A fixed number of extra variables is constant space, Θ(1): the algorithm is in-place.</div></div>
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="11"><div class="stem"><span class="num">Q11.</span>A cricket statistics site keeps 1 lakh player records sorted by runs. Each night, about 10 records get slightly out of place after updates. A developer re-sorts with insertion sort and finds it very fast. Which explanation is correct?</div>
+<div class="opts one"><label><input name="q11" type="radio" value="a"/><span>(a) Insertion sort is Θ(n log n) on every input</span></label><label><input name="q11" type="radio" value="b"/><span>(b) Its running time depends only on the largest value in the array</span></label><label><input name="q11" type="radio" value="c"/><span>(c) Insertion sort is Θ(n) on every input</span></label><label><input name="q11" type="radio" value="d"/><span>(d) Its running time is Θ(n + I), where I is the number of inversions, and I is small here</span></label></div><div class="verdict"><b class="tag"></b> Each shift removes one inversion; with few inversions insertion sort is nearly linear, Θ(n + I).</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="12"><div class="stem"><span class="num">Q12.</span>For a ticket-booking system, Algorithm A takes 100·n log₂ n steps and Algorithm B takes 2n² steps. On test data with n = 100, B was faster. The real load is n = 10⁶. Which should the team use?</div>
+<div class="opts one"><label><input name="q12" type="radio" value="a"/><span>(a) B, because it won on the test data</span></label><label><input name="q12" type="radio" value="b"/><span>(b) A, because n log n grows slower, so beyond a crossover point A is faster</span></label><label><input name="q12" type="radio" value="c"/><span>(c) Either, because constants are ignored and both are polynomial</span></label><label><input name="q12" type="radio" value="d"/><span>(d) B, because its constant 2 is smaller than 100</span></label></div><div class="verdict"><b class="tag"></b> 100 n log n &lt; 2n² once n &gt; 50 log₂ n (about n ≥ 440). At n = 10⁶, A ≈ 2×10⁹ steps vs B = 2×10¹².</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="13"><div class="stem"><span class="num">Q13.</span>A bank sorts transactions by amount. They were already in time order, and the bank wants equal amounts to stay in time order. A developer changes insertion sort’s test from A[j] &gt; key to A[j] ≥ key. What happens?</div>
+<div class="opts one"><label><input name="q13" type="radio" value="a"/><span>(a) It still sorts by amount, but equal amounts can lose their time order: the sort becomes unstable</span></label><label><input name="q13" type="radio" value="b"/><span>(b) It no longer sorts the amounts correctly</span></label><label><input name="q13" type="radio" value="c"/><span>(c) Its best-case running time on distinct sorted amounts becomes Θ(n²)</span></label><label><input name="q13" type="radio" value="d"/><span>(d) Nothing changes at all</span></label></div><div class="verdict"><b class="tag"></b> With ≥, an equal element is shifted past the key, so equal amounts swap order. The output is still sorted.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="14"><div class="stem"><span class="num">Q14.</span>A food-delivery app profiles its order-matching code. Whenever the number of orders doubles, the running time roughly quadruples. The most likely growth rate is:</div>
+<div class="opts"><label><input name="q14" type="radio" value="a"/><span>(a) Θ(log n)</span></label><label><input name="q14" type="radio" value="b"/><span>(b) Θ(n)</span></label><label><input name="q14" type="radio" value="c"/><span>(c) Θ(n log n)</span></label><label><input name="q14" type="radio" value="d"/><span>(d) Θ(n²)</span></label></div><div class="verdict"><b class="tag"></b> (2n)² = 4n²: doubling n quadruples the time.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="15"><div class="stem"><span class="num">Q15.</span>A logistics firm’s documentation says its route planner is O(n³). A new intern concludes that it must be slow on every input. Which statement is correct?</div>
+<div class="opts one"><label><input name="q15" type="radio" value="a"/><span>(a) It takes about n³ steps on every input</span></label><label><input name="q15" type="radio" value="b"/><span>(b) It is Ω(n³), so it is at least cubic</span></label><label><input name="q15" type="radio" value="c"/><span>(c) O(n³) is only an upper bound; the true running time could be much smaller, for example Θ(n²)</span></label><label><input name="q15" type="radio" value="d"/><span>(d) It can never finish in linear time on any input</span></label></div><div class="verdict"><b class="tag"></b> O is only an upper bound; a Θ(n²) or even Θ(n) algorithm is also O(n³).</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="16"><div class="stem"><span class="num">Q16.</span>A student shows that her loop always stops after exactly n iterations and claims her algorithm is therefore correct. What is missing?</div>
+<div class="opts one"><label><input name="q16" type="radio" value="a"/><span>(a) Nothing; termination proves correctness</span></label><label><input name="q16" type="radio" value="b"/><span>(b) A loop invariant that, at termination, gives the required output</span></label><label><input name="q16" type="radio" value="c"/><span>(c) A proof that the algorithm runs in O(n) time</span></label><label><input name="q16" type="radio" value="d"/><span>(d) An implementation in C</span></label></div><div class="verdict"><b class="tag"></b> Termination alone is not correctness; the invariant at termination must give the right answer.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="17"><div class="stem"><span class="num">Q17.</span>An IRCTC helpdesk tool searches an unsorted list of n bookings with linear search. The booking asked for is always present and equally likely to be at any position. The expected number of comparisons is:</div>
+<div class="opts"><label><input name="q17" type="radio" value="a"/><span>(a) (n + 1)/2</span></label><label><input name="q17" type="radio" value="b"/><span>(b) n/2 − 1</span></label><label><input name="q17" type="radio" value="c"/><span>(c) log₂ n</span></label><label><input name="q17" type="radio" value="d"/><span>(d) n</span></label></div><div class="verdict"><b class="tag"></b> (1 + 2 + … + n)/n = (n + 1)/2.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="18"><div class="stem"><span class="num">Q18.</span>Two teams report the running times of their modules: Team X says f(n) = O(n²) and Team Y says g(n) = Ω(n³). Which conclusion is <b>necessarily</b> true?</div>
+<div class="opts"><label><input name="q18" type="radio" value="a"/><span>(a) f(n) = Θ(g(n))</span></label><label><input name="q18" type="radio" value="b"/><span>(b) g(n) = O(f(n))</span></label><label><input name="q18" type="radio" value="c"/><span>(c) f(n) = o(g(n))</span></label><label><input name="q18" type="radio" value="d"/><span>(d) f(n) = Ω(g(n))</span></label></div><div class="verdict"><b class="tag"></b> f ≤ c₁n² and g ≥ c₂n³, so f/g ≤ (c₁/c₂)/n → 0, which means f = o(g).</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="19"><div class="stem"><span class="num">Q19.</span>A data team runs a Θ(n log n) job that takes 10 minutes on today’s n records. Tomorrow the number of records doubles. What is the best prediction?</div>
+<div class="opts one"><label><input name="q19" type="radio" value="a"/><span>(a) Exactly 20 minutes</span></label><label><input name="q19" type="radio" value="b"/><span>(b) About 40 minutes</span></label><label><input name="q19" type="radio" value="c"/><span>(c) About 10.5 minutes, because log n grows very slowly</span></label><label><input name="q19" type="radio" value="d"/><span>(d) A little more than 20 minutes</span></label></div><div class="verdict"><b class="tag"></b> 2n log 2n = 2n log n + 2n: slightly more than double. Θ cannot promise “exactly”.</div></div>
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="20"><div class="stem"><span class="num">Q20.</span>An algorithm can be written in plain English or pseudocode; it does not have to be written in a programming language.</div><div class="tfopts"><label><input name="q20" type="radio" value="T"/><span>True</span></label><label><input name="q20" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Algorithms are language-independent.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="21"><div class="stem"><span class="num">Q21.</span>Insertion sort always takes Θ(n²) time, whatever the input.</div><div class="tfopts"><label><input name="q21" type="radio" value="T"/><span>True</span></label><label><input name="q21" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> On sorted input it is Θ(n).</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="22"><div class="stem"><span class="num">Q22.</span>If f(n) = O(g(n)), then g(n) = O(f(n)) is always true as well.</div><div class="tfopts"><label><input name="q22" type="radio" value="T"/><span>True</span></label><label><input name="q22" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> n = O(n²) but n² ≠ O(n).</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="23"><div class="stem"><span class="num">Q23.</span>log₂ n and log₁₀ n are both Θ(log n).</div><div class="tfopts"><label><input name="q23" type="radio" value="T"/><span>True</span></label><label><input name="q23" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> They differ only by the constant factor log₂ 10 ≈ 3.32.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="24"><div class="stem"><span class="num">Q24.</span>2<sup>2n</sup> = O(2ⁿ), because a constant in the exponent never changes the growth rate.</div><div class="tfopts"><label><input name="q24" type="radio" value="T"/><span>True</span></label><label><input name="q24" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> 2<sup>2n</sup> = 4ⁿ, and 4ⁿ/2ⁿ = 2ⁿ → ∞. A multiplied constant in the exponent does matter.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="25"><div class="stem"><span class="num">Q25.</span>Asymptotic analysis ignores constant factors and lower-order terms.</div><div class="tfopts"><label><input name="q25" type="radio" value="T"/><span>True</span></label><label><input name="q25" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Only the growth rate for large n is kept.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="26"><div class="stem"><span class="num">Q26.</span>If f(n) = Θ(g(n)), then f(n) = O(g(n)) and f(n) = Ω(g(n)).</div><div class="tfopts"><label><input name="q26" type="radio" value="T"/><span>True</span></label><label><input name="q26" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Θ means both an upper and a lower bound.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="27"><div class="stem"><span class="num">Q27.</span>Proving that a loop terminates is always enough to prove that the algorithm is correct.</div><div class="tfopts"><label><input name="q27" type="radio" value="T"/><span>True</span></label><label><input name="q27" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> It may stop with a wrong answer; you also need the invariant (partial correctness).</div></div>
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="28"><div class="stem"><span class="num">Q28.</span>Insertion sort (outer loop i = 2 to n) is run on A = [7, 3, 5, 8, 2, 4]. What is the array after the <b>third</b> iteration of the outer loop?</div>
+<div class="opts"><label><input name="q28" type="radio" value="a"/><span>(a) [3, 7, 5, 8, 2, 4]</span></label><label><input name="q28" type="radio" value="b"/><span>(b) [3, 5, 7, 8, 2, 4]</span></label><label><input name="q28" type="radio" value="c"/><span>(c) [2, 3, 5, 7, 8, 4]</span></label><label><input name="q28" type="radio" value="d"/><span>(d) [3, 5, 7, 2, 8, 4]</span></label></div><div class="verdict"><b class="tag"></b> i = 2: [3,7,5,8,2,4]; i = 3: [3,5,7,8,2,4]; i = 4: 8 stays, so [3,5,7,8,2,4].</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="29"><div class="stem"><span class="num">Q29.</span>How many shifts (executions of A[j + 1] = A[j]) does insertion sort make in total on A = [7, 3, 5, 8, 2, 4]?</div>
+<div class="opts"><label><input name="q29" type="radio" value="a"/><span>(a) 9</span></label><label><input name="q29" type="radio" value="b"/><span>(b) 8</span></label><label><input name="q29" type="radio" value="c"/><span>(c) 15</span></label><label><input name="q29" type="radio" value="d"/><span>(d) 6</span></label></div><div class="verdict"><b class="tag"></b> Shifts per iteration 1 + 1 + 0 + 4 + 3 = 9, which equals the number of inversions.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="30"><div class="stem"><span class="num">Q30.</span>Insertion sort is run on 10 distinct numbers in decreasing order. How many times is the comparison A[j] &gt; key evaluated in total?</div>
+<div class="opts"><label><input name="q30" type="radio" value="a"/><span>(a) 10</span></label><label><input name="q30" type="radio" value="b"/><span>(b) 55</span></label><label><input name="q30" type="radio" value="c"/><span>(c) 90</span></label><label><input name="q30" type="radio" value="d"/><span>(d) 45</span></label></div><div class="verdict"><b class="tag"></b> Reversed input: iteration i makes i − 1 comparisons, 1 + 2 + … + 9 = 45.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="31"><div class="stem"><span class="num">Q31.</span>How many times does the body of this loop run?  <code>i = 1; while i &lt; 1000: i = 2·i</code></div>
+<div class="opts"><label><input name="q31" type="radio" value="a"/><span>(a) 9</span></label><label><input name="q31" type="radio" value="b"/><span>(b) 11</span></label><label><input name="q31" type="radio" value="c"/><span>(c) 10</span></label><label><input name="q31" type="radio" value="d"/><span>(d) 500</span></label></div><div class="verdict"><b class="tag"></b> i takes 1, 2, 4, …, 512 inside the loop: 10 values, ⌈log₂ 1000⌉ = 10.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="32"><div class="stem"><span class="num">Q32.</span>For n = 20, how many times is <code>count = count + 1</code> executed?  <code>for i = 1 to n: for j = i + 1 to n: count = count + 1</code></div>
+<div class="opts"><label><input name="q32" type="radio" value="a"/><span>(a) 400</span></label><label><input name="q32" type="radio" value="b"/><span>(b) 190</span></label><label><input name="q32" type="radio" value="c"/><span>(c) 210</span></label><label><input name="q32" type="radio" value="d"/><span>(d) 200</span></label></div><div class="verdict"><b class="tag"></b> (n − 1) + … + 0 = n(n − 1)/2 = 20·19/2 = 190.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="33"><div class="stem"><span class="num">Q33.</span>Which pair (c, n₀) proves that 3n² + 10n = O(n²), i.e. 3n² + 10n ≤ c·n² for all n ≥ n₀?</div>
+<div class="opts"><label><input name="q33" type="radio" value="a"/><span>(a) c = 4, n₀ = 10</span></label><label><input name="q33" type="radio" value="b"/><span>(b) c = 3, n₀ = 1</span></label><label><input name="q33" type="radio" value="c"/><span>(c) c = 4, n₀ = 1</span></label><label><input name="q33" type="radio" value="d"/><span>(d) c = 1, n₀ = 100</span></label></div><div class="verdict"><b class="tag"></b> 4n² − 3n² = n² ≥ 10n when n ≥ 10. (b) fails since 10n &gt; 0; (c) fails at n = 1 (13 &gt; 4); (d) has c &lt; 3.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="34"><div class="stem"><span class="num">Q34.</span>A Θ(n²) algorithm takes 2 seconds for n = 1,000. Roughly how long will it take for n = 4,000?</div>
+<div class="opts"><label><input name="q34" type="radio" value="a"/><span>(a) 8 seconds</span></label><label><input name="q34" type="radio" value="b"/><span>(b) 16 seconds</span></label><label><input name="q34" type="radio" value="c"/><span>(c) 64 seconds</span></label><label><input name="q34" type="radio" value="d"/><span>(d) 32 seconds</span></label></div><div class="verdict"><b class="tag"></b> n grows 4×, so time grows 4² = 16×: 2 × 16 = 32 seconds.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="35"><div class="stem"><span class="num">Q35.</span>Which list is in increasing order of growth rate?</div>
+<div class="opts one"><label><input name="q35" type="radio" value="a"/><span>(a) n log n, n², √n, 2ⁿ, n!</span></label><label><input name="q35" type="radio" value="b"/><span>(b) log n, √n, n log n, n², 2ⁿ</span></label><label><input name="q35" type="radio" value="c"/><span>(c) √n, log n, n, 2ⁿ, n²</span></label><label><input name="q35" type="radio" value="d"/><span>(d) log n, n, √n, n!, 2ⁿ</span></label></div><div class="verdict"><b class="tag"></b> log n &lt; √n &lt; n log n &lt; n² &lt; 2ⁿ. Each other list has an element out of place.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="36"><div class="stem"><span class="num">Q36.</span>What is the running time of this code?  <code>for i = 1 to n: (j = 1; while j &lt; n: j = 2·j)</code></div>
+<div class="opts"><label><input name="q36" type="radio" value="a"/><span>(a) Θ(n)</span></label><label><input name="q36" type="radio" value="b"/><span>(b) Θ(log n)</span></label><label><input name="q36" type="radio" value="c"/><span>(c) Θ(n log n)</span></label><label><input name="q36" type="radio" value="d"/><span>(d) Θ(n²)</span></label></div><div class="verdict"><b class="tag"></b> The inner doubling loop runs ⌈log₂ n⌉ times for each of n outer iterations: Θ(n log n).</div></div>
+<div class="quizbar"><span class="status" id="quiz-status"></span><button id="quiz-reset" type="button">Reset</button><button class="primary" id="quiz-submit" type="button">Submit and show answers</button></div></section>
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break" id="results"><div class="result" id="quiz-result"><h1>Your result</h1><p>You scored <span class="scorebig" id="quiz-score"></span>. Each question above now shows the right answer and a short explanation. Press <b>Reset</b> to try again.</p><div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready for Chapter 2 (Recurrences and Divide and Conquer). <b>26–31:</b> reread the trap boxes and the loop patterns in Section 10. <b>Below 26:</b> reread Sections 3, 7 and 9; they carry most of the marks.</div></div><details class="keywrap"><summary>Show the full answer key (spoiler)</summary><table class="key" style="break-inside:auto;">
+<tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+<tr><td>1</td><td>c</td><td>Big-O is an asymptotic upper bound: f ≤ c·g for all n ≥ n₀.</td></tr>
+<tr><td>2</td><td>a</td><td>Definiteness: each step is exact and unambiguous.</td></tr>
+<tr><td>3</td><td>d</td><td>Initialization, maintenance, termination.</td></tr>
+<tr><td>4</td><td>b</td><td>Sorted input: one failed comparison per iteration, n − 1 in all, so Θ(n).</td></tr>
+<tr><td>5</td><td>b</td><td>Ω gives a lower bound: c·g ≤ f for all n ≥ n₀.</td></tr>
+<tr><td>6</td><td>d</td><td>Maintenance: true before an iteration ⇒ true before the next. (a) is initialization.</td></tr>
+<tr><td>7</td><td>a</td><td>RAM model: one processor, every basic operation costs a constant, no cache, no parallelism.</td></tr>
+<tr><td>8</td><td>c</td><td>o is strict: f grows strictly slower than g, like a &lt; b.</td></tr>
+<tr><td>9</td><td>c</td><td>n² log n = o(n³), so the n³ term dominates: Θ(n³).</td></tr>
+<tr><td>10</td><td>a</td><td>A fixed number of extra variables is constant space, Θ(1): the algorithm is in-place.</td></tr>
+<tr><td>11</td><td>d</td><td>Each shift removes one inversion; with few inversions insertion sort is nearly linear, Θ(n + I).</td></tr>
+<tr><td>12</td><td>b</td><td>100 n log n &lt; 2n² once n &gt; 50 log₂ n (about n ≥ 440). At n = 10⁶, A ≈ 2×10⁹ steps vs B = 2×10¹².</td></tr>
+<tr><td>13</td><td>a</td><td>With ≥, an equal element is shifted past the key, so equal amounts swap order. The output is still sorted.</td></tr>
+<tr><td>14</td><td>d</td><td>(2n)² = 4n²: doubling n quadruples the time.</td></tr>
+<tr><td>15</td><td>c</td><td>O is only an upper bound; a Θ(n²) or even Θ(n) algorithm is also O(n³).</td></tr>
+<tr><td>16</td><td>b</td><td>Termination alone is not correctness; the invariant at termination must give the right answer.</td></tr>
+<tr><td>17</td><td>a</td><td>(1 + 2 + … + n)/n = (n + 1)/2.</td></tr>
+<tr><td>18</td><td>c</td><td>f ≤ c₁n² and g ≥ c₂n³, so f/g ≤ (c₁/c₂)/n → 0, which means f = o(g).</td></tr>
+<tr><td>19</td><td>d</td><td>2n log 2n = 2n log n + 2n: slightly more than double. Θ cannot promise “exactly”.</td></tr>
+<tr><td>20</td><td>T</td><td>Algorithms are language-independent.</td></tr>
+<tr><td>21</td><td>F</td><td>On sorted input it is Θ(n).</td></tr>
+<tr><td>22</td><td>F</td><td>n = O(n²) but n² ≠ O(n).</td></tr>
+<tr><td>23</td><td>T</td><td>They differ only by the constant factor log₂ 10 ≈ 3.32.</td></tr>
+<tr><td>24</td><td>F</td><td>2<sup>2n</sup> = 4ⁿ, and 4ⁿ/2ⁿ = 2ⁿ → ∞. A multiplied constant in the exponent does matter.</td></tr>
+<tr><td>25</td><td>T</td><td>Only the growth rate for large n is kept.</td></tr>
+<tr><td>26</td><td>T</td><td>Θ means both an upper and a lower bound.</td></tr>
+<tr><td>27</td><td>F</td><td>It may stop with a wrong answer; you also need the invariant (partial correctness).</td></tr>
+<tr><td>28</td><td>b</td><td>i = 2: [3,7,5,8,2,4]; i = 3: [3,5,7,8,2,4]; i = 4: 8 stays, so [3,5,7,8,2,4].</td></tr>
+<tr><td>29</td><td>a</td><td>Shifts per iteration 1 + 1 + 0 + 4 + 3 = 9, which equals the number of inversions.</td></tr>
+<tr><td>30</td><td>d</td><td>Reversed input: iteration i makes i − 1 comparisons, 1 + 2 + … + 9 = 45.</td></tr>
+<tr><td>31</td><td>c</td><td>i takes 1, 2, 4, …, 512 inside the loop: 10 values, ⌈log₂ 1000⌉ = 10.</td></tr>
+<tr><td>32</td><td>b</td><td>(n − 1) + … + 0 = n(n − 1)/2 = 20·19/2 = 190.</td></tr>
+<tr><td>33</td><td>a</td><td>4n² − 3n² = n² ≥ 10n when n ≥ 10. (b) fails since 10n &gt; 0; (c) fails at n = 1 (13 &gt; 4); (d) has c &lt; 3.</td></tr>
+<tr><td>34</td><td>d</td><td>n grows 4×, so time grows 4² = 16×: 2 × 16 = 32 seconds.</td></tr>
+<tr><td>35</td><td>b</td><td>log n &lt; √n &lt; n log n &lt; n² &lt; 2ⁿ. Each other list has an element out of place.</td></tr>
+<tr><td>36</td><td>c</td><td>The inner doubling loop runs ⌈log₂ n⌉ times for each of n outer iterations: Θ(n log n).</td></tr>
+</table></details></section>
+<nav class="topnav bottom"><a href="../../../index.html">Home</a><a href="index.html">DAA chapters</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch02.html">Chapter 2 →</a></nav><script src="../../../assets/quiz.js"></script></body></html>

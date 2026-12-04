@@ -1,0 +1,1088 @@
+<!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+  <div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ECS 5101</div>
+  <h1>Design and Analysis of Algorithms</h1>
+  <div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 4: Data Structures and Search Trees</b></div>
+  <div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">Lists, stacks and queues, the vocabulary of trees, binary search trees, the balanced trees (AVL, red-black, B-tree) that keep every operation O(lg n), and a first look at storing graphs</div>
+  <div>
+    <span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+    <span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+  </div>
+
+  <h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+  <svg width="680" height="120" viewBox="0 0 680 120">
+    <g font-size="10.5" text-anchor="middle">
+      <text x="153" y="14" font-size="11" font-weight="bold" fill="#a05e00">FOUNDATIONS</text>
+      <text x="378" y="14" font-size="11" font-weight="bold" fill="#1b7f4b">DESIGN TECHNIQUES</text>
+      <text x="528" y="14" font-size="11" font-weight="bold" fill="#1f5fbf">GRAPHS</text>
+      <text x="641" y="14" font-size="11" font-weight="bold" fill="#b3261e">HARDNESS</text>
+      <rect x="5" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="41" y="44">Ch 1</text><text x="41" y="60">Basics ✓</text>
+      <rect x="80" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="116" y="44">Ch 2</text><text x="116" y="60">Recursion ✓</text>
+      <rect x="155" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="191" y="44">Ch 3</text><text x="191" y="60">Sorting ✓</text>
+      <rect x="230" y="24" width="72" height="48" rx="6" fill="#1f5fbf"/><text x="266" y="44" fill="#fff" font-weight="bold">Ch 4</text><text x="266" y="60" fill="#fff" font-weight="bold">Trees</text>
+      <rect x="305" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="341" y="44">Ch 5</text><text x="341" y="60">DP</text>
+      <rect x="380" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="416" y="44">Ch 6</text><text x="416" y="60">Greedy</text>
+      <rect x="455" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="491" y="44">Ch 7</text><text x="491" y="60">Graph/MST</text>
+      <rect x="530" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="566" y="44">Ch 8</text><text x="566" y="60">Path/Flow</text>
+      <rect x="605" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="641" y="44">Ch 9</text><text x="641" y="60">NP &amp; more</text>
+      <line x1="302.5" y1="22" x2="302.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="452.5" y1="22" x2="452.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="602.5" y1="22" x2="602.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <text x="340" y="100" font-size="10.5" fill="#5b6575">Syllabus: Data structures: linked list, stack, queue, tree, balanced tree, graph (representation)</text>
+    </g>
+  </svg>
+
+  <div class="box oneline" style="margin-top:14px;">
+    <b class="lbl">What you will be able to answer after this chapter</b>
+    <ul>
+      <li>The cost of every basic operation on arrays, linked lists, stacks and queues, from one table.</li>
+      <li>Tree words (root, depth, <b>height in edges</b>, degree, leaf), why n nodes have <b>n − 1 edges</b>, and full vs complete vs perfect vs skewed (your quiz asked these).</li>
+      <li>The counting facts: <b>2<sup>h+1</sup> − 1</b> nodes at most, minimum height <b>⌊lg n⌋</b>, leaves = two-child nodes + 1, and the Catalan numbers 5 and 14.</li>
+      <li>Preorder, inorder, postorder and level order of any small tree, and rebuilding a tree from two traversals.</li>
+      <li>BST search, insert, successor and the three <b>deletion</b> cases, and why sorted input gives a <b>skewed</b> tree.</li>
+      <li>AVL <b>balance factors</b> and the LL, RR, LR, RL rotations; the five <b>red-black</b> rules; <b>M-way</b> and <b>B-tree</b> node limits and splitting.</li>
+    </ul>
+  </div>
+  <h3>What is inside</h3>
+  <ol class="toc" style="columns:2;">
+    <li>Arrays and linked lists</li>
+    <li>Stacks and queues</li>
+    <li>Tree words and binary tree types</li>
+    <li>Counting facts about binary trees</li>
+    <li>Tree traversals</li>
+    <li>Binary search trees</li>
+    <li>Deleting from a BST</li>
+    <li>AVL trees and rotations</li>
+    <li>Red-black trees</li>
+    <li>M-way search trees and B-trees</li>
+    <li>Storing a graph (preview)</li>
+    <li>Revision sheet</li>
+    <li>Workbook and answer key</li>
+  </ol>
+</section>
+
+<!-- ============================ 1. ARRAYS AND LISTS ============================ -->
+<section class="page-break">
+<h2>1. Arrays and linked lists – two ways to keep a sequence</h2>
+<p>Chapters 1–3 used plain arrays. An <b>array</b> keeps its items in one block of memory, side by side, so the computer can jump to item i with one calculation. A <b>linked list</b> keeps each item in its own small <b>node</b>, and each node stores a pointer to the next one. Nothing is side by side, so there is no jumping: you must walk.</p>
+
+<figure>
+<svg width="680" height="262" viewBox="0 0 680 262">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <!-- array -->
+  <text x="10" y="42" font-size="12" font-weight="bold">Array A[1..6]</text>
+  <g font-size="12.5" text-anchor="middle">
+    <rect x="130" y="22" width="50" height="30" fill="#e8f0fc" stroke="#1f5fbf"/><text x="155" y="42">12</text>
+    <rect x="180" y="22" width="50" height="30" fill="#e8f0fc" stroke="#1f5fbf"/><text x="205" y="42">7</text>
+    <rect x="230" y="22" width="50" height="30" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="255" y="42">31</text>
+    <rect x="280" y="22" width="50" height="30" fill="#e8f0fc" stroke="#1f5fbf"/><text x="305" y="42">5</text>
+    <rect x="330" y="22" width="50" height="30" fill="#e8f0fc" stroke="#1f5fbf"/><text x="355" y="42">18</text>
+    <rect x="380" y="22" width="50" height="30" fill="#e8f0fc" stroke="#1f5fbf"/><text x="405" y="42">9</text>
+  </g>
+  <g font-size="10" fill="#5b6575" text-anchor="middle"><text x="155" y="66">1</text><text x="205" y="66">2</text><text x="255" y="66">3</text><text x="305" y="66">4</text><text x="355" y="66">5</text><text x="405" y="66">6</text></g>
+  <text x="130" y="86" font-size="10.5" fill="#1b7f4b">jump straight to A[3]: address = base + (3 − 1) × cell size → Θ(1)</text>
+  <!-- singly -->
+  <text x="10" y="127" font-size="12" font-weight="bold">Singly linked</text>
+  <text x="135" y="127" font-size="11" fill="#5b6575">head</text>
+  <line x1="165" y1="123" x2="198" y2="123" stroke="#5b6575" stroke-width="1.5" marker-end="url(#a1)"/>
+  <g font-size="12.5" text-anchor="middle">
+    <rect x="200" y="109" width="34" height="28" fill="#e8f0fc" stroke="#1f5fbf"/><text x="217" y="128">12</text><rect x="234" y="109" width="22" height="28" fill="#f1f3f7" stroke="#1f5fbf"/>
+    <rect x="300" y="109" width="34" height="28" fill="#e8f0fc" stroke="#1f5fbf"/><text x="317" y="128">7</text><rect x="334" y="109" width="22" height="28" fill="#f1f3f7" stroke="#1f5fbf"/>
+    <rect x="400" y="109" width="34" height="28" fill="#e8f0fc" stroke="#1f5fbf"/><text x="417" y="128">31</text><rect x="434" y="109" width="22" height="28" fill="#f1f3f7" stroke="#1f5fbf"/><text x="445" y="128">/</text>
+  </g>
+  <line x1="245" y1="123" x2="298" y2="123" stroke="#5b6575" stroke-width="1.5" marker-end="url(#a1)"/>
+  <line x1="345" y1="123" x2="398" y2="123" stroke="#5b6575" stroke-width="1.5" marker-end="url(#a1)"/>
+  <text x="470" y="127" font-size="10.5" fill="#5b6575">/ = NIL (end of list)</text>
+  <text x="130" y="160" font-size="10.5" fill="#b3261e">to reach the k-th node you must follow k − 1 links → Θ(n) in the worst case</text>
+  <!-- doubly with sentinel -->
+  <text x="10" y="203" font-size="12" font-weight="bold">Doubly linked</text>
+  <text x="10" y="218" font-size="11" fill="#5b6575">with sentinel</text>
+  <g font-size="12.5" text-anchor="middle">
+    <rect x="130" y="190" width="70" height="28" rx="4" fill="#f1f3f7" stroke="#5b6575" stroke-dasharray="4 2"/><text x="165" y="209" font-size="11">L.nil</text>
+    <rect x="250" y="190" width="18" height="28" fill="#f1f3f7" stroke="#1f5fbf"/><rect x="268" y="190" width="34" height="28" fill="#e8f0fc" stroke="#1f5fbf"/><text x="285" y="209">12</text><rect x="302" y="190" width="18" height="28" fill="#f1f3f7" stroke="#1f5fbf"/>
+    <rect x="370" y="190" width="18" height="28" fill="#f1f3f7" stroke="#1f5fbf"/><rect x="388" y="190" width="34" height="28" fill="#e8f0fc" stroke="#1f5fbf"/><text x="405" y="209">7</text><rect x="422" y="190" width="18" height="28" fill="#f1f3f7" stroke="#1f5fbf"/>
+    <rect x="490" y="190" width="18" height="28" fill="#f1f3f7" stroke="#1f5fbf"/><rect x="508" y="190" width="34" height="28" fill="#e8f0fc" stroke="#1f5fbf"/><text x="525" y="209">31</text><rect x="542" y="190" width="18" height="28" fill="#f1f3f7" stroke="#1f5fbf"/>
+  </g>
+  <g stroke="#5b6575" stroke-width="1.5">
+    <line x1="200" y1="197" x2="248" y2="197" marker-end="url(#a1)"/><line x1="250" y1="211" x2="202" y2="211" marker-end="url(#a1)"/>
+    <line x1="320" y1="197" x2="368" y2="197" marker-end="url(#a1)"/><line x1="370" y1="211" x2="322" y2="211" marker-end="url(#a1)"/>
+    <line x1="440" y1="197" x2="488" y2="197" marker-end="url(#a1)"/><line x1="490" y1="211" x2="442" y2="211" marker-end="url(#a1)"/>
+  </g>
+  <path d="M560,204 L585,204 L585,240 L165,240 L165,221" fill="none" stroke="#a05e00" stroke-width="1.5" marker-end="url(#a1)"/>
+  <text x="375" y="255" text-anchor="middle" font-size="10.5" fill="#a05e00">last.next = L.nil and L.nil.prev = last: the list is a ring, so there are no NIL special cases</text>
+  <text x="600" y="200" font-size="10" fill="#5b6575">prev | key</text>
+  <text x="600" y="213" font-size="10" fill="#5b6575">| next</text>
+</svg>
+<figcaption>Figure 1.1 – An array (one block, jump anywhere), a singly linked list (walk forward only) and a doubly linked list with a sentinel L.nil (walk both ways, no edge cases).</figcaption>
+</figure>
+
+<p>A <b>doubly linked</b> list gives every node two pointers, <code>prev</code> and <code>next</code>. A <b>circular</b> list joins the last node back to the first. CLRS adds a <b>sentinel</b>: a dummy node <code>L.nil</code> that sits between the tail and the head. With it, “insert at front” and “delete the last node” use the same code as every other case.</p>
+
+<table>
+  <tr><th style="width:30%">Operation</th><th>Unsorted array</th><th>Sorted array</th><th>Singly linked list</th><th>Doubly linked list</th></tr>
+  <tr><td>Read the k-th item</td><td style="background:#e6f4ec;">Θ(1)</td><td style="background:#e6f4ec;">Θ(1)</td><td>Θ(k), worst Θ(n)</td><td>Θ(k), worst Θ(n)</td></tr>
+  <tr><td>Search for a key</td><td>Θ(n)</td><td style="background:#e6f4ec;">Θ(lg n) binary search</td><td>Θ(n)</td><td>Θ(n)</td></tr>
+  <tr><td>Insert at the front</td><td>Θ(n) (shift all)</td><td>Θ(n)</td><td style="background:#e6f4ec;">Θ(1)</td><td style="background:#e6f4ec;">Θ(1)</td></tr>
+  <tr><td>Insert at the end</td><td>Θ(1) if there is room</td><td>—</td><td>Θ(1) with a tail pointer</td><td>Θ(1) (sentinel)</td></tr>
+  <tr><td>Delete a node you hold a pointer to</td><td>Θ(n) shift (order kept)</td><td>Θ(n)</td><td>Θ(n): you need the node before it</td><td style="background:#e6f4ec;">Θ(1)</td></tr>
+  <tr><td>Extra space</td><td>none</td><td>none</td><td>1 pointer per node</td><td>2 pointers per node</td></tr>
+</table>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+An <b>array</b> is a railway coach with numbered berths: you walk straight to berth 47. A <b>linked list</b> is a treasure hunt at a college fest: each clue tells you only where the next clue is. To reach clue 10 you must read clues 1 to 9. A <b>doubly</b> linked list is a hunt where every clue also says where the previous clue was.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+“Deletion from a linked list is always O(1).” Only when you already hold a pointer to the node <b>and</b> the list is <b>doubly</b> linked. In a singly linked list you must first find the node before it, which is Θ(n). And if you are given only the key, you must search first: Θ(n) in every kind of list.</div>
+</section>
+
+<!-- ============================ 2. STACKS AND QUEUES ============================ -->
+<section>
+<h2>2. Stacks and queues – restricted lists with O(1) operations</h2>
+<p>A <b>stack</b> and a <b>queue</b> are lists where you may only add and remove at fixed ends. That restriction is the whole point: every operation becomes Θ(1).</p>
+<ul>
+  <li><b>Stack = LIFO</b> (last in, first out). <code>PUSH(S, x)</code> puts x on top, <code>POP(S)</code> removes the top. Array version: keep an index <code>S.top</code>. Linked version: push and pop at the head.</li>
+  <li><b>Queue = FIFO</b> (first in, first out). <code>ENQUEUE(Q, x)</code> adds at the tail, <code>DEQUEUE(Q)</code> removes from the head.</li>
+  <li>Popping an empty stack is <b>underflow</b>; pushing onto a full array stack is <b>overflow</b>. The same words are used for queues.</li>
+</ul>
+
+<h3>Stack at work: evaluating a postfix expression</h3>
+<p>In <b>postfix</b> (reverse Polish) form the operator comes after its two operands, so no brackets are needed. Read left to right: push numbers; on an operator, pop two, apply it, push the result. Here is <code>5 3 2 * + 4 −</code>, which is (5 + 3 × 2) − 4.</p>
+
+<figure>
+<svg width="680" height="205" viewBox="0 0 680 205">
+  <text x="10" y="40" font-size="11" font-weight="bold" fill="#5b6575">token</text>
+  <text x="10" y="110" font-size="11" font-weight="bold" fill="#5b6575">stack</text>
+  <text x="10" y="124" font-size="10" fill="#5b6575">(top up)</text>
+  <g font-size="13" font-weight="bold" text-anchor="middle" font-family="Menlo, monospace">
+    <text x="110" y="40">5</text><text x="192" y="40">3</text><text x="274" y="40">2</text><text x="356" y="40">*</text><text x="438" y="40">+</text><text x="520" y="40">4</text><text x="602" y="40">−</text>
+  </g>
+  <g font-size="12.5" text-anchor="middle">
+    <rect x="87" y="130" width="46" height="26" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="110" y="148">5</text>
+    <rect x="169" y="130" width="46" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="192" y="148">5</text>
+    <rect x="169" y="104" width="46" height="26" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="192" y="122">3</text>
+    <rect x="251" y="130" width="46" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="274" y="148">5</text>
+    <rect x="251" y="104" width="46" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="274" y="122">3</text>
+    <rect x="251" y="78" width="46" height="26" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="274" y="96">2</text>
+    <rect x="333" y="130" width="46" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="356" y="148">5</text>
+    <rect x="333" y="104" width="46" height="26" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="356" y="122">6</text>
+    <rect x="415" y="130" width="46" height="26" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="438" y="148">11</text>
+    <rect x="497" y="130" width="46" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="520" y="148">11</text>
+    <rect x="497" y="104" width="46" height="26" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="520" y="122">4</text>
+    <rect x="579" y="130" width="46" height="26" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="602" y="148" font-weight="bold">7</text>
+  </g>
+  <g stroke="#5b6575" stroke-width="2">
+    <line x1="80" y1="158" x2="140" y2="158"/><line x1="162" y1="158" x2="222" y2="158"/><line x1="244" y1="158" x2="304" y2="158"/><line x1="326" y1="158" x2="386" y2="158"/><line x1="408" y1="158" x2="468" y2="158"/><line x1="490" y1="158" x2="550" y2="158"/><line x1="572" y1="158" x2="632" y2="158"/>
+  </g>
+  <g font-size="10" fill="#5b6575" text-anchor="middle">
+    <text x="110" y="178">push 5</text><text x="192" y="178">push 3</text><text x="274" y="178">push 2</text>
+    <text x="356" y="178">pop 2, 3</text><text x="356" y="191">push 3×2</text>
+    <text x="438" y="178">pop 6, 5</text><text x="438" y="191">push 5+6</text>
+    <text x="520" y="178">push 4</text>
+    <text x="602" y="178">pop 4, 11</text><text x="602" y="191">push 11−4</text>
+  </g>
+</svg>
+<figcaption>Figure 2.1 – Postfix evaluation with a stack. Orange = the value just pushed. The answer, 7, is the only item left.</figcaption>
+</figure>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+For − and ÷ the order matters. The <b>first</b> value you pop is the <b>right</b> operand. Above, you pop 4 then 11, and compute 11 − 4 = 7, not 4 − 11.</div>
+
+<h3>Queue in an array: the circular buffer</h3>
+<p>If a queue only ever moved forward in an array, it would run off the end even with free space at the start. So CLRS treats <code>Q[1..n]</code> as a ring. <code>Q.head</code> points at the front item, <code>Q.tail</code> points at the next free slot, and both wrap from n back to 1.</p>
+
+<figure>
+<svg width="680" height="165" viewBox="0 0 680 165">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <text x="10" y="82" font-size="12" font-weight="bold">Q[1..8]</text>
+  <g font-size="10" fill="#5b6575" text-anchor="middle">
+    <text x="148" y="52">1</text><text x="208" y="52">2</text><text x="268" y="52">3</text><text x="328" y="52">4</text><text x="388" y="52">5</text><text x="448" y="52">6</text><text x="508" y="52">7</text><text x="568" y="52">8</text>
+  </g>
+  <g font-size="12.5" text-anchor="middle">
+    <rect x="120" y="60" width="56" height="34" fill="#e8f0fc" stroke="#1f5fbf"/><text x="148" y="82">23</text>
+    <rect x="180" y="60" width="56" height="34" fill="#e8f0fc" stroke="#1f5fbf"/><text x="208" y="82">8</text>
+    <rect x="240" y="60" width="56" height="34" fill="#f1f3f7" stroke="#c9d2df"/>
+    <rect x="300" y="60" width="56" height="34" fill="#f1f3f7" stroke="#c9d2df"/>
+    <rect x="360" y="60" width="56" height="34" fill="#f1f3f7" stroke="#c9d2df"/>
+    <rect x="420" y="60" width="56" height="34" fill="#f1f3f7" stroke="#c9d2df"/>
+    <rect x="480" y="60" width="56" height="34" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="508" y="82">41</text>
+    <rect x="540" y="60" width="56" height="34" fill="#e8f0fc" stroke="#1f5fbf"/><text x="568" y="82">17</text>
+  </g>
+  <path d="M598,77 L630,77 L630,22 L100,22 L100,77 L116,77" fill="none" stroke="#5b6575" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a2)"/>
+  <text x="365" y="16" text-anchor="middle" font-size="10" fill="#5b6575">after slot 8 the next slot is 1 (wrap around)</text>
+  <line x1="508" y1="132" x2="508" y2="98" stroke="#a05e00" stroke-width="2" marker-end="url(#a2)"/>
+  <text x="508" y="148" text-anchor="middle" font-size="11" fill="#a05e00" font-weight="bold">Q.head = 7 (dequeue here)</text>
+  <line x1="268" y1="132" x2="268" y2="98" stroke="#1b7f4b" stroke-width="2" marker-end="url(#a2)"/>
+  <text x="268" y="148" text-anchor="middle" font-size="11" fill="#1b7f4b" font-weight="bold">Q.tail = 3 (enqueue here)</text>
+</svg>
+<figcaption>Figure 2.2 – A circular queue holding 41, 17, 23, 8 (front to back) in slots 7, 8, 1, 2. Count = (tail − head + n) mod n = (3 − 7 + 8) mod 8 = 4.</figcaption>
+</figure>
+
+<div class="box tip"><b class="lbl">Exam tip – CLRS queue conventions</b>
+<ul>
+  <li>Empty when <code>Q.head = Q.tail</code>. Full when head is one slot after tail (wrapping).</li>
+  <li>So the CLRS array <code>Q[1..n]</code> holds at most <b>n − 1</b> items: one slot is kept empty so “full” and “empty” look different.</li>
+  <li>Number of items = (tail − head + n) mod n.</li>
+</ul></div>
+
+<p>A <b>deque</b> (double-ended queue) allows insert and delete at <b>both</b> ends, each in Θ(1), using a circular array or a doubly linked list.</p>
+
+<table>
+  <tr><th style="width:18%">Structure</th><th style="width:16%">Rule</th><th>Where it shows up in this course and in life</th></tr>
+  <tr><td><b>Stack</b></td><td>LIFO</td><td>the recursion call stack (Chapter 2), postfix evaluation, matching brackets, undo in an editor, the back button, DFS (Chapter 7)</td></tr>
+  <tr><td><b>Queue</b></td><td>FIFO</td><td>BFS (Chapter 7), printer jobs, CPU scheduling, a bank or ticket counter queue</td></tr>
+  <tr><td><b>Deque</b></td><td>both ends</td><td>sliding-window maximum, browser history with a size limit</td></tr>
+  <tr><td><b>Priority queue</b></td><td>best first</td><td>not FIFO at all: removes the max (or min) key. Built from a heap, Chapter 3</td></tr>
+</table>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A <b>stack</b> is the pile of steel plates at a wedding buffet: the last plate placed on top is the first one taken. A <b>queue</b> is the line at an SBI cash counter: whoever came first is served first. A <b>deque</b> is a Mumbai local train door where people get in and out from both sides.</div>
+</section>
+
+<!-- ============================ 3. TREE WORDS ============================ -->
+<section>
+<h2>3. Tree words and the four kinds of binary tree</h2>
+<p>A <b>rooted tree</b> is a set of nodes joined by edges with one special node, the <b>root</b>, and exactly one path from the root to each node. Every node except the root has exactly one parent. That single fact gives the most-asked tree MCQ of all.</p>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+Every node except the root has exactly one edge going up to its parent. So a tree with <b>n nodes has exactly n − 1 edges</b> (your quiz asked this).</div>
+
+<figure>
+<svg width="680" height="240" viewBox="0 0 680 240">
+  <g font-size="10.5" fill="#5b6575"><text x="15" y="39">level 0</text><text x="15" y="99">level 1</text><text x="15" y="159">level 2</text><text x="15" y="219">level 3</text></g>
+  <g stroke="#e3e7ee" stroke-dasharray="2 3"><line x1="60" y1="35" x2="390" y2="35"/><line x1="60" y1="95" x2="390" y2="95"/><line x1="60" y1="155" x2="390" y2="155"/><line x1="60" y1="215" x2="390" y2="215"/></g>
+  <line x1="220" y1="35" x2="110" y2="95" stroke="#7a8699" stroke-width="1.5"/> <line x1="220" y1="35" x2="220" y2="95" stroke="#7a8699" stroke-width="1.5"/> <line x1="220" y1="35" x2="330" y2="95" stroke="#1b7f4b" stroke-width="2.5"/> <line x1="110" y1="95" x2="70" y2="155" stroke="#7a8699" stroke-width="1.5"/> <line x1="110" y1="95" x2="150" y2="155" stroke="#7a8699" stroke-width="1.5"/> <line x1="330" y1="95" x2="330" y2="155" stroke="#1b7f4b" stroke-width="2.5"/> <line x1="330" y1="155" x2="330" y2="215" stroke="#1b7f4b" stroke-width="2.5"/> <circle cx="220" cy="35" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="220" y="39.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">A</text> <circle cx="110" cy="95" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="110" y="99.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">B</text> <circle cx="220" cy="95" r="15" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="220" y="99.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">C</text> <circle cx="330" cy="95" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="330" y="99.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">D</text> <circle cx="70" cy="155" r="15" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="70" y="159.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">E</text> <circle cx="150" cy="155" r="15" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="150" y="159.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">F</text> <circle cx="330" cy="155" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="330" y="159.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">G</text> <circle cx="330" cy="215" r="15" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="330" y="219.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">H</text>
+  <g font-size="11">
+    <text x="420" y="40"><tspan font-weight="bold">root</tspan> = A (no parent)</text>
+    <text x="420" y="66"><tspan font-weight="bold" fill="#a05e00">leaves</tspan> = C, E, F, H (no children)</text>
+    <text x="420" y="92"><tspan font-weight="bold">degree</tspan>: A has 3, B has 2, D has 1</text>
+    <text x="420" y="118"><tspan font-weight="bold">depth(G)</tspan> = 2 edges from the root</text>
+    <text x="420" y="144"><tspan font-weight="bold" fill="#1b7f4b">height</tspan> = 3 (longest path A–D–G–H)</text>
+    <text x="420" y="170"><tspan font-weight="bold">8 nodes → 7 edges</tspan></text>
+    <text x="420" y="196">B, C, D are <tspan font-weight="bold">siblings</tspan> (same parent)</text>
+  </g>
+</svg>
+<figcaption>Figure 3.1 – Tree words on one picture. Orange nodes are leaves; the green path gives the height.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:22%">Word</th><th>Meaning (this course: counted in <b>edges</b>)</th></tr>
+  <tr><td><b>Depth of a node</b></td><td>number of edges from the root down to it. The root has depth 0. Nodes at depth d form <b>level d</b>.</td></tr>
+  <tr><td><b>Height of a node</b></td><td>number of edges on the longest downward path from it to a leaf. A leaf has height 0.</td></tr>
+  <tr><td><b>Height of the tree</b></td><td>height of the root = the largest depth of any node (your quiz asked this). One node → height 0. Empty tree → height −1.</td></tr>
+  <tr><td><b>Degree</b></td><td>number of <b>children</b> of a node (in a rooted tree). A leaf has degree 0.</td></tr>
+  <tr><td><b>Internal node</b></td><td>a node that is not a leaf.</td></tr>
+  <tr><td><b>Binary tree</b></td><td>each node has at most 2 children, and each child is marked <b>left</b> or <b>right</b>.</td></tr>
+</table>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+Some books count height in <b>nodes</b>, so a single node has height 1. CLRS and your quizzes count in <b>edges</b>. If an option list has both h and h + 1 versions of a formula, check which way the question counts before you choose.</div>
+
+<h3>Four kinds of binary tree</h3>
+<figure>
+<svg width="680" height="225" viewBox="0 0 680 225">
+  <line x1="80" y1="40" x2="45" y2="90" stroke="#7a8699" stroke-width="1.5"/> <line x1="80" y1="40" x2="115" y2="90" stroke="#7a8699" stroke-width="1.5"/> <line x1="115" y1="90" x2="95" y2="140" stroke="#7a8699" stroke-width="1.5"/> <line x1="115" y1="90" x2="135" y2="140" stroke="#7a8699" stroke-width="1.5"/> <circle cx="80" cy="40" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="45" cy="90" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="115" cy="90" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="95" cy="140" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="135" cy="140" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/>
+  <line x1="250" y1="40" x2="215" y2="90" stroke="#7a8699" stroke-width="1.5"/> <line x1="250" y1="40" x2="285" y2="90" stroke="#7a8699" stroke-width="1.5"/> <line x1="215" y1="90" x2="197" y2="140" stroke="#7a8699" stroke-width="1.5"/> <line x1="215" y1="90" x2="233" y2="140" stroke="#7a8699" stroke-width="1.5"/> <line x1="285" y1="90" x2="267" y2="140" stroke="#7a8699" stroke-width="1.5"/> <circle cx="250" cy="40" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="215" cy="90" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="285" cy="90" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="197" cy="140" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="233" cy="140" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="267" cy="140" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/>
+  <line x1="420" y1="40" x2="385" y2="90" stroke="#7a8699" stroke-width="1.5"/> <line x1="420" y1="40" x2="455" y2="90" stroke="#7a8699" stroke-width="1.5"/> <line x1="385" y1="90" x2="367" y2="140" stroke="#7a8699" stroke-width="1.5"/> <line x1="385" y1="90" x2="403" y2="140" stroke="#7a8699" stroke-width="1.5"/> <line x1="455" y1="90" x2="437" y2="140" stroke="#7a8699" stroke-width="1.5"/> <line x1="455" y1="90" x2="473" y2="140" stroke="#7a8699" stroke-width="1.5"/> <circle cx="420" cy="40" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="385" cy="90" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="455" cy="90" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="367" cy="140" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="403" cy="140" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="437" cy="140" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="473" cy="140" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/>
+  <line x1="570" y1="40" x2="605" y2="90" stroke="#7a8699" stroke-width="1.5"/> <line x1="605" y1="90" x2="640" y2="140" stroke="#7a8699" stroke-width="1.5"/> <circle cx="570" cy="40" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="605" cy="90" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <circle cx="640" cy="140" r="11" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/>
+  <g text-anchor="middle">
+    <g font-size="12" font-weight="bold"><text x="90" y="180">Full</text><text x="250" y="180">Complete</text><text x="420" y="180">Perfect</text><text x="605" y="180">Skewed</text></g>
+    <g font-size="10.5" fill="#5b6575">
+      <text x="90" y="196">0 or 2 children each</text><text x="250" y="196">full except last level,</text><text x="420" y="196">every level completely</text><text x="605" y="196">≤ 1 child per node</text>
+      <text x="90" y="210">(not complete)</text><text x="250" y="210">last level filled left</text><text x="420" y="210">full (full + complete)</text><text x="605" y="210">height = n − 1</text>
+    </g>
+  </g>
+</svg>
+<figcaption>Figure 3.2 – Full, complete, perfect and skewed. The complete tree here is <i>not</i> full (one node has a single child); the full tree is <i>not</i> complete (its last level is filled from the right).</figcaption>
+</figure>
+
+<ul>
+  <li><b>Perfect ⇒ full and complete.</b> But a full tree need not be complete, and a complete tree need not be full.</li>
+  <li>A <b>complete</b> tree has no gaps when you read it level by level, so it fits in an array with no wasted slots (your quiz asked this). That is exactly how a heap is stored (Chapter 3): with 1-indexing, the children of i are at <b>2i</b> and <b>2i + 1</b> and the parent at ⌊i/2⌋; with 0-indexing, the children are at <b>2i + 1</b> and <b>2i + 2</b>.</li>
+  <li>A <b>skewed</b> tree in an array is a disaster: a right-skewed tree of height h needs slot 2<sup>h+1</sup> − 1, so 4 nodes need 15 slots.</li>
+</ul>
+
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“A complete binary tree has all leaves at the same depth” → <b>false</b>; that is a <b>perfect</b> tree. “Its last level fills from right to left” → <b>false</b>; it fills from the <b>left</b>. Be careful: CLRS itself uses “complete” to mean <i>perfect</i> and calls the heap shape “nearly complete”. Your quiz uses the common meaning shown above.</div>
+</section>
+
+<!-- ============================ 4. COUNTING ============================ -->
+<section>
+<h2>4. Counting facts about binary trees</h2>
+<p>A handful of formulas answer most of the numerical tree MCQs. Each one comes from a short, simple argument.</p>
+
+<table>
+  <tr><th style="width:42%">Fact (height h in edges, n nodes)</th><th>Why it is true</th></tr>
+  <tr><td>At most <b>2<sup>i</sup></b> nodes on level i</td><td>each level can at most double the one above: 1, 2, 4, 8, …</td></tr>
+  <tr><td>At most <b>2<sup>h+1</sup> − 1</b> nodes in a tree of height h</td><td>1 + 2 + 4 + … + 2<sup>h</sup> = 2<sup>h+1</sup> − 1 (a perfect tree)</td></tr>
+  <tr><td>Minimum height with n nodes = <b>⌊lg n⌋</b> = ⌈lg(n + 1)⌉ − 1</td><td>pack the levels full: you need the smallest h with 2<sup>h+1</sup> − 1 ≥ n</td></tr>
+  <tr><td>Maximum height with n nodes = <b>n − 1</b></td><td>a skewed chain</td></tr>
+  <tr><td><b>n<sub>0</sub> = n<sub>2</sub> + 1</b> (leaves = two-child nodes + 1)</td><td>edges = n − 1 = n<sub>1</sub> + 2n<sub>2</sub>, and n = n<sub>0</sub> + n<sub>1</sub> + n<sub>2</sub>; subtract</td></tr>
+  <tr><td>A linked binary tree with n nodes has <b>n + 1</b> NIL child pointers</td><td>2n pointer slots, only n − 1 of them used by edges</td></tr>
+  <tr><td>An M-ary tree has at most <b>M<sup>i</sup></b> nodes on level i</td><td>each node can have M children; a full 3-ary tree has 3<sup>3</sup> = 27 nodes on level 3 (your quiz asked this)</td></tr>
+</table>
+
+<h3>Worked example – minimum height</h3>
+<div class="formula">n = 12 nodes. Smallest h with 2^(h+1) − 1 ≥ 12?
+  h = 2 → at most 7 nodes   ✗  (too few)
+  h = 3 → at most 15 nodes  ✓
+Minimum height = 3 = ⌊lg 12⌋        (lg 12 ≈ 3.58)
+Check with the other form: ⌈lg 13⌉ − 1 = 4 − 1 = 3  ✓</div>
+
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+For 12 nodes, options like 4 come from ⌈lg 12⌉ = 4, and options like 2 come from ⌊lg 12⌋ − 1. Both are wrong. Minimum height in edges is <b>⌊lg n⌋ = 3</b>. If the book counts height in nodes, the answer would be 4, so read the convention.</div>
+
+<h3>How many different binary trees? The Catalan numbers</h3>
+<p>With n distinct keys, the number of different BST <b>shapes</b> (and also the number of binary tree shapes with n nodes) is the <b>Catalan number</b>:</p>
+<div class="formula">C(n) = (2n)! / ((n + 1)! · n!)  =  (1 / (n + 1)) · (2n choose n)
+n    : 0  1  2  3   4   5    6
+C(n) : 1  1  2  5  14  42  132
+Recurrence: C(n) = Σ C(i) · C(n − 1 − i), i = 0 .. n − 1
+           (pick the root; i keys go left, n − 1 − i go right)</div>
+
+<figure>
+<svg width="680" height="185" viewBox="0 0 680 185">
+  <line x1="40" y1="35" x2="70" y2="85" stroke="#7a8699" stroke-width="1.5"/> <line x1="70" y1="85" x2="100" y2="135" stroke="#7a8699" stroke-width="1.5"/> <circle cx="40" cy="35" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="40" y="39.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">1</text> <circle cx="70" cy="85" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="70" y="89.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">2</text> <circle cx="100" cy="135" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="100" y="139.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">3</text>
+  <line x1="170" y1="35" x2="210" y2="85" stroke="#7a8699" stroke-width="1.5"/> <line x1="210" y1="85" x2="185" y2="135" stroke="#7a8699" stroke-width="1.5"/> <circle cx="170" cy="35" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="170" y="39.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">1</text> <circle cx="210" cy="85" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="210" y="89.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">3</text> <circle cx="185" cy="135" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="185" y="139.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">2</text>
+  <line x1="330" y1="35" x2="295" y2="85" stroke="#7a8699" stroke-width="1.5"/> <line x1="330" y1="35" x2="365" y2="85" stroke="#7a8699" stroke-width="1.5"/> <circle cx="330" cy="35" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="330" y="39.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">2</text> <circle cx="295" cy="85" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="295" y="89.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">1</text> <circle cx="365" cy="85" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="365" y="89.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">3</text>
+  <line x1="490" y1="35" x2="450" y2="85" stroke="#7a8699" stroke-width="1.5"/> <line x1="450" y1="85" x2="475" y2="135" stroke="#7a8699" stroke-width="1.5"/> <circle cx="490" cy="35" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="490" y="39.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">3</text> <circle cx="450" cy="85" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="450" y="89.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">1</text> <circle cx="475" cy="135" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="475" y="139.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">2</text>
+  <line x1="620" y1="35" x2="590" y2="85" stroke="#7a8699" stroke-width="1.5"/> <line x1="590" y1="85" x2="560" y2="135" stroke="#7a8699" stroke-width="1.5"/> <circle cx="620" cy="35" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="620" y="39.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">3</text> <circle cx="590" cy="85" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="590" y="89.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">2</text> <circle cx="560" cy="135" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="560" y="139.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">1</text>
+  <g font-size="10.5" fill="#5b6575" text-anchor="middle">
+    <text x="70" y="172">insert 1, 2, 3</text><text x="200" y="172">insert 1, 3, 2</text><text x="330" y="172">2, 1, 3 or 2, 3, 1</text><text x="460" y="172">insert 3, 1, 2</text><text x="590" y="172">insert 3, 2, 1</text>
+  </g>
+</svg>
+<figcaption>Figure 4.1 – The 5 BSTs on keys 1, 2, 3. There are 3! = 6 insertion orders but only C(3) = 5 shapes, because two orders give the same balanced tree.</figcaption>
+</figure>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+Learn <b>1, 1, 2, 5, 14, 42</b> by heart. “How many structurally different BSTs with 4 distinct keys?” → <b>14</b>. Do not answer 4! = 24: that counts insertion orders, and many orders give the same tree.</div>
+</section>
+
+<!-- ============================ 5. TRAVERSALS ============================ -->
+<section>
+<h2>5. Tree traversals – four ways to visit every node</h2>
+<p>A <b>traversal</b> visits every node once, so each one takes <b>Θ(n)</b> time. The three depth-first orders differ only in <b>when the root is visited</b> compared with its two subtrees. Level order is breadth-first and uses a queue.</p>
+
+<figure>
+<svg width="680" height="230" viewBox="0 0 680 230">
+  <line x1="170" y1="35" x2="95" y2="90" stroke="#7a8699" stroke-width="1.5"/> <line x1="170" y1="35" x2="245" y2="90" stroke="#7a8699" stroke-width="1.5"/> <line x1="95" y1="90" x2="55" y2="145" stroke="#7a8699" stroke-width="1.5"/> <line x1="95" y1="90" x2="135" y2="145" stroke="#7a8699" stroke-width="1.5"/> <line x1="245" y1="90" x2="285" y2="145" stroke="#7a8699" stroke-width="1.5"/> <line x1="135" y1="145" x2="110" y2="200" stroke="#7a8699" stroke-width="1.5"/> <circle cx="170" cy="35" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="170" y="39.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">A</text> <circle cx="95" cy="90" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="95" y="94.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">B</text> <circle cx="245" cy="90" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="245" y="94.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">C</text> <circle cx="55" cy="145" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="55" y="149.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">D</text> <circle cx="135" cy="145" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="135" y="149.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">E</text> <circle cx="285" cy="145" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="285" y="149.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">F</text> <circle cx="110" cy="200" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="110" y="204.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">G</text>
+  <g font-size="11.5" font-family="Menlo, monospace" xml:space="preserve">
+    <text x="340" y="50"><tspan font-weight="bold" fill="#a05e00">Preorder</tspan>    (Root, L, R): A B D E G C F</text>
+    <text x="340" y="90"><tspan font-weight="bold" fill="#1b7f4b">Inorder</tspan>     (L, Root, R): D B G E A C F</text>
+    <text x="340" y="130"><tspan font-weight="bold" fill="#1f5fbf">Postorder</tspan>   (L, R, Root): D G E B F C A</text>
+    <text x="340" y="170"><tspan font-weight="bold" fill="#b3261e">Level order</tspan> (by levels):  A B C D E F G</text>
+  </g>
+  <text x="340" y="206" font-size="10.5" fill="#5b6575">pre: root comes first · post: root comes last · in: root in the middle</text>
+</svg>
+<figcaption>Figure 5.1 – One tree, four orders. Note that G is the <i>left</i> child of E, so G comes before E in inorder.</figcaption>
+</figure>
+
+<div class="formula">INORDER-TREE-WALK(x)                  preorder:  print x.key first
+1  if x ≠ NIL                         postorder: print x.key last
+2      INORDER-TREE-WALK(x.left)
+3      print x.key                    level order: put root in a queue;
+4      INORDER-TREE-WALK(x.right)     repeat: dequeue, print, enqueue children</div>
+
+<div class="box tip"><b class="lbl">Exam tip – quick tricks</b>
+<ul>
+  <li>The <b>first</b> item of preorder is the root. The <b>last</b> item of postorder is the root.</li>
+  <li><b>Inorder of a BST is sorted</b> (ascending). Reverse inorder (R, Root, L) gives descending order.</li>
+  <li>The recursive walks use a <b>stack</b> (the call stack, depth = height + 1). Level order uses a <b>queue</b>.</li>
+</ul></div>
+
+<h3>Rebuilding a tree from two traversals</h3>
+<p>Given <b>inorder</b> plus either <b>preorder</b> or <b>postorder</b> (with distinct labels), exactly one binary tree fits. Preorder tells you the root; inorder tells you who is on its left and right. Then repeat on each side.</p>
+
+<figure>
+<svg width="680" height="185" viewBox="0 0 680 185">
+  <g font-size="11.5" font-family="Menlo, monospace" xml:space="preserve">
+    <text x="15" y="30">preorder: <tspan fill="#a05e00" font-weight="bold">P</tspan> Q S T R U</text>
+    <text x="15" y="52">inorder:  S Q T <tspan fill="#a05e00" font-weight="bold">P</tspan> U R</text>
+  </g>
+  <g font-size="11">
+    <text x="15" y="82">① first in preorder → root = <tspan font-weight="bold" fill="#a05e00">P</tspan></text>
+    <text x="15" y="104">② inorder splits: left {S, Q, T}, right {U, R}</text>
+    <text x="15" y="126">③ left: preorder Q S T → root <tspan font-weight="bold" fill="#1b7f4b">Q</tspan>; S left, T right</text>
+    <text x="15" y="148">④ right: preorder R U → root <tspan font-weight="bold" fill="#1b7f4b">R</tspan>; inorder U R → U left</text>
+    <text x="15" y="172" fill="#5b6575">check: postorder of the result = S T Q U R P</text>
+  </g>
+  <line x1="500" y1="40" x2="440" y2="95" stroke="#7a8699" stroke-width="1.5"/> <line x1="500" y1="40" x2="560" y2="95" stroke="#7a8699" stroke-width="1.5"/> <line x1="440" y1="95" x2="410" y2="150" stroke="#7a8699" stroke-width="1.5"/> <line x1="440" y1="95" x2="470" y2="150" stroke="#7a8699" stroke-width="1.5"/> <line x1="560" y1="95" x2="530" y2="150" stroke="#7a8699" stroke-width="1.5"/> <circle cx="500" cy="40" r="15" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="500" y="44.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">P</text> <circle cx="440" cy="95" r="15" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="440" y="99.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">Q</text> <circle cx="560" cy="95" r="15" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="560" y="99.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">R</text> <circle cx="410" cy="150" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="410" y="154.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">S</text> <circle cx="470" cy="150" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="470" y="154.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">T</text> <circle cx="530" cy="150" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="530" y="154.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">U</text>
+</svg>
+<figcaption>Figure 5.2 – Rebuilding from preorder + inorder: root from preorder, left/right split from inorder, recurse.</figcaption>
+</figure>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+“Preorder and postorder together fix the tree.” <b>Not in general.</b> Preorder A B and postorder B A fit both “B is the left child of A” and “B is the right child of A”. Pre + post is enough only for a <b>full</b> binary tree (every node 0 or 2 children). Inorder must be one of the two in the general case.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A family WhatsApp group announcing results. <b>Preorder</b>: the grandparent posts first, then each branch of the family. <b>Postorder</b>: every child replies before the parent sums up, like totalling marks from the bottom up. <b>Level order</b>: everyone at one generation speaks before the next generation.</div>
+</section>
+
+<!-- ============================ 6. BST ============================ -->
+<section>
+<h2>6. Binary search trees – search, insert, min, max, successor</h2>
+<p>A <b>binary search tree (BST)</b> is a binary tree that obeys one rule at every node x: every key in x’s <b>left</b> subtree is ≤ x.key, and every key in its <b>right</b> subtree is ≥ x.key. We assume distinct keys, so “smaller left, larger right”. Every operation below walks one path from the root, so each costs <b>O(h)</b>, where h is the height.</p>
+
+<figure>
+<svg width="680" height="255" viewBox="0 0 680 255">
+  <line x1="340" y1="35" x2="200" y2="90" stroke="#1b7f4b" stroke-width="2.5"/> <line x1="340" y1="35" x2="480" y2="90" stroke="#7a8699" stroke-width="1.5"/> <line x1="200" y1="90" x2="130" y2="145" stroke="#7a8699" stroke-width="1.5"/> <line x1="200" y1="90" x2="270" y2="145" stroke="#1b7f4b" stroke-width="2.5"/> <line x1="480" y1="90" x2="410" y2="145" stroke="#7a8699" stroke-width="1.5"/> <line x1="480" y1="90" x2="550" y2="145" stroke="#7a8699" stroke-width="1.5"/> <line x1="270" y1="145" x2="235" y2="200" stroke="#7a8699" stroke-width="1.5"/> <line x1="270" y1="145" x2="305" y2="200" stroke="#1b7f4b" stroke-width="2.5"/> <circle cx="340" cy="35" r="15" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="340" y="39.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">55</text> <circle cx="200" cy="90" r="15" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="200" y="94.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text> <circle cx="480" cy="90" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="480" y="94.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">80</text> <circle cx="130" cy="145" r="15" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="130" y="149.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text> <circle cx="270" cy="145" r="15" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="270" y="149.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">45</text> <circle cx="410" cy="145" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="410" y="149.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">65</text> <circle cx="550" cy="145" r="15" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="550" y="149.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">90</text> <circle cx="235" cy="200" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="235" y="204.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">40</text> <circle cx="305" cy="200" r="15" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="305" y="204.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">50</text>
+  <g font-size="11">
+    <text x="10" y="195" font-weight="bold" fill="#a05e00">min = 20</text><text x="10" y="210" fill="#5b6575">(keep going left)</text>
+    <text x="580" y="140" font-weight="bold" fill="#a05e00">max = 90</text><text x="580" y="155" fill="#5b6575">(keep going</text><text x="580" y="169" fill="#5b6575">right)</text>
+  </g>
+  <text x="340" y="243" text-anchor="middle" font-size="11" fill="#1b7f4b">search 50: 55 → 30 → 45 → 50 · 4 comparisons · one root-to-node path = O(h)</text>
+</svg>
+<figcaption>Figure 6.1 – The BST built by inserting 55, 30, 80, 20, 45, 65, 90, 40, 50. Green = the path followed to find 50. Inorder gives 20 30 40 45 50 55 65 80 90.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:22%">Operation</th><th>How</th><th style="width:10%">Cost</th></tr>
+  <tr><td><b>TREE-SEARCH(x, k)</b></td><td>if k &lt; x.key go left, if k &gt; x.key go right, stop on a match or at NIL</td><td>O(h)</td></tr>
+  <tr><td><b>TREE-MINIMUM / MAXIMUM</b></td><td>follow left (or right) pointers until the next one is NIL</td><td>O(h)</td></tr>
+  <tr><td><b>TREE-INSERT</b></td><td>search for the key; where the search falls off the tree, hang the new node as a <b>leaf</b></td><td>O(h)</td></tr>
+  <tr><td><b>SUCCESSOR(x)</b></td><td>if x has a right subtree → its <b>minimum</b>. Otherwise go up until you arrive from a <b>left</b> child; that parent is the successor.</td><td>O(h)</td></tr>
+  <tr><td><b>PREDECESSOR(x)</b></td><td>mirror image: <b>maximum</b> of the left subtree, else go up until you arrive from a <b>right</b> child</td><td>O(h)</td></tr>
+</table>
+
+<div class="formula">Successor / predecessor on Figure 6.1
+succ(55): right subtree exists → min of {80, 65, 90} = 65
+succ(50): no right subtree; 50 is a right child of 45, 45 is a right child of 30,
+          30 is a LEFT child of 55 → succ(50) = 55
+pred(55): left subtree exists → max of {30, 20, 45, 40, 50} = 50
+pred(40): no left subtree; 40 is a left child of 45, 45 is a RIGHT child of 30
+          → pred(40) = 30</div>
+
+<h3>The height decides everything</h3>
+<p>The first key inserted becomes the <b>root</b> and stays there (your quiz asked this). The shape then depends only on the <b>insertion order</b>. The same five keys can give height 2 or height 4.</p>
+
+<figure>
+<svg width="680" height="245" viewBox="0 0 680 245">
+  <line x1="40" y1="30" x2="95" y2="72" stroke="#7a8699" stroke-width="1.5"/> <line x1="95" y1="72" x2="150" y2="114" stroke="#7a8699" stroke-width="1.5"/> <line x1="150" y1="114" x2="205" y2="156" stroke="#7a8699" stroke-width="1.5"/> <line x1="205" y1="156" x2="260" y2="198" stroke="#7a8699" stroke-width="1.5"/> <circle cx="40" cy="30" r="15" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="40" y="34.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">10</text> <circle cx="95" cy="72" r="15" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="95" y="76.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text> <circle cx="150" cy="114" r="15" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="150" y="118.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text> <circle cx="205" cy="156" r="15" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="205" y="160.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">40</text> <circle cx="260" cy="198" r="15" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="260" y="202.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">50</text>
+  <line x1="500" y1="40" x2="440" y2="100" stroke="#7a8699" stroke-width="1.5"/> <line x1="500" y1="40" x2="560" y2="100" stroke="#7a8699" stroke-width="1.5"/> <line x1="440" y1="100" x2="400" y2="160" stroke="#7a8699" stroke-width="1.5"/> <line x1="560" y1="100" x2="600" y2="160" stroke="#7a8699" stroke-width="1.5"/> <circle cx="500" cy="40" r="15" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="500" y="44.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text> <circle cx="440" cy="100" r="15" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="440" y="104.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text> <circle cx="560" cy="100" r="15" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="560" y="104.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">40</text> <circle cx="400" cy="160" r="15" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="400" y="164.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">10</text> <circle cx="600" cy="160" r="15" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="600" y="164.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">50</text>
+  <g text-anchor="middle" font-size="11">
+    <text x="150" y="224" font-weight="bold" fill="#b3261e">insert 10, 20, 30, 40, 50 (sorted)</text>
+    <text x="150" y="239" fill="#5b6575">right-skewed: height 4 = n − 1, search Θ(n)</text>
+    <text x="500" y="224" font-weight="bold" fill="#1b7f4b">insert 30, 20, 40, 10, 50</text>
+    <text x="500" y="239" fill="#5b6575">height 2 = ⌊lg 5⌋, search Θ(lg n)</text>
+  </g>
+</svg>
+<figcaption>Figure 6.2 – Same keys, different order. Sorted input turns a BST into a linked list.</figcaption>
+</figure>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+A BST does every operation in O(h). For n keys, h is between ⌊lg n⌋ and n − 1. Inserting in <b>random</b> order gives expected height O(lg n), but <b>sorted</b> (or reverse-sorted) input gives a skewed tree and <b>Θ(n)</b> per operation.</div>
+
+<div class="box trap"><b class="lbl">Common traps (asked in your quiz)</b>
+<ul>
+  <li>“Worst-case search in a BST with n nodes is O(lg n).” <b>No</b>: plain BST worst case is <b>O(n)</b> (skewed tree). O(lg n) worst case needs a <b>balanced</b> tree: AVL, red-black or B-tree.</li>
+  <li>Keys inserted in increasing order give a <b>right</b>-skewed tree (each new key is larger, so it goes right). Decreasing order gives a <b>left</b>-skewed tree.</li>
+  <li>The root is the <b>first</b> key inserted, not the median and not the smallest.</li>
+</ul></div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Looking up a word in a printed dictionary: open in the middle, then go to the left half or the right half. That is fast only if each “middle” really splits the book in two. A skewed BST is a dictionary whose every page says “go to the next page”.</div>
+</section>
+
+<!-- ============================ 7. BST DELETE ============================ -->
+<section>
+<h2>7. Deleting from a BST – the three cases</h2>
+<p>To delete node z, look at how many children it has.</p>
+
+<figure>
+<svg width="680" height="410" viewBox="0 0 680 410">
+  <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <line x1="90" y1="30" x2="50" y2="80" stroke="#7a8699" stroke-width="1.5"/> <line x1="90" y1="30" x2="130" y2="80" stroke="#7a8699" stroke-width="1.5"/> <circle cx="90" cy="30" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="90" y="34.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text> <circle cx="50" cy="80" r="14" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="50" y="84.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text> <circle cx="130" cy="80" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="130" y="84.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">45</text>
+  <line x1="300" y1="30" x2="340" y2="80" stroke="#7a8699" stroke-width="1.5"/> <circle cx="300" cy="30" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="300" y="34.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text> <circle cx="340" cy="80" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="340" y="84.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">45</text>
+  <line x1="90" y1="150" x2="50" y2="195" stroke="#7a8699" stroke-width="1.5"/> <line x1="50" y1="195" x2="85" y2="240" stroke="#7a8699" stroke-width="1.5"/> <circle cx="90" cy="150" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="90" y="154.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">55</text> <circle cx="50" cy="195" r="14" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="50" y="199.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text> <circle cx="85" cy="240" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="85" y="244.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">45</text>
+  <line x1="300" y1="150" x2="260" y2="195" stroke="#7a8699" stroke-width="1.5"/> <circle cx="300" cy="150" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="300" y="154.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">55</text> <circle cx="260" cy="195" r="14" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="260" y="199.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">45</text>
+  <line x1="90" y1="290" x2="50" y2="335" stroke="#7a8699" stroke-width="1.5"/> <line x1="90" y1="290" x2="130" y2="335" stroke="#7a8699" stroke-width="1.5"/> <line x1="130" y1="335" x2="105" y2="380" stroke="#7a8699" stroke-width="1.5"/> <line x1="130" y1="335" x2="155" y2="380" stroke="#7a8699" stroke-width="1.5"/> <circle cx="90" cy="290" r="14" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="90" y="294.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text> <circle cx="50" cy="335" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="50" y="339.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text> <circle cx="130" cy="335" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="130" y="339.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">45</text> <circle cx="105" cy="380" r="14" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="105" y="384.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">40</text> <circle cx="155" cy="380" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="155" y="384.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">50</text>
+  <line x1="300" y1="290" x2="260" y2="335" stroke="#7a8699" stroke-width="1.5"/> <line x1="300" y1="290" x2="340" y2="335" stroke="#7a8699" stroke-width="1.5"/> <line x1="340" y1="335" x2="365" y2="380" stroke="#7a8699" stroke-width="1.5"/> <circle cx="300" cy="290" r="14" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="300" y="294.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">40</text> <circle cx="260" cy="335" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="260" y="339.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text> <circle cx="340" cy="335" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="340" y="339.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">45</text> <circle cx="365" cy="380" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="365" y="384.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">50</text>
+  <g stroke="#5b6575" stroke-width="2">
+    <line x1="180" y1="55" x2="240" y2="55" marker-end="url(#a4)"/>
+    <line x1="180" y1="190" x2="240" y2="190" marker-end="url(#a4)"/>
+    <line x1="190" y1="335" x2="240" y2="335" marker-end="url(#a4)"/>
+  </g>
+  <g stroke="#c9d2df" stroke-dasharray="3 3"><line x1="10" y1="118" x2="670" y2="118"/><line x1="10" y1="262" x2="670" y2="262"/></g>
+  <g font-size="11">
+    <text x="410" y="35" font-weight="bold">Case 1 – z is a leaf (delete 20)</text>
+    <text x="410" y="53">Just remove it. The parent’s pointer</text>
+    <text x="410" y="69">becomes NIL.</text>
+    <text x="410" y="160" font-weight="bold">Case 2 – z has one child (delete 30)</text>
+    <text x="410" y="178">Link z’s only child (45) straight to</text>
+    <text x="410" y="194">z’s parent (55). 45’s subtree moves</text>
+    <text x="410" y="210">up with it.</text>
+    <text x="410" y="290" font-weight="bold">Case 3 – two children (delete 30)</text>
+    <text x="410" y="308">Successor y = min of right subtree = 40.</text>
+    <text x="410" y="324">Put 40 in z’s place, then remove 40</text>
+    <text x="410" y="340">from below. y has no left child, so</text>
+    <text x="410" y="356">that removal is case 1 or case 2.</text>
+    <text x="410" y="380" fill="#5b6575">The predecessor (max of the left</text>
+    <text x="410" y="396" fill="#5b6575">subtree = 20) works just as well.</text>
+  </g>
+</svg>
+<figcaption>Figure 7.1 – The three deletion cases. Red = the node being deleted, green = the node that takes its place.</figcaption>
+</figure>
+
+<div class="box tip"><b class="lbl">Exam tip – why the successor is easy to remove</b>
+In case 3 the successor is the leftmost node of the right subtree, so it has <b>no left child</b>. Removing it is always case 1 or 2, never case 3 again. The predecessor (rightmost node of the left subtree) has no right child for the same reason. Whole deletion: <b>O(h)</b>.</div>
+
+<div class="box trap"><b class="lbl">Common traps (asked in your quiz)</b>
+<ul>
+  <li>Node z with children L and R where R has <b>no left child</b>: the successor is <b>R itself</b>. In Figure 6.1, deleting 80 (children 65 and 90) with the successor puts <b>90</b> in its place, not 65. With the predecessor, 65 takes the place.</li>
+  <li>“Replace with the <b>smallest</b> key of the <b>left</b> subtree.” <b>Wrong</b>: that key is smaller than the rest of the left subtree’s keys and would break the order. Use the <b>largest</b> of the left (predecessor) or the <b>smallest</b> of the right (successor).</li>
+  <li>One-child deletion does <b>not</b> use the successor. The child simply moves up to z’s parent.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 8. AVL ============================ -->
+<section>
+<h2>8. AVL trees – balance factors and rotations</h2>
+<p>An <b>AVL tree</b> (Adelson-Velsky and Landis, 1962) is a self-balancing BST. At every node we track the <b>balance factor</b>:</p>
+<div class="formula" style="font-size:12pt;text-align:center;">bf(x) = height(x.left) − height(x.right)     ( height of an empty subtree = −1 )</div>
+<p>The AVL rule: <b>every node has bf ∈ {−1, 0, +1}</b>. A node with bf = +2 or −2 must be fixed. The rule is strong enough to keep the height <b>Θ(lg n)</b>, at most about 1.44 lg n.</p>
+
+<figure>
+<svg width="680" height="260" viewBox="0 0 680 260">
+  <line x1="150" y1="40" x2="90" y2="95" stroke="#7a8699" stroke-width="1.5"/> <line x1="150" y1="40" x2="210" y2="95" stroke="#7a8699" stroke-width="1.5"/> <line x1="90" y1="95" x2="60" y2="150" stroke="#7a8699" stroke-width="1.5"/> <line x1="90" y1="95" x2="120" y2="150" stroke="#7a8699" stroke-width="1.5"/> <line x1="210" y1="95" x2="240" y2="150" stroke="#7a8699" stroke-width="1.5"/> <circle cx="150" cy="40" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="150" y="44.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">40</text> <circle cx="90" cy="95" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="90" y="99.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text> <circle cx="210" cy="95" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="210" y="99.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">60</text> <circle cx="60" cy="150" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="60" y="154.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">10</text> <circle cx="120" cy="150" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="120" y="154.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text> <circle cx="240" cy="150" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="240" y="154.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">70</text> <text x="167" y="30" font-size="10.5" font-weight="bold" fill="#1b7f4b">0</text> <text x="107" y="85" font-size="10.5" font-weight="bold" fill="#1b7f4b">0</text> <text x="227" y="85" font-size="10.5" font-weight="bold" fill="#1b7f4b">−1</text> <text x="77" y="140" font-size="10.5" font-weight="bold" fill="#1b7f4b">0</text> <text x="137" y="140" font-size="10.5" font-weight="bold" fill="#1b7f4b">0</text> <text x="257" y="140" font-size="10.5" font-weight="bold" fill="#1b7f4b">0</text>
+  <line x1="500" y1="40" x2="440" y2="95" stroke="#7a8699" stroke-width="1.5"/> <line x1="500" y1="40" x2="560" y2="95" stroke="#7a8699" stroke-width="1.5"/> <line x1="440" y1="95" x2="410" y2="150" stroke="#7a8699" stroke-width="1.5"/> <line x1="410" y1="150" x2="380" y2="205" stroke="#7a8699" stroke-width="1.5"/> <circle cx="500" cy="40" r="15" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="500" y="44.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">40</text> <circle cx="440" cy="95" r="15" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="440" y="99.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text> <circle cx="560" cy="95" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="560" y="99.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">60</text> <circle cx="410" cy="150" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="410" y="154.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">10</text> <circle cx="380" cy="205" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="380" y="209.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">5</text> <text x="517" y="30" font-size="10.5" font-weight="bold" fill="#b3261e">+2</text> <text x="457" y="85" font-size="10.5" font-weight="bold" fill="#b3261e">+2</text> <text x="577" y="85" font-size="10.5" font-weight="bold" fill="#1b7f4b">0</text> <text x="427" y="140" font-size="10.5" font-weight="bold" fill="#1b7f4b">+1</text> <text x="397" y="195" font-size="10.5" font-weight="bold" fill="#1b7f4b">0</text>
+  <g font-size="11.5" font-weight="bold" text-anchor="middle">
+    <text x="150" y="215" fill="#1b7f4b">✓ AVL: every |bf| ≤ 1</text>
+    <text x="490" y="240" fill="#b3261e">✗ not AVL: bf(20) = bf(40) = +2</text>
+  </g>
+  <text x="150" y="232" text-anchor="middle" font-size="10.5" fill="#5b6575">small numbers = balance factors</text>
+</svg>
+<figcaption>Figure 8.1 – Left: a valid AVL tree. Right: a different tree, 40(20(10, –), 60); after inserting 5, nodes 20 and 40 have bf = +2. The lowest one (20) is fixed first, by a right rotation; that also repairs 40.</figcaption>
+</figure>
+
+<div class="formula">bf = left height − right height
+left height 4, right height 2 → bf = 4 − 2 = +2 → unbalanced
+left height 3, right height 5 → bf = 3 − 5 = −2 → unbalanced</div>
+
+<h3>Rotation: the O(1) repair tool</h3>
+<p>A <b>rotation</b> changes a few pointers so that one node moves up and its parent moves down, while the inorder order stays exactly the same. So the tree is still a BST.</p>
+
+<figure>
+<svg width="680" height="215" viewBox="0 0 680 215">
+  <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker></defs>
+  <g stroke="#7a8699" stroke-width="1.5">
+    <line x1="150" y1="40" x2="95" y2="95"/><line x1="150" y1="40" x2="205" y2="82"/><line x1="95" y1="95" x2="60" y2="132"/><line x1="95" y1="95" x2="130" y2="132"/>
+    <line x1="530" y1="40" x2="475" y2="82"/><line x1="530" y1="40" x2="585" y2="95"/><line x1="585" y1="95" x2="550" y2="132"/><line x1="585" y1="95" x2="620" y2="132"/>
+  </g>
+  <g fill="#f1f3f7" stroke="#7a8699">
+    <polygon points="205,82 185,120 225,120"/><polygon points="60,132 40,170 80,170"/><polygon points="130,132 110,170 150,170"/>
+    <polygon points="475,82 455,120 495,120"/><polygon points="550,132 530,170 570,170"/><polygon points="620,132 600,170 640,170"/>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <text x="205" y="113">T3</text><text x="60" y="163">T1</text><text x="130" y="163">T2</text>
+    <text x="475" y="113">T1</text><text x="550" y="163">T2</text><text x="620" y="163">T3</text>
+  </g>
+  <g font-size="13" text-anchor="middle" font-weight="bold">
+    <circle cx="150" cy="40" r="16" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="150" y="45">y</text>
+    <circle cx="95" cy="95" r="16" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="95" y="100">x</text>
+    <circle cx="530" cy="40" r="16" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="530" y="45">x</text>
+    <circle cx="585" cy="95" r="16" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="585" y="100">y</text>
+  </g>
+  <line x1="260" y1="78" x2="410" y2="78" stroke="#1f5fbf" stroke-width="2" marker-end="url(#a5)"/>
+  <text x="335" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#1f5fbf">RIGHT-ROTATE(y)</text>
+  <line x1="410" y1="118" x2="260" y2="118" stroke="#1f5fbf" stroke-width="2" marker-end="url(#a5)"/>
+  <text x="335" y="138" text-anchor="middle" font-size="11" font-weight="bold" fill="#1f5fbf">LEFT-ROTATE(x)</text>
+  <text x="340" y="200" text-anchor="middle" font-size="10.5" fill="#5b6575">inorder before and after: T1 · x · T2 · y · T3. Only T2 changes parent (x ↔ y). Three pointers move: O(1).</text>
+</svg>
+<figcaption>Figure 8.2 – Right and left rotation are mirror images and undo each other. They keep the BST order.</figcaption>
+</figure>
+
+<h3>The four imbalance cases after an insertion</h3>
+<p>Insert the new key as in a normal BST. Walk back up, updating heights. Stop at the <b>lowest</b> node z with |bf| = 2. Look at the first two steps from z down toward the new key: that names the case.</p>
+
+<figure>
+<svg width="680" height="262" viewBox="0 0 680 262">
+  <g font-size="11.5" font-weight="bold" text-anchor="middle">
+    <text x="85" y="15">LL: 30, 20, 10</text><text x="255" y="15">RR: 10, 20, 30</text><text x="425" y="15">LR: 30, 10, 20</text><text x="595" y="15">RL: 10, 30, 20</text>
+  </g>
+  <line x1="105" y1="35" x2="75" y2="80" stroke="#7a8699" stroke-width="1.5"/> <line x1="75" y1="80" x2="45" y2="125" stroke="#7a8699" stroke-width="1.5"/> <circle cx="105" cy="35" r="14" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="105" y="39.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text> <circle cx="75" cy="80" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="75" y="84.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text> <circle cx="45" cy="125" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="45" y="129.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">10</text>
+  <line x1="235" y1="35" x2="265" y2="80" stroke="#7a8699" stroke-width="1.5"/> <line x1="265" y1="80" x2="295" y2="125" stroke="#7a8699" stroke-width="1.5"/> <circle cx="235" cy="35" r="14" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="235" y="39.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">10</text> <circle cx="265" cy="80" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="265" y="84.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text> <circle cx="295" cy="125" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="295" y="129.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text>
+  <line x1="445" y1="35" x2="405" y2="80" stroke="#7a8699" stroke-width="1.5"/> <line x1="405" y1="80" x2="435" y2="125" stroke="#7a8699" stroke-width="1.5"/> <circle cx="445" cy="35" r="14" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="445" y="39.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text> <circle cx="405" cy="80" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="405" y="84.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">10</text> <circle cx="435" cy="125" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="435" y="129.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text>
+  <line x1="575" y1="35" x2="615" y2="80" stroke="#7a8699" stroke-width="1.5"/> <line x1="615" y1="80" x2="585" y2="125" stroke="#7a8699" stroke-width="1.5"/> <circle cx="575" cy="35" r="14" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="575" y="39.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">10</text> <circle cx="615" cy="80" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="615" y="84.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text> <circle cx="585" cy="125" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="585" y="129.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text>
+  <g font-size="10.5" font-weight="bold" fill="#b3261e"><text x="122" y="30">+2</text><text x="252" y="30">−2</text><text x="462" y="30">+2</text><text x="592" y="30">−2</text></g>
+  <g font-size="10.5" text-anchor="middle" fill="#1f5fbf">
+    <text x="85" y="155">single right</text><text x="85" y="168">rotation at 30</text>
+    <text x="255" y="155">single left</text><text x="255" y="168">rotation at 10</text>
+    <text x="425" y="155">① left at 10</text><text x="425" y="168">② right at 30</text>
+    <text x="595" y="155">① right at 30</text><text x="595" y="168">② left at 10</text>
+  </g>
+  <line x1="85" y1="195" x2="50" y2="240" stroke="#7a8699" stroke-width="1.5"/> <line x1="85" y1="195" x2="120" y2="240" stroke="#7a8699" stroke-width="1.5"/> <circle cx="85" cy="195" r="14" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="85" y="199.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text> <circle cx="50" cy="240" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="50" y="244.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">10</text> <circle cx="120" cy="240" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="120" y="244.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text>
+  <line x1="255" y1="195" x2="220" y2="240" stroke="#7a8699" stroke-width="1.5"/> <line x1="255" y1="195" x2="290" y2="240" stroke="#7a8699" stroke-width="1.5"/> <circle cx="255" cy="195" r="14" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="255" y="199.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text> <circle cx="220" cy="240" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="220" y="244.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">10</text> <circle cx="290" cy="240" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="290" y="244.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text>
+  <line x1="425" y1="195" x2="390" y2="240" stroke="#7a8699" stroke-width="1.5"/> <line x1="425" y1="195" x2="460" y2="240" stroke="#7a8699" stroke-width="1.5"/> <circle cx="425" cy="195" r="14" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="425" y="199.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text> <circle cx="390" cy="240" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="390" y="244.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">10</text> <circle cx="460" cy="240" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="460" y="244.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text>
+  <line x1="595" y1="195" x2="560" y2="240" stroke="#7a8699" stroke-width="1.5"/> <line x1="595" y1="195" x2="630" y2="240" stroke="#7a8699" stroke-width="1.5"/> <circle cx="595" cy="195" r="14" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="595" y="199.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">20</text> <circle cx="560" cy="240" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="560" y="244.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">10</text> <circle cx="630" cy="240" r="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="630" y="244.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">30</text>
+  <line x1="170" y1="20" x2="170" y2="250" stroke="#c9d2df" stroke-dasharray="3 3"/>
+  <line x1="340" y1="20" x2="340" y2="250" stroke="#c9d2df" stroke-dasharray="3 3"/>
+  <line x1="510" y1="20" x2="510" y2="250" stroke="#c9d2df" stroke-dasharray="3 3"/>
+</svg>
+<figcaption>Figure 8.3 – The four cases on three keys. Red = the unbalanced node z. Every case ends with the middle key 20 on top.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:16%">Case</th><th>New key went into …</th><th style="width:16%">bf(z)</th><th>Fix</th></tr>
+  <tr><td><b>LL</b></td><td>left subtree of z’s left child</td><td>+2</td><td>one <b>right</b> rotation at z</td></tr>
+  <tr><td><b>RR</b></td><td>right subtree of z’s right child</td><td>−2</td><td>one <b>left</b> rotation at z</td></tr>
+  <tr><td><b>LR</b></td><td>right subtree of z’s left child</td><td>+2</td><td>left rotation at the child, then right rotation at z</td></tr>
+  <tr><td><b>RL</b></td><td>left subtree of z’s right child</td><td>−2</td><td>right rotation at the child, then left rotation at z</td></tr>
+</table>
+
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+The case name says where the <b>key went</b>; the fix rotates the <b>other</b> way. “30, 20, 10” is the <b>LL</b> case, fixed by a <b>right</b> rotation. “10, 30, 20” is <b>RL</b>: a right rotation at 30 and then a left rotation at 10. An option that says “left rotation” for 30, 20, 10 is the classic wrong answer.</div>
+
+<h3>Worked example – inserting 50, 40, 30, 60, 70, 55</h3>
+<div class="formula">50, 40      : 50(40, –)                    fine (bf(50) = +1)
+30          : 30 under 40 under 50 → bf(50) = +2, LL → right-rotate 50
+              → 40(30, 50)
+60          : 40(30, 50(–, 60))             fine (bf(40) = −1)
+70          : bf(50) = −2, path 50 → 60 → 70 is RR → left-rotate 50
+              → 40(30, 60(50, 70))
+55          : 55 goes 40 → 60 → 50 → right of 50
+              bf(60) = +1, bf(40) = 0 − 2 = −2; z = 40
+              path 40 → 60 (right) → 50 (left) = RL
+              right-rotate 60, then left-rotate 40
+              → 50(40(30, –), 60(55, 70))    inorder 30 40 50 55 60 70 ✓</div>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+After an AVL <b>insertion</b>, at most <b>one</b> single or double rotation fixes the whole tree, because the repaired subtree gets back its old height. After a <b>deletion</b>, the height of the repaired subtree may drop, so rotations can be needed at <b>O(lg n)</b> ancestors. Search, insert and delete are all <b>O(lg n)</b> worst case.</div>
+
+<h3>Why the height is O(lg n)</h3>
+<p>Let N(h) be the fewest nodes an AVL tree of height h can have. The thinnest such tree has one subtree of height h − 1 and the other of height h − 2, so N(h) = N(h − 1) + N(h − 2) + 1. This grows like the Fibonacci numbers, that is, exponentially in h, so h = O(lg n).</p>
+<div class="formula">N(0) = 1, N(1) = 2, N(2) = 4, N(3) = 7, N(4) = 12, N(5) = 20, N(6) = 33
+So an AVL tree with 12 nodes can have height 4, but never 5 (that needs 20 nodes).
+Compare: a perfectly packed tree with 12 nodes has height ⌊lg 12⌋ = 3.</div>
+</section>
+
+<!-- ============================ 9. RED-BLACK ============================ -->
+<section>
+<h2>9. Red-black trees – balance by colour</h2>
+<p>A <b>red-black tree</b> is a self-balancing BST (your quiz asked this) with one extra bit per node, its colour. CLRS treats every missing child as a black <b>NIL leaf</b>. The tree must obey five rules:</p>
+<ol>
+  <li>Every node is <b>red</b> or <b>black</b>.</li>
+  <li>The <b>root</b> is black.</li>
+  <li>Every leaf (<b>NIL</b>) is black.</li>
+  <li>If a node is red, <b>both its children are black</b> (no two reds in a row on any path).</li>
+  <li>For each node, every simple path from it down to a descendant leaf contains the <b>same number of black nodes</b>.</li>
+</ol>
+
+<figure>
+<svg width="680" height="285" viewBox="0 0 680 285">
+  <line x1="340" y1="35" x2="190" y2="90" stroke="#7a8699" stroke-width="1.5"/> <line x1="340" y1="35" x2="490" y2="90" stroke="#7a8699" stroke-width="1.5"/> <line x1="190" y1="90" x2="115" y2="145" stroke="#7a8699" stroke-width="1.5"/> <line x1="190" y1="90" x2="265" y2="145" stroke="#7a8699" stroke-width="1.5"/> <line x1="490" y1="90" x2="415" y2="145" stroke="#7a8699" stroke-width="1.5"/> <line x1="490" y1="90" x2="565" y2="145" stroke="#7a8699" stroke-width="1.5"/> <line x1="115" y1="145" x2="150" y2="200" stroke="#7a8699" stroke-width="1.5"/> <line x1="565" y1="145" x2="530" y2="200" stroke="#7a8699" stroke-width="1.5"/> <line x1="565" y1="145" x2="600" y2="200" stroke="#7a8699" stroke-width="1.5"/> <line x1="115" y1="145" x2="85" y2="195" stroke="#7a8699" stroke-width="1.5"/> <line x1="150" y1="200" x2="130" y2="245" stroke="#7a8699" stroke-width="1.5"/> <line x1="150" y1="200" x2="170" y2="245" stroke="#7a8699" stroke-width="1.5"/> <line x1="265" y1="145" x2="245" y2="195" stroke="#7a8699" stroke-width="1.5"/> <line x1="265" y1="145" x2="285" y2="195" stroke="#7a8699" stroke-width="1.5"/> <line x1="415" y1="145" x2="395" y2="195" stroke="#7a8699" stroke-width="1.5"/> <line x1="415" y1="145" x2="435" y2="195" stroke="#7a8699" stroke-width="1.5"/> <line x1="530" y1="200" x2="510" y2="245" stroke="#7a8699" stroke-width="1.5"/> <line x1="530" y1="200" x2="550" y2="245" stroke="#7a8699" stroke-width="1.5"/> <line x1="600" y1="200" x2="585" y2="245" stroke="#7a8699" stroke-width="1.5"/> <line x1="600" y1="200" x2="615" y2="245" stroke="#7a8699" stroke-width="1.5"/> <circle cx="340" cy="35" r="15" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1.2"/> <text x="340" y="39.5" text-anchor="middle" font-size="12.5" fill="#fff">40</text> <circle cx="190" cy="90" r="15" fill="#b3261e" stroke="#b3261e" stroke-width="1.2"/> <text x="190" y="94.5" text-anchor="middle" font-size="12.5" fill="#fff">20</text> <circle cx="490" cy="90" r="15" fill="#b3261e" stroke="#b3261e" stroke-width="1.2"/> <text x="490" y="94.5" text-anchor="middle" font-size="12.5" fill="#fff">60</text> <circle cx="115" cy="145" r="15" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1.2"/> <text x="115" y="149.5" text-anchor="middle" font-size="12.5" fill="#fff">10</text> <circle cx="265" cy="145" r="15" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1.2"/> <text x="265" y="149.5" text-anchor="middle" font-size="12.5" fill="#fff">30</text> <circle cx="415" cy="145" r="15" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1.2"/> <text x="415" y="149.5" text-anchor="middle" font-size="12.5" fill="#fff">50</text> <circle cx="565" cy="145" r="15" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1.2"/> <text x="565" y="149.5" text-anchor="middle" font-size="12.5" fill="#fff">80</text> <circle cx="150" cy="200" r="15" fill="#b3261e" stroke="#b3261e" stroke-width="1.2"/> <text x="150" y="204.5" text-anchor="middle" font-size="12.5" fill="#fff">15</text> <circle cx="530" cy="200" r="15" fill="#b3261e" stroke="#b3261e" stroke-width="1.2"/> <text x="530" y="204.5" text-anchor="middle" font-size="12.5" fill="#fff">70</text> <circle cx="600" cy="200" r="15" fill="#b3261e" stroke="#b3261e" stroke-width="1.2"/> <text x="600" y="204.5" text-anchor="middle" font-size="12.5" fill="#fff">90</text> <rect x="79" y="189" width="12" height="12" fill="#1a1a1a"/> <rect x="124" y="239" width="12" height="12" fill="#1a1a1a"/> <rect x="164" y="239" width="12" height="12" fill="#1a1a1a"/> <rect x="239" y="189" width="12" height="12" fill="#1a1a1a"/> <rect x="279" y="189" width="12" height="12" fill="#1a1a1a"/> <rect x="389" y="189" width="12" height="12" fill="#1a1a1a"/> <rect x="429" y="189" width="12" height="12" fill="#1a1a1a"/> <rect x="504" y="239" width="12" height="12" fill="#1a1a1a"/> <rect x="544" y="239" width="12" height="12" fill="#1a1a1a"/> <rect x="579" y="239" width="12" height="12" fill="#1a1a1a"/> <rect x="609" y="239" width="12" height="12" fill="#1a1a1a"/>
+  <g font-size="10.5">
+    <circle cx="18" cy="20" r="7" fill="#b3261e"/><text x="32" y="24">red</text>
+    <circle cx="18" cy="40" r="7" fill="#1a1a1a"/><text x="32" y="44">black</text>
+    <rect x="12" y="54" width="12" height="12" fill="#1a1a1a"/><text x="32" y="64">NIL leaf (black)</text>
+  </g>
+  <text x="340" y="275" text-anchor="middle" font-size="10.5" fill="#5b6575">bh(40) = 2: every path from 40 down to a NIL meets 2 black nodes (count the NIL, not 40 itself)</text>
+</svg>
+<figcaption>Figure 9.1 – A red-black tree with 10 keys and its 11 NIL leaves. No red node has a red child, and every root-to-NIL path has the same number of blacks.</figcaption>
+</figure>
+
+<p>The <b>black-height</b> bh(x) is the number of black nodes on any path from x down to a leaf, not counting x. Rule 5 makes it well defined. Two facts follow:</p>
+<ul>
+  <li>A subtree rooted at x has at least <b>2<sup>bh(x)</sup> − 1</b> internal nodes.</li>
+  <li>By rule 4, at least half the nodes on any root-to-leaf path are black, so bh(root) ≥ h/2. Putting these together: <b>h ≤ 2 lg(n + 1)</b>.</li>
+</ul>
+<div class="formula">n = 10 keys (Figure 9.1): h ≤ 2 lg 11 ≈ 6.9, so height ≤ 6. Actual height = 3.
+Longest path to a NIL ≤ 2 × shortest one (reds only sit between blacks).</div>
+
+<div class="box trap"><b class="lbl">Common traps (asked in your quiz)</b>
+<ul>
+  <li>Rule 5 is about the same number of <b>black nodes</b>, not the same number of edges or of red nodes.</li>
+  <li>Two <b>black</b> nodes in a row are perfectly fine. Only red–red is forbidden.</li>
+  <li>“Every node must have two non-NIL children” and “leaves are red” are both false. Leaves (NIL) are black.</li>
+  <li>A red-black tree is neither necessarily full nor complete. It is a self-balancing <b>BST</b>.</li>
+</ul></div>
+
+<h3>AVL vs red-black</h3>
+<table>
+  <tr><th style="width:26%"></th><th>AVL tree</th><th>Red-black tree</th></tr>
+  <tr><td><b>Balance rule</b></td><td>|bf| ≤ 1 at every node</td><td>5 colour rules</td></tr>
+  <tr><td><b>Height bound</b></td><td>≈ 1.44 lg n (tighter)</td><td>≤ 2 lg(n + 1)</td></tr>
+  <tr><td><b>Search</b></td><td>O(lg n), slightly faster in practice</td><td>O(lg n)</td></tr>
+  <tr><td><b>Rotations per insert</b></td><td>at most 1 single or double</td><td>at most 2 (plus recolouring)</td></tr>
+  <tr><td><b>Rotations per delete</b></td><td>up to O(lg n)</td><td>at most 3</td></tr>
+  <tr><td><b>Good for</b></td><td>lookup-heavy data</td><td>frequent inserts and deletes: Java TreeMap, C++ std::map, Linux scheduler</td></tr>
+</table>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+An <b>AVL</b> tree is a strict hostel warden who re-arranges rooms the moment any wing has one extra student. A <b>red-black</b> tree is a relaxed warden who allows some imbalance (up to twice as deep) but re-arranges far less often. Both keep the hostel usable; one checks more, the other moves less.</div>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+A new key is always inserted as a <b>red</b> node (so black-heights do not change). The only rule it can break is “root is black” or “no red–red”. Fixing uses <b>recolouring</b> when the uncle is red, and <b>rotations</b> when the uncle is black.</div>
+</section>
+
+<!-- ============================ 10. M-WAY AND B-TREES ============================ -->
+<section>
+<h2>10. M-way search trees and B-trees – many keys per node</h2>
+<p>An <b>M-way search tree</b> (a search tree of <b>order M</b>) generalises the BST: one node holds up to <b>M − 1 sorted keys</b> and up to <b>M children</b>. The keys split the number line into ranges, and each child holds exactly one range. A BST is just the 2-way case.</p>
+
+<figure>
+<svg width="680" height="190" viewBox="0 0 680 190">
+  <defs><marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <text x="340" y="16" text-anchor="middle" font-size="11.5" font-weight="bold">one node of a 4-way search tree: up to 3 keys, up to 4 children</text>
+  <g font-size="13" text-anchor="middle">
+    <rect x="190" y="26" width="30" height="34" fill="#f1f3f7" stroke="#1f5fbf"/><rect x="220" y="26" width="60" height="34" fill="#e8f0fc" stroke="#1f5fbf"/><text x="250" y="48" font-weight="bold">20</text>
+    <rect x="280" y="26" width="30" height="34" fill="#f1f3f7" stroke="#1f5fbf"/><rect x="310" y="26" width="60" height="34" fill="#e8f0fc" stroke="#1f5fbf"/><text x="340" y="48" font-weight="bold">45</text>
+    <rect x="370" y="26" width="30" height="34" fill="#f1f3f7" stroke="#1f5fbf"/><rect x="400" y="26" width="60" height="34" fill="#e8f0fc" stroke="#1f5fbf"/><text x="430" y="48" font-weight="bold">70</text>
+    <rect x="460" y="26" width="30" height="34" fill="#f1f3f7" stroke="#1f5fbf"/>
+  </g>
+  <g stroke="#5b6575" stroke-width="1.5">
+    <line x1="205" y1="50" x2="90" y2="113" marker-end="url(#a7)"/><line x1="295" y1="50" x2="250" y2="113" marker-end="url(#a7)"/>
+    <line x1="385" y1="50" x2="420" y2="113" marker-end="url(#a7)"/><line x1="475" y1="50" x2="580" y2="113" marker-end="url(#a7)"/>
+  </g>
+  <g font-size="11.5" text-anchor="middle">
+    <rect x="25" y="115" width="120" height="30" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="85" y="135">keys &lt; 20</text>
+    <rect x="185" y="115" width="120" height="30" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="245" y="135">20 &lt; keys &lt; 45</text>
+    <rect x="355" y="115" width="120" height="30" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="415" y="135">45 &lt; keys &lt; 70</text>
+    <rect x="525" y="115" width="120" height="30" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="585" y="135">keys &gt; 70</text>
+  </g>
+  <text x="340" y="172" text-anchor="middle" font-size="10.5" fill="#5b6575">grey cells are child pointers · order M: at most M − 1 keys and M children · keys inside a node are sorted</text>
+</svg>
+<figcaption>Figure 10.1 – A node with k keys has k + 1 child pointers. To search, compare with the keys in the node and follow the one pointer whose range contains your key.</figcaption>
+</figure>
+
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz, more than once)</b>
+“A 4-way (order-4) search tree holds at most how many keys per node?” → <b>3</b>, i.e. M − 1. The options 4 (= M) and 5 (= M + 1) are the traps. Children per node: at most <b>M</b>.</div>
+
+<p>Insertion into a plain M-way search tree starts like a BST search: find the node whose key range should hold the new key, then put it in that node if there is room. A plain M-way tree has <b>no balance rule</b>, so it can become tall and thin. An M-way tree of height h holds at most M<sup>h+1</sup> − 1 keys. Deleting a key from an internal node works like BST case 3: replace it with its predecessor or successor (taken from lower down), then repair the node that lost a key.</p>
+
+<h3>B-trees: balanced M-way trees built for disks</h3>
+<p>A <b>B-tree</b> is an M-way search tree with strict balance rules. It was designed for data on <b>disk</b> (secondary storage), where one read fetches a whole block of thousands of bytes, so a fat node with hundreds of keys costs the same single disk read as a thin one (your quiz asked this). CLRS describes it with a <b>minimum degree t ≥ 2</b>:</p>
+<ul>
+  <li>Every node other than the root has between <b>t − 1 and 2t − 1 keys</b> (so between t and 2t children if internal).</li>
+  <li>The root has at least <b>1</b> key (if the tree is not empty) and at most 2t − 1.</li>
+  <li>An internal node with k keys has exactly <b>k + 1 children</b>.</li>
+  <li><b>All leaves are at the same depth.</b> This is what keeps the tree balanced.</li>
+</ul>
+
+<table>
+  <tr><th style="width:28%"></th><th>CLRS: minimum degree t</th><th>Other books: order m (max children)</th></tr>
+  <tr><td><b>Max keys per node</b></td><td>2t − 1</td><td>m − 1</td></tr>
+  <tr><td><b>Min keys, non-root</b></td><td>t − 1</td><td>⌈m/2⌉ − 1</td></tr>
+  <tr><td><b>Children of internal non-root node</b></td><td>t .. 2t</td><td>⌈m/2⌉ .. m</td></tr>
+  <tr><td><b>Example</b></td><td>t = 2: 1 to 3 keys (a 2-3-4 tree)</td><td>m = 5: 2 to 4 keys, 3 to 5 children</td></tr>
+</table>
+
+<h3>Insertion: split on overflow, push the median up</h3>
+<p>A new key always goes into a <b>leaf</b>. If the leaf now has one key too many, <b>split</b> it: the <b>median</b> key moves up into the parent, and the keys on either side become two nodes (your quiz asked this). If the parent overflows, split it too. If the root splits, a new root is made, and that is the <b>only</b> way the tree gets taller, so all leaves stay at the same depth. (CLRS does the same thing in one downward pass: it splits any full node, with 2t − 1 keys, on the way down before inserting.)</p>
+
+<figure>
+<svg width="680" height="180" viewBox="0 0 680 180">
+  <defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <g font-size="11" font-weight="bold" text-anchor="middle"><text x="110" y="16">before: insert 25</text><text x="340" y="16">25 joins the leaf: 5 keys &gt; 4</text><text x="567" y="16">after the split</text></g>
+  <g font-size="12" text-anchor="middle">
+    <rect x="102" y="30" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="115" y="48">50</text>
+    <rect x="10" y="100" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="23" y="118">10</text><rect x="36" y="100" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="49" y="118">20</text><rect x="62" y="100" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="75" y="118">30</text><rect x="88" y="100" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="101" y="118">40</text>
+    <rect x="150" y="100" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="163" y="118">60</text><rect x="176" y="100" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="189" y="118">70</text>
+
+    <rect x="275" y="100" width="26" height="26" fill="#fdecea" stroke="#b3261e"/><text x="288" y="118">10</text><rect x="301" y="100" width="26" height="26" fill="#fdecea" stroke="#b3261e"/><text x="314" y="118">20</text><rect x="327" y="100" width="26" height="26" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="340" y="118" font-weight="bold">25</text><rect x="353" y="100" width="26" height="26" fill="#fdecea" stroke="#b3261e"/><text x="366" y="118">30</text><rect x="379" y="100" width="26" height="26" fill="#fdecea" stroke="#b3261e"/><text x="392" y="118">40</text>
+
+    <rect x="541" y="30" width="26" height="26" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="554" y="48" font-weight="bold">25</text><rect x="567" y="30" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="580" y="48">50</text>
+    <rect x="460" y="100" width="26" height="26" fill="#e6f4ec" stroke="#1b7f4b"/><text x="473" y="118">10</text><rect x="486" y="100" width="26" height="26" fill="#e6f4ec" stroke="#1b7f4b"/><text x="499" y="118">20</text>
+    <rect x="540" y="100" width="26" height="26" fill="#e6f4ec" stroke="#1b7f4b"/><text x="553" y="118">30</text><rect x="566" y="100" width="26" height="26" fill="#e6f4ec" stroke="#1b7f4b"/><text x="579" y="118">40</text>
+    <rect x="620" y="100" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="633" y="118">60</text><rect x="646" y="100" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/><text x="659" y="118">70</text>
+  </g>
+  <g stroke="#7a8699" stroke-width="1.5">
+    <line x1="102" y1="56" x2="62" y2="100"/><line x1="128" y1="56" x2="176" y2="100"/>
+    <line x1="541" y1="56" x2="486" y2="100"/><line x1="567" y1="56" x2="566" y2="100"/><line x1="593" y1="56" x2="646" y2="100"/>
+  </g>
+  <line x1="340" y1="98" x2="340" y2="52" stroke="#a05e00" stroke-width="2" marker-end="url(#a8)"/>
+  <text x="350" y="62" font-size="10.5" fill="#a05e00" font-weight="bold">median 25 moves up</text>
+  <line x1="212" y1="113" x2="266" y2="113" stroke="#5b6575" stroke-width="2" marker-end="url(#a8)"/>
+  <line x1="412" y1="113" x2="452" y2="113" stroke="#5b6575" stroke-width="2" marker-end="url(#a8)"/>
+  <text x="340" y="160" text-anchor="middle" font-size="10.5" fill="#5b6575">order 5: at most 4 keys per node, at least 2 in a non-root node. The tree grows taller only when the root splits.</text>
+</svg>
+<figcaption>Figure 10.2 – Splitting an overfull leaf in a B-tree of order 5. The median goes to the parent; both halves keep the minimum of 2 keys.</figcaption>
+</figure>
+
+<div class="box tip"><b class="lbl">Exam tip – ranges of child subtrees (asked in your quiz)</b>
+If a B-tree root holds 30 and 60, it has three children: the left child holds keys <b>&lt; 30</b>, the <b>middle</b> child keys <b>between 30 and 60</b>, the right child keys <b>&gt; 60</b>. This holds for every node of any M-way search tree, balanced or not.</div>
+
+<h3>Height of a B-tree</h3>
+<p>With n ≥ 1 keys and minimum degree t, the height satisfies <b>h ≤ log<sub>t</sub>((n + 1)/2)</b>. A search reads one node per level, so it costs <b>O(h) = O(log<sub>t</sub> n) disk reads</b> and O(t log<sub>t</sub> n) CPU time.</p>
+<div class="formula">Fewest keys in a B-tree of height h:  root 1 key, then 2, 2t, 2t², … nodes
+                                      with t − 1 keys each  →  n ≥ 2t^h − 1
+Most keys in a B-tree of height h:   (2t)^(h+1) − 1
+Example t = 2, h = 3:  min = 2·2³ − 1 = 15,   max = 4⁴ − 1 = 255
+Disk example t = 1001, h = 2 (only 3 levels):
+   max = 2002³ − 1 = 8,024,024,007 keys, over 8 billion
+   keep the root in RAM → any key found with at most 2 disk reads</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A big godown with a register at the gate. The gate register (the root) says “rack 1 for items A–F, rack 2 for G–M …”. Each rack card lists hundreds of shelves. With three lookups you find any item among lakhs, because every card covers a huge range. A BST would make you check twenty-odd cards, each one a separate walk across the godown.</div>
+</section>
+
+<!-- ============================ 11. GRAPH REPRESENTATION ============================ -->
+<section>
+<h2>11. Storing a graph – adjacency list vs adjacency matrix (preview)</h2>
+<p>A graph G = (V, E) is stored in one of two standard ways. Chapter 7 uses them for BFS, DFS and minimum spanning trees; here we only compare the storage.</p>
+
+<figure>
+<svg width="680" height="220" viewBox="0 0 680 220">
+  <line x1="45" y1="50" x2="165" y2="50" stroke="#7a8699" stroke-width="1.5"/> <line x1="45" y1="50" x2="45" y2="160" stroke="#7a8699" stroke-width="1.5"/> <line x1="165" y1="50" x2="165" y2="160" stroke="#7a8699" stroke-width="1.5"/> <line x1="45" y1="160" x2="165" y2="160" stroke="#7a8699" stroke-width="1.5"/> <line x1="165" y1="160" x2="235" y2="105" stroke="#7a8699" stroke-width="1.5"/> <circle cx="45" cy="50" r="16" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="45" y="54.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">A</text> <circle cx="165" cy="50" r="16" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="165" y="54.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">B</text> <circle cx="45" cy="160" r="16" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="45" y="164.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">C</text> <circle cx="165" cy="160" r="16" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="165" y="164.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">D</text> <circle cx="235" cy="105" r="16" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="235" y="109.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">E</text>
+  <text x="290" y="22" font-size="11.5" font-weight="bold">adjacency list</text>
+  <g font-size="12" font-family="Menlo, monospace" xml:space="preserve">
+    <text x="290" y="56">A → B → C</text><text x="290" y="82">B → A → D</text><text x="290" y="108">C → A → D</text><text x="290" y="134">D → B → C → E</text><text x="290" y="160">E → D</text>
+  </g>
+  <text x="440" y="22" font-size="11.5" font-weight="bold">adjacency matrix</text>
+  <g font-size="11" text-anchor="middle" font-weight="bold" fill="#5b6575">
+    <text x="473" y="46">A</text><text x="509" y="46">B</text><text x="545" y="46">C</text><text x="581" y="46">D</text><text x="617" y="46">E</text>
+    <text x="445" y="70">A</text><text x="445" y="96">B</text><text x="445" y="122">C</text><text x="445" y="148">D</text><text x="445" y="174">E</text>
+  </g>
+  <g font-size="12" text-anchor="middle" stroke="#c9d2df">
+    <rect x="455" y="52" width="36" height="26" fill="#fff"/><rect x="491" y="52" width="36" height="26" fill="#e8f0fc"/><rect x="527" y="52" width="36" height="26" fill="#e8f0fc"/><rect x="563" y="52" width="36" height="26" fill="#fff"/><rect x="599" y="52" width="36" height="26" fill="#fff"/>
+    <rect x="455" y="78" width="36" height="26" fill="#e8f0fc"/><rect x="491" y="78" width="36" height="26" fill="#fff"/><rect x="527" y="78" width="36" height="26" fill="#fff"/><rect x="563" y="78" width="36" height="26" fill="#e8f0fc"/><rect x="599" y="78" width="36" height="26" fill="#fff"/>
+    <rect x="455" y="104" width="36" height="26" fill="#e8f0fc"/><rect x="491" y="104" width="36" height="26" fill="#fff"/><rect x="527" y="104" width="36" height="26" fill="#fff"/><rect x="563" y="104" width="36" height="26" fill="#e8f0fc"/><rect x="599" y="104" width="36" height="26" fill="#fff"/>
+    <rect x="455" y="130" width="36" height="26" fill="#fff"/><rect x="491" y="130" width="36" height="26" fill="#e8f0fc"/><rect x="527" y="130" width="36" height="26" fill="#e8f0fc"/><rect x="563" y="130" width="36" height="26" fill="#fff"/><rect x="599" y="130" width="36" height="26" fill="#e8f0fc"/>
+    <rect x="455" y="156" width="36" height="26" fill="#fff"/><rect x="491" y="156" width="36" height="26" fill="#fff"/><rect x="527" y="156" width="36" height="26" fill="#fff"/><rect x="563" y="156" width="36" height="26" fill="#e8f0fc"/><rect x="599" y="156" width="36" height="26" fill="#fff"/>
+  </g>
+  <g font-size="12" text-anchor="middle">
+    <text x="473" y="70">0</text><text x="509" y="70">1</text><text x="545" y="70">1</text><text x="581" y="70">0</text><text x="617" y="70">0</text>
+    <text x="473" y="96">1</text><text x="509" y="96">0</text><text x="545" y="96">0</text><text x="581" y="96">1</text><text x="617" y="96">0</text>
+    <text x="473" y="122">1</text><text x="509" y="122">0</text><text x="545" y="122">0</text><text x="581" y="122">1</text><text x="617" y="122">0</text>
+    <text x="473" y="148">0</text><text x="509" y="148">1</text><text x="545" y="148">1</text><text x="581" y="148">0</text><text x="617" y="148">1</text>
+    <text x="473" y="174">0</text><text x="509" y="174">0</text><text x="545" y="174">0</text><text x="581" y="174">1</text><text x="617" y="174">0</text>
+  </g>
+  <text x="340" y="210" text-anchor="middle" font-size="10.5" fill="#5b6575">5 vertices, 5 edges · list: 2E = 10 entries · matrix: V² = 25 cells, symmetric about the diagonal</text>
+</svg>
+<figcaption>Figure 11.1 – One undirected graph, two representations. A[i][j] = 1 means there is an edge from i to j.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:30%"></th><th>Adjacency list</th><th>Adjacency matrix</th></tr>
+  <tr><td><b>Space</b></td><td style="background:#e6f4ec;"><b>Θ(V + E)</b></td><td><b>Θ(V²)</b>, whatever E is</td></tr>
+  <tr><td><b>Is (u, v) an edge?</b></td><td>O(degree(u)), scan u’s list</td><td style="background:#e6f4ec;"><b>Θ(1)</b>, look at A[u][v]</td></tr>
+  <tr><td><b>List all neighbours of u</b></td><td style="background:#e6f4ec;">Θ(degree(u))</td><td>Θ(V), scan the whole row</td></tr>
+  <tr><td><b>Total list entries</b></td><td>2E undirected, E directed</td><td>—</td></tr>
+  <tr><td><b>Best for</b></td><td><b>sparse</b> graphs (E much less than V²): roads, social networks</td><td><b>dense</b> graphs, or when you need fast edge tests</td></tr>
+</table>
+
+<div class="box trap"><b class="lbl">Common traps (asked in your quiz)</b>
+<ul>
+  <li>For an <b>undirected</b> graph the matrix is <b>symmetric</b>: A[i][j] = A[j][i]. For a <b>directed</b> graph it usually is not.</li>
+  <li>A[i][j] = 1 says an edge goes from i to j. It says nothing about degrees, leaves or visits.</li>
+  <li>“The adjacency list always uses less memory.” For a dense graph, E is close to V², and a list costs about the same as the matrix plus pointer overhead.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 12. REVISION ============================ -->
+<section class="page-break">
+<h2>12. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+  <li>Array: Θ(1) access, Θ(n) insert in the middle. List: Θ(n) access, Θ(1) insert at a known place. Doubly linked: Θ(1) delete given the node.</li>
+  <li><b>Stack LIFO</b> (recursion, postfix, brackets, undo, DFS). <b>Queue FIFO</b> (BFS, counters). All Θ(1). CLRS Q[1..n] holds n − 1.</li>
+  <li>Tree: n nodes → <b>n − 1 edges</b>. Height and depth in <b>edges</b>; leaf height 0.</li>
+  <li><b>Complete</b> = full levels except last, last filled from left; fits an array. <b>Perfect</b> = every internal node has 2 children and all leaves are at the same depth. <b>Full</b> = 0 or 2 children.</li>
+  <li>0-indexed children 2i + 1, 2i + 2; 1-indexed 2i, 2i + 1.</li>
+  <li>Pre = Root L R; In = L Root R (<b>sorted</b> for a BST); Post = L R Root; level order uses a queue.</li>
+  <li>Inorder + pre (or post) fixes a tree; pre + post does not.</li>
+  <li>BST ops O(h). Sorted input → skewed, Θ(n). First key = root.</li>
+  <li>Delete: leaf → remove; one child → splice; two → successor (min of right) or predecessor (max of left).</li>
+  <li>AVL bf = h(L) − h(R) ∈ {−1, 0, 1}. LL → right, RR → left, LR, RL → double. Insert: ≤ 1 (double) rotation; delete: O(lg n).</li>
+  <li>RB: root black, NIL black, red → black children, equal blacks on paths. h ≤ 2 lg(n + 1).</li>
+  <li>M-way order M: ≤ M − 1 keys, ≤ M children. B-tree: t − 1 .. 2t − 1 keys, all leaves same depth, split promotes the median, made for disks.</li>
+  <li>Graph: list Θ(V + E), matrix Θ(V²); undirected matrix symmetric.</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">edges = n − 1
+level i: ≤ 2^i nodes (M^i M-ary)
+height h: ≤ 2^(h+1) − 1 nodes
+min height = ⌊lg n⌋
+  = ⌈lg(n+1)⌉ − 1
+max height = n − 1
+n0 = n2 + 1
+NIL pointers = n + 1
+Catalan: 1 1 2 5 14 42 132
+C(n) = (2n choose n)/(n+1)
+AVL: N(h) = N(h−1)+N(h−2)+1
+  1, 2, 4, 7, 12, 20, 33
+RB: h ≤ 2 lg(n + 1)
+  subtree ≥ 2^bh − 1 nodes
+B-tree: n ≥ 2t^h − 1
+  h ≤ log_t((n+1)/2)
+  max keys (2t)^(h+1) − 1
+M-way max keys M^(h+1) − 1
+queue count =
+  (tail − head + n) mod n</div>
+</div>
+</div>
+
+<h3>Symptom → answer map</h3>
+<table>
+  <tr><th>If the question says …</th><th>The answer is about …</th></tr>
+  <tr><td>n nodes, how many edges</td><td>n − 1</td></tr>
+  <tr><td>last thing in, first thing out; undo; brackets; recursion</td><td>stack</td></tr>
+  <tr><td>served in arrival order; BFS</td><td>queue (circular array or linked list)</td></tr>
+  <tr><td>tree stored in an array with no gaps</td><td>complete binary tree</td></tr>
+  <tr><td>BST search suddenly slow; keys arrived sorted</td><td>skewed tree, height n − 1 → use AVL / red-black</td></tr>
+  <tr><td>keys of a BST in ascending order</td><td>inorder traversal</td></tr>
+  <tr><td>delete a node with two children</td><td>inorder successor (min of right) or predecessor (max of left)</td></tr>
+  <tr><td>|bf| = 2; inserted 30, 20, 10</td><td>LL case → single right rotation</td></tr>
+  <tr><td>inserted 10, 30, 20</td><td>RL case → right rotation at 30, then left at 10</td></tr>
+  <tr><td>same number of black nodes on every path</td><td>red-black rule 5 (black-height)</td></tr>
+  <tr><td>order-M search tree, max keys per node</td><td>M − 1</td></tr>
+  <tr><td>huge index on disk; fewest block reads</td><td>B-tree with a large t (one node per disk block)</td></tr>
+  <tr><td>B-tree node overfull</td><td>split it and push the median up</td></tr>
+  <tr><td>sparse graph, save memory</td><td>adjacency list, Θ(V + E)</td></tr>
+</table>
+</section>
+
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1>Workbook – Chapter 4: Data Structures and Search Trees</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 40 minutes · Don’t look back at the notes.</p>
+
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+
+<div class="q"><div class="stem"><span class="num">Q1.</span>A rooted tree has 25 nodes. How many edges does it have?</div>
+<div class="opts"><div>(a) 25</div><div>(b) 26</div><div>(c) 50</div><div>(d) 24</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q2.</span>Which data structure removes items in last-in, first-out (LIFO) order?</div>
+<div class="opts"><div>(a) Queue</div><div>(b) Stack</div><div>(c) Circular queue</div><div>(d) Priority queue</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q3.</span>You hold a pointer to a node x and must delete it in O(1) time. In which structure is this possible?</div>
+<div class="opts one"><div>(a) A doubly linked list</div><div>(b) A singly linked list, with no access to the previous node</div><div>(c) A sorted array whose order must be kept</div><div>(d) A binary search tree of height h</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q4.</span>You want the keys of a BST printed in <b>descending</b> order. Which traversal should you use?</div>
+<div class="opts one"><div>(a) Preorder</div><div>(b) Postorder</div><div>(c) Reverse inorder: right subtree, root, left subtree</div><div>(d) Level order</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q5.</span>In a BST, a node’s left subtree has height 3 and its right subtree has height 5. What is its AVL balance factor, and what does it mean?</div>
+<div class="opts one"><div>(a) +2; the node is balanced</div><div>(b) −2; the node violates the AVL rule and needs a rotation</div><div>(c) −2; still allowed, because AVL permits |bf| ≤ 2</div><div>(d) 8; the node needs a rotation</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q6.</span>Which of these is <b>not</b> a red-black tree property?</div>
+<div class="opts one"><div>(a) The root is black</div><div>(b) Every NIL leaf is black</div><div>(c) A red node has only black children</div><div>(d) Every path from the root to a leaf has the same number of red nodes</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q7.</span>In an M-way search tree of order 6, what is the maximum number of keys in one node?</div>
+<div class="opts"><div>(a) 5</div><div>(b) 6</div><div>(c) 7</div><div>(d) 3</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q8.</span>In a CLRS B-tree with minimum degree t, how many keys does every non-root node hold?</div>
+<div class="opts"><div>(a) 1 to t</div><div>(b) t to 2t</div><div>(c) t − 1 to 2t − 1</div><div>(d) exactly 2t − 1</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q9.</span>How much space does an adjacency matrix need for a graph with V vertices and E edges?</div>
+<div class="opts"><div>(a) Θ(V²)</div><div>(b) Θ(V + E)</div><div>(c) Θ(E²)</div><div>(d) Θ(V · E)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q10.</span>Which kind of binary tree can always be stored in an array A[1..n] with no empty slots between nodes?</div>
+<div class="opts"><div>(a) Full binary tree</div><div>(b) Complete binary tree</div><div>(c) Skewed binary tree</div><div>(d) Any BST</div></div></div>
+
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+
+<div class="q"><div class="stem"><span class="num">Q11.</span>A text editor must undo the user’s changes one by one, the most recent change first. Which data structure should hold the change history?</div>
+<div class="opts"><div>(a) A queue</div><div>(b) A binary search tree</div><div>(c) A stack</div><div>(d) An adjacency matrix</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q12.</span>An IRCTC booking server keeps incoming requests in a fixed-size array and must serve them strictly in arrival order, reusing slots freed at the front. What should it use?</div>
+<div class="opts one"><div>(a) A stack with a top index</div><div>(b) A linked list used as a stack</div><div>(c) A min-heap keyed on request size</div><div>(d) A circular queue with head and tail indices that wrap around</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q13.</span>A cricket statistics site stores player IDs in a plain BST. The IDs are loaded from a registry file that is already sorted. Look-ups have become very slow. What is the best explanation and fix?</div>
+<div class="opts one"><div>(a) Sorted input made the BST skewed with height n − 1, so search is Θ(n); use a self-balancing tree such as AVL or red-black</div><div>(b) BST search is always Θ(n), so switch to a linked list</div><div>(c) The site is searching with an inorder traversal instead of comparisons</div><div>(d) The tree has too many leaves; delete some players</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q14.</span>A bank keeps an index of 500 million account records on disk. Every disk read fetches a 16 KB block, and disk reads dominate the running time. Which index structure fits best?</div>
+<div class="opts one"><div>(a) An AVL tree, one key per node</div><div>(b) A B-tree with a large minimum degree, one node per disk block</div><div>(c) A red-black tree, one key per node</div><div>(d) A singly linked list sorted by account number</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q15.</span>A food-delivery app keeps live orders in a balanced search tree with very frequent inserts and deletes. The team argues about AVL vs red-black. Which statement is correct?</div>
+<div class="opts one"><div>(a) Red-black trees are more strictly balanced than AVL trees</div><div>(b) AVL trees never need a rotation after an insertion</div><div>(c) A red-black tree on many keys can become a skewed chain, just like a plain BST</div><div>(d) Red-black trees need fewer rotations per update; AVL trees are more tightly balanced, so look-ups are slightly faster</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q16.</span>A logistics firm models 10,000 cities, and each city has roads to about 4 others. Which representation should it use, and why?</div>
+<div class="opts one"><div>(a) Adjacency matrix, because an O(1) edge test always wins</div><div>(b) Adjacency matrix, because the road graph is undirected</div><div>(c) Adjacency list, because the graph is sparse: about V + E = 30,000 entries against V² = 10⁸ matrix cells</div><div>(d) Neither; a graph cannot be stored with many cities</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q17.</span>A logging system saved only the preorder and postorder sequences of a binary tree. When the engineers rebuild the tree, they sometimes get a different tree from the original. Why?</div>
+<div class="opts one"><div>(a) Preorder and postorder together do not fix a tree when some node has exactly one child; an inorder sequence is also needed</div><div>(b) Postorder is not a valid traversal of a binary tree</div><div>(c) Preorder always lists the leaves first</div><div>(d) Reconstruction is possible only for BSTs</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q18.</span>To delete a BST node with two children, a developer copies into it the <b>smallest</b> key of its <b>left</b> subtree. What happens?</div>
+<div class="opts one"><div>(a) The tree is still a valid BST in every case</div><div>(b) It is valid only if the tree is an AVL tree</div><div>(c) It is correct, because that key is the inorder predecessor</div><div>(d) The BST order can break; use the largest key of the left subtree or the smallest key of the right subtree</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q19.</span>A compiler checks whether brackets like <code>{ [ ( ) ] }</code> are balanced. Which method is correct?</div>
+<div class="opts one"><div>(a) Enqueue every opening bracket; on a closing bracket, dequeue and compare</div><div>(b) Push every opening bracket; on a closing bracket, pop and check the types match; at the end the stack must be empty</div><div>(c) Insert all brackets into a BST and check its height</div><div>(d) Count the brackets; equal numbers of opening and closing brackets is enough</div></div></div>
+
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q"><div class="stem"><span class="num">Q20.</span>Inserting n keys in increasing order into an empty BST gives a tree of height n − 1.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q21.</span>After an insertion into an AVL tree, rebalancing always needs rotations at O(lg n) different nodes.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q22.</span>In any non-empty binary tree, the number of leaves is one more than the number of nodes that have two children.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q23.</span>Every complete binary tree is also a full binary tree.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q24.</span>A red-black tree never has two black nodes in a row on a path.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q25.</span>The adjacency matrix of every directed graph is symmetric.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q26.</span>If a BST node has a non-empty right subtree, its inorder successor is the minimum key in that right subtree.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q27.</span>With 4 distinct keys, exactly 14 differently shaped BSTs are possible.</div><div class="tf">True / False</div></div>
+
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+
+<div class="q"><div class="stem"><span class="num">Q28.</span>The keys 62, 35, 81, 12, 47, 70, 95, 40 are inserted in this order into an empty BST. What is its postorder traversal?</div>
+<div class="opts one"><div>(a) 12 40 47 35 70 95 81 62</div><div>(b) 12 35 40 47 62 70 81 95</div><div>(c) 62 35 12 47 40 81 70 95</div><div>(d) 12 47 40 35 70 95 81 62</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q29.</span>A binary tree has 20 nodes. What is its minimum possible height, counted in edges?</div>
+<div class="opts"><div>(a) 5</div><div>(b) 3</div><div>(c) 19</div><div>(d) 4</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q30.</span>A binary tree has 9 leaves. How many of its nodes have exactly two children?</div>
+<div class="opts"><div>(a) 9</div><div>(b) 10</div><div>(c) 8</div><div>(d) 4</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q31.</span>How many structurally different BSTs can be built from 5 distinct keys?</div>
+<div class="opts"><div>(a) 14</div><div>(b) 42</div><div>(c) 120</div><div>(d) 32</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q32.</span>The keys 15, 25, 20 are inserted in this order into an empty AVL tree. Which repair is needed, and which key ends up at the root?</div>
+<div class="opts one"><div>(a) A single left rotation; root 25</div><div>(b) A single right rotation; root 15</div><div>(c) A right-left double rotation; root 20</div><div>(d) A left-right double rotation; root 20</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q33.</span>A CLRS B-tree has minimum degree t = 3 and height 2 (in edges). What is the smallest number of keys it can hold?</div>
+<div class="opts"><div>(a) 17</div><div>(b) 215</div><div>(c) 8</div><div>(d) 26</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q34.</span>A BST has root 48. Its left child is 24, with children 12 and 36; node 36 has children 30 and 42. The root’s right child is 72, with children 60 and 84. The root 48 is deleted using its <b>inorder predecessor</b>. Which key takes the root’s place?</div>
+<div class="opts"><div>(a) 36</div><div>(b) 42</div><div>(c) 24</div><div>(d) 60</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q35.</span>A CLRS circular queue uses Q[1..8] with Q.head = 6 and Q.tail = 3. How many items are in the queue?</div>
+<div class="opts"><div>(a) 3</div><div>(b) 4</div><div>(c) 6</div><div>(d) 5</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q36.</span>Evaluate the postfix expression <code>8 2 3 * + 5 −</code> using a stack.</div>
+<div class="opts"><div>(a) 25</div><div>(b) 15</div><div>(c) 9</div><div>(d) 7</div></div></div>
+</section>
+
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break">
+<h1>Answer key with short explanations</h1>
+<table class="key" style="break-inside:auto;">
+  <tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+  <tr><td>1</td><td>d</td><td>Every node except the root has one edge to its parent: 25 − 1 = 24.</td></tr>
+  <tr><td>2</td><td>b</td><td>A stack is LIFO. Queues (plain or circular) are FIFO; a priority queue removes by key.</td></tr>
+  <tr><td>3</td><td>a</td><td>A doubly linked node knows its predecessor, so it unlinks in Θ(1). Singly linked needs Θ(n) to find the previous node; the array shifts; the BST needs O(h).</td></tr>
+  <tr><td>4</td><td>c</td><td>Inorder is ascending, so visiting right, root, left gives descending order.</td></tr>
+  <tr><td>5</td><td>b</td><td>bf = 3 − 5 = −2. AVL allows only −1, 0, +1, so a rotation is needed.</td></tr>
+  <tr><td>6</td><td>d</td><td>Rule 5 is about equal numbers of <b>black</b> nodes, not red nodes.</td></tr>
+  <tr><td>7</td><td>a</td><td>Order M allows at most M − 1 = 5 keys (and 6 children).</td></tr>
+  <tr><td>8</td><td>c</td><td>Non-root nodes hold t − 1 to 2t − 1 keys; the root may hold as few as 1.</td></tr>
+  <tr><td>9</td><td>a</td><td>The matrix has V × V cells regardless of E. Θ(V + E) is the adjacency list.</td></tr>
+  <tr><td>10</td><td>b</td><td>A complete tree has no gaps in level order, so node i’s children sit at 2i and 2i + 1.</td></tr>
+  <tr><td>11</td><td>c</td><td>Undo is last-in, first-out: a stack.</td></tr>
+  <tr><td>12</td><td>d</td><td>Arrival order is FIFO, and a fixed array is reused by wrapping head and tail: a circular queue.</td></tr>
+  <tr><td>13</td><td>a</td><td>Sorted inserts build a right-skewed chain; balanced trees keep the height O(lg n).</td></tr>
+  <tr><td>14</td><td>b</td><td>A B-tree packs hundreds of keys into one disk block, so the height and the number of disk reads stay tiny.</td></tr>
+  <tr><td>15</td><td>d</td><td>RB: ≤ 2 rotations per insert, ≤ 3 per delete; AVL is stricter (≈ 1.44 lg n vs 2 lg(n+1)).</td></tr>
+  <tr><td>16</td><td>c</td><td>E ≈ 10,000 × 4 / 2 = 20,000, so V + E ≈ 30,000, far below 10⁸ cells.</td></tr>
+  <tr><td>17</td><td>a</td><td>With a one-child node, pre + post cannot tell left child from right child. Inorder + pre (or post) is unique.</td></tr>
+  <tr><td>18</td><td>d</td><td>The rest of the left subtree is larger than that key yet would still sit on its left. Use the predecessor or the successor.</td></tr>
+  <tr><td>19</td><td>b</td><td>The most recent unmatched opener must close first: LIFO. Counting alone accepts “( ] [ )”.</td></tr>
+  <tr><td>20</td><td>T</td><td>Each new key is the largest and goes right, forming a chain of n nodes, height n − 1.</td></tr>
+  <tr><td>21</td><td>F</td><td>After an insertion, at most one single or double rotation is enough. O(lg n) rotations can happen after a deletion.</td></tr>
+  <tr><td>22</td><td>T</td><td>n<sub>0</sub> = n<sub>2</sub> + 1, from counting edges two ways.</td></tr>
+  <tr><td>23</td><td>F</td><td>A root with only a left child is complete but not full.</td></tr>
+  <tr><td>24</td><td>F</td><td>Black–black is allowed; only red–red is forbidden.</td></tr>
+  <tr><td>25</td><td>F</td><td>An edge u → v sets A[u][v] = 1 but not A[v][u]. Only undirected graphs are guaranteed symmetric.</td></tr>
+  <tr><td>26</td><td>T</td><td>That is case 1 of TREE-SUCCESSOR.</td></tr>
+  <tr><td>27</td><td>T</td><td>Catalan number C(4) = 14.</td></tr>
+  <tr><td>28</td><td>a</td><td>Tree: 62(35(12, 47(40, –)), 81(70, 95)). Postorder: 12, 40, 47, 35, 70, 95, 81, 62. (b) is inorder, (c) preorder.</td></tr>
+  <tr><td>29</td><td>d</td><td>⌊lg 20⌋ = 4. Height 3 holds at most 15 nodes; height 4 holds up to 31.</td></tr>
+  <tr><td>30</td><td>c</td><td>n<sub>2</sub> = n<sub>0</sub> − 1 = 9 − 1 = 8.</td></tr>
+  <tr><td>31</td><td>b</td><td>C(5) = (10 choose 5)/6 = 252/6 = 42. 120 = 5! counts insertion orders.</td></tr>
+  <tr><td>32</td><td>c</td><td>25 is right of 15 and 20 is left of 25: RL. Right-rotate 25, then left-rotate 15 → 20(15, 25).</td></tr>
+  <tr><td>33</td><td>a</td><td>2t<sup>h</sup> − 1 = 2·9 − 1 = 17: root 1 key + 2 nodes × 2 keys + 6 leaves × 2 keys = 1 + 4 + 12.</td></tr>
+  <tr><td>34</td><td>b</td><td>Predecessor = max of the left subtree: 48 → 24 → 36 → 42. (60 would be the successor.)</td></tr>
+  <tr><td>35</td><td>d</td><td>(3 − 6 + 8) mod 8 = 5: slots 6, 7, 8, 1, 2.</td></tr>
+  <tr><td>36</td><td>c</td><td>2 × 3 = 6; 8 + 6 = 14; 14 − 5 = 9. 25 would be (8 + 2) × 3 − 5, the wrong grouping.</td></tr>
+</table>
+
+<div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready for Chapter 5 (Dynamic Programming). <b>26–31:</b> reread the trap boxes and the counting table in Section 4. <b>Below 26:</b> reread Sections 6, 7, 8 and 10; they carry most of the marks.</div>
+</section>

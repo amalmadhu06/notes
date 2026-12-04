@@ -1,0 +1,1149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAA Ch8 – Shortest Paths and Network Flow</title>
+<link rel="stylesheet" href="../../../assets/notes.css"><link rel="stylesheet" href="../../../assets/web.css">
+</head><body data-quiz="csda-iitp/sem1/daa/ch08"><nav class="topnav"><a href="../../../index.html">Home</a><a href="index.html">DAA chapters</a><a href="ch07.html">← Chapter 7</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch09.html">Chapter 9 →</a></nav><!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+<div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ECS 5101</div>
+<h1>Design and Analysis of Algorithms</h1>
+<div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 8: Shortest Paths and Network Flow</b></div>
+<div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">Find the cheapest route from one place to every other (Bellman–Ford, DAG, Dijkstra) and between all pairs (Floyd–Warshall), then push the most material through a network (Ford–Fulkerson, max-flow min-cut)</div>
+<div>
+<span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+<span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+</div>
+<h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+<svg height="120" viewbox="0 0 680 120" width="680">
+<g font-size="10.5" text-anchor="middle">
+<text fill="#a05e00" font-size="11" font-weight="bold" x="153" y="14">FOUNDATIONS</text>
+<text fill="#1b7f4b" font-size="11" font-weight="bold" x="378" y="14">DESIGN TECHNIQUES</text>
+<text fill="#1f5fbf" font-size="11" font-weight="bold" x="528" y="14">GRAPHS</text>
+<text fill="#b3261e" font-size="11" font-weight="bold" x="641" y="14">HARDNESS</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="5" y="24"></rect><text x="41" y="44">Ch 1</text><text x="41" y="60">Basics ✓</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="80" y="24"></rect><text x="116" y="44">Ch 2</text><text x="116" y="60">Recursion ✓</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="155" y="24"></rect><text x="191" y="44">Ch 3</text><text x="191" y="60">Sorting ✓</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="230" y="24"></rect><text x="266" y="44">Ch 4</text><text x="266" y="60">Trees ✓</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="305" y="24"></rect><text x="341" y="44">Ch 5</text><text x="341" y="60">DP ✓</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="380" y="24"></rect><text x="416" y="44">Ch 6</text><text x="416" y="60">Greedy ✓</text>
+<rect fill="#e8f0fc" height="48" rx="6" stroke="#1f5fbf" width="72" x="455" y="24"></rect><text x="491" y="44">Ch 7</text><text x="491" y="60">Graph/MST ✓</text>
+<rect fill="#1f5fbf" height="48" rx="6" width="72" x="530" y="24"></rect><text fill="#fff" font-weight="bold" x="566" y="44">Ch 8</text><text fill="#fff" font-weight="bold" x="566" y="60">Path/Flow</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="605" y="24"></rect><text x="641" y="44">Ch 9</text><text x="641" y="60">NP &amp; more</text>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="302.5" x2="302.5" y1="22" y2="76"></line>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="452.5" x2="452.5" y1="22" y2="76"></line>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="602.5" x2="602.5" y1="22" y2="76"></line>
+<text fill="#5b6575" font-size="10.5" x="340" y="100">Syllabus: Graph algorithms: shortest path (single-source, all-pairs), network flow</text>
+</g>
+</svg>
+<div class="box oneline" style="margin-top:14px;">
+<b class="lbl">What you will be able to answer after this chapter</b>
+<ul>
+<li>What δ(u, v) means, when it is −∞ or ∞, and why negative <b>edges</b> are fine but negative <b>cycles</b> are not.</li>
+<li>What <b>relaxation</b> does, and the upper-bound and path-relaxation properties behind every algorithm here.</li>
+<li>Full traces of <b>Bellman–Ford</b>, <b>DAG shortest paths</b>, <b>Dijkstra</b> and <b>Floyd–Warshall</b>, with their running times.</li>
+<li>Why <b>Dijkstra fails with negative edges</b>, and why adding a constant to every edge does not fix it.</li>
+<li>Flow networks, residual networks and augmenting paths; <b>Ford–Fulkerson</b> and <b>Edmonds–Karp</b> traced step by step.</li>
+<li>The <b>max-flow min-cut theorem</b>, how to read off a minimum cut, and <b>bipartite matching</b> as a flow problem.</li>
+<li>Which shortest-path algorithm to pick for a given graph (BFS for unweighted graphs, as your quiz asked).</li>
+</ul>
+</div>
+<h3>What is inside</h3>
+<ol class="toc" style="columns:2;">
+<li>The shortest-path problem</li>
+<li>Relaxation and its properties</li>
+<li>Bellman–Ford algorithm</li>
+<li>Shortest paths in a DAG</li>
+<li>Dijkstra’s algorithm</li>
+<li>Why Dijkstra fails with negative edges</li>
+<li>All-pairs: Floyd–Warshall</li>
+<li>Flow networks and residual networks</li>
+<li>Ford–Fulkerson and Edmonds–Karp</li>
+<li>Cuts and the max-flow min-cut theorem</li>
+<li>Bipartite matching and “which algorithm when”</li>
+<li>Revision sheet</li>
+<li>Workbook and answer key</li>
+</ol>
+</section>
+<!-- ============================ 1. PROBLEM ============================ -->
+<section class="page-break">
+<h2>1. The shortest-path problem</h2>
+<p>In Chapter 7, BFS found the path with the <b>fewest edges</b>. Real maps are weighted: a road has kilometres, a train link has minutes, a flight has rupees. Now we want the path with the <b>least total weight</b>.</p>
+<p>We have a directed graph G = (V, E) with a weight function w on the edges. The <b>weight of a path</b> p = ⟨v₀, v₁, …, v<sub>k</sub>⟩ is the sum of its edge weights, w(p) = w(v₀,v₁) + w(v₁,v₂) + … + w(v<sub>k−1</sub>,v<sub>k</sub>). The <b>shortest-path weight</b> from u to v is</p>
+<div class="formula">δ(u, v) = min { w(p) : p is a path from u to v }   if some path u ⇝ v exists
+δ(u, v) = ∞                                         if there is no path from u to v</div>
+<p>A <b>shortest path</b> is any path p with w(p) = δ(u, v). There can be several. An undirected graph is handled by treating each edge as two directed edges, one each way.</p>
+<figure>
+<svg height="215" viewbox="0 0 680 215" width="680">
+<defs><marker id="a1" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"></path></marker></defs>
+<g font-size="12" font-weight="bold" text-anchor="middle">
+<text fill="#1f5fbf" x="110" y="18">Single-source</text><text fill="#a05e00" x="340" y="18">Single-pair</text><text fill="#1b7f4b" x="570" y="18">All-pairs</text>
+</g>
+<!-- single source -->
+<g marker-end="url(#a1)" stroke="#1f5fbf" stroke-width="1.8">
+<line x1="64" x2="160" y1="104" y2="52"></line><line x1="66" x2="170" y1="110" y2="94"></line><line x1="66" x2="168" y1="118" y2="140"></line><line x1="62" x2="150" y1="124" y2="178"></line>
+</g>
+<circle cx="50" cy="114" fill="#1f5fbf" r="15"></circle><text fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" x="50" y="119">s</text>
+<g fill="#e8f0fc" stroke="#1f5fbf"><circle cx="170" cy="48" r="9"></circle><circle cx="180" cy="93" r="9"></circle><circle cx="178" cy="142" r="9"></circle><circle cx="158" cy="184" r="9"></circle></g>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="110" y="208">s to every vertex</text>
+<!-- single pair -->
+<g fill="none" stroke="#a05e00" stroke-width="1.8">
+<path d="M262,110 L310,62 L372,128 L414,110"></path>
+</g>
+<circle cx="250" cy="114" fill="#a05e00" r="15"></circle><text fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" x="250" y="119">s</text>
+<circle cx="430" cy="110" fill="#a05e00" r="15"></circle><text fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" x="430" y="115">t</text>
+<g fill="#fff3dc" stroke="#a05e00"><circle cx="310" cy="62" r="8"></circle><circle cx="372" cy="128" r="8"></circle></g>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="340" y="190">one s, one t: no known way is</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="340" y="206">faster in the worst case than single-source</text>
+<!-- all pairs -->
+<g fill="#5b6575" font-size="10" text-anchor="middle"><text x="530" y="44">to →</text><text x="486" y="70">from</text><text x="486" y="82">↓</text></g>
+<g fill="#e6f4ec" stroke="#1b7f4b">
+<rect height="28" width="28" x="510" y="52"></rect><rect height="28" width="28" x="538" y="52"></rect><rect height="28" width="28" x="566" y="52"></rect><rect height="28" width="28" x="594" y="52"></rect>
+<rect height="28" width="28" x="510" y="80"></rect><rect height="28" width="28" x="538" y="80"></rect><rect height="28" width="28" x="566" y="80"></rect><rect height="28" width="28" x="594" y="80"></rect>
+<rect height="28" width="28" x="510" y="108"></rect><rect height="28" width="28" x="538" y="108"></rect><rect height="28" width="28" x="566" y="108"></rect><rect height="28" width="28" x="594" y="108"></rect>
+<rect height="28" width="28" x="510" y="136"></rect><rect height="28" width="28" x="538" y="136"></rect><rect height="28" width="28" x="566" y="136"></rect><rect height="28" width="28" x="594" y="136"></rect>
+</g>
+<g font-size="11" text-anchor="middle"><text x="524" y="70">0</text><text x="552" y="98">0</text><text x="580" y="126">0</text><text x="608" y="154">0</text><text x="580" y="70">δ</text></g>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="570" y="190">a V × V table of δ(u, v)</text>
+</svg>
+<figcaption>Figure 1.1 – The three shortest-path problems. Single-destination is single-source on the graph with every edge reversed.</figcaption>
+</figure>
+<table>
+<tr><th style="width:22%">Variant</th><th>Question</th><th style="width:34%">Algorithms in this chapter</th></tr>
+<tr><td><b>Single-source</b></td><td>From one source s, the shortest path to every vertex.</td><td>BFS (unweighted), DAG-SHORTEST-PATHS, Dijkstra, Bellman–Ford</td></tr>
+<tr><td><b>Single-destination</b></td><td>From every vertex to one target t.</td><td>reverse all edges, then single-source from t</td></tr>
+<tr><td><b>Single-pair</b></td><td>From s to one t only.</td><td>run single-source from s and stop early; nothing asymptotically faster is known in the worst case</td></tr>
+<tr><td><b>All-pairs</b></td><td>For every pair (u, v).</td><td>Floyd–Warshall, Johnson, or a single-source algorithm run from every vertex</td></tr>
+</table>
+<h3>Negative edges and negative cycles</h3>
+<p>Weights may be negative (a cashback, a downhill stretch that gives back fuel). A <b>negative edge</b> on its own is not a problem. A <b>negative-weight cycle</b> is: if a cycle with total weight &lt; 0 is reachable from s and can reach v, you can go round it again and again and make the path weight as small as you like. Then δ(s, v) = <b>−∞</b> and no shortest path exists.</p>
+<figure>
+<svg height="240" viewbox="0 0 680 240" width="680">
+<defs>
+<marker id="a2" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker>
+<marker id="a3" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"></path></marker>
+</defs>
+<text fill="#1b7f4b" font-size="12" font-weight="bold" text-anchor="middle" x="130" y="16">✓ Negative edge, no negative cycle</text>
+<text fill="#b3261e" font-size="12" font-weight="bold" text-anchor="middle" x="510" y="16">✗ Negative cycle reachable from S</text>
+<!-- left -->
+<g marker-end="url(#a2)" stroke="#5b6575" stroke-width="1.8">
+<line x1="66.1" x2="162.1" y1="102" y2="53.9"></line><line x1="66.1" x2="162.1" y1="118" y2="166.1"></line><line x1="180" x2="180" y1="63" y2="155"></line>
+</g>
+<g font-size="12" font-weight="bold" text-anchor="middle"><text x="104" y="68">4</text><text x="104" y="164">3</text><text x="196" y="114">−2</text></g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="50" cy="110" fill="#e6f4ec" r="18" stroke="#1b7f4b"></circle><text x="50" y="115">S</text>
+<circle cx="180" cy="45" fill="#e6f4ec" r="18" stroke="#1b7f4b"></circle><text x="180" y="50">A</text>
+<circle cx="180" cy="175" fill="#e6f4ec" r="18" stroke="#1b7f4b"></circle><text x="180" y="180">B</text>
+</g>
+<text font-size="11" text-anchor="middle" x="130" y="216">δ(S, B) = min(3, 4 + (−2)) = 2</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="130" y="232">well defined; path S→A→B</text>
+<!-- right -->
+<line marker-end="url(#a2)" stroke="#5b6575" stroke-width="1.8" x1="406.1" x2="502.1" y1="102" y2="53.9"></line>
+<line marker-end="url(#a3)" stroke="#b3261e" stroke-width="2.2" x1="512" x2="512" y1="63" y2="157"></line>
+<line marker-end="url(#a3)" stroke="#b3261e" stroke-width="2.2" x1="528" x2="528" y1="157" y2="63"></line>
+<g font-size="12" font-weight="bold" text-anchor="middle"><text x="444" y="68">1</text><text fill="#b3261e" x="498" y="114">2</text><text fill="#b3261e" x="546" y="114">−3</text></g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="390" cy="110" fill="#fdecea" r="18" stroke="#b3261e"></circle><text x="390" y="115">S</text>
+<circle cx="520" cy="45" fill="#fdecea" r="18" stroke="#b3261e"></circle><text x="520" y="50">A</text>
+<circle cx="520" cy="175" fill="#fdecea" r="18" stroke="#b3261e"></circle><text x="520" y="180">B</text>
+<circle cx="640" cy="110" fill="#f1f3f7" r="18" stroke="#c9d2df"></circle><text x="640" y="115">C</text>
+</g>
+<text fill="#5b6575" font-size="10" text-anchor="middle" x="640" y="146">no edge in</text>
+<text font-size="11" text-anchor="middle" x="510" y="216">cycle A→B→A weighs 2 − 3 = −1 &lt; 0</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="510" y="232">δ(S, A) = δ(S, B) = −∞;  δ(S, C) = ∞ (unreachable)</text>
+</svg>
+<figcaption>Figure 1.2 – A negative edge is fine. A reachable negative cycle drives δ to −∞ for every vertex it can reach; an unreachable vertex has δ = ∞.</figcaption>
+</figure>
+<h3>Two facts that every algorithm here relies on</h3>
+<ul>
+<li><b>Optimal substructure.</b> Any subpath of a shortest path is itself a shortest path. If s ⇝ u ⇝ v is shortest but the s ⇝ u part were not, you could swap in a cheaper s ⇝ u and get a cheaper s ⇝ v, a contradiction. This is why DP (Bellman–Ford, Floyd–Warshall) and greedy (Dijkstra) both work.</li>
+<li><b>Shortest paths are simple.</b> If there is no negative cycle, a shortest path never needs to repeat a vertex: a positive cycle only adds weight and a zero cycle can be cut out. A simple path has at most <b>V − 1 edges</b>. Remember this number; Bellman–Ford uses it.</li>
+</ul>
+<div class="box oneline"><b class="lbl">In one line</b>
+δ(u, v) is the least total weight over all u ⇝ v paths; it is ∞ if v is unreachable and −∞ if a negative cycle sits on some u ⇝ v path. Without negative cycles, some shortest path has at most V − 1 edges.</div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A Paytm cashback that you can claim on every loop of the same two shops. If one round trip pays you back more than it costs (a negative cycle), you could walk in circles forever and your “cost” keeps falling. That is −∞. A single cashback on one road (a negative edge) is harmless; you still pick one best route.</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+“A graph with a negative edge has no shortest paths.” <b>Wrong.</b> Only a negative <b>cycle</b> reachable on the way breaks things. Another wrong option: “the longest simple path also has optimal substructure”. It does not in general graphs (longest simple path is NP-hard, Chapter 9); it is easy only in a DAG (Section 4).</div>
+</section>
+<!-- ============================ 2. RELAXATION ============================ -->
+<section>
+<h2>2. Relaxation and its properties</h2>
+<p>Every single-source algorithm in this chapter keeps two values per vertex:</p>
+<ul>
+<li><b>v.d</b> – the shortest-path <b>estimate</b>: the weight of the best s ⇝ v path found so far. It starts at ∞ and only goes down.</li>
+<li><b>v.π</b> – the <b>predecessor</b> on that path. Following π back from v to s gives the path (reversed).</li>
+</ul>
+<div class="formula">INITIALIZE-SINGLE-SOURCE(G, s)
+  for each vertex v in G.V
+      v.d = ∞
+      v.π = NIL
+  s.d = 0
+
+RELAX(u, v, w)
+  if v.d &gt; u.d + w(u, v)          // found a cheaper way to v, through u
+      v.d = u.d + w(u, v)
+      v.π = u</div>
+<figure>
+<svg height="210" viewbox="0 0 680 210" width="680">
+<defs>
+<marker id="a4" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker>
+<marker id="a5" markerheight="3.6" markerwidth="3.6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"></path></marker>
+</defs>
+<g fill="#5b6575" font-size="11" text-anchor="middle"><text x="130" y="16">before</text><text x="450" y="16">after RELAX(u, v, w)</text></g>
+<!-- row 1 -->
+<g marker-end="url(#a4)" stroke="#5b6575" stroke-width="1.8"><line x1="80" x2="178" y1="60" y2="60"></line><line x1="400" x2="498" y1="60" y2="60"></line></g>
+<g font-size="12" font-weight="bold" text-anchor="middle"><text x="130" y="52">w = 2</text><text x="450" y="52">w = 2</text></g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="60" cy="60" fill="#e8f0fc" r="20" stroke="#1f5fbf"></circle><text x="60" y="65">5</text>
+<circle cx="200" cy="60" fill="#e8f0fc" r="20" stroke="#1f5fbf"></circle><text x="200" y="65">9</text>
+<circle cx="380" cy="60" fill="#e8f0fc" r="20" stroke="#1f5fbf"></circle><text x="380" y="65">5</text>
+<circle cx="520" cy="60" fill="#e6f4ec" r="20" stroke="#1b7f4b" stroke-width="2.5"></circle><text fill="#1b7f4b" x="520" y="65">7</text>
+</g>
+<g fill="#5b6575" font-size="10.5" text-anchor="middle"><text x="60" y="96">u</text><text x="200" y="96">v</text><text x="380" y="96">u</text><text x="520" y="96">v</text></g>
+<line marker-end="url(#a5)" stroke="#1b7f4b" stroke-width="3" x1="250" x2="326" y1="60" y2="60"></line>
+<g font-size="10.5"><text x="560" y="56">5 + 2 = 7 &lt; 9</text><text fill="#1b7f4b" font-weight="bold" x="560" y="72">v.d = 7, v.π = u</text></g>
+<!-- row 2 -->
+<g marker-end="url(#a4)" stroke="#5b6575" stroke-width="1.8"><line x1="80" x2="178" y1="150" y2="150"></line><line x1="400" x2="498" y1="150" y2="150"></line></g>
+<g font-size="12" font-weight="bold" text-anchor="middle"><text x="130" y="142">w = 2</text><text x="450" y="142">w = 2</text></g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="60" cy="150" fill="#e8f0fc" r="20" stroke="#1f5fbf"></circle><text x="60" y="155">5</text>
+<circle cx="200" cy="150" fill="#e8f0fc" r="20" stroke="#1f5fbf"></circle><text x="200" y="155">6</text>
+<circle cx="380" cy="150" fill="#e8f0fc" r="20" stroke="#1f5fbf"></circle><text x="380" y="155">5</text>
+<circle cx="520" cy="150" fill="#e8f0fc" r="20" stroke="#1f5fbf"></circle><text x="520" y="155">6</text>
+</g>
+<g fill="#5b6575" font-size="10.5" text-anchor="middle"><text x="60" y="186">u</text><text x="200" y="186">v</text><text x="380" y="186">u</text><text x="520" y="186">v</text></g>
+<line marker-end="url(#a4)" stroke="#5b6575" stroke-width="2" x1="250" x2="326" y1="150" y2="150"></line>
+<g font-size="10.5"><text x="560" y="146">5 + 2 = 7 ≥ 6</text><text fill="#5b6575" font-weight="bold" x="560" y="162">no change</text></g>
+</svg>
+<figcaption>Figure 2.1 – Relaxing edge (u, v). The number inside each circle is its d value. The estimate for v drops only if going through u is strictly cheaper.</figcaption>
+</figure>
+<p>The algorithms differ <b>only</b> in which edges they relax and in what order. Bellman–Ford relaxes every edge V − 1 times; the DAG algorithm relaxes each edge once in topological order; Dijkstra relaxes each edge once, in the order its tail vertex is finalised.</p>
+<h3>Properties you should be able to name (CLRS)</h3>
+<table>
+<tr><th style="width:26%">Property</th><th>What it says</th></tr>
+<tr><td><b>Triangle inequality</b></td><td>For any edge (u, v): δ(s, v) ≤ δ(s, u) + w(u, v).</td></tr>
+<tr><td><b>Upper-bound</b></td><td>Always v.d ≥ δ(s, v). Once v.d reaches δ(s, v) it never changes again. So d never “undershoots”.</td></tr>
+<tr><td><b>No-path</b></td><td>If v is unreachable from s, v.d stays ∞.</td></tr>
+<tr><td><b>Convergence</b></td><td>If s ⇝ u → v is a shortest path and u.d = δ(s, u) before (u, v) is relaxed, then v.d = δ(s, v) afterwards.</td></tr>
+<tr><td><b>Path-relaxation</b></td><td>If p = ⟨s = v₀, v₁, …, v<sub>k</sub>⟩ is a shortest path and its edges are relaxed in the order (v₀,v₁), (v₁,v₂), …, (v<sub>k−1</sub>,v<sub>k</sub>), then v<sub>k</sub>.d = δ(s, v<sub>k</sub>). Other relaxations may be mixed in between; they do no harm.</td></tr>
+<tr><td><b>Predecessor-subgraph</b></td><td>Once every v.d = δ(s, v), the π pointers form a <b>shortest-path tree</b> rooted at s.</td></tr>
+</table>
+<div class="box tip"><b class="lbl">Exam tip</b>
+The path-relaxation property is the key to two answers. <b>Bellman–Ford</b>: pass i relaxes every edge, so the i-th edge of any shortest path is surely relaxed by pass i; V − 1 passes cover any simple path. <b>DAG</b>: topological order relaxes the edges of every path in path order, so one pass is enough.</div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Asking around for the cheapest auto fare to the railway station. Your current best quote is ₹90 (v.d). A friend at the bus stand (u) says “from here it’s ₹20, and reaching me costs you ₹50”. 50 + 20 = 70 &lt; 90, so you update your quote to ₹70 and remember “go via the bus stand” (v.π = u). A quote never goes up; it only gets better.</div>
+</section>
+<!-- ============================ 3. BELLMAN-FORD ============================ -->
+<section>
+<h2>3. Bellman–Ford algorithm</h2>
+<p>Bellman–Ford is the most general single-source algorithm. It allows <b>negative edges</b>, and it <b>detects</b> a negative cycle reachable from s. The idea is blunt: relax <b>every</b> edge, and repeat that V − 1 times.</p>
+<div class="formula">BELLMAN-FORD(G, w, s)
+  INITIALIZE-SINGLE-SOURCE(G, s)
+  for i = 1 to |G.V| − 1                 // V − 1 passes
+      for each edge (u, v) in G.E         // any fixed order
+          RELAX(u, v, w)
+  for each edge (u, v) in G.E             // one more look
+      if v.d &gt; u.d + w(u, v)
+          return FALSE                    // negative cycle reachable from s
+  return TRUE</div>
+<p><b>Why V − 1 passes?</b> A shortest path (no negative cycle) is simple, so it has at most V − 1 edges. After pass 1 its first edge has been relaxed, after pass 2 its second, and so on (path-relaxation property). <b>Why the extra check?</b> If every d is already final, no edge can still improve. If some edge still improves after V − 1 passes, a negative cycle must be reachable.</p>
+<h3>Worked example</h3>
+<p>Source S. Edges are processed in the same order in every pass: <b>alphabetical by tail</b> (as in Chapter 7), which puts S’s own edges last. This order is deliberately unlucky, so you can see the passes doing real work.</p>
+<figure>
+<svg height="240" viewbox="0 0 680 240" width="680">
+<defs>
+<marker id="a6" markerheight="3.6" markerwidth="3.6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"></path></marker>
+<marker id="a7" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7a8699"></path></marker>
+</defs>
+<g marker-end="url(#a7)" stroke="#7a8699" stroke-width="1.6">
+<line x1="76.6" x2="211.5" y1="108.1" y2="52.6"></line><line x1="248" x2="410" y1="185" y2="185"></line><line x1="438" x2="438" y1="167" y2="65"></line>
+</g>
+<g marker-end="url(#a6)" stroke="#1b7f4b" stroke-width="3.2">
+<line x1="76.6" x2="211.5" y1="121.9" y2="177.4"></line><line x1="230" x2="230" y1="167" y2="65"></line><line x1="248" x2="410" y1="45" y2="45"></line><line x1="422" x2="422" y1="63" y2="165"></line>
+</g>
+<g font-size="12" font-weight="bold" text-anchor="middle">
+<text fill="#7a8699" x="132" y="72">6</text><text fill="#1b7f4b" x="132" y="168">4</text><text fill="#1b7f4b" x="254" y="120">−2</text>
+<text fill="#1b7f4b" x="330" y="37">3</text><text fill="#7a8699" x="330" y="203">5</text><text fill="#1b7f4b" x="404" y="120">−1</text><text fill="#7a8699" x="452" y="120">4</text>
+</g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="60" cy="115" fill="#1f5fbf" r="18"></circle><text fill="#fff" x="60" y="120">S</text>
+<circle cx="230" cy="45" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="230" y="50">A</text>
+<circle cx="230" cy="185" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="230" y="190">B</text>
+<circle cx="430" cy="45" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="430" y="50">C</text>
+<circle cx="430" cy="185" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="430" y="190">D</text>
+</g>
+<g fill="#13306b" font-size="11" font-weight="bold" text-anchor="middle">
+<text x="60" y="152">d = 0</text><text x="190" y="22">d = 2</text><text x="190" y="228">d = 4</text><text x="472" y="22">d = 5</text><text x="472" y="228">d = 4</text>
+</g>
+<g font-size="10.5">
+<text font-weight="bold" x="510" y="40">Edge order in each pass</text>
+<text x="510" y="60">1. A→C (3)</text><text x="510" y="77">2. B→A (−2)</text><text x="510" y="94">3. B→D (5)</text><text x="510" y="111">4. C→D (−1)</text>
+<text x="510" y="128">5. D→C (4)</text><text x="510" y="145">6. S→A (6)</text><text x="510" y="162">7. S→B (4)</text>
+<line stroke="#1b7f4b" stroke-width="3.2" x1="510" x2="540" y1="186" y2="186"></line><text x="546" y="190">shortest-path tree (π)</text>
+</g>
+</svg>
+<figcaption>Figure 3.1 – Bellman–Ford example (V = 5, E = 7). Final d values shown; green edges are the π pointers. D→C and C→D form a cycle of weight 3, which is positive, so all is well.</figcaption>
+</figure>
+<table>
+<tr><th style="width:11%">After</th><th>d[S]</th><th>d[A]</th><th>d[B]</th><th>d[C]</th><th>d[D]</th><th style="width:40%">What changed in this pass (in edge order)</th></tr>
+<tr><td>init</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td><td>only S is known</td></tr>
+<tr><td><b>pass 1</b></td><td>0</td><td><b>6</b></td><td><b>4</b></td><td>∞</td><td>∞</td><td>edges 1–5 start at ∞ vertices, so nothing; S→A: A = 6; S→B: B = 4</td></tr>
+<tr><td><b>pass 2</b></td><td>0</td><td><b>2</b></td><td>4</td><td><b>9</b></td><td><b>8</b></td><td>A→C: C = 6+3 = 9; B→A: A = 4−2 = 2; B→D: D = 9; C→D: D = 9−1 = 8</td></tr>
+<tr><td><b>pass 3</b></td><td>0</td><td>2</td><td>4</td><td><b>5</b></td><td><b>4</b></td><td>A→C: C = 2+3 = 5; C→D: D = 5−1 = 4</td></tr>
+<tr><td><b>pass 4</b></td><td>0</td><td>2</td><td>4</td><td>5</td><td>4</td><td>no change (V − 1 = 4 passes done)</td></tr>
+<tr style="background:#e6f4ec;"><td>check</td><td colspan="5">no edge can still improve</td><td>return <b>TRUE</b>: no negative cycle</td></tr>
+</table>
+<p class="small">Shortest paths: S→B (4), S→B→A (2), S→B→A→C (5), S→B→A→C→D (4). Note the deepest one has 4 = V − 1 edges, which is why pass 3 was still busy.</p>
+<h3>Detecting a negative cycle</h3>
+<div class="formula">Change C→D from −1 to −5.  Now cycle C→D→C weighs −5 + 4 = −1 &lt; 0.
+Same edge order:
+  after pass 2:  A = 2, B = 4, C = 8, D = 4
+  after pass 3:  C = 4, D = 0
+  after pass 4:  C = 3, D = −1        (still falling every pass)
+Check: edge C→D: d[D] = −1 &gt; d[C] + (−5) = −2   → return FALSE</div>
+<h3>Running time</h3>
+<div class="formula">initialise Θ(V) + (V − 1) passes × E relaxations + final check Θ(E)
+= <b>Θ(VE)</b>   with adjacency lists
+Example: V = 5, E = 7  →  (5 − 1) × 7 = 28 RELAX calls in the main loops</div>
+<div class="box tip"><b class="lbl">Exam tip</b>
+Bellman–Ford is <b>dynamic programming</b> (Chapter 5): after pass i, d[v] is at most the best path using ≤ i edges. If a pass changes nothing, you may stop early. In a lucky edge order (say, the edges of shortest paths come first) one pass is enough; the worst case still needs V − 1.</div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>“Bellman–Ford makes V passes.” The main loop makes <b>V − 1</b> passes; the extra loop is only a check.</li>
+<li>“Bellman–Ford finds every negative cycle in the graph.” It finds one only if it is <b>reachable from s</b>. A negative cycle elsewhere does not affect δ(s, ·).</li>
+<li>“Running time Θ(V + E) or Θ(E lg V).” Those are the DAG algorithm and Dijkstra. Bellman–Ford is <b>Θ(VE)</b>, which is Θ(V³) on a dense graph.</li>
+</ul></div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+News spreading through a chain of WhatsApp groups, one round per day. On day 1 the people one hop from the source know the best fare; on day 2, people two hops away; and so on. A message never needs more than V − 1 forwards to reach anyone. If the “best fare” is still dropping after that, someone is running a cashback loop.</div>
+</section>
+<!-- ============================ 4. DAG ============================ -->
+<section>
+<h2>4. Shortest paths in a DAG</h2>
+<p>If the graph is a <b>DAG</b> (no directed cycles at all), there can be no negative cycle, so negative edges are completely safe. Better still, we can be much faster than Bellman–Ford: put the vertices in <b>topological order</b> (Chapter 7) and relax each vertex’s outgoing edges once, in that order.</p>
+<div class="formula">DAG-SHORTEST-PATHS(G, w, s)
+  topologically sort the vertices of G      // Θ(V + E) with DFS
+  INITIALIZE-SINGLE-SOURCE(G, s)
+  for each vertex u, in topological order
+      for each vertex v in G.Adj[u]
+          RELAX(u, v, w)</div>
+<p><b>Why one pass is enough:</b> every path in a DAG goes “left to right” in topological order. When we reach u, every edge into u has already been relaxed, so u.d is final (path-relaxation property). Each edge is relaxed exactly once. Total time <b>Θ(V + E)</b>.</p>
+<figure>
+<svg height="210" viewbox="0 0 680 210" width="680">
+<defs>
+<marker id="a8" markerheight="3.6" markerwidth="3.6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"></path></marker>
+<marker id="a9" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7a8699"></path></marker>
+</defs>
+<!-- consecutive edges (all in the shortest-path tree) -->
+<g marker-end="url(#a8)" stroke="#1b7f4b" stroke-width="3.2">
+<line x1="78" x2="155" y1="100" y2="100"></line><line x1="193" x2="270" y1="100" y2="100"></line><line x1="308" x2="385" y1="100" y2="100"></line><line x1="423" x2="500" y1="100" y2="100"></line><line x1="538" x2="615" y1="100" y2="100"></line>
+</g>
+<!-- skip edges as arcs -->
+<g fill="none" marker-end="url(#a9)" stroke="#7a8699" stroke-width="1.6">
+<path d="M66,83 Q175,20 284,83"></path><path d="M296,83 Q405,20 514,83"></path>
+<path d="M181,117 Q290,180 399,117"></path><path d="M411,117 Q520,180 629,117"></path>
+</g>
+<g font-size="12" font-weight="bold" text-anchor="middle">
+<text fill="#1b7f4b" x="117" y="92">3</text><text fill="#1b7f4b" x="232" y="92">2</text><text fill="#1b7f4b" x="347" y="92">−3</text><text fill="#1b7f4b" x="462" y="92">1</text><text fill="#1b7f4b" x="577" y="92">−2</text>
+<text fill="#7a8699" x="175" y="44">6</text><text fill="#7a8699" x="405" y="44">5</text><text fill="#7a8699" x="290" y="166">4</text><text fill="#7a8699" x="520" y="166">7</text>
+</g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="60" cy="100" fill="#1f5fbf" r="18"></circle><text fill="#fff" x="60" y="105">A</text>
+<circle cx="175" cy="100" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="175" y="105">B</text>
+<circle cx="290" cy="100" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="290" y="105">C</text>
+<circle cx="405" cy="100" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="405" y="105">D</text>
+<circle cx="520" cy="100" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="520" y="105">E</text>
+<circle cx="635" cy="100" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="635" y="105">F</text>
+</g>
+<g fill="#13306b" font-size="11" font-weight="bold" text-anchor="middle">
+<text x="60" y="196">d = 0</text><text x="175" y="196">d = 3</text><text x="290" y="196">d = 5</text><text x="405" y="196">d = 2</text><text x="520" y="196">d = 3</text><text x="635" y="196">d = 1</text>
+</g>
+</svg>
+<figcaption>Figure 4.1 – A DAG drawn in topological order A, B, C, D, E, F (all edges point right). Source A. Green edges form the shortest-path tree; final d values below.</figcaption>
+</figure>
+<table>
+<tr><th style="width:14%">Process u</th><th>Relax its edges</th><th style="width:34%">d after: A B C D E F</th></tr>
+<tr><td>A (d 0)</td><td>A→B: 0+3 = 3; A→C: 0+6 = 6</td><td>0  3  6  ∞  ∞  ∞</td></tr>
+<tr><td>B (d 3)</td><td>B→C: 3+2 = 5 &lt; 6 ✓; B→D: 3+4 = 7</td><td>0  3  5  7  ∞  ∞</td></tr>
+<tr><td>C (d 5)</td><td>C→D: 5−3 = 2 &lt; 7 ✓; C→E: 5+5 = 10</td><td>0  3  5  2  10  ∞</td></tr>
+<tr><td>D (d 2)</td><td>D→E: 2+1 = 3 &lt; 10 ✓; D→F: 2+7 = 9</td><td>0  3  5  2  3  9</td></tr>
+<tr><td>E (d 3)</td><td>E→F: 3−2 = 1 &lt; 9 ✓</td><td>0  3  5  2  3  1</td></tr>
+<tr style="background:#e6f4ec;"><td>F (d 1)</td><td>no outgoing edges; done after 9 relaxations = E</td><td><b>0  3  5  2  3  1</b></td></tr>
+</table>
+<h3>Longest paths and the critical path</h3>
+<p>In a general graph the longest simple path is hard (Chapter 9). In a <b>DAG</b> it is easy: either negate every weight and run DAG-SHORTEST-PATHS, or keep the weights and replace “min” by “max” (start with −∞ instead of ∞). On the same DAG from A:</p>
+<div class="formula">longest:  A 0,  B 3,  C max(6, 3+2) = 6,  D max(3+4, 6−3) = 7,
+          E max(6+5, 7+1) = 11,  F max(7+7, 11−2) = 14
+longest path A→B→D→F = 3 + 4 + 7 = 14</div>
+<p>In project planning (PERT charts) vertices are events, edges are jobs with their durations, and the <b>longest</b> path from start to finish is the <b>critical path</b>: it is the shortest possible time to finish the whole project, and any delay on it delays everything.</p>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Preparing a wedding. You cannot print cards before fixing the date, and cannot post them before printing. Doing tasks in dependency order (topological order), you know every earlier task’s finish time before you start the next. The longest chain of dependent tasks decides the earliest wedding date; that chain is the critical path.</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+“Negative edges force you to use Bellman–Ford.” Not in a DAG: DAG-SHORTEST-PATHS handles any weights in Θ(V + E). And the reverse: “DAG-SHORTEST-PATHS works on any directed graph.” No; with a cycle there is no topological order.</div>
+</section>
+<!-- ============================ 5. DIJKSTRA ============================ -->
+<section>
+<h2>5. Dijkstra’s algorithm</h2>
+<p>Dijkstra’s algorithm solves single-source shortest paths when <b>every edge weight is ≥ 0</b>. It is a <b>greedy</b> algorithm (Chapter 6) and looks a lot like Prim (Chapter 7). It keeps a set S of <b>finished</b> vertices whose d is final. Each step it takes the unfinished vertex with the <b>smallest d</b>, finalises it, and relaxes its outgoing edges.</p>
+<div class="formula">DIJKSTRA(G, w, s)
+  INITIALIZE-SINGLE-SOURCE(G, s)
+  S = ∅
+  Q = ∅
+  for each vertex u in G.V
+      INSERT(Q, u)                     // min-priority queue keyed by d
+  while Q ≠ ∅
+      u = EXTRACT-MIN(Q)               // greedy choice: closest unfinished vertex
+      S = S ∪ {u}
+      for each vertex v in G.Adj[u]
+          RELAX(u, v, w)               // a drop in v.d is a DECREASE-KEY in Q</div>
+<p><b>Why the greedy choice is safe:</b> when u has the smallest d among unfinished vertices, any other route to u must leave S through some unfinished vertex y with y.d ≥ u.d and then add more edges of weight ≥ 0. So no other route can be cheaper, and u.d = δ(s, u). This argument needs <b>w ≥ 0</b>.</p>
+<h3>Worked example</h3>
+<figure>
+<svg height="245" viewbox="0 0 680 245" width="680">
+<defs>
+<marker id="a10" markerheight="3.6" markerwidth="3.6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"></path></marker>
+<marker id="a11" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7a8699"></path></marker>
+</defs>
+<g marker-end="url(#a11)" stroke="#7a8699" stroke-width="1.6">
+<line x1="76.5" x2="211.7" y1="112.7" y2="53.1"></line><line x1="246.5" x2="381.7" y1="187.7" y2="128.1"></line><line x1="248" x2="550" y1="45" y2="45"></line><line x1="416.5" x2="551.7" y1="127.3" y2="186.9"></line>
+</g>
+<g marker-end="url(#a10)" stroke="#1b7f4b" stroke-width="3.2">
+<line x1="76.5" x2="211.7" y1="127.3" y2="186.9"></line><line x1="230" x2="230" y1="177" y2="65"></line><line x1="246.5" x2="381.7" y1="52.3" y2="111.9"></line><line x1="416.5" x2="551.7" y1="112.7" y2="53.1"></line><line x1="570" x2="570" y1="63" y2="175"></line>
+</g>
+<g font-size="12" font-weight="bold" text-anchor="middle">
+<text fill="#7a8699" x="140" y="72">4</text><text fill="#1b7f4b" x="140" y="178">1</text><text fill="#1b7f4b" x="218" y="124">2</text>
+<text fill="#1b7f4b" x="322" y="76">1</text><text fill="#7a8699" x="322" y="174">5</text><text fill="#7a8699" x="400" y="37">6</text>
+<text fill="#1b7f4b" x="478" y="74">3</text><text fill="#7a8699" x="478" y="174">7</text><text fill="#1b7f4b" x="582" y="124">1</text>
+</g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="60" cy="120" fill="#1f5fbf" r="18"></circle><text fill="#fff" x="60" y="125">S</text>
+<circle cx="230" cy="45" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="230" y="50">A</text>
+<circle cx="230" cy="195" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="230" y="200">B</text>
+<circle cx="400" cy="120" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="400" y="125">C</text>
+<circle cx="570" cy="45" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="570" y="50">D</text>
+<circle cx="570" cy="195" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="570" y="200">E</text>
+</g>
+<g fill="#13306b" font-size="11" font-weight="bold" text-anchor="middle">
+<text x="60" y="158">d = 0</text><text x="190" y="22">d = 3</text><text x="190" y="236">d = 1</text><text x="400" y="160">d = 4</text><text x="620" y="50">d = 7</text><text x="620" y="200">d = 8</text>
+</g>
+</svg>
+<figcaption>Figure 5.1 – Dijkstra example from S (all weights ≥ 0). Green edges are the final shortest-path tree S→B→A→C→D→E.</figcaption>
+</figure>
+<table>
+<tr><th style="width:17%">EXTRACT-MIN</th><th>d[S]</th><th>d[A]</th><th>d[B]</th><th>d[C]</th><th>d[D]</th><th>d[E]</th><th style="width:34%">Relaxations that changed something</th></tr>
+<tr><td>(init)</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td><td></td></tr>
+<tr><td><b>S</b> (0)</td><td style="background:#e6f4ec;">0</td><td><b>4</b></td><td><b>1</b></td><td>∞</td><td>∞</td><td>∞</td><td>A = 4, B = 1</td></tr>
+<tr><td><b>B</b> (1)</td><td style="background:#e6f4ec;">0</td><td><b>3</b></td><td style="background:#e6f4ec;">1</td><td><b>6</b></td><td>∞</td><td>∞</td><td>A: 1+2 = 3 &lt; 4; C = 1+5 = 6</td></tr>
+<tr><td><b>A</b> (3)</td><td style="background:#e6f4ec;">0</td><td style="background:#e6f4ec;">3</td><td style="background:#e6f4ec;">1</td><td><b>4</b></td><td><b>9</b></td><td>∞</td><td>C: 3+1 = 4 &lt; 6; D = 3+6 = 9</td></tr>
+<tr><td><b>C</b> (4)</td><td style="background:#e6f4ec;">0</td><td style="background:#e6f4ec;">3</td><td style="background:#e6f4ec;">1</td><td style="background:#e6f4ec;">4</td><td><b>7</b></td><td><b>11</b></td><td>D: 4+3 = 7 &lt; 9; E = 4+7 = 11</td></tr>
+<tr><td><b>D</b> (7)</td><td style="background:#e6f4ec;">0</td><td style="background:#e6f4ec;">3</td><td style="background:#e6f4ec;">1</td><td style="background:#e6f4ec;">4</td><td style="background:#e6f4ec;">7</td><td><b>8</b></td><td>E: 7+1 = 8 &lt; 11</td></tr>
+<tr><td><b>E</b> (8)</td><td style="background:#e6f4ec;">0</td><td style="background:#e6f4ec;">3</td><td style="background:#e6f4ec;">1</td><td style="background:#e6f4ec;">4</td><td style="background:#e6f4ec;">7</td><td style="background:#e6f4ec;">8</td><td>none; Q is empty</td></tr>
+</table>
+<p class="small">Green cells are finalised. Extraction order: S, B, A, C, D, E, which is also the order of increasing final distance (0, 1, 3, 4, 7, 8). That is always true for Dijkstra.</p>
+<h3>Running time depends on the priority queue</h3>
+<p>Dijkstra does V INSERTs, V EXTRACT-MINs and at most E DECREASE-KEYs (one per relaxation that succeeds).</p>
+<table>
+<tr><th style="width:28%">Priority queue</th><th>EXTRACT-MIN</th><th>DECREASE-KEY</th><th>Total</th></tr>
+<tr><td>Plain array indexed by vertex</td><td>O(V) each</td><td>O(1) each</td><td><b>O(V² + E) = O(V²)</b> – best for dense graphs</td></tr>
+<tr><td>Binary min-heap</td><td>O(lg V) each</td><td>O(lg V) each</td><td><b>O((V + E) lg V)</b>, i.e. O(E lg V) if every vertex is reachable</td></tr>
+<tr><td>Fibonacci heap</td><td>O(lg V) amortised</td><td>O(1) amortised</td><td><b>O(V lg V + E)</b></td></tr>
+</table>
+<div class="box tip"><b class="lbl">Exam tip</b>
+Dijkstra vs Prim: both use a min-priority queue and have the same running-time table. The difference is the key. Prim’s key is the <b>single edge</b> weight into the tree; Dijkstra’s key is the <b>whole path</b> weight from s (u.d + w). And a reminder from your quiz: if all edges have equal weight, plain <b>BFS</b> in Θ(V + E) already gives shortest paths; Dijkstra is not needed.</div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Water poured at the source spreading through pipes at the same speed everywhere. It reaches the nearest junction first, then the next nearest, and so on. The moment water first reaches a junction is its shortest distance, and nothing that arrives later can beat it. That is the extraction order. A negative pipe would mean water arriving “before it left”, which this picture cannot handle.</div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>“Dijkstra is dynamic programming.” It is <b>greedy</b>. (Bellman–Ford and Floyd–Warshall are DP.)</li>
+<li>“Dijkstra with a binary heap is always the fastest.” On a <b>dense</b> graph (E ≈ V²) the array version O(V²) beats O(E lg V) = O(V² lg V).</li>
+<li>“A vertex can be extracted more than once.” In CLRS Dijkstra each vertex is extracted exactly once.</li>
+</ul></div>
+</section>
+<!-- ============================ 6. DIJKSTRA FAILS ============================ -->
+<section>
+<h2>6. Why Dijkstra fails with negative edges</h2>
+<p>Chapter 7 told you that Kruskal and Prim work fine with negative weights, because they only compare edge weights. <b>Dijkstra does not.</b> Its proof says “once a vertex is extracted, no later route can be cheaper”. A negative edge discovered later can make a cheaper route, but by then the vertex is already finished and its outgoing edges have already been relaxed.</p>
+<figure>
+<svg height="235" viewbox="0 0 680 235" width="680">
+<defs>
+<marker id="a12" markerheight="3.6" markerwidth="3.6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"></path></marker>
+<marker id="a13" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7a8699"></path></marker>
+<marker id="a14" markerheight="3.6" markerwidth="3.6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#a05e00"></path></marker>
+</defs>
+<text fill="#b3261e" font-size="12" font-weight="bold" text-anchor="middle" x="165" y="16">✗ Original weights (one negative edge)</text>
+<text fill="#a05e00" font-size="12" font-weight="bold" text-anchor="middle" x="515" y="16">✗ “Fix”: add 3 to every edge</text>
+<!-- left -->
+<line marker-end="url(#a13)" stroke="#7a8699" stroke-width="1.6" x1="56.1" x2="152.1" y1="102" y2="53.9"></line>
+<g marker-end="url(#a12)" stroke="#1b7f4b" stroke-width="3.2">
+<line x1="56.1" x2="152.1" y1="118" y2="166.1"></line><line x1="170" x2="170" y1="157" y2="65"></line><line x1="188" x2="270" y1="45" y2="45"></line>
+</g>
+<g font-size="12" font-weight="bold" text-anchor="middle"><text fill="#7a8699" x="96" y="68">2</text><text fill="#1b7f4b" x="96" y="162">4</text><text fill="#1b7f4b" x="190" y="114">−3</text><text fill="#1b7f4b" x="229" y="37">1</text></g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="40" cy="110" fill="#1f5fbf" r="18"></circle><text fill="#fff" x="40" y="115">S</text>
+<circle cx="170" cy="45" fill="#fdecea" r="18" stroke="#b3261e" stroke-width="2"></circle><text x="170" y="50">A</text>
+<circle cx="170" cy="175" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="170" y="180">B</text>
+<circle cx="290" cy="45" fill="#fdecea" r="18" stroke="#b3261e" stroke-width="2"></circle><text x="290" y="50">C</text>
+</g>
+<text font-size="10.5" text-anchor="middle" x="165" y="210">Dijkstra finalises A = 2, then C = 3.</text>
+<text fill="#1b7f4b" font-size="10.5" text-anchor="middle" x="165" y="226">True: δ(S,A) = 1, δ(S,C) = 2 via S→B→A→C</text>
+<!-- right -->
+<g marker-end="url(#a14)" stroke="#a05e00" stroke-width="3.2">
+<line x1="406.1" x2="502.1" y1="102" y2="53.9"></line><line x1="538" x2="620" y1="45" y2="45"></line>
+</g>
+<g marker-end="url(#a13)" stroke="#7a8699" stroke-width="1.6">
+<line x1="406.1" x2="502.1" y1="118" y2="166.1"></line><line x1="520" x2="520" y1="157" y2="65"></line>
+</g>
+<g font-size="12" font-weight="bold" text-anchor="middle"><text fill="#a05e00" x="446" y="68">5</text><text fill="#7a8699" x="446" y="162">7</text><text fill="#7a8699" x="534" y="114">0</text><text fill="#a05e00" x="579" y="37">4</text></g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="390" cy="110" fill="#1f5fbf" r="18"></circle><text fill="#fff" x="390" y="115">S</text>
+<circle cx="520" cy="45" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="520" y="50">A</text>
+<circle cx="520" cy="175" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="520" y="180">B</text>
+<circle cx="640" cy="45" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="640" y="50">C</text>
+</g>
+<text font-size="10.5" text-anchor="middle" x="515" y="210">S→A→C = 5 + 4 = 9 (2 edges)  vs</text>
+<text fill="#a05e00" font-size="10.5" text-anchor="middle" x="515" y="226">S→B→A→C = 7 + 0 + 4 = 11 (3 edges): winner changed</text>
+</svg>
+<figcaption>Figure 6.1 – Left: Dijkstra gives wrong answers for A and C. Right: adding a constant makes weights non-negative but changes which path is shortest.</figcaption>
+</figure>
+<h3>Step by step on the left graph</h3>
+<table>
+<tr><th style="width:18%">EXTRACT-MIN</th><th>Relax</th><th style="width:30%">d: S A B C</th></tr>
+<tr><td>S (0)</td><td>S→A: A = 2; S→B: B = 4</td><td>0  2  4  ∞</td></tr>
+<tr><td>A (2) ✗</td><td>A is declared final at 2. A→C: C = 3</td><td>0  2  4  3</td></tr>
+<tr><td>C (3) ✗</td><td>no outgoing edges; C declared final at 3</td><td>0  2  4  3</td></tr>
+<tr><td>B (4)</td><td>B→A: 4 − 3 = 1 &lt; 2. Too late: A is already finished and A→C will never be relaxed again</td><td>0  (1)  4  <b style="color:#b3261e">3</b></td></tr>
+</table>
+<p>Whether or not an implementation lowers d[A] to 1 at the end, <b>d[C] = 3 is wrong</b>: the true δ(S, C) is 2. Bellman–Ford on the same graph gives A = 1, C = 2 correctly.</p>
+<h3>Why “add a constant to every edge” does not help</h3>
+<p>The tempting fix is: find the most negative weight (−3), add 3 to every edge so all weights are ≥ 0, run Dijkstra, then subtract. It fails because a path with k edges goes up by <b>3k</b>, not by a fixed amount. Paths with <b>more edges are punished more</b>, so the shortest path can change. In Figure 6.1 the true best path S→B→A→C has 3 edges and becomes 11, while S→A→C with 2 edges becomes only 9.</p>
+<div class="box oneline"><b class="lbl">In one line</b>
+Dijkstra needs all weights ≥ 0. With a negative edge, use Bellman–Ford (or the DAG algorithm if the graph is a DAG). Adding a constant to every edge changes shortest paths, because paths have different numbers of edges.</div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>“Dijkstra works with negative edges as long as there is no negative cycle.” <b>False</b> (Figure 6.1 has no cycle at all). That condition is for <b>Bellman–Ford</b>.</li>
+<li>“Adding a constant fixes shortest paths, just as it does not change the MST.” The MST is safe because every spanning tree has exactly V − 1 edges (Chapter 7). Paths do <b>not</b> all have the same number of edges.</li>
+<li>“Multiplying every weight by a positive constant changes shortest paths.” No: every path weight is scaled by the same factor, so the order of paths is unchanged.</li>
+</ul></div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A toll plaza that charges ₹3 extra per <b>stretch</b> of road. A trip with three short stretches now pays ₹9 extra, but a trip with two stretches pays only ₹6. The extra charge is not the same for every trip, so the cheapest trip can change.</div>
+</section>
+<!-- ============================ 7. FLOYD-WARSHALL ============================ -->
+<section>
+<h2>7. All-pairs shortest paths: Floyd–Warshall</h2>
+<p>Now we want δ(i, j) for <b>every</b> pair. Number the vertices 1 … n (n = V). Chapter 5 previewed the DP idea; here is the full algorithm. Define</p>
+<div class="formula">d⁽ᵏ⁾ᵢⱼ = weight of a shortest path from i to j whose intermediate vertices
+        all come from {1, 2, …, k}
+
+d⁽⁰⁾ᵢⱼ = w(i, j)      (0 if i = j, ∞ if there is no edge)
+d⁽ᵏ⁾ᵢⱼ = min( d⁽ᵏ⁻¹⁾ᵢⱼ ,  d⁽ᵏ⁻¹⁾ᵢₖ + d⁽ᵏ⁻¹⁾ₖⱼ )      for k ≥ 1
+           (avoid k)       (go through k once)
+answer: D⁽ⁿ⁾, i.e. δ(i, j) = d⁽ⁿ⁾ᵢⱼ</div>
+<div class="formula">FLOYD-WARSHALL(W, n)
+  D = W
+  for k = 1 to n                       // k must be the OUTERMOST loop
+      for i = 1 to n
+          for j = 1 to n
+              D[i][j] = min( D[i][j], D[i][k] + D[k][j] )
+  return D</div>
+<p>Three nested loops of n: <b>Θ(V³) time</b>. Keeping every D⁽ᵏ⁾ would cost Θ(V³) space, but updating a single matrix in place is correct (row k and column k do not change during round k), so the space is <b>Θ(V²)</b>. To recover the paths, keep a predecessor matrix Π alongside D.</p>
+<h3>Worked example (4 vertices, one negative edge, no negative cycle)</h3>
+<div class="two">
+<figure style="margin:0;">
+<svg height="235" viewbox="0 0 330 235" width="330">
+<defs><marker id="a15" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g marker-end="url(#a15)" stroke="#5b6575" stroke-width="1.7">
+<line x1="78" x2="240" y1="50" y2="50"></line><line x1="74.4" x2="244" y1="60.8" y2="188"></line><line x1="260" x2="260" y1="68" y2="180"></line>
+<line x1="245.6" x2="76" y1="60.8" y2="188"></line><line x1="242" x2="80" y1="200" y2="200"></line><line x1="60" x2="60" y1="182" y2="70"></line>
+</g>
+<g font-size="12" font-weight="bold" text-anchor="middle">
+<text x="160" y="42">3</text><text x="122" y="86">6</text><text x="280" y="129">−2</text><text x="198" y="86">5</text><text x="160" y="218">2</text><text x="46" y="129">1</text>
+</g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="60" cy="50" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="60" y="55">1</text>
+<circle cx="260" cy="50" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="260" y="55">2</text>
+<circle cx="260" cy="200" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="260" y="205">3</text>
+<circle cx="60" cy="200" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="60" y="205">4</text>
+</g>
+</svg>
+<figcaption>Figure 7.1 – Edges 1→2 (3), 1→3 (6), 2→3 (−2), 2→4 (5), 3→4 (2), 4→1 (1).</figcaption>
+</figure>
+<div>
+<div class="formula" style="margin-top:0;">D⁽⁰⁾ = W  (row = from, col = to)
+      1   2   3   4
+1     0   3   6   ∞
+2     ∞   0  −2   5
+3     ∞   ∞   0   2
+4     1   ∞   ∞   0</div>
+<p class="small">Round k asks for each (i, j): is it cheaper to go i → k → j? Only rows/columns where both d[i][k] and d[k][j] are finite can change.</p>
+</div>
+</div>
+<div class="formula">D⁽¹⁾  k = 1                   D⁽²⁾  k = 2
+      1   2   3   4                 1   2   3   4
+1     0   3   6   ∞           1     0   3   <b>1</b> <b>8</b>
+2     ∞   0  −2   5           2     ∞   0  −2   5
+3     ∞   ∞   0   2           3     ∞   ∞   0   2
+4     1   <b>4</b> <b>7</b>   0           4     1   4   <b>2</b>   0
+
+D⁽³⁾  k = 3                   D⁽⁴⁾  k = 4 (final)
+      1   2   3   4                 1   2   3   4
+1     0   3   1   <b>3</b>           1     0   3   1   3
+2     ∞   0  −2   <b>0</b>           2     <b>1</b>   0  −2   0
+3     ∞   ∞   0   2           3     <b>3</b> <b>6</b>   0   2
+4     1   4   2   0           4     1   4   2   0</div>
+<div class="formula">Bold = changed in that round. Some checks:
+k = 1:  d[4][2] = d[4][1] + d[1][2] = 1 + 3 = 4      (4→1→2)
+k = 2:  d[1][3] = min(6, d[1][2] + d[2][3]) = min(6, 3 − 2) = 1
+k = 3:  d[2][4] = min(5, d[2][3] + d[3][4]) = min(5, −2 + 2) = 0
+k = 4:  d[3][2] = d[3][4] + d[4][2] = 2 + 4 = 6      (3→4→1→2)
+Diagonal stays 0 → no negative cycle.</div>
+<div class="box tip"><b class="lbl">Exam tip – negative cycles</b>
+Floyd–Warshall works with negative edges. If there is a negative cycle, it shows up on the diagonal: some <b>d⁽ⁿ⁾ᵢᵢ &lt; 0</b> (vertex i can reach itself with negative weight). So “negative cycle ⇔ some diagonal entry negative at the end”.</div>
+<h3>Other ways to get all pairs</h3>
+<table>
+<tr><th style="width:36%">Method</th><th>When</th><th style="width:30%">Time</th></tr>
+<tr><td>Floyd–Warshall</td><td>any weights, no negative cycle; small or dense graphs; very simple code</td><td>Θ(V³)</td></tr>
+<tr><td>Dijkstra from every vertex</td><td>all weights ≥ 0</td><td>V × O((V+E) lg V) = O(V(V+E) lg V); with arrays V × O(V²) = O(V³)</td></tr>
+<tr><td>Bellman–Ford from every vertex</td><td>negative edges (wasteful)</td><td>V × Θ(VE) = O(V²E), up to O(V⁴)</td></tr>
+<tr><td><b>Johnson’s algorithm</b></td><td>sparse graphs with negative edges</td><td>O(V² lg V + VE) with Fibonacci heap</td></tr>
+</table>
+<p><b>Johnson’s idea in brief:</b> add a new vertex q with a 0-weight edge to every vertex, run Bellman–Ford from q to get h(v) = δ(q, v) (this also detects negative cycles), then <b>reweight</b> each edge as w′(u, v) = w(u, v) + h(u) − h(v). The new weights are all ≥ 0, and every u ⇝ v path changes by the same amount h(u) − h(v), so shortest paths stay the same. Now run Dijkstra from every vertex. This is the <b>correct</b> way to remove negative weights; adding a constant per edge (Section 6) is not.</p>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Building an IRCTC-style fare chart between all stations. In round k you say: “now trains may also change at junction k”. For every pair of cities you check if changing at k makes the trip cheaper. After every junction has been allowed, the chart is complete.</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+“Floyd–Warshall’s loop order does not matter.” The <b>k loop must be outermost</b>. Putting i or j outside gives wrong answers in general. Also: Floyd–Warshall is <b>DP</b>, not greedy, and its time does not depend on E: it is Θ(V³) even for a sparse graph.</div>
+</section>
+<!-- ============================ 8. FLOW NETWORKS ============================ -->
+<section>
+<h2>8. Flow networks and residual networks</h2>
+<p>Change the question. Instead of the cheapest route, we ask: <b>how much</b> material (water, data, goods, cars) can we send from a source to a sink per unit time, when every link has a limited capacity?</p>
+<table>
+<tr><th style="width:22%">Word</th><th>Meaning (CLRS)</th></tr>
+<tr><td><b>Flow network</b></td><td>A directed graph G = (V, E) where each edge has a <b>capacity</b> c(u, v) ≥ 0, with a <b>source</b> s and a <b>sink</b> t. (c(u, v) = 0 if (u, v) is not an edge. CLRS also assumes no self-loops and no pair of opposite edges u→v and v→u; such a pair is fixed by splitting one with an extra vertex.)</td></tr>
+<tr><td><b>Flow</b> f</td><td>A value f(u, v) on each edge satisfying two rules below.</td></tr>
+<tr><td><b>Capacity constraint</b></td><td>0 ≤ f(u, v) ≤ c(u, v) for every edge.</td></tr>
+<tr><td><b>Flow conservation</b></td><td>For every vertex u other than s and t: total flow <b>in</b> = total flow <b>out</b>.</td></tr>
+<tr><td><b>Value</b> |f|</td><td>Net flow out of the source: |f| = Σ f(s, v) − Σ f(v, s).</td></tr>
+<tr><td><b>Maximum-flow problem</b></td><td>Find a flow of the largest possible value.</td></tr>
+</table>
+<figure>
+<svg height="270" viewbox="0 0 680 270" width="680">
+<defs><marker id="a16" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"></path></marker></defs>
+<g marker-end="url(#a16)" stroke="#1f5fbf" stroke-width="2">
+<line x1="66.1" x2="202.1" y1="132" y2="63.9"></line><line x1="66.1" x2="202.1" y1="148" y2="216.1"></line><line x1="220" x2="220" y1="73" y2="205"></line>
+<line x1="238" x2="420" y1="55" y2="55"></line><line x1="238" x2="420" y1="225" y2="225"></line><line x1="440" x2="440" y1="207" y2="75"></line>
+<line x1="456.1" x2="592.1" y1="63" y2="131.1"></line><line x1="456.1" x2="592.1" y1="217" y2="148.9"></line>
+</g>
+<g fill="#13306b" font-size="12.5" font-weight="bold">
+<text text-anchor="end" x="128" y="86">10</text><text text-anchor="end" x="120" y="200">5</text><text x="228" y="145">4</text>
+<text text-anchor="middle" x="330" y="47">6</text><text text-anchor="middle" x="330" y="243">8</text><text x="448" y="145">3</text>
+<text x="535" y="90">9</text><text x="535" y="198">7</text>
+</g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="50" cy="140" fill="#1f5fbf" r="18"></circle><text fill="#fff" x="50" y="145">s</text>
+<circle cx="220" cy="55" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="220" y="60">a</text>
+<circle cx="220" cy="225" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="220" y="230">b</text>
+<circle cx="440" cy="55" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="440" y="60">c</text>
+<circle cx="440" cy="225" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="440" y="230">d</text>
+<circle cx="610" cy="140" fill="#1b7f4b" r="18"></circle><text fill="#fff" x="610" y="145">t</text>
+</g>
+<g fill="#5b6575" font-size="10.5" text-anchor="middle"><text x="50" y="176">source</text><text x="610" y="176">sink</text></g>
+</svg>
+<figcaption>Figure 8.1 – The flow network used for the rest of the chapter. Numbers are capacities. Total capacity out of s is 15; into t is 16.</figcaption>
+</figure>
+<h3>Residual network: “how much more can I change?”</h3>
+<p>Given a flow f, the <b>residual network</b> G<sub>f</sub> shows every way the flow could still be changed. For each edge (u, v) of G carrying f(u, v):</p>
+<ul>
+<li>a <b>forward</b> residual edge u→v with capacity c<sub>f</sub>(u, v) = c(u, v) − f(u, v) (room to send more), if this is &gt; 0;</li>
+<li>a <b>backward</b> residual edge v→u with capacity c<sub>f</sub>(v, u) = f(u, v) (flow that could be <b>cancelled</b>, i.e. pushed back), if this is &gt; 0.</li>
+</ul>
+<p>An <b>augmenting path</b> is a simple path from s to t in G<sub>f</sub>. Its <b>residual capacity</b> (bottleneck) is the smallest c<sub>f</sub> on it. Sending that much along the path gives a bigger legal flow.</p>
+<figure>
+<svg height="115" viewbox="0 0 680 115" width="680">
+<defs>
+<marker id="a17" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"></path></marker>
+<marker id="a18" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#a05e00"></path></marker>
+<marker id="a19" markerheight="3.6" markerwidth="3.6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker>
+</defs>
+<line marker-end="url(#a17)" stroke="#1f5fbf" stroke-width="2.5" x1="98" x2="220" y1="60" y2="60"></line>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="159" y="50">f = 6, c = 10</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="159" y="84">in G</text>
+<line marker-end="url(#a19)" stroke="#5b6575" stroke-width="3" x1="275" x2="345" y1="60" y2="60"></line>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="310" y="50">becomes</text>
+<line marker-end="url(#a17)" stroke="#1f5fbf" stroke-width="2.5" x1="438" x2="582" y1="52" y2="52"></line>
+<line marker-end="url(#a18)" stroke="#a05e00" stroke-dasharray="6 4" stroke-width="2.5" x1="582" x2="438" y1="68" y2="68"></line>
+<text fill="#1f5fbf" font-size="11" font-weight="bold" text-anchor="middle" x="510" y="40">forward 10 − 6 = 4</text>
+<text fill="#a05e00" font-size="11" font-weight="bold" text-anchor="middle" x="510" y="88">backward 6 (can cancel)</text>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="510" y="106">in the residual network G_f</text>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="80" cy="60" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="80" y="65">u</text>
+<circle cx="240" cy="60" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="240" y="65">v</text>
+<circle cx="420" cy="60" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="420" y="65">u</text>
+<circle cx="600" cy="60" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="600" y="65">v</text>
+</g>
+</svg>
+<figcaption>Figure 8.2 – One edge of G and the two residual edges it creates. An edge with f = c has no forward residual edge; an edge with f = 0 has no backward one.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Water pipes from the Ganga intake (s) to a city tank (t). Each pipe has a maximum litres per second. At every junction, water in must equal water out (nothing leaks or is stored). The residual network is a plumber’s note on each pipe: “room for 4 more litres this way, and 6 litres that I could turn back if needed”.</div>
+<div class="box tip"><b class="lbl">Exam tip</b>
+Flow conservation applies to every vertex <b>except s and t</b>. A quick sanity test for any proposed flow: check each middle vertex (in = out) and each edge (0 ≤ f ≤ c). If both hold, |f| is out of s, which also equals the net flow into t.</div>
+</section>
+<!-- ============================ 9. FORD-FULKERSON ============================ -->
+<section>
+<h2>9. Ford–Fulkerson method and Edmonds–Karp</h2>
+<p>The <b>Ford–Fulkerson method</b> is simple: start with zero flow, and while the residual network has an augmenting path, push the bottleneck amount along it.</p>
+<div class="formula">FORD-FULKERSON(G, s, t)
+  for each edge (u, v) in G.E
+      (u, v).f = 0
+  while there is a path p from s to t in the residual network G_f
+      c_f(p) = min { c_f(u, v) : (u, v) is in p }      // bottleneck
+      for each edge (u, v) in p
+          if (u, v) is in G.E
+              (u, v).f = (u, v).f + c_f(p)        // send more forward
+          else (v, u).f = (v, u).f − c_f(p)       // cancel flow on v→u
+  return f</div>
+<p>It is called a “method” because it does not say <b>how</b> to choose the path. <b>Edmonds–Karp</b> is the version that always picks a <b>shortest</b> augmenting path (fewest edges), found by <b>BFS</b> on G<sub>f</sub>.</p>
+<h3>Worked example on Figure 8.1 (Edmonds–Karp, neighbours in alphabetical order)</h3>
+<table>
+<tr><th style="width:6%">#</th><th style="width:26%">Augmenting path (BFS)</th><th>Bottleneck c<sub>f</sub>(p)</th><th style="width:10%">|f| after</th></tr>
+<tr><td>1</td><td>s → a → c → t</td><td>min(10, 6, 9) = <b>6</b></td><td>6</td></tr>
+<tr><td>2</td><td>s → b → d → t</td><td>min(5, 8, 7) = <b>5</b></td><td>11</td></tr>
+<tr><td>3</td><td>s → a → b → d → t</td><td>min(10−6, 4, 8−5, 7−5) = min(4, 4, 3, 2) = <b>2</b></td><td>13</td></tr>
+<tr><td>4</td><td>s → a → b → d → c → t</td><td>min(2, 2, 1, 3, 9−6) = <b>1</b></td><td>14</td></tr>
+<tr style="background:#e6f4ec;"><td>–</td><td colspan="2">BFS from s now reaches only {s, a, b}: a→c and b→d are full. No augmenting path.</td><td><b>14</b></td></tr>
+</table>
+<p class="small">Path lengths found by BFS are 3, 3, 4, 5 edges: they never decrease. That is the heart of the Edmonds–Karp bound.</p>
+<figure>
+<svg height="285" viewbox="0 0 680 285" width="680">
+<defs>
+<marker id="a20" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7a8699"></path></marker>
+<marker id="a21" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#a05e00"></path></marker>
+<marker id="a22" markerheight="3.6" markerwidth="3.6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"></path></marker>
+</defs>
+<g marker-end="url(#a20)" stroke="#7a8699" stroke-width="1.6">
+<line x1="66.1" x2="202.1" y1="132" y2="63.9"></line><line x1="220" x2="220" y1="73" y2="205"></line><line x1="440" x2="440" y1="207" y2="75"></line><line x1="456.1" x2="592.1" y1="63" y2="131.1"></line>
+</g>
+<g marker-end="url(#a22)" stroke="#1f5fbf" stroke-width="3.2">
+<line x1="66.1" x2="202.1" y1="148" y2="216.1"></line><line x1="238" x2="420" y1="225" y2="225"></line><line x1="456.1" x2="592.1" y1="217" y2="148.9"></line>
+</g>
+<g fill="none" marker-end="url(#a21)" stroke="#a05e00" stroke-dasharray="6 4" stroke-width="2">
+<path d="M202.2,57.8 Q121.6,70.7 64.4,126.1"></path><path d="M422,47 Q330,15 238,47"></path><path d="M595.6,126.1 Q538.4,70.7 459.7,58.1"></path>
+</g>
+<g font-size="12" font-weight="bold">
+<text fill="#7a8699" x="156" y="110">4</text><text fill="#1f5fbf" text-anchor="end" x="120" y="200">5</text><text fill="#7a8699" x="228" y="145">4</text>
+<text fill="#1f5fbf" text-anchor="middle" x="330" y="243">8</text><text fill="#7a8699" x="448" y="145">3</text>
+<text fill="#7a8699" x="512" y="118">3</text><text fill="#1f5fbf" x="535" y="198">7</text>
+<text fill="#a05e00" x="110" y="74">6</text><text fill="#a05e00" text-anchor="middle" x="330" y="24">6</text><text fill="#a05e00" x="548" y="74">6</text>
+</g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="50" cy="140" fill="#1f5fbf" r="18"></circle><text fill="#fff" x="50" y="145">s</text>
+<circle cx="220" cy="55" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="220" y="60">a</text>
+<circle cx="220" cy="225" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="220" y="230">b</text>
+<circle cx="440" cy="55" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="440" y="60">c</text>
+<circle cx="440" cy="225" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="440" y="230">d</text>
+<circle cx="610" cy="140" fill="#1b7f4b" r="18"></circle><text fill="#fff" x="610" y="145">t</text>
+</g>
+<g font-size="10.5">
+<line stroke="#7a8699" stroke-width="1.6" x1="20" x2="48" y1="272" y2="272"></line><text x="54" y="276">forward residual c − f</text>
+<line stroke="#a05e00" stroke-dasharray="6 4" stroke-width="2" x1="200" x2="228" y1="272" y2="272"></line><text x="234" y="276">backward residual = f</text>
+<line stroke="#1f5fbf" stroke-width="3.2" x1="380" x2="408" y1="272" y2="272"></line><text x="414" y="276">next BFS path s→b→d→t, bottleneck 5</text>
+</g>
+</svg>
+<figcaption>Figure 9.1 – Residual network G<sub>f</sub> after the first augmentation (6 units on s→a→c→t). Edge a→c is full, so only its backward edge c→a remains.</figcaption>
+</figure>
+<h3>Why backward edges matter</h3>
+<p>A bad early choice can block the best answer. Backward edges let a later path <b>undo</b> part of an earlier one. In Figure 9.2 every capacity is 1. If the first path chosen is s→a→b→t, the direct routes look blocked. The residual network still has s→b→a→t, using the backward edge b→a, which cancels the flow on a→b.</p>
+<figure>
+<svg height="240" viewbox="0 0 680 240" width="680">
+<defs>
+<marker id="a23" markerheight="3.6" markerwidth="3.6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#a05e00"></path></marker>
+<marker id="a24" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7a8699"></path></marker>
+<marker id="a25" markerheight="3.6" markerwidth="3.6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"></path></marker>
+</defs>
+<text fill="#a05e00" font-size="12" font-weight="bold" text-anchor="middle" x="160" y="16">1. First path s→a→b→t (1 unit)</text>
+<text fill="#1f5fbf" font-size="12" font-weight="bold" text-anchor="middle" x="510" y="16">2. Residual: s→b→a→t via back edge</text>
+<!-- left -->
+<g marker-end="url(#a23)" stroke="#a05e00" stroke-width="3.2">
+<line x1="56.1" x2="142.1" y1="102" y2="58.9"></line><line x1="160" x2="160" y1="68" y2="150"></line><line x1="176.1" x2="262.1" y1="162" y2="118.9"></line>
+</g>
+<g marker-end="url(#a24)" stroke="#7a8699" stroke-width="1.6">
+<line x1="56.1" x2="142.1" y1="118" y2="161.1"></line><line x1="176.1" x2="262.1" y1="58" y2="101.1"></line>
+</g>
+<g font-size="11" font-weight="bold">
+<text fill="#a05e00" text-anchor="end" x="88" y="70">1/1</text><text fill="#a05e00" x="168" y="114">1/1</text><text fill="#a05e00" x="232" y="160">1/1</text>
+<text fill="#7a8699" text-anchor="end" x="88" y="158">0/1</text><text fill="#7a8699" x="232" y="64">0/1</text>
+</g>
+<!-- right -->
+<g marker-end="url(#a25)" stroke="#1f5fbf" stroke-width="3.2">
+<line x1="406.1" x2="492.1" y1="118" y2="161.1"></line><line x1="510" x2="510" y1="152" y2="70"></line><line x1="526.1" x2="612.1" y1="58" y2="101.1"></line>
+</g>
+<g marker-end="url(#a24)" stroke="#7a8699" stroke-dasharray="5 4" stroke-width="1.6">
+<line x1="494" x2="408" y1="58" y2="101"></line><line x1="612" x2="528" y1="119" y2="161"></line>
+</g>
+<g font-size="11" font-weight="bold">
+<text fill="#1f5fbf" text-anchor="end" x="438" y="158">1</text><text fill="#1f5fbf" x="518" y="114">1 (back)</text><text fill="#1f5fbf" x="582" y="64">1</text>
+<text fill="#7a8699" text-anchor="end" x="438" y="70">1 (back)</text><text fill="#7a8699" x="582" y="160">1 (back)</text>
+</g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="40" cy="110" fill="#1f5fbf" r="18"></circle><text fill="#fff" x="40" y="115">s</text>
+<circle cx="160" cy="50" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="160" y="55">a</text>
+<circle cx="160" cy="170" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="160" y="175">b</text>
+<circle cx="280" cy="110" fill="#1b7f4b" r="18"></circle><text fill="#fff" x="280" y="115">t</text>
+<circle cx="390" cy="110" fill="#1f5fbf" r="18"></circle><text fill="#fff" x="390" y="115">s</text>
+<circle cx="510" cy="50" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="510" y="55">a</text>
+<circle cx="510" cy="170" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="510" y="175">b</text>
+<circle cx="630" cy="110" fill="#1b7f4b" r="18"></circle><text fill="#fff" x="630" y="115">t</text>
+</g>
+<text font-size="10.5" text-anchor="middle" x="160" y="214">|f| = 1; labels are flow / capacity</text>
+<text font-size="10.5" text-anchor="middle" x="510" y="214">push 1 more: a→b flow goes back to 0</text>
+<text fill="#1b7f4b" font-size="10.5" text-anchor="middle" x="510" y="230">final: s→a→t and s→b→t, |f| = 2 (maximum)</text>
+</svg>
+<figcaption>Figure 9.2 – A backward residual edge lets Ford–Fulkerson correct an earlier choice. Without it the method would stop at 1.</figcaption>
+</figure>
+<h3>How long does it take?</h3>
+<table>
+<tr><th style="width:30%">Version</th><th>Bound</th><th>Why</th></tr>
+<tr><td>Ford–Fulkerson, integer capacities, any path choice</td><td><b>O(E · |f*|)</b>, f* = a maximum flow</td><td>each augmentation adds at least 1 unit; each one costs O(E) to find a path (BFS/DFS) and update</td></tr>
+<tr><td><b>Edmonds–Karp</b> (BFS = shortest path)</td><td><b>O(VE²)</b></td><td>at most O(VE) augmentations, each O(E); independent of the capacities</td></tr>
+<tr><td>Ford–Fulkerson, irrational capacities</td><td>may never terminate</td><td>(and may even converge to a wrong value); integer or rational capacities are safe</td></tr>
+</table>
+<figure>
+<svg height="228" viewbox="0 0 680 228" width="680">
+<defs><marker id="a26" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g marker-end="url(#a26)" stroke="#5b6575" stroke-width="1.8">
+<line x1="76.6" x2="211.5" y1="103.1" y2="47.6"></line><line x1="76.6" x2="211.5" y1="116.9" y2="172.4"></line>
+<line x1="246.6" x2="381.5" y1="46.9" y2="102.4"></line><line x1="246.6" x2="381.5" y1="173.1" y2="117.6"></line>
+</g>
+<line marker-end="url(#a26)" stroke="#b3261e" stroke-width="2.4" x1="230" x2="230" y1="58" y2="160"></line>
+<g font-size="12" font-weight="bold">
+<text text-anchor="end" x="128" y="64">100</text><text text-anchor="end" x="128" y="166">100</text>
+<text x="332" y="64">100</text><text x="332" y="166">100</text><text fill="#b3261e" x="240" y="114">1</text>
+</g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="60" cy="110" fill="#1f5fbf" r="18"></circle><text fill="#fff" x="60" y="115">s</text>
+<circle cx="230" cy="40" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="230" y="45">u</text>
+<circle cx="230" cy="180" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="230" y="185">v</text>
+<circle cx="400" cy="110" fill="#1b7f4b" r="18"></circle><text fill="#fff" x="400" y="115">t</text>
+</g>
+<g font-size="10.5">
+<text fill="#b3261e" font-weight="bold" x="450" y="40">Unlucky path choices:</text>
+<text x="450" y="58">s→u→v→t  (+1)</text>
+<text x="450" y="74">s→v→u→t  (+1, back edge v→u)</text>
+<text x="450" y="90">… repeat: 200 augmentations</text>
+<text fill="#1b7f4b" font-weight="bold" x="450" y="128">Edmonds–Karp (BFS):</text>
+<text x="450" y="146">s→u→t (+100), s→v→t (+100)</text>
+<text x="450" y="162">→ just 2 augmentations</text>
+</g>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="230" y="220">max flow = 200; the bound O(E·|f*|) depends on the capacities</text>
+</svg>
+<figcaption>Figure 9.3 – Why plain Ford–Fulkerson can be slow: the number of augmentations can grow with |f*|. Choosing shortest paths (BFS) removes that dependence.</figcaption>
+</figure>
+<div class="box tip"><b class="lbl">Exam tip</b>
+Learn the pairs: Ford–Fulkerson <b>O(E|f*|)</b> (integer capacities), Edmonds–Karp <b>O(VE²)</b> (BFS). Also the <b>integrality theorem</b>: if all capacities are integers, Ford–Fulkerson finds a maximum flow in which every f(u, v) is an integer. That is what makes matching (Section 11) work.</div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>“Ford–Fulkerson only ever increases the flow on each edge.” No: following a backward edge <b>decreases</b> the flow on the original edge. |f| itself always increases.</li>
+<li>“Edmonds–Karp uses DFS.” It uses <b>BFS</b> to get the shortest augmenting path.</li>
+<li>“The max flow is the total capacity out of s.” Only an upper bound (15 here); the real answer was 14.</li>
+</ul></div>
+</section>
+<!-- ============================ 10. CUTS ============================ -->
+<section>
+<h2>10. Cuts and the max-flow min-cut theorem</h2>
+<p>How do we <b>know</b> 14 is the maximum, not just the best we found? Cuts give the proof.</p>
+<ul>
+<li>A <b>cut</b> (S, T) splits V into two parts with s ∈ S and t ∈ T.</li>
+<li>The <b>capacity</b> of the cut is c(S, T) = Σ c(u, v) over edges going <b>from S to T only</b>. Edges from T back to S are not counted.</li>
+<li>The <b>net flow</b> across the cut is f(S, T) = (flow on S→T edges) − (flow on T→S edges). For any flow and any cut, f(S, T) = |f|.</li>
+</ul>
+<p>So every flow is at most every cut: |f| = f(S, T) ≤ c(S, T). A <b>minimum cut</b> is a cut of smallest capacity.</p>
+<div class="formula"><b>Max-flow min-cut theorem.</b> For a flow f, these three statements are equivalent:
+  1. f is a maximum flow.
+  2. The residual network G_f has no augmenting path.
+  3. |f| = c(S, T) for some cut (S, T).
+So:  value of a maximum flow = capacity of a minimum cut.</div>
+<figure>
+<svg height="295" viewbox="0 0 680 295" width="680">
+<defs><marker id="a27" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"></path></marker>
+<marker id="a30" markerheight="4" markerwidth="4" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"></path></marker></defs>
+<rect fill="#e8f0fc" height="252" opacity="0.5" rx="10" width="300" x="20" y="8"></rect>
+<rect fill="#e6f4ec" height="252" opacity="0.5" rx="10" width="320" x="340" y="8"></rect>
+<g marker-end="url(#a27)" stroke="#1f5fbf" stroke-width="2">
+<line x1="66.1" x2="202.1" y1="132" y2="63.9"></line><line x1="66.1" x2="202.1" y1="148" y2="216.1"></line><line x1="220" x2="220" y1="73" y2="205"></line>
+<line marker-end="url(#a30)" stroke-width="3.5" x1="238" x2="420" y1="55" y2="55"></line><line marker-end="url(#a30)" stroke-width="3.5" x1="238" x2="420" y1="225" y2="225"></line><line x1="440" x2="440" y1="207" y2="75"></line>
+<line x1="456.1" x2="592.1" y1="63" y2="131.1"></line><line x1="456.1" x2="592.1" y1="217" y2="148.9"></line>
+</g>
+<line stroke="#b3261e" stroke-dasharray="7 5" stroke-width="2.5" x1="330" x2="330" y1="12" y2="258"></line>
+<path d="M95,16 Q112,140 95,258" fill="none" stroke="#a05e00" stroke-dasharray="3 4" stroke-width="2"></path>
+<g fill="#13306b" font-size="12" font-weight="bold">
+<text x="146" y="70">9/10</text><text x="150" y="210">5/5</text><text x="228" y="145">3/4</text>
+<text fill="#b3261e" text-anchor="middle" x="290" y="47">6/6</text><text fill="#b3261e" text-anchor="middle" x="290" y="243">8/8</text><text x="448" y="145">1/3</text>
+<text x="535" y="90">7/9</text><text x="535" y="198">7/7</text>
+</g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="50" cy="140" fill="#1f5fbf" r="18"></circle><text fill="#fff" x="50" y="145">s</text>
+<circle cx="220" cy="55" fill="#fff" r="18" stroke="#1f5fbf"></circle><text x="220" y="60">a</text>
+<circle cx="220" cy="225" fill="#fff" r="18" stroke="#1f5fbf"></circle><text x="220" y="230">b</text>
+<circle cx="440" cy="55" fill="#fff" r="18" stroke="#1b7f4b"></circle><text x="440" y="60">c</text>
+<circle cx="440" cy="225" fill="#fff" r="18" stroke="#1b7f4b"></circle><text x="440" y="230">d</text>
+<circle cx="610" cy="140" fill="#1b7f4b" r="18"></circle><text fill="#fff" x="610" y="145">t</text>
+</g>
+<g font-size="11" font-weight="bold"><text fill="#b3261e" x="338" y="134">min cut = 14</text><text fill="#b3261e" x="338" y="150">a→c 6 + b→d 8</text></g>
+<g fill="#5b6575" font-size="10.5"><text text-anchor="middle" x="170" y="24">S = {s, a, b}</text><text text-anchor="middle" x="560" y="24">T = {c, d, t}</text></g>
+<text fill="#a05e00" font-size="10.5" text-anchor="middle" x="340" y="284">orange cut ({s}, rest): 10 + 5 = 15, a valid cut but not minimum</text>
+</svg>
+<figcaption>Figure 10.1 – The maximum flow from Section 9 (labels f / c). The red cut ({s, a, b}, {c, d, t}) has capacity 6 + 8 = 14 = |f|, so 14 is optimal. Both crossing edges are full.</figcaption>
+</figure>
+<h3>How to read off a minimum cut</h3>
+<p>After Ford–Fulkerson stops, let <b>S = all vertices reachable from s in the final residual network</b>, and T = the rest. Every edge from S to T is full (otherwise its head would be reachable) and every edge from T to S carries 0 flow (otherwise its backward edge would make the tail reachable). So c(S, T) = |f|. In our example the last BFS reached exactly {s, a, b}.</p>
+<table>
+<tr><th style="width:28%">Cut S side (s ∈ S)</th><th>Edges S → T counted</th><th style="width:14%">Capacity</th></tr>
+<tr><td>{s}</td><td>s→a 10, s→b 5</td><td>15</td></tr>
+<tr><td>{s, a}</td><td>s→b 5, a→b 4, a→c 6</td><td>15</td></tr>
+<tr style="background:#e6f4ec;"><td><b>{s, a, b}</b></td><td>a→c 6, b→d 8</td><td><b>14 (min)</b></td></tr>
+<tr><td>{s, a, b, d}</td><td>a→c 6, d→c 3, d→t 7</td><td>16</td></tr>
+<tr><td>{s, a, c}</td><td>s→b 5, a→b 4, c→t 9  (d→c goes T→S: not counted)</td><td>18</td></tr>
+</table>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Traffic from Howrah to Salt Lake. However clever the routing, every car must cross some “line” on the map, and that line can carry no more than the total capacity of the roads crossing it in the forward direction. The tightest such line (the bottleneck bridges) decides the maximum traffic. Widen a road that does not cross the minimum cut and nothing improves.</div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+<li>Counting <b>backward</b> edges (T → S) in a cut’s <b>capacity</b>. They are ignored for capacity (but subtracted for net flow).</li>
+<li>“The minimum cut is unique.” Not always; several cuts can share the minimum capacity. The max-flow <b>value</b> is unique.</li>
+<li>“Min cut = the edge with the smallest capacity.” A cut is a <b>set</b> of edges separating s from t; one tiny edge elsewhere may not separate anything.</li>
+</ul></div>
+</section>
+<!-- ============================ 11. MATCHING + WHICH ALGORITHM ============================ -->
+<section>
+<h2>11. Bipartite matching, and “which algorithm when”</h2>
+<p>A <b>matching</b> in an undirected graph is a set of edges with no shared vertex. In a <b>bipartite</b> graph (vertices split into L and R, every edge goes L–R), a <b>maximum matching</b> pairs as many as possible: workers to jobs, students to project slots, flights to gates.</p>
+<p><b>Reduction to flow:</b> add a source s with an edge s→ℓ to every ℓ ∈ L, a sink t with an edge r→t from every r ∈ R, direct every original edge from L to R, and give <b>every edge capacity 1</b>. By the integrality theorem the max flow is integral, each edge carries 0 or 1, and the L→R edges with flow 1 form a maximum matching. <b>Max flow value = size of a maximum matching.</b> Ford–Fulkerson finds it in <b>O(VE)</b> time, because |f*| ≤ min(|L|, |R|) = O(V).</p>
+<figure>
+<svg height="250" viewbox="0 0 680 250" width="680">
+<defs>
+<marker id="a28" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7a8699"></path></marker>
+<marker id="a29" markerheight="3.6" markerwidth="3.6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"></path></marker>
+</defs>
+<g marker-end="url(#a28)" stroke="#7a8699" stroke-width="1.6">
+<line x1="55.6" x2="162.6" y1="121.1" y2="59.9"></line><line x1="58" x2="160" y1="130" y2="130"></line><line x1="55.6" x2="162.6" y1="138.9" y2="200.1"></line>
+<line x1="198" x2="360" y1="50" y2="50"></line><line x1="196.7" x2="361.4" y1="203.3" y2="137.4"></line>
+<line x1="395.6" x2="502.6" y1="58.9" y2="120.1"></line><line x1="398" x2="500" y1="130" y2="130"></line><line x1="395.6" x2="502.6" y1="201.1" y2="139.9"></line>
+</g>
+<g marker-end="url(#a29)" stroke="#1b7f4b" stroke-width="3.5">
+<line x1="196.7" x2="361.4" y1="56.7" y2="122.6"></line><line x1="196.7" x2="361.4" y1="123.3" y2="57.4"></line><line x1="198" x2="360" y1="210" y2="210"></line>
+</g>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<circle cx="40" cy="130" fill="#1f5fbf" r="18"></circle><text fill="#fff" x="40" y="135">s</text>
+<circle cx="180" cy="50" fill="#fff3dc" r="18" stroke="#a05e00"></circle><text x="180" y="55">P</text>
+<circle cx="180" cy="130" fill="#fff3dc" r="18" stroke="#a05e00"></circle><text x="180" y="135">Q</text>
+<circle cx="180" cy="210" fill="#fff3dc" r="18" stroke="#a05e00"></circle><text x="180" y="215">R</text>
+<circle cx="380" cy="50" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="380" y="55">1</text>
+<circle cx="380" cy="130" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="380" y="135">2</text>
+<circle cx="380" cy="210" fill="#e8f0fc" r="18" stroke="#1f5fbf"></circle><text x="380" y="215">3</text>
+<circle cx="520" cy="130" fill="#1b7f4b" r="18"></circle><text fill="#fff" x="520" y="135">t</text>
+</g>
+<g fill="#5b6575" font-size="10.5" text-anchor="middle"><text x="180" y="244">L (workers)</text><text x="380" y="244">R (jobs)</text></g>
+<g font-size="10.5">
+<text font-weight="bold" x="556" y="60">every capacity = 1</text>
+<text x="556" y="96">matching:</text>
+<text fill="#1b7f4b" font-weight="bold" x="556" y="112">P–2, Q–1, R–3</text>
+<text x="556" y="160">max flow = 3</text>
+<text x="556" y="176">= max matching</text>
+</g>
+</svg>
+<figcaption>Figure 11.1 – Bipartite matching as max flow. Edges: P–1, P–2, Q–1, R–2, R–3. Green L→R edges carry flow 1 and form a perfect matching.</figcaption>
+</figure>
+<p class="small">With BFS in alphabetical order, Edmonds–Karp first takes s→P→1→t and s→R→2→t. The third path is s→Q→1→P→2→R→3→t: it uses the backward edges 1→P and 2→R to <b>re-match</b> P to 2 and R to 3 so that Q can have job 1. This is exactly the “augmenting path” idea of matching theory.</p>
+<div class="box tip"><b class="lbl">Exam tip</b>
+In matching MCQs: capacities are all <b>1</b>, the answer is the <b>max-flow value</b>, and a quick upper bound is min(|L|, |R|). If two workers can only do the same single job, at most one of them can be matched.</div>
+<h3>Which shortest-path algorithm when?</h3>
+<table>
+<tr><th style="width:30%">Graph and weights</th><th style="width:24%">Use</th><th style="width:24%">Time</th><th>Note</th></tr>
+<tr><td>Unweighted (or all weights equal), one source</td><td><b>BFS</b></td><td>Θ(V + E)</td><td>your quiz asked this; counts edges</td></tr>
+<tr><td>DAG, any weights (negative OK), one source</td><td><b>DAG-SHORTEST-PATHS</b></td><td>Θ(V + E)</td><td>topological order, one relaxation per edge; also longest paths</td></tr>
+<tr><td>Weights ≥ 0, one source</td><td><b>Dijkstra</b></td><td>O((V+E) lg V) heap; O(V lg V + E) Fib.; O(V²) array</td><td>greedy; fails with negative edges</td></tr>
+<tr><td>Negative edges, one source, or need negative-cycle detection</td><td><b>Bellman–Ford</b></td><td>Θ(VE)</td><td>DP; returns FALSE on a reachable negative cycle</td></tr>
+<tr><td>All pairs, dense or small graph, negative edges OK</td><td><b>Floyd–Warshall</b></td><td>Θ(V³) time, Θ(V²) space</td><td>DP; negative cycle ⇔ some dᵢᵢ &lt; 0</td></tr>
+<tr><td>All pairs, sparse, weights ≥ 0</td><td>Dijkstra from every vertex</td><td>O(V(V+E) lg V)</td><td></td></tr>
+<tr><td>All pairs, sparse, negative edges</td><td>Johnson</td><td>O(V² lg V + VE)</td><td>reweight with Bellman–Ford, then Dijkstra V times</td></tr>
+</table>
+<div class="box oneline"><b class="lbl">In one line</b>
+Unweighted → BFS. DAG → topological order. Non-negative → Dijkstra. Negative edges → Bellman–Ford. All pairs → Floyd–Warshall. How much can flow → max flow = min cut. Pairing → bipartite matching as unit-capacity flow.</div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Choosing transport in a city. For “fewest stops” (unweighted) just count stations, like BFS. For “least fare when all fares are positive” use Dijkstra. If some legs give cashback, you need the slower, careful Bellman–Ford. And a printed fare chart for every pair of stations is Floyd–Warshall.</div>
+</section>
+<!-- ============================ 12. REVISION ============================ -->
+<section class="page-break">
+<h2>12. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+<li>δ(u, v): least path weight; ∞ if unreachable; −∞ if a reachable negative cycle lies on the way. Negative <b>edges</b> are fine.</li>
+<li>No negative cycle ⇒ some shortest path is simple, ≤ V − 1 edges. Subpaths of shortest paths are shortest.</li>
+<li><b>RELAX</b>: if v.d &gt; u.d + w then v.d = u.d + w, v.π = u. d only decreases and never goes below δ.</li>
+<li><b>Bellman–Ford</b>: V − 1 passes over all edges + 1 check pass; Θ(VE); DP; detects reachable negative cycle.</li>
+<li><b>DAG</b>: topological order, relax each edge once; Θ(V + E); any weights; longest path / critical path too.</li>
+<li><b>Dijkstra</b>: weights ≥ 0 only; greedy; EXTRACT-MIN finalises; vertices come out in increasing d.</li>
+<li>Adding a constant to every edge changes shortest paths (k-edge path gains k·c). Multiplying by a positive constant does not.</li>
+<li><b>Floyd–Warshall</b>: k outermost; Θ(V³) time, Θ(V²) space; negative cycle ⇔ dᵢᵢ &lt; 0.</li>
+<li>Flow: 0 ≤ f ≤ c; conservation at every vertex except s, t; |f| = net flow out of s.</li>
+<li>Residual: forward c − f, backward f. Augmenting path = s ⇝ t path in G<sub>f</sub>.</li>
+<li><b>Ford–Fulkerson</b> O(E|f*|) integer caps; <b>Edmonds–Karp</b> (BFS) O(VE²).</li>
+<li><b>Max flow = min cut</b>. Min cut S = vertices reachable from s in final G<sub>f</sub>. Cut capacity counts S→T edges only.</li>
+<li>Bipartite matching = unit-capacity max flow; O(VE) by Ford–Fulkerson.</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">δ(s,v) ≤ δ(s,u) + w(u,v)
+Bellman–Ford: (V−1)·E relaxations
+  + E checks  → Θ(VE)
+DAG SP: Θ(V + E)
+Dijkstra:
+  array     O(V²)
+  bin. heap O((V+E) lg V)
+  Fib. heap O(V lg V + E)
+Floyd–Warshall:
+  d⁽ᵏ⁾ᵢⱼ = min(d⁽ᵏ⁻¹⁾ᵢⱼ,
+          d⁽ᵏ⁻¹⁾ᵢₖ + d⁽ᵏ⁻¹⁾ₖⱼ)
+  Θ(V³) time, Θ(V²) space
+Johnson: w′ = w + h(u) − h(v)
+c_f(u,v) = c(u,v) − f(u,v)
+c_f(v,u) = f(u,v)
+c(S,T) = Σ c(u,v), u∈S, v∈T
+|f| = f(S,T) ≤ c(S,T)
+FF: O(E·|f*|)   EK: O(VE²)</div>
+</div>
+</div>
+<h3>Symptom → answer map</h3>
+<table>
+<tr><th>If the question says …</th><th>The answer is about …</th></tr>
+<tr><td>fewest hops / stops / changes, every edge counts 1</td><td>BFS, Θ(V + E)</td></tr>
+<tr><td>non-negative weights, one source, sparse graph</td><td>Dijkstra with a binary heap</td></tr>
+<tr><td>dense graph, Dijkstra, which priority queue</td><td>plain array, O(V²)</td></tr>
+<tr><td>negative edges, or “detect a negative cycle”, or arbitrage</td><td>Bellman–Ford, Θ(VE)</td></tr>
+<tr><td>task dependencies, earliest finish, critical path</td><td>longest path in a DAG via topological order</td></tr>
+<tr><td>Dijkstra gives wrong answers on a graph with refunds</td><td>negative edge breaks the greedy finalisation</td></tr>
+<tr><td>“add a constant to make weights positive”</td><td>wrong: paths with more edges gain more</td></tr>
+<tr><td>distance table between every pair of cities</td><td>Floyd–Warshall Θ(V³); negative diagonal = negative cycle</td></tr>
+<tr><td>maximum litres / cars / packets per second</td><td>max flow = min cut capacity</td></tr>
+<tr><td>which links are the bottleneck</td><td>min cut: S = reachable from s in final residual graph</td></tr>
+<tr><td>Ford–Fulkerson takes too many iterations</td><td>use Edmonds–Karp (BFS), O(VE²)</td></tr>
+<tr><td>assign workers to jobs, one each</td><td>bipartite matching as unit-capacity max flow</td></tr>
+</table>
+</section>
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1 id="workbook">Workbook – Chapter 8: Shortest Paths and Network Flow</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 40 minutes · Don’t look back at the notes.</p>
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="1"><div class="stem"><span class="num">Q1.</span>A negative-weight cycle is reachable from u and can reach v. What is δ(u, v)?</div>
+<div class="opts"><label><input name="q1" type="radio" value="a"/><span>(a) −∞</span></label><label><input name="q1" type="radio" value="b"/><span>(b) ∞</span></label><label><input name="q1" type="radio" value="c"/><span>(c) 0</span></label><label><input name="q1" type="radio" value="d"/><span>(d) the weight of the cycle</span></label></div><div class="verdict"><b class="tag"></b> Going round a negative cycle again and again makes the path weight as small as you like, so δ = −∞.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="2"><div class="stem"><span class="num">Q2.</span>What does RELAX(u, v, w) do?</div>
+<div class="opts one"><label><input name="q2" type="radio" value="a"/><span>(a) If v.d &gt; u.d + w(u, v), it sets v.d = u.d + w(u, v) and v.π = u</span></label><label><input name="q2" type="radio" value="b"/><span>(b) It always sets v.d = u.d + w(u, v)</span></label><label><input name="q2" type="radio" value="c"/><span>(c) If u.d &gt; v.d + w(u, v), it sets u.d = v.d + w(u, v)</span></label><label><input name="q2" type="radio" value="d"/><span>(d) It deletes edge (u, v) if the edge is not on a shortest path</span></label></div><div class="verdict"><b class="tag"></b> Relaxation updates v only if going through u is strictly cheaper, and records u as the predecessor.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="3"><div class="stem"><span class="num">Q3.</span>What is the running time of Bellman–Ford with adjacency lists?</div>
+<div class="opts"><label><input name="q3" type="radio" value="a"/><span>(a) Θ(V + E)</span></label><label><input name="q3" type="radio" value="b"/><span>(b) Θ(VE)</span></label><label><input name="q3" type="radio" value="c"/><span>(c) Θ(E lg V)</span></label><label><input name="q3" type="radio" value="d"/><span>(d) Θ(V³) for every graph</span></label></div><div class="verdict"><b class="tag"></b> V − 1 passes, each relaxing all E edges, plus one check pass: Θ(VE).</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="4"><div class="stem"><span class="num">Q4.</span>Which approach is used by Dijkstra’s algorithm?</div>
+<div class="opts"><label><input name="q4" type="radio" value="a"/><span>(a) Dynamic programming</span></label><label><input name="q4" type="radio" value="b"/><span>(b) Divide and conquer</span></label><label><input name="q4" type="radio" value="c"/><span>(c) Backtracking</span></label><label><input name="q4" type="radio" value="d"/><span>(d) Greedy approach</span></label></div><div class="verdict"><b class="tag"></b> Dijkstra always finalises the closest unfinished vertex: a greedy choice.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="5"><div class="stem"><span class="num">Q5.</span>How does Floyd–Warshall reveal a negative-weight cycle?</div>
+<div class="opts one"><label><input name="q5" type="radio" value="a"/><span>(a) Some diagonal entry d[i][i] is negative at the end</span></label><label><input name="q5" type="radio" value="b"/><span>(b) Some entry of the final matrix is ∞</span></label><label><input name="q5" type="radio" value="c"/><span>(c) The final matrix is not symmetric</span></label><label><input name="q5" type="radio" value="d"/><span>(d) The k loop stops before reaching V</span></label></div><div class="verdict"><b class="tag"></b> A vertex on a negative cycle can reach itself with negative weight, so d[i][i] &lt; 0.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="6"><div class="stem"><span class="num">Q6.</span>In a flow network, flow conservation says:</div>
+<div class="opts one"><label><input name="q6" type="radio" value="a"/><span>(a) the flow on every edge equals its capacity</span></label><label><input name="q6" type="radio" value="b"/><span>(b) the flow out of s equals the total capacity of s’s edges</span></label><label><input name="q6" type="radio" value="c"/><span>(c) for every vertex other than s and t, total flow in equals total flow out</span></label><label><input name="q6" type="radio" value="d"/><span>(d) every edge carries the same amount of flow</span></label></div><div class="verdict"><b class="tag"></b> Conservation holds at every vertex except the source and the sink.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="7"><div class="stem"><span class="num">Q7.</span>The capacity c(S, T) of a cut is the sum of capacities of:</div>
+<div class="opts one"><label><input name="q7" type="radio" value="a"/><span>(a) all edges crossing the cut, in both directions</span></label><label><input name="q7" type="radio" value="b"/><span>(b) edges going from S to T only</span></label><label><input name="q7" type="radio" value="c"/><span>(c) edges going from T to S only</span></label><label><input name="q7" type="radio" value="d"/><span>(d) flow on S→T edges minus flow on T→S edges</span></label></div><div class="verdict"><b class="tag"></b> Cut capacity counts only S→T edges. Option (d) describes the net flow across the cut.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="8"><div class="stem"><span class="num">Q8.</span>Edmonds–Karp chooses each augmenting path as:</div>
+<div class="opts one"><label><input name="q8" type="radio" value="a"/><span>(a) the path with the largest bottleneck capacity</span></label><label><input name="q8" type="radio" value="b"/><span>(b) the first path found by DFS</span></label><label><input name="q8" type="radio" value="c"/><span>(c) a random s–t path</span></label><label><input name="q8" type="radio" value="d"/><span>(d) a path with the fewest edges, found by BFS in the residual network</span></label></div><div class="verdict"><b class="tag"></b> Edmonds–Karp = Ford–Fulkerson with BFS (shortest augmenting path), giving O(VE²).</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="9"><div class="stem"><span class="num">Q9.</span>Why is V − 1 passes enough for Bellman–Ford when there is no negative cycle?</div>
+<div class="opts one"><label><input name="q9" type="radio" value="a"/><span>(a) Each pass finalises exactly one vertex</span></label><label><input name="q9" type="radio" value="b"/><span>(b) Some shortest path to every vertex is simple, so it has at most V − 1 edges</span></label><label><input name="q9" type="radio" value="c"/><span>(c) Every graph has exactly V − 1 edges</span></label><label><input name="q9" type="radio" value="d"/><span>(d) Because Dijkstra also needs V − 1 steps</span></label></div><div class="verdict"><b class="tag"></b> A simple path has at most V − 1 edges; pass i relaxes the i-th edge of the path (path-relaxation property).</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="10"><div class="stem"><span class="num">Q10.</span>In a residual network, a backward edge v→u with capacity f(u, v) exists so that:</div>
+<div class="opts one"><label><input name="q10" type="radio" value="a"/><span>(a) a later augmenting path can cancel some of the flow already sent on u→v</span></label><label><input name="q10" type="radio" value="b"/><span>(b) the original graph is shown to contain the edge v→u</span></label><label><input name="q10" type="radio" value="c"/><span>(c) the capacity of u→v can be raised</span></label><label><input name="q10" type="radio" value="d"/><span>(d) the edge u→v can be removed when it is full</span></label></div><div class="verdict"><b class="tag"></b> Backward edges let a later path undo part of an earlier choice (Figure 9.2).</div></div>
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="11"><div class="stem"><span class="num">Q11.</span>A ride-hailing app has a road graph of 2 lakh junctions and about 5 lakh one-way roads. Travel times are positive. It needs the quickest route from a driver’s location to every junction. Which algorithm fits best?</div>
+<div class="opts"><label><input name="q11" type="radio" value="a"/><span>(a) Floyd–Warshall</span></label><label><input name="q11" type="radio" value="b"/><span>(b) Bellman–Ford</span></label><label><input name="q11" type="radio" value="c"/><span>(c) Dijkstra with a binary heap</span></label><label><input name="q11" type="radio" value="d"/><span>(d) BFS</span></label></div><div class="verdict"><b class="tag"></b> One source, non-negative weights, sparse graph: Dijkstra with a binary heap, O((V+E) lg V).</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="12"><div class="stem"><span class="num">Q12.</span>A forex desk models currencies as vertices and sets each edge weight to −log(exchange rate). A risk-free profit loop exists exactly when the graph has a negative cycle. What should they run?</div>
+<div class="opts one"><label><input name="q12" type="radio" value="a"/><span>(a) Dijkstra from each currency</span></label><label><input name="q12" type="radio" value="b"/><span>(b) Prim’s algorithm</span></label><label><input name="q12" type="radio" value="c"/><span>(c) BFS from the rupee vertex</span></label><label><input name="q12" type="radio" value="d"/><span>(d) Bellman–Ford: if some edge can still be relaxed after V − 1 passes, report a profit loop</span></label></div><div class="verdict"><b class="tag"></b> Bellman–Ford handles negative weights and detects a reachable negative cycle in its check pass.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="13"><div class="stem"><span class="num">Q13.</span>A construction firm has 40 tasks with durations and “must finish before” rules (no circular rules). It wants the earliest possible completion date of the whole project. What should it compute?</div>
+<div class="opts one"><label><input name="q13" type="radio" value="a"/><span>(a) The longest path in the DAG, using topological order (the critical path)</span></label><label><input name="q13" type="radio" value="b"/><span>(b) The shortest path with Dijkstra</span></label><label><input name="q13" type="radio" value="c"/><span>(c) A minimum spanning tree of the task graph</span></label><label><input name="q13" type="radio" value="d"/><span>(d) The maximum flow from the first task to the last</span></label></div><div class="verdict"><b class="tag"></b> The earliest finish time is the longest (critical) path in the task DAG, found in Θ(V + E).</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="14"><div class="stem"><span class="num">Q14.</span>A delivery app adds cashback on some roads, modelled as negative edge weights. There is no negative cycle. Dijkstra now returns some wrong distances. Which explanation is right?</div>
+<div class="opts one"><label><input name="q14" type="radio" value="a"/><span>(a) The graph must actually contain a negative cycle</span></label><label><input name="q14" type="radio" value="b"/><span>(b) Dijkstra treats a vertex as final when it is extracted; a negative edge found later can give a cheaper route that Dijkstra never uses</span></label><label><input name="q14" type="radio" value="c"/><span>(c) The binary heap cannot store negative keys</span></label><label><input name="q14" type="radio" value="d"/><span>(d) Dijkstra works only on undirected graphs</span></label></div><div class="verdict"><b class="tag"></b> Dijkstra’s greedy proof needs w ≥ 0; a later negative edge can beat a finalised distance.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="15"><div class="stem"><span class="num">Q15.</span>To “fix” Q14, a developer adds 50 (the size of the largest cashback) to every edge, runs Dijkstra, and reports the same paths. What is wrong?</div>
+<div class="opts one"><label><input name="q15" type="radio" value="a"/><span>(a) Nothing; it is correct whenever there is no negative cycle</span></label><label><input name="q15" type="radio" value="b"/><span>(b) Nothing; adding a constant keeps the order of edge weights</span></label><label><input name="q15" type="radio" value="c"/><span>(c) It is correct only if the graph is a DAG</span></label><label><input name="q15" type="radio" value="d"/><span>(d) A path with k edges grows by 50k, so paths with more edges are penalised more and the shortest path can change</span></label></div><div class="verdict"><b class="tag"></b> Adding c to every edge adds k·c to a k-edge path, so the ranking of paths can change.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="16"><div class="stem"><span class="num">Q16.</span>IRCTC wants the route between two stations with the fewest train changes. Each direct train link counts as one change, whatever its length. Which is the simplest algorithm that is enough?</div>
+<div class="opts"><label><input name="q16" type="radio" value="a"/><span>(a) Floyd–Warshall</span></label><label><input name="q16" type="radio" value="b"/><span>(b) Bellman–Ford</span></label><label><input name="q16" type="radio" value="c"/><span>(c) BFS</span></label><label><input name="q16" type="radio" value="d"/><span>(d) Kruskal</span></label></div><div class="verdict"><b class="tag"></b> All edges count 1, so the graph is unweighted and BFS gives fewest hops in Θ(V + E).</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="17"><div class="stem"><span class="num">Q17.</span>An engineer claims the maximum water a pipe network can carry from the reservoir to the city equals the total capacity of the pipes leaving the reservoir. What is the correct view?</div>
+<div class="opts one"><label><input name="q17" type="radio" value="a"/><span>(a) Wrong in general: the maximum equals the capacity of a minimum cut, which may be a bottleneck further downstream</span></label><label><input name="q17" type="radio" value="b"/><span>(b) Always right</span></label><label><input name="q17" type="radio" value="c"/><span>(c) Right whenever the network is a DAG</span></label><label><input name="q17" type="radio" value="d"/><span>(d) The maximum is the sum of all pipe capacities in the network</span></label></div><div class="verdict"><b class="tag"></b> Source capacity is only an upper bound; max flow = min cut, which may lie downstream.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="18"><div class="stem"><span class="num">Q18.</span>A placement cell must assign students to companies. Each student can take at most one offer and each company has one slot; each student is eligible only for some companies. Maximise the number placed. Which method fits?</div>
+<div class="opts one"><label><input name="q18" type="radio" value="a"/><span>(a) Dijkstra from each student</span></label><label><input name="q18" type="radio" value="b"/><span>(b) A minimum spanning tree</span></label><label><input name="q18" type="radio" value="c"/><span>(c) Floyd–Warshall on the eligibility graph</span></label><label><input name="q18" type="radio" value="d"/><span>(d) Maximum bipartite matching via max flow with all capacities 1</span></label></div><div class="verdict"><b class="tag"></b> Add s and t, give every edge capacity 1; max flow value = maximum matching.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="19"><div class="stem"><span class="num">Q19.</span>A telecom firm has computed a maximum flow on its backbone and now wants the set of links whose upgrade could raise capacity (a minimum cut). How should it find them?</div>
+<div class="opts one"><label><input name="q19" type="radio" value="a"/><span>(a) Pick the links with the largest capacity</span></label><label><input name="q19" type="radio" value="b"/><span>(b) Let S be the vertices reachable from s in the final residual network; the links from S to the rest form a minimum cut</span></label><label><input name="q19" type="radio" value="c"/><span>(c) Pick the links carrying zero flow</span></label><label><input name="q19" type="radio" value="d"/><span>(d) Pick the links on the last augmenting path</span></label></div><div class="verdict"><b class="tag"></b> Vertices reachable from s in the final G_f form S; every S→T edge is full, and c(S, T) = |f|.</div></div>
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="20"><div class="stem"><span class="num">Q20.</span>Dijkstra always gives correct shortest paths when some edges are negative, as long as there is no negative cycle.</div><div class="tfopts"><label><input name="q20" type="radio" value="T"/><span>True</span></label><label><input name="q20" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Dijkstra can fail with any negative edge, even without cycles (Figure 6.1). That condition is for Bellman–Ford.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="21"><div class="stem"><span class="num">Q21.</span>Bellman–Ford can detect a negative-weight cycle that is reachable from the source.</div><div class="tfopts"><label><input name="q21" type="radio" value="T"/><span>True</span></label><label><input name="q21" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> If some edge still relaxes after V − 1 passes, it returns FALSE.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="22"><div class="stem"><span class="num">Q22.</span>Single-source shortest paths in a DAG can be found in Θ(V + E) time even if some edge weights are negative.</div><div class="tfopts"><label><input name="q22" type="radio" value="T"/><span>True</span></label><label><input name="q22" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> A DAG has no cycles at all; topological order plus one relaxation per edge is Θ(V + E).</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="23"><div class="stem"><span class="num">Q23.</span>Adding the same positive constant to every edge weight never changes the shortest paths.</div><div class="tfopts"><label><input name="q23" type="radio" value="T"/><span>True</span></label><label><input name="q23" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Paths with more edges gain more, so shortest paths can change (Q32).</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="24"><div class="stem"><span class="num">Q24.</span>The value of a maximum flow equals the capacity of a minimum cut.</div><div class="tfopts"><label><input name="q24" type="radio" value="T"/><span>True</span></label><label><input name="q24" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> This is the max-flow min-cut theorem.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="25"><div class="stem"><span class="num">Q25.</span>Ford–Fulkerson only ever increases the flow on an edge and never decreases it.</div><div class="tfopts"><label><input name="q25" type="radio" value="T"/><span>True</span></label><label><input name="q25" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Using a backward residual edge decreases the flow on the original edge; only |f| always increases.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="26"><div class="stem"><span class="num">Q26.</span>Any subpath of a shortest path is itself a shortest path.</div><div class="tfopts"><label><input name="q26" type="radio" value="T"/><span>True</span></label><label><input name="q26" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Optimal substructure: a cheaper subpath could be swapped in to give a cheaper whole path.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="27"><div class="stem"><span class="num">Q27.</span>Every s–t cut in a flow network has the same capacity.</div><div class="tfopts"><label><input name="q27" type="radio" value="T"/><span>True</span></label><label><input name="q27" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Cuts differ: in Figure 8.1 the cuts have capacities 14, 15, 16, 18 and more.</div></div>
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="28"><div class="stem"><span class="num">Q28.</span>Run Dijkstra from A on edges A→B 7, A→C 2, C→B 3, C→D 8, B→D 1, B→E 6, D→E 2. In what order are vertices extracted?</div>
+<div class="opts"><label><input name="q28" type="radio" value="a"/><span>(a) A, B, C, D, E</span></label><label><input name="q28" type="radio" value="b"/><span>(b) A, C, D, B, E</span></label><label><input name="q28" type="radio" value="c"/><span>(c) A, C, B, D, E</span></label><label><input name="q28" type="radio" value="d"/><span>(d) A, C, B, E, D</span></label></div><div class="verdict"><b class="tag"></b> A(0); C(2): B = 5, D = 10; B(5): D = 6, E = 11; D(6): E = 8; E(8). Order A, C, B, D, E.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="29"><div class="stem"><span class="num">Q29.</span>A DAG in topological order X, Y, Z, W has edges X→Y 2, X→Z 6, Y→Z −3, Y→W 5, Z→W 4. What is δ(X, W)?</div>
+<div class="opts"><label><input name="q29" type="radio" value="a"/><span>(a) 10</span></label><label><input name="q29" type="radio" value="b"/><span>(b) 7</span></label><label><input name="q29" type="radio" value="c"/><span>(c) 3</span></label><label><input name="q29" type="radio" value="d"/><span>(d) −1</span></label></div><div class="verdict"><b class="tag"></b> Y = 2, Z = min(6, 2 − 3) = −1, W = min(2 + 5, −1 + 4) = 3.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="30"><div class="stem"><span class="num">Q30.</span>Bellman–Ford runs on a graph with V = 5 and E = 8. How many RELAX calls does it make in its main loops (not counting the final check)?</div>
+<div class="opts"><label><input name="q30" type="radio" value="a"/><span>(a) 40</span></label><label><input name="q30" type="radio" value="b"/><span>(b) 13</span></label><label><input name="q30" type="radio" value="c"/><span>(c) 25</span></label><label><input name="q30" type="radio" value="d"/><span>(d) 32</span></label></div><div class="verdict"><b class="tag"></b> (V − 1) × E = 4 × 8 = 32.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="31"><div class="stem"><span class="num">Q31.</span>Floyd–Warshall on vertices 1, 2, 3 with edges 1→2 (4), 1→3 (5), 2→3 (−2), 3→1 (3). What is the final shortest distance from 2 to 1?</div>
+<div class="opts"><label><input name="q31" type="radio" value="a"/><span>(a) ∞</span></label><label><input name="q31" type="radio" value="b"/><span>(b) 1</span></label><label><input name="q31" type="radio" value="c"/><span>(c) 3</span></label><label><input name="q31" type="radio" value="d"/><span>(d) −2</span></label></div><div class="verdict"><b class="tag"></b> 2→3→1 = −2 + 3 = 1; there is no direct edge 2→1.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="32"><div class="stem"><span class="num">Q32.</span>From s to t there are two paths: P1 is one edge of weight 6; P2 has three edges of weights 1, 2, 2. If 2 is added to every edge weight, what happens?</div>
+<div class="opts one"><label><input name="q32" type="radio" value="a"/><span>(a) P1 = 8, P2 = 7; P2 is still shortest</span></label><label><input name="q32" type="radio" value="b"/><span>(b) P1 = 12, P2 = 10; P2 is still shortest</span></label><label><input name="q32" type="radio" value="c"/><span>(c) P1 = 8, P2 = 11; P1 becomes shortest</span></label><label><input name="q32" type="radio" value="d"/><span>(d) P1 = 6, P2 = 5; nothing changes</span></label></div><div class="verdict"><b class="tag"></b> P1: 6 + 2 = 8. P2: 5 + 3×2 = 11. P1 is now shorter: the winner changed.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="33"><div class="stem"><span class="num">Q33.</span>A network has s→a 4, s→b 3, a→b 2, a→t 2, b→t 4. What is the maximum flow value?</div>
+<div class="opts"><label><input name="q33" type="radio" value="a"/><span>(a) 6</span></label><label><input name="q33" type="radio" value="b"/><span>(b) 7</span></label><label><input name="q33" type="radio" value="c"/><span>(c) 5</span></label><label><input name="q33" type="radio" value="d"/><span>(d) 4</span></label></div><div class="verdict"><b class="tag"></b> s→a→t 2, s→b→t 3, s→a→b→t 1: total 6 = cut {s, a, b} (a→t 2 + b→t 4). 7 is only the source bound.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="34"><div class="stem"><span class="num">Q34.</span>In the network of Figure 8.1 (s→a 10, s→b 5, a→b 4, a→c 6, b→d 8, d→c 3, c→t 9, d→t 7), what is the capacity of the cut S = {s, a, c}, T = {b, d, t}?</div>
+<div class="opts"><label><input name="q34" type="radio" value="a"/><span>(a) 15</span></label><label><input name="q34" type="radio" value="b"/><span>(b) 21</span></label><label><input name="q34" type="radio" value="c"/><span>(c) 14</span></label><label><input name="q34" type="radio" value="d"/><span>(d) 18</span></label></div><div class="verdict"><b class="tag"></b> S→T edges: s→b 5, a→b 4, c→t 9 = 18. d→c goes from T to S and is not counted.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="35"><div class="stem"><span class="num">Q35.</span>Workers W1–W4 and jobs J1–J4. W1 can do J1; W2 can do J1; W3 can do J2 or J3; W4 can do J3. What is the size of a maximum matching?</div>
+<div class="opts"><label><input name="q35" type="radio" value="a"/><span>(a) 4</span></label><label><input name="q35" type="radio" value="b"/><span>(b) 3</span></label><label><input name="q35" type="radio" value="c"/><span>(c) 2</span></label><label><input name="q35" type="radio" value="d"/><span>(d) 5</span></label></div><div class="verdict"><b class="tag"></b> W1–J1, W3–J2, W4–J3. W2 can only do J1, which W1 already has, so 3 is the maximum.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="36"><div class="stem"><span class="num">Q36.</span>A dense graph has V = 1,000 and E = 5 lakh. Roughly compare Dijkstra’s array version, about V², with the binary-heap version, about (V + E) lg V. Which is faster?</div>
+<div class="opts one"><label><input name="q36" type="radio" value="a"/><span>(a) Binary heap, about 5 times fewer steps</span></label><label><input name="q36" type="radio" value="b"/><span>(b) Both take the same number of steps</span></label><label><input name="q36" type="radio" value="c"/><span>(c) Array version, about 5 times fewer steps</span></label><label><input name="q36" type="radio" value="d"/><span>(d) Binary heap, about 1,000 times fewer steps</span></label></div><div class="verdict"><b class="tag"></b> V² = 10⁶; (1,000 + 5×10⁵) × lg 1000 ≈ 5×10⁵ × 10 = 5×10⁶. The array version wins on dense graphs.</div></div>
+<div class="quizbar"><span class="status" id="quiz-status"></span><button id="quiz-reset" type="button">Reset</button><button class="primary" id="quiz-submit" type="button">Submit and show answers</button></div></section>
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break" id="results"><div class="result" id="quiz-result"><h1>Your result</h1><p>You scored <span class="scorebig" id="quiz-score"></span>. Each question above now shows the right answer and a short explanation. Press <b>Reset</b> to try again.</p><div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready for Chapter 9 (NP-Completeness and Advanced Topics). <b>26–31:</b> reread the trap boxes and redo the traces in Sections 3, 5, 7 and 9. <b>Below 26:</b> reread Sections 3, 5, 6, 9 and 10; they carry most of the marks.</div></div><details class="keywrap"><summary>Show the full answer key (spoiler)</summary><table class="key" style="break-inside:auto;">
+<tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+<tr><td>1</td><td>a</td><td>Going round a negative cycle again and again makes the path weight as small as you like, so δ = −∞.</td></tr>
+<tr><td>2</td><td>a</td><td>Relaxation updates v only if going through u is strictly cheaper, and records u as the predecessor.</td></tr>
+<tr><td>3</td><td>b</td><td>V − 1 passes, each relaxing all E edges, plus one check pass: Θ(VE).</td></tr>
+<tr><td>4</td><td>d</td><td>Dijkstra always finalises the closest unfinished vertex: a greedy choice.</td></tr>
+<tr><td>5</td><td>a</td><td>A vertex on a negative cycle can reach itself with negative weight, so d[i][i] &lt; 0.</td></tr>
+<tr><td>6</td><td>c</td><td>Conservation holds at every vertex except the source and the sink.</td></tr>
+<tr><td>7</td><td>b</td><td>Cut capacity counts only S→T edges. Option (d) describes the net flow across the cut.</td></tr>
+<tr><td>8</td><td>d</td><td>Edmonds–Karp = Ford–Fulkerson with BFS (shortest augmenting path), giving O(VE²).</td></tr>
+<tr><td>9</td><td>b</td><td>A simple path has at most V − 1 edges; pass i relaxes the i-th edge of the path (path-relaxation property).</td></tr>
+<tr><td>10</td><td>a</td><td>Backward edges let a later path undo part of an earlier choice (Figure 9.2).</td></tr>
+<tr><td>11</td><td>c</td><td>One source, non-negative weights, sparse graph: Dijkstra with a binary heap, O((V+E) lg V).</td></tr>
+<tr><td>12</td><td>d</td><td>Bellman–Ford handles negative weights and detects a reachable negative cycle in its check pass.</td></tr>
+<tr><td>13</td><td>a</td><td>The earliest finish time is the longest (critical) path in the task DAG, found in Θ(V + E).</td></tr>
+<tr><td>14</td><td>b</td><td>Dijkstra’s greedy proof needs w ≥ 0; a later negative edge can beat a finalised distance.</td></tr>
+<tr><td>15</td><td>d</td><td>Adding c to every edge adds k·c to a k-edge path, so the ranking of paths can change.</td></tr>
+<tr><td>16</td><td>c</td><td>All edges count 1, so the graph is unweighted and BFS gives fewest hops in Θ(V + E).</td></tr>
+<tr><td>17</td><td>a</td><td>Source capacity is only an upper bound; max flow = min cut, which may lie downstream.</td></tr>
+<tr><td>18</td><td>d</td><td>Add s and t, give every edge capacity 1; max flow value = maximum matching.</td></tr>
+<tr><td>19</td><td>b</td><td>Vertices reachable from s in the final G_f form S; every S→T edge is full, and c(S, T) = |f|.</td></tr>
+<tr><td>20</td><td>F</td><td>Dijkstra can fail with any negative edge, even without cycles (Figure 6.1). That condition is for Bellman–Ford.</td></tr>
+<tr><td>21</td><td>T</td><td>If some edge still relaxes after V − 1 passes, it returns FALSE.</td></tr>
+<tr><td>22</td><td>T</td><td>A DAG has no cycles at all; topological order plus one relaxation per edge is Θ(V + E).</td></tr>
+<tr><td>23</td><td>F</td><td>Paths with more edges gain more, so shortest paths can change (Q32).</td></tr>
+<tr><td>24</td><td>T</td><td>This is the max-flow min-cut theorem.</td></tr>
+<tr><td>25</td><td>F</td><td>Using a backward residual edge decreases the flow on the original edge; only |f| always increases.</td></tr>
+<tr><td>26</td><td>T</td><td>Optimal substructure: a cheaper subpath could be swapped in to give a cheaper whole path.</td></tr>
+<tr><td>27</td><td>F</td><td>Cuts differ: in Figure 8.1 the cuts have capacities 14, 15, 16, 18 and more.</td></tr>
+<tr><td>28</td><td>c</td><td>A(0); C(2): B = 5, D = 10; B(5): D = 6, E = 11; D(6): E = 8; E(8). Order A, C, B, D, E.</td></tr>
+<tr><td>29</td><td>c</td><td>Y = 2, Z = min(6, 2 − 3) = −1, W = min(2 + 5, −1 + 4) = 3.</td></tr>
+<tr><td>30</td><td>d</td><td>(V − 1) × E = 4 × 8 = 32.</td></tr>
+<tr><td>31</td><td>b</td><td>2→3→1 = −2 + 3 = 1; there is no direct edge 2→1.</td></tr>
+<tr><td>32</td><td>c</td><td>P1: 6 + 2 = 8. P2: 5 + 3×2 = 11. P1 is now shorter: the winner changed.</td></tr>
+<tr><td>33</td><td>a</td><td>s→a→t 2, s→b→t 3, s→a→b→t 1: total 6 = cut {s, a, b} (a→t 2 + b→t 4). 7 is only the source bound.</td></tr>
+<tr><td>34</td><td>d</td><td>S→T edges: s→b 5, a→b 4, c→t 9 = 18. d→c goes from T to S and is not counted.</td></tr>
+<tr><td>35</td><td>b</td><td>W1–J1, W3–J2, W4–J3. W2 can only do J1, which W1 already has, so 3 is the maximum.</td></tr>
+<tr><td>36</td><td>c</td><td>V² = 10⁶; (1,000 + 5×10⁵) × lg 1000 ≈ 5×10⁵ × 10 = 5×10⁶. The array version wins on dense graphs.</td></tr>
+</table></details></section>
+<nav class="topnav bottom"><a href="../../../index.html">Home</a><a href="index.html">DAA chapters</a><a href="ch07.html">← Chapter 7</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch09.html">Chapter 9 →</a></nav><script src="../../../assets/quiz.js"></script></body></html>

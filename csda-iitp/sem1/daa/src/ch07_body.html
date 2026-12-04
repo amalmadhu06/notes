@@ -1,0 +1,1178 @@
+<!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+  <div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ECS 5101</div>
+  <h1>Design and Analysis of Algorithms</h1>
+  <div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 7: Graph Traversal and Minimum Spanning Trees</b></div>
+  <div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">Walk a graph level by level (BFS) or as deep as you can (DFS), use the walk to sort tasks and find strongly connected groups, then connect everything at the least cost with Kruskal and Prim</div>
+  <div>
+    <span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+    <span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+  </div>
+
+  <h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+  <svg width="680" height="120" viewBox="0 0 680 120">
+    <g font-size="10.5" text-anchor="middle">
+      <text x="153" y="14" font-size="11" font-weight="bold" fill="#a05e00">FOUNDATIONS</text>
+      <text x="378" y="14" font-size="11" font-weight="bold" fill="#1b7f4b">DESIGN TECHNIQUES</text>
+      <text x="528" y="14" font-size="11" font-weight="bold" fill="#1f5fbf">GRAPHS</text>
+      <text x="641" y="14" font-size="11" font-weight="bold" fill="#b3261e">HARDNESS</text>
+      <rect x="5" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="41" y="44">Ch 1</text><text x="41" y="60">Basics ✓</text>
+      <rect x="80" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="116" y="44">Ch 2</text><text x="116" y="60">Recursion ✓</text>
+      <rect x="155" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="191" y="44">Ch 3</text><text x="191" y="60">Sorting ✓</text>
+      <rect x="230" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="266" y="44">Ch 4</text><text x="266" y="60">Trees ✓</text>
+      <rect x="305" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="341" y="44">Ch 5</text><text x="341" y="60">DP ✓</text>
+      <rect x="380" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="416" y="44">Ch 6</text><text x="416" y="60">Greedy ✓</text>
+      <rect x="455" y="24" width="72" height="48" rx="6" fill="#1f5fbf"/><text x="491" y="44" fill="#fff" font-weight="bold">Ch 7</text><text x="491" y="60" fill="#fff" font-weight="bold">Graph/MST</text>
+      <rect x="530" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="566" y="44">Ch 8</text><text x="566" y="60">Path/Flow</text>
+      <rect x="605" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="641" y="44">Ch 9</text><text x="641" y="60">NP &amp; more</text>
+      <line x1="302.5" y1="22" x2="302.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="452.5" y1="22" x2="452.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="602.5" y1="22" x2="602.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <text x="340" y="100" font-size="10.5" fill="#5b6575">Syllabus: Data structures: graph; Graph algorithms: BFS, DFS, MST</text>
+    </g>
+  </svg>
+
+  <div class="box oneline" style="margin-top:14px;">
+    <b class="lbl">What you will be able to answer after this chapter</b>
+    <ul>
+      <li>Graph vocabulary: degree, the <b>handshake lemma</b>, paths, cycles, DAGs, and the maximum number of edges.</li>
+      <li>How <b>BFS</b> works with a queue, why a vertex is marked when it is <b>enqueued</b>, and why BFS gives shortest paths only in <b>unweighted</b> graphs (your quiz asked both).</li>
+      <li>How <b>DFS</b> works with discovery/finish times, the parenthesis theorem, and the four edge types.</li>
+      <li><b>Topological sort</b> (DFS and Kahn’s algorithm) and <b>strongly connected components</b> (Kosaraju).</li>
+      <li>The <b>cut</b> and <b>cycle</b> properties of MSTs, and full traces of <b>Kruskal</b> and <b>Prim</b> with their running times.</li>
+      <li>The classic MST traps: MST is not a shortest-path tree, adding a constant keeps the MST, the heaviest edge is not always excluded.</li>
+    </ul>
+  </div>
+  <h3>What is inside</h3>
+  <ol class="toc" style="columns:2;">
+    <li>Graph vocabulary and storage recap</li>
+    <li>Breadth-first search (BFS)</li>
+    <li>What BFS is good for</li>
+    <li>Depth-first search (DFS)</li>
+    <li>Edge types and cycle detection</li>
+    <li>Topological sort</li>
+    <li>Strongly connected components</li>
+    <li>Spanning trees, cut and cycle properties</li>
+    <li>Kruskal’s algorithm</li>
+    <li>Prim’s algorithm</li>
+    <li>Kruskal vs Prim, and MST traps</li>
+    <li>Revision sheet</li>
+    <li>Workbook and answer key</li>
+  </ol>
+</section>
+
+<!-- ============================ 1. VOCABULARY ============================ -->
+<section class="page-break">
+<h2>1. Graph vocabulary and a quick storage recap</h2>
+<p>A <b>graph</b> G = (V, E) is a set of <b>vertices</b> (points) and a set of <b>edges</b> (links between pairs of vertices). We write V for the number of vertices and E for the number of edges, as CLRS does. Graphs model road maps, railway networks, friendships, web links, task dependencies and much more.</p>
+
+<figure>
+<svg width="680" height="200" viewBox="0 0 680 200">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <g font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="110" y="18" fill="#1f5fbf">Undirected</text><text x="340" y="18" fill="#a05e00">Directed</text><text x="570" y="18" fill="#1b7f4b">Weighted (undirected)</text>
+  </g>
+  <!-- undirected -->
+  <g stroke="#7a8699" stroke-width="1.5">
+    <line x1="50" y1="60" x2="170" y2="60"/><line x1="50" y1="60" x2="50" y2="150"/><line x1="170" y1="60" x2="50" y2="150"/><line x1="170" y1="60" x2="170" y2="150"/>
+  </g>
+  <g font-size="12.5" text-anchor="middle">
+    <circle cx="50" cy="60" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="50" y="65">a</text>
+    <circle cx="170" cy="60" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="170" y="65">b</text>
+    <circle cx="50" cy="150" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="50" y="155">c</text>
+    <circle cx="170" cy="150" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="170" y="155">d</text>
+  </g>
+  <g font-size="10" fill="#5b6575"><text x="22" y="45">deg 2</text><text x="180" y="45">deg 3</text><text x="16" y="178">deg 2</text><text x="150" y="178">deg 1</text></g>
+  <text x="110" y="196" text-anchor="middle" font-size="10.5" fill="#5b6575">sum of degrees 8 = 2 × 4 edges</text>
+  <!-- directed -->
+  <g stroke="#5b6575" stroke-width="1.5" fill="none">
+    <line x1="296" y1="60" x2="382" y2="60" marker-end="url(#a1)"/>
+    <line x1="390" y1="76" x2="390" y2="132" marker-end="url(#a1)"/>
+    <line x1="374" y1="150" x2="298" y2="150" marker-end="url(#a1)"/>
+    <line x1="292" y1="134" x2="379" y2="71" marker-end="url(#a1)"/>
+  </g>
+  <g font-size="12.5" text-anchor="middle">
+    <circle cx="280" cy="60" r="16" fill="#fff3dc" stroke="#a05e00"/><text x="280" y="65">p</text>
+    <circle cx="390" cy="60" r="16" fill="#fff3dc" stroke="#a05e00"/><text x="390" y="65">q</text>
+    <circle cx="280" cy="150" r="16" fill="#fff3dc" stroke="#a05e00"/><text x="280" y="155">s</text>
+    <circle cx="390" cy="150" r="16" fill="#fff3dc" stroke="#a05e00"/><text x="390" y="155">r</text>
+  </g>
+  <g font-size="10" fill="#5b6575"><text x="408" y="45">in 2, out 1</text><text x="240" y="45">out 1</text></g>
+  <text x="340" y="196" text-anchor="middle" font-size="10.5" fill="#5b6575">Σ in-degree = Σ out-degree = E = 4</text>
+  <!-- weighted -->
+  <g stroke="#1b7f4b" stroke-width="1.5">
+    <line x1="510" y1="60" x2="630" y2="60"/><line x1="510" y1="60" x2="510" y2="150"/><line x1="630" y1="60" x2="630" y2="150"/><line x1="510" y1="150" x2="630" y2="150"/>
+  </g>
+  <g font-size="11" fill="#1b7f4b" font-weight="bold" text-anchor="middle"><text x="570" y="52">4</text><text x="498" y="110">2</text><text x="642" y="110">7</text><text x="570" y="166">3</text></g>
+  <g font-size="12.5" text-anchor="middle">
+    <circle cx="510" cy="60" r="16" fill="#e6f4ec" stroke="#1b7f4b"/><text x="510" y="65">u</text>
+    <circle cx="630" cy="60" r="16" fill="#e6f4ec" stroke="#1b7f4b"/><text x="630" y="65">v</text>
+    <circle cx="510" cy="150" r="16" fill="#e6f4ec" stroke="#1b7f4b"/><text x="510" y="155">x</text>
+    <circle cx="630" cy="150" r="16" fill="#e6f4ec" stroke="#1b7f4b"/><text x="630" y="155">y</text>
+  </g>
+  <text x="570" y="196" text-anchor="middle" font-size="10.5" fill="#5b6575">w(u,v) = 4: a cost, distance or time</text>
+</svg>
+<figcaption>Figure 1.1 – Three kinds of graph. In a directed graph each edge has a tail and a head; in a weighted graph each edge carries a number.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:24%">Word</th><th>Meaning in plain words</th></tr>
+  <tr><td><b>Degree</b></td><td>Undirected: number of edges touching a vertex. Directed: <b>in-degree</b> (edges coming in) and <b>out-degree</b> (edges going out).</td></tr>
+  <tr><td><b>Path</b></td><td>A sequence of vertices v₀, v₁, …, v<sub>k</sub> where each consecutive pair is an edge. Its <b>length</b> is k, the number of edges. A <b>simple path</b> repeats no vertex.</td></tr>
+  <tr><td><b>Cycle</b></td><td>A path of at least one edge that starts and ends at the same vertex (undirected: at least 3 distinct vertices).</td></tr>
+  <tr><td><b>Connected</b></td><td>Undirected: every vertex can reach every other. The maximal connected pieces are the <b>connected components</b>.</td></tr>
+  <tr><td><b>Strongly connected</b></td><td>Directed: for every u, v there is a path u ⇝ v <b>and</b> a path v ⇝ u (Section 7).</td></tr>
+  <tr><td><b>DAG</b></td><td>Directed Acyclic Graph: directed, with no directed cycle. Used for dependencies (Section 6).</td></tr>
+  <tr><td><b>Tree / forest</b></td><td>Tree = connected, acyclic, undirected; it has exactly V − 1 edges. Forest = acyclic, so each component is a tree.</td></tr>
+  <tr><td><b>Sparse / dense</b></td><td>Sparse: E is about V (roads). Dense: E is close to V² (almost every pair linked).</td></tr>
+</table>
+
+<h3>Three counting facts you must know</h3>
+<div class="formula">1. Handshake lemma (undirected):   Σ deg(v) = 2E
+   every edge adds 1 to the degree of each of its two ends
+   so the number of odd-degree vertices is always even
+   e.g. degrees 3, 3, 2, 2, 2 → sum 12 → E = 6
+
+2. Directed:   Σ in-deg(v) = Σ out-deg(v) = E
+
+3. Maximum edges in a simple graph (no self-loops, no repeated edges):
+   undirected  V(V − 1)/2      e.g. V = 8 → 8·7/2 = 28
+   directed    V(V − 1)        e.g. V = 8 → 56</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+“A graph with 6 edges has total degree 6.” <b>No</b>, it is 2 × 6 = 12; each edge is counted at both ends. Also, a forest with V vertices and E edges has exactly <b>V − E</b> components (each tree with k vertices has k − 1 edges).</div>
+
+<h3>Storage recap (Chapter 4)</h3>
+<p>Chapter 4 compared the two ways to store a graph. In one line each: an <b>adjacency list</b> keeps, for every vertex, a list of its neighbours, using <b>Θ(V + E)</b> space. An <b>adjacency matrix</b> is a V × V table with A[i][j] = 1 when edge (i, j) exists, using <b>Θ(V²)</b> space, with a Θ(1) edge test. The matrix of an <b>undirected</b> graph is <b>symmetric</b>; that of a directed graph usually is not (your quiz asked this). This choice decides the running time of every algorithm in this chapter: scanning “all neighbours of u” costs Θ(deg u) with a list but Θ(V) with a matrix.</p>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+An <b>adjacency list</b> is each auto-rickshaw stand keeping a small board of the stands it runs to. An <b>adjacency matrix</b> is a giant railway fare chart with every station on both the row and the column, mostly filled with “no direct train”. The chart answers “is there a direct train from X to Y?” instantly, but it wastes paper when most pairs have no train.</div>
+
+<div class="box tip"><b class="lbl">Exam tip – the convention in this chapter</b>
+When a question says “visit neighbours in alphabetical order”, it means each adjacency list is sorted. All traces below follow that rule, and the outer loop of DFS also takes vertices alphabetically. Change the order and the BFS/DFS order (and even the trees) can change, but the running time does not.</div>
+</section>
+
+<!-- ============================ 2. BFS ============================ -->
+<section>
+<h2>2. Breadth-first search (BFS)</h2>
+<p>BFS starts at a <b>source</b> s and explores the graph in <b>rings</b>: first s, then all vertices one edge away, then all vertices two edges away, and so on. To keep this order it uses a <b>FIFO queue</b>.</p>
+<p>CLRS gives every vertex a colour: <b>white</b> = not yet seen, <b>grey</b> = discovered and waiting in the queue, <b>black</b> = fully processed. It also stores <b>d[v]</b> (distance from s, in edges) and <b>π[v]</b> (the parent, the vertex that discovered v).</p>
+
+<div class="formula">BFS(G, s)
+  for each vertex u:  colour[u] = WHITE,  d[u] = ∞,  π[u] = NIL
+  colour[s] = GREY,  d[s] = 0;   Q = empty queue;   ENQUEUE(Q, s)
+  while Q is not empty
+      u = DEQUEUE(Q)
+      for each v in Adj[u]
+          if colour[v] == WHITE                  // never seen before
+              colour[v] = GREY,  d[v] = d[u] + 1,  π[v] = u
+              ENQUEUE(Q, v)                      // mark WHEN ENQUEUED
+      colour[u] = BLACK</div>
+
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“Mark a vertex visited when it is <b>removed</b> from the queue.” Wrong. BFS marks (greys) a vertex the moment it is <b>inserted</b> into the queue. If you wait until removal, the same vertex can be enqueued many times by different neighbours, wasting work and possibly giving a wrong parent.</div>
+
+<h3>A full trace</h3>
+<p>Here is an undirected graph with 8 edges, drawn so that each column is one BFS level from source A. Neighbours are taken in alphabetical order.</p>
+
+<figure>
+<svg width="680" height="230" viewBox="0 0 680 230">
+  <g font-size="11" font-weight="bold" fill="#5b6575" text-anchor="middle">
+    <text x="90" y="20">d = 0</text><text x="240" y="20">d = 1</text><text x="390" y="20">d = 2</text><text x="540" y="20">d = 3</text>
+  </g>
+  <g stroke="#c9d2df" stroke-dasharray="3 3"><line x1="165" y1="28" x2="165" y2="190"/><line x1="315" y1="28" x2="315" y2="190"/><line x1="465" y1="28" x2="465" y2="190"/></g>
+  <!-- tree edges -->
+  <g stroke="#1f5fbf" stroke-width="3">
+    <line x1="90" y1="110" x2="240" y2="60"/><line x1="90" y1="110" x2="240" y2="160"/>
+    <line x1="240" y1="60" x2="390" y2="60"/><line x1="240" y1="60" x2="390" y2="160"/>
+    <line x1="390" y1="60" x2="540" y2="60"/><line x1="390" y1="160" x2="540" y2="160"/>
+  </g>
+  <!-- non-tree edges -->
+  <line x1="240" y1="160" x2="390" y2="160" stroke="#7a8699" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="540" y1="60" x2="540" y2="160" stroke="#b3261e" stroke-width="2" stroke-dasharray="5 4"/>
+  <g font-size="13" text-anchor="middle" font-weight="bold">
+    <circle cx="90" cy="110" r="18" fill="#1f5fbf"/><text x="90" y="115" fill="#fff">A</text>
+    <circle cx="240" cy="60" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="240" y="65">B</text>
+    <circle cx="240" cy="160" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="240" y="165">E</text>
+    <circle cx="390" cy="60" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="390" y="65">C</text>
+    <circle cx="390" cy="160" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="390" y="165">F</text>
+    <circle cx="540" cy="60" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="540" y="65">D</text>
+    <circle cx="540" cy="160" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="540" y="165">G</text>
+  </g>
+  <g font-size="10" fill="#5b6575" text-anchor="middle">
+    <text x="240" y="96">π = A</text><text x="240" y="196">π = A</text><text x="390" y="96">π = B</text><text x="390" y="196">π = B</text>
+    <text x="540" y="34">π = C</text><text x="540" y="196">π = F</text>
+  </g>
+  <text x="315" y="150" font-size="10" fill="#5b6575" text-anchor="middle">E–F</text>
+  <text x="552" y="114" font-size="10" fill="#b3261e" font-weight="bold">D–G</text>
+  <g font-size="10.5"><line x1="20" y1="218" x2="50" y2="218" stroke="#1f5fbf" stroke-width="3"/><text x="56" y="222">BFS-tree edge</text>
+  <line x1="170" y1="218" x2="200" y2="218" stroke="#7a8699" stroke-width="1.5" stroke-dasharray="5 4"/><text x="206" y="222">non-tree edge (levels differ by 1)</text>
+  <line x1="420" y1="218" x2="450" y2="218" stroke="#b3261e" stroke-width="2" stroke-dasharray="5 4"/><text x="456" y="222">non-tree edge inside one level</text></g>
+</svg>
+<figcaption>Figure 2.1 – The graph has edges A–B, A–E, B–C, B–F, C–D, D–G, E–F, F–G. BFS from A: thick blue edges form the BFS tree; d[v] is the column.</figcaption>
+</figure>
+
+<figure>
+<svg width="680" height="232" viewBox="0 0 680 232">
+  <g font-size="11" font-weight="bold" fill="#5b6575"><text x="10" y="16">Dequeue</text><text x="120" y="16">Newly discovered (greyed, enqueued)</text><text x="400" y="16">Queue after the step (front on the left)</text></g>
+  <g font-size="12">
+    <text x="10" y="42">start</text><text x="120" y="42">A (d = 0)</text>
+    <text x="10" y="68" font-weight="bold">A</text><text x="120" y="68">B, E (d = 1)</text>
+    <text x="10" y="94" font-weight="bold">B</text><text x="120" y="94">C, F (d = 2); A is not white</text>
+    <text x="10" y="120" font-weight="bold">E</text><text x="120" y="120">none: A, F already grey/black</text>
+    <text x="10" y="146" font-weight="bold">C</text><text x="120" y="146">D (d = 3)</text>
+    <text x="10" y="172" font-weight="bold">F</text><text x="120" y="172">G (d = 3)</text>
+    <text x="10" y="198" font-weight="bold">D</text><text x="120" y="198">none</text>
+    <text x="10" y="224" font-weight="bold">G</text><text x="120" y="224">none → queue empty, stop</text>
+  </g>
+  <g font-size="12" text-anchor="middle">
+    <rect x="400" y="28" width="28" height="20" fill="#fff3dc" stroke="#a05e00"/><text x="414" y="43">A</text>
+    <rect x="400" y="54" width="28" height="20" fill="#fff3dc" stroke="#a05e00"/><text x="414" y="69">B</text><rect x="428" y="54" width="28" height="20" fill="#fff3dc" stroke="#a05e00"/><text x="442" y="69">E</text>
+    <rect x="400" y="80" width="28" height="20" fill="#fff3dc" stroke="#a05e00"/><text x="414" y="95">E</text><rect x="428" y="80" width="28" height="20" fill="#fff3dc" stroke="#a05e00"/><text x="442" y="95">C</text><rect x="456" y="80" width="28" height="20" fill="#fff3dc" stroke="#a05e00"/><text x="470" y="95">F</text>
+    <rect x="400" y="106" width="28" height="20" fill="#fff3dc" stroke="#a05e00"/><text x="414" y="121">C</text><rect x="428" y="106" width="28" height="20" fill="#fff3dc" stroke="#a05e00"/><text x="442" y="121">F</text>
+    <rect x="400" y="132" width="28" height="20" fill="#fff3dc" stroke="#a05e00"/><text x="414" y="147">F</text><rect x="428" y="132" width="28" height="20" fill="#fff3dc" stroke="#a05e00"/><text x="442" y="147">D</text>
+    <rect x="400" y="158" width="28" height="20" fill="#fff3dc" stroke="#a05e00"/><text x="414" y="173">D</text><rect x="428" y="158" width="28" height="20" fill="#fff3dc" stroke="#a05e00"/><text x="442" y="173">G</text>
+    <rect x="400" y="184" width="28" height="20" fill="#fff3dc" stroke="#a05e00"/><text x="414" y="199">G</text>
+    <text x="414" y="225" fill="#5b6575">(empty)</text>
+  </g>
+  <text x="530" y="110" font-size="11" fill="#1f5fbf" font-weight="bold">BFS order</text>
+  <text x="530" y="128" font-size="12" font-weight="bold">A B E C F D G</text>
+</svg>
+<figcaption>Figure 2.2 – Queue contents after each dequeue. The order in which vertices leave the queue is the BFS order: A, B, E, C, F, D, G.</figcaption>
+</figure>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+BFS order here is <b>A, B, E, C, F, D, G</b>, not alphabetical. All d = 1 vertices come out before any d = 2 vertex, and the π pointers form the <b>BFS tree</b>.</div>
+
+<h3>Running time</h3>
+<p>Each vertex is enqueued and dequeued <b>at most once</b> (because it is greyed on entry), which is O(V). Each adjacency list is scanned once, when its owner is dequeued, and the lists have total length 2E (undirected) or E (directed), which is O(E). So:</p>
+<div class="formula">BFS with adjacency lists     O(V + E)   (Θ(V + E) when every vertex is reached)
+BFS with adjacency matrix    Θ(V²)      (scanning row u costs V for every u)</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+News spreading in a mohalla. You tell your neighbours first (ring 1). Each of them tells their own neighbours (ring 2), and so on. The aunty who already heard it is not told again, which is why we mark a person the moment someone tells them, not when they finally pass it on.</div>
+</section>
+
+<!-- ============================ 3. BFS USES ============================ -->
+<section>
+<h2>3. What BFS is good for</h2>
+<h3>3.1 Shortest paths in an unweighted graph</h3>
+<p>BFS discovers vertices in increasing order of distance, so <b>d[v] is the fewest number of edges</b> from s to v (CLRS calls this δ(s, v)). Follow π back from v to s to read the path itself: for G above, π[G] = F, π[F] = B, π[B] = A, so the shortest path is A → B → F → G with 3 edges.</p>
+
+<figure>
+<svg width="680" height="160" viewBox="0 0 680 160">
+  <text x="170" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="#1b7f4b">✓ Unweighted: BFS is right</text>
+  <text x="510" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="#b3261e">✗ Weighted: BFS can be wrong</text>
+  <!-- left -->
+  <g stroke="#1f5fbf" stroke-width="2.5"><line x1="50" y1="90" x2="170" y2="50"/><line x1="170" y1="50" x2="290" y2="90"/></g>
+  <line x1="50" y1="90" x2="170" y2="130" stroke="#7a8699" stroke-width="1.5"/><line x1="170" y1="130" x2="290" y2="90" stroke="#7a8699" stroke-width="1.5"/>
+  <g font-size="12.5" text-anchor="middle" font-weight="bold">
+    <circle cx="50" cy="90" r="16" fill="#1f5fbf"/><text x="50" y="95" fill="#fff">s</text>
+    <circle cx="170" cy="50" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="170" y="55">a</text>
+    <circle cx="170" cy="130" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="170" y="135">b</text>
+    <circle cx="290" cy="90" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="290" y="95">t</text>
+  </g>
+  <text x="170" y="155" text-anchor="middle" font-size="10.5" fill="#5b6575">every edge costs 1 → fewest edges = cheapest</text>
+  <!-- right -->
+  <line x1="390" y1="90" x2="630" y2="90" stroke="#b3261e" stroke-width="2.5"/>
+  <g stroke="#1b7f4b" stroke-width="2.5"><line x1="390" y1="90" x2="470" y2="40"/><line x1="470" y1="40" x2="550" y2="40"/><line x1="550" y1="40" x2="630" y2="90"/></g>
+  <g font-size="11" font-weight="bold" text-anchor="middle"><text x="510" y="106" fill="#b3261e">10</text><text x="420" y="55" fill="#1b7f4b">1</text><text x="510" y="32" fill="#1b7f4b">1</text><text x="600" y="55" fill="#1b7f4b">1</text></g>
+  <g font-size="12.5" text-anchor="middle" font-weight="bold">
+    <circle cx="390" cy="90" r="16" fill="#1f5fbf"/><text x="390" y="95" fill="#fff">s</text>
+    <circle cx="470" cy="40" r="14" fill="#e6f4ec" stroke="#1b7f4b"/><text x="470" y="45">a</text>
+    <circle cx="550" cy="40" r="14" fill="#e6f4ec" stroke="#1b7f4b"/><text x="550" y="45">b</text>
+    <circle cx="630" cy="90" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="630" y="95">t</text>
+  </g>
+  <text x="505" y="135" text-anchor="middle" font-size="10" fill="#5b6575">BFS picks s–t (cost 10); cheapest is s–a–b–t (cost 3)</text>
+</svg>
+<figcaption>Figure 3.1 – BFS minimises the number of edges, not the total weight. For weights you need Dijkstra or Bellman–Ford (Chapter 8).</figcaption>
+</figure>
+
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“BFS finds shortest paths in a graph” is only true for <b>unweighted</b> graphs (or all weights equal). Other wrong options in the same question: “BFS explores depth-wise” (that is DFS), “BFS uses a stack” (it uses a queue), “BFS cannot handle disconnected graphs” (run it again from each unvisited vertex).</div>
+
+<h3>3.2 Is the graph bipartite (two-colourable)?</h3>
+<p>A graph is <b>bipartite</b> if its vertices can be split into two groups with every edge going <b>across</b>. Equivalently, it has <b>no odd-length cycle</b>. Test with BFS: colour even levels red and odd levels blue. The graph is bipartite exactly when <b>no edge joins two vertices on the same level</b>. In Figure 2.1, edge <b>D–G</b> joins two d = 3 vertices, so that graph is <b>not</b> bipartite; indeed B–C–D–G–F–B is a 5-cycle.</p>
+
+<figure>
+<svg width="680" height="140" viewBox="0 0 680 140">
+  <text x="160" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="#1b7f4b">4-cycle: bipartite ✓</text>
+  <g stroke="#7a8699" stroke-width="1.5"><line x1="100" y1="40" x2="220" y2="40"/><line x1="220" y1="40" x2="220" y2="115"/><line x1="220" y1="115" x2="100" y2="115"/><line x1="100" y1="115" x2="100" y2="40"/></g>
+  <g font-size="12" text-anchor="middle" font-weight="bold">
+    <circle cx="100" cy="40" r="15" fill="#fdecea" stroke="#b3261e"/><text x="100" y="45">1</text>
+    <circle cx="220" cy="40" r="15" fill="#e8f0fc" stroke="#1f5fbf"/><text x="220" y="45">2</text>
+    <circle cx="220" cy="115" r="15" fill="#fdecea" stroke="#b3261e"/><text x="220" y="120">3</text>
+    <circle cx="100" cy="115" r="15" fill="#e8f0fc" stroke="#1f5fbf"/><text x="100" y="120">4</text>
+  </g>
+  <text x="160" y="137" text-anchor="middle" font-size="10.5" fill="#5b6575">red = even level, blue = odd level</text>
+  <text x="500" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="#b3261e">Triangle: not bipartite ✗</text>
+  <g stroke="#7a8699" stroke-width="1.5"><line x1="440" y1="115" x2="560" y2="115" stroke="#b3261e" stroke-width="2.5"/><line x1="440" y1="115" x2="500" y2="40"/><line x1="560" y1="115" x2="500" y2="40"/></g>
+  <g font-size="12" text-anchor="middle" font-weight="bold">
+    <circle cx="500" cy="40" r="15" fill="#fdecea" stroke="#b3261e"/><text x="500" y="45">x</text>
+    <circle cx="440" cy="115" r="15" fill="#e8f0fc" stroke="#1f5fbf"/><text x="440" y="120">y</text>
+    <circle cx="560" cy="115" r="15" fill="#e8f0fc" stroke="#1f5fbf"/><text x="560" y="120">z</text>
+  </g>
+  <text x="500" y="137" text-anchor="middle" font-size="10.5" fill="#5b6575">edge y–z joins two level-1 vertices: odd cycle</text>
+</svg>
+<figcaption>Figure 3.2 – BFS two-colouring. One same-level edge is enough to prove “not bipartite”.</figcaption>
+</figure>
+
+<h3>3.3 Connected components</h3>
+<p>Run BFS from any white vertex; everything it reaches is one component. Then pick the next white vertex and repeat. Counting how many times you had to start gives the number of components. The whole job is still <b>Θ(V + E)</b>, because each vertex and edge is handled once over all the runs. (DFS works equally well for this.)</p>
+
+<div class="box tip"><b class="lbl">Exam tip – BFS in one table</b>
+<table style="margin:4px 0 0;">
+  <tr><td>data structure</td><td><b>queue (FIFO)</b></td></tr>
+  <tr><td>mark visited</td><td><b>when enqueued</b></td></tr>
+  <tr><td>gives</td><td>fewest-edge paths, BFS tree, levels, bipartite test, components</td></tr>
+  <tr><td>time</td><td><b>Θ(V + E)</b> lists, <b>Θ(V²)</b> matrix</td></tr>
+</table></div>
+</section>
+
+<!-- ============================ 4. DFS ============================ -->
+<section>
+<h2>4. Depth-first search (DFS)</h2>
+<p>DFS does the opposite of BFS: from the current vertex it goes to an unvisited neighbour, and from there to <b>its</b> unvisited neighbour, as <b>deep as possible</b>. When it gets stuck it <b>backtracks</b> to the last vertex that still has an unexplored neighbour. It is naturally written with <b>recursion</b> (the call stack does the backtracking) or with an explicit <b>stack</b>.</p>
+<p>CLRS DFS has two extra features: it restarts from every white vertex (so it covers the <b>whole graph</b>, giving a <b>DFS forest</b>), and it stamps each vertex with two times from one global clock:</p>
+<ul>
+  <li><b>u.d</b> – discovery time, when u turns grey;</li>
+  <li><b>u.f</b> – finish time, when all of u’s neighbours are done and u turns black.</li>
+</ul>
+
+<div class="formula">DFS(G)                                 DFS-VISIT(G, u)
+  for each u in V:                        time = time + 1;  u.d = time
+      colour[u] = WHITE,  π[u] = NIL      colour[u] = GREY
+  time = 0                                for each v in Adj[u]
+  for each u in V                             if colour[v] == WHITE
+      if colour[u] == WHITE                       π[v] = u;  DFS-VISIT(G, v)
+          DFS-VISIT(G, u)                 time = time + 1;  u.f = time
+                                          colour[u] = BLACK</div>
+
+<p>Every vertex gets two distinct stamps, so the times run from 1 to <b>2V</b>, and always <b>u.d &lt; u.f</b>. Running time is <b>Θ(V + E)</b> with adjacency lists (each vertex visited once, each list scanned once) and Θ(V²) with a matrix, exactly like BFS.</p>
+
+<h3>A full trace on a directed graph</h3>
+<p>Directed edges: A→B, A→C, A→D, B→D, D→B, C→D, E→C, E→F, F→E. Lists and the outer loop are alphabetical.</p>
+
+<figure>
+<svg width="680" height="260" viewBox="0 0 680 260">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker>
+    <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a8699"/></marker>
+  </defs>
+  <!-- tree edges -->
+  <g stroke="#1f5fbf" stroke-width="3" fill="none" marker-end="url(#a2)">
+    <line x1="110" y1="60" x2="228" y2="60"/>
+    <line x1="244" y1="80" x2="244" y2="168"/>
+    <line x1="106" y1="72" x2="388" y2="182"/>
+    <line x1="560" y1="170" x2="560" y2="82"/>
+  </g>
+  <!-- non-tree -->
+  <g stroke="#7a8699" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#a3)">
+    <line x1="256" y1="170" x2="256" y2="82"/>
+    <line x1="388" y1="190" x2="272" y2="190"/>
+    <line x1="102" y1="76" x2="232" y2="178"/>
+    <line x1="544" y1="190" x2="432" y2="190"/>
+    <line x1="572" y1="82" x2="572" y2="170"/>
+  </g>
+  <g font-size="13" text-anchor="middle" font-weight="bold">
+    <circle cx="90" cy="60" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="90" y="65">A</text>
+    <circle cx="250" cy="60" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="250" y="65">B</text>
+    <circle cx="250" cy="190" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="250" y="195">D</text>
+    <circle cx="410" cy="190" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="410" y="195">C</text>
+    <circle cx="566" cy="190" r="18" fill="#fff3dc" stroke="#a05e00"/><text x="566" y="195">E</text>
+    <circle cx="566" cy="60" r="18" fill="#fff3dc" stroke="#a05e00"/><text x="566" y="65">F</text>
+  </g>
+  <g font-size="11" fill="#13306b" font-weight="bold">
+    <text x="58" y="34">1 / 8</text><text x="240" y="34">2 / 5</text><text x="236" y="230">3 / 4</text><text x="396" y="230">6 / 7</text><text x="546" y="230">9 / 12</text><text x="598" y="64">10 / 11</text>
+  </g>
+  <g font-size="10" fill="#5b6575"><text x="264" y="130">D→B</text><text x="314" y="182">C→D</text><text x="128" y="128">A→D</text><text x="470" y="182">E→C</text><text x="580" y="130">F→E</text><text x="146" y="52">A→B</text><text x="300" y="112">A→C</text></g>
+  <g font-size="10.5"><line x1="20" y1="245" x2="50" y2="245" stroke="#1f5fbf" stroke-width="3"/><text x="56" y="249">tree edge</text>
+  <line x1="140" y1="245" x2="170" y2="245" stroke="#7a8699" stroke-width="1.5" stroke-dasharray="5 4"/><text x="176" y="249">other edge (classified in Section 5)</text>
+  <text x="420" y="249">labels are  d / f</text></g>
+</svg>
+<figcaption>Figure 4.1 – DFS with timestamps d / f. Blue vertices form the tree rooted at A; orange ones form the second tree, rooted at E.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:8%">time</th><th>event</th><th style="width:8%">time</th><th>event</th></tr>
+  <tr><td>1</td><td>discover A (A’s list: B, C, D)</td><td>7</td><td>finish C</td></tr>
+  <tr><td>2</td><td>discover B (from A)</td><td>8</td><td>A→D: D is black, finish A</td></tr>
+  <tr><td>3</td><td>discover D (from B)</td><td>9</td><td>outer loop: B, C, D black; discover E</td></tr>
+  <tr><td>4</td><td>D→B: B is grey; finish D</td><td>10</td><td>E→C: C black; discover F (from E)</td></tr>
+  <tr><td>5</td><td>finish B</td><td>11</td><td>F→E: E is grey; finish F</td></tr>
+  <tr><td>6</td><td>discover C (from A)</td><td>12</td><td>finish E</td></tr>
+</table>
+<p class="small">DFS discovery order: A, B, D, C, E, F. Finish order: D, B, C, A, F, E. Times go from 1 to 12 = 2V.</p>
+
+<h3>The parenthesis theorem</h3>
+<p>Write “(u” at time u.d and “u)” at time u.f. The result is always a properly nested bracket expression. In other words, for any two vertices u and v, the intervals [u.d, u.f] and [v.d, v.f] are either <b>completely disjoint</b> or <b>one sits entirely inside the other</b>. They never partly overlap. Nested means descendant: v is a descendant of u in the DFS forest exactly when u.d &lt; v.d &lt; v.f &lt; u.f.</p>
+
+<figure>
+<svg width="680" height="170" viewBox="0 0 680 170">
+  <g font-size="10.5" fill="#5b6575" text-anchor="middle">
+    <text x="60" y="160">1</text><text x="110" y="160">2</text><text x="160" y="160">3</text><text x="210" y="160">4</text><text x="260" y="160">5</text><text x="310" y="160">6</text><text x="360" y="160">7</text><text x="410" y="160">8</text><text x="460" y="160">9</text><text x="510" y="160">10</text><text x="560" y="160">11</text><text x="610" y="160">12</text>
+  </g>
+  <line x1="40" y1="145" x2="630" y2="145" stroke="#7a8699"/>
+  <g font-size="12" font-weight="bold">
+    <rect x="60" y="14" width="350" height="22" rx="4" fill="#1f5fbf"/><text x="70" y="30" fill="#fff">A  [1, 8]</text>
+    <rect x="110" y="44" width="150" height="22" rx="4" fill="#4a7fd1"/><text x="120" y="60" fill="#fff">B  [2, 5]</text>
+    <rect x="160" y="74" width="50" height="22" rx="4" fill="#9dbbe8"/><text x="166" y="90">D</text>
+    <rect x="310" y="44" width="50" height="22" rx="4" fill="#4a7fd1"/><text x="316" y="60" fill="#fff">C</text>
+    <rect x="460" y="14" width="150" height="22" rx="4" fill="#a05e00"/><text x="470" y="30" fill="#fff">E  [9, 12]</text>
+    <rect x="510" y="44" width="50" height="22" rx="4" fill="#e0a54a"/><text x="516" y="60">F</text>
+  </g>
+  <text x="340" y="122" text-anchor="middle" font-size="11" font-family="Menlo, monospace" xml:space="preserve">( A ( B ( D D ) B ) ( C C ) A )  ( E ( F F ) E )</text>
+</svg>
+<figcaption>Figure 4.2 – Each bar is [d, f]. Bars nest (B inside A, D inside B) or are disjoint (B and C, A and E); they never cross.</figcaption>
+</figure>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Exploring an old haveli with many corridors. You keep walking into the next unexplored room. When a room has no new door, you walk back to the previous room and try its next door. A thread tied at the entrance (the call stack) tells you the way back. The time you first enter a room is d; the time you leave it for good is f.</div>
+
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“DFS visits all immediate neighbours first.” That is BFS. DFS explores <b>one path as deeply as possible before backtracking</b>. Another wrong option: “DFS visits vertices in increasing order” — the order depends on the graph and the adjacency lists, not on vertex labels.</div>
+</section>
+
+<!-- ============================ 5. EDGE TYPES ============================ -->
+<section>
+<h2>5. Edge types and cycle detection</h2>
+<p>DFS sorts every edge (u, v) into one of four kinds. The easiest rule is to look at v’s <b>colour</b> at the moment the edge is explored from u:</p>
+<table>
+  <tr><th style="width:16%">Type</th><th>Meaning</th><th style="width:26%">Test when exploring u → v</th><th style="width:22%">In Figure 4.1</th></tr>
+  <tr><td><b style="color:#1f5fbf">Tree</b></td><td>the edge that discovered v</td><td>v is <b>white</b></td><td>A→B, B→D, A→C, E→F</td></tr>
+  <tr><td><b style="color:#b3261e">Back</b></td><td>goes to an <b>ancestor</b> (self-loops count)</td><td>v is <b>grey</b></td><td>D→B, F→E</td></tr>
+  <tr><td><b style="color:#1b7f4b">Forward</b></td><td>non-tree edge to a <b>descendant</b></td><td>v black and u.d &lt; v.d</td><td>A→D</td></tr>
+  <tr><td><b style="color:#a05e00">Cross</b></td><td>everything else: between subtrees or trees</td><td>v black and u.d &gt; v.d</td><td>C→D, E→C</td></tr>
+</table>
+
+<figure>
+<svg width="680" height="230" viewBox="0 0 680 230">
+  <defs>
+    <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker>
+    <marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+    <marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker>
+    <marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a05e00"/></marker>
+  </defs>
+  <!-- tree 1: A root (200,40), B (140,110), C (300,110), D (140,180) ; tree 2: E (520,40), F (520,140) -->
+  <g stroke="#1f5fbf" stroke-width="3" marker-end="url(#a4)">
+    <line x1="189" y1="55" x2="152" y2="95"/><line x1="211" y1="55" x2="288" y2="96"/><line x1="140" y1="128" x2="140" y2="161"/><line x1="520" y1="58" x2="520" y2="121"/>
+  </g>
+  <path d="M156,170 C 185,150 185,125 158,117" fill="none" stroke="#b3261e" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#a5)"/>
+  <path d="M184,48 C 60,60 60,170 122,183" fill="none" stroke="#1b7f4b" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#a6)"/>
+  <path d="M288,122 C 260,170 200,185 159,182" fill="none" stroke="#a05e00" stroke-width="2" stroke-dasharray="2 3" marker-end="url(#a7)"/>
+  <path d="M503,46 C 420,40 340,70 315,98" fill="none" stroke="#a05e00" stroke-width="2" stroke-dasharray="2 3" marker-end="url(#a7)"/>
+  <path d="M536,130 C 580,110 580,60 538,47" fill="none" stroke="#b3261e" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#a5)"/>
+  <g font-size="13" text-anchor="middle" font-weight="bold">
+    <circle cx="200" cy="40" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="200" y="45">A</text>
+    <circle cx="140" cy="110" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="140" y="115">B</text>
+    <circle cx="300" cy="110" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="300" y="115">C</text>
+    <circle cx="140" cy="180" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="140" y="185">D</text>
+    <circle cx="520" cy="40" r="18" fill="#fff3dc" stroke="#a05e00"/><text x="520" y="45">E</text>
+    <circle cx="520" cy="140" r="18" fill="#fff3dc" stroke="#a05e00"/><text x="520" y="145">F</text>
+  </g>
+  <g font-size="10.5" font-weight="bold">
+    <text x="186" y="146" fill="#b3261e">back</text><text x="22" y="110" fill="#1b7f4b">forward</text>
+    <text x="232" y="190" fill="#a05e00">cross</text><text x="400" y="40" fill="#a05e00">cross</text><text x="578" y="92" fill="#b3261e">back</text>
+  </g>
+  <text x="340" y="222" text-anchor="middle" font-size="10.5" fill="#5b6575">The DFS forest of Figure 4.1 redrawn as two trees. Non-tree edges are curved.</text>
+</svg>
+<figcaption>Figure 5.1 – The four edge types. Back edges climb to an ancestor; forward edges skip down to a descendant; cross edges jump sideways or to an earlier tree.</figcaption>
+</figure>
+
+<h3>Cycle detection: back edge ⇔ cycle</h3>
+<p>The key theorem (CLRS Lemma 20.11): a <b>directed graph has a cycle if and only if DFS finds a back edge</b>. A back edge u → v goes to a grey ancestor v, and the tree path v ⇝ u plus that edge closes a cycle. In Figure 4.1, D→B gives the cycle B → D → B, and F→E gives E → F → E. So that graph is <b>not</b> a DAG. Forward and cross edges never create a cycle by themselves.</p>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+In an <b>undirected</b> graph, DFS produces <b>only tree and back edges</b>; forward and cross edges are impossible (each edge is first explored from whichever end is discovered first). So an undirected graph has a cycle exactly when DFS meets an already-seen vertex that is <b>not its parent</b>.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“A cross edge means a cycle.” <b>No</b>, only a <b>back</b> edge does. Cross edges appear in DAGs all the time.</li>
+  <li>In undirected DFS, the edge back to your own parent is the same edge you came on; do not count it as a cycle.</li>
+  <li>Edge types depend on the DFS order. The <b>existence</b> of a back edge does not: every DFS of a cyclic directed graph finds at least one.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 6. TOPOLOGICAL SORT ============================ -->
+<section>
+<h2>6. Topological sort</h2>
+<p>A <b>topological sort</b> of a DAG is a linear order of all its vertices such that for <b>every edge u → v, u comes before v</b>. Think of edges as “must happen before”. It exists <b>only for DAGs</b>: if there were a cycle u → … → u, then u would have to come before itself.</p>
+
+<h3>Worked example: course prerequisites</h3>
+<p>Six courses: <b>P</b> Programming, <b>S</b> Data Structures, <b>M</b> Mathematics, <b>D</b> Discrete Structures, <b>A</b> Algorithms, <b>L</b> Machine Learning. Prerequisites: P→S, S→A, M→D, D→A, M→L, A→L.</p>
+
+<figure>
+<svg width="680" height="345" viewBox="0 0 680 345">
+  <defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <g stroke="#5b6575" stroke-width="1.8" fill="none" marker-end="url(#a8)">
+    <line x1="100" y1="60" x2="198" y2="60"/>
+    <line x1="239" y1="66" x2="340" y2="104"/>
+    <line x1="100" y1="170" x2="198" y2="170"/>
+    <line x1="239" y1="164" x2="340" y2="117"/>
+    <line x1="380" y1="110" x2="478" y2="110"/>
+    <path d="M 92,187 Q 320,265 494,129"/>
+  </g>
+  <g font-size="13" text-anchor="middle" font-weight="bold">
+    <circle cx="80" cy="60" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="80" y="65">P</text>
+    <circle cx="220" cy="60" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="220" y="65">S</text>
+    <circle cx="360" cy="110" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="360" y="115">A</text>
+    <circle cx="500" cy="110" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="500" y="115">L</text>
+    <circle cx="80" cy="170" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="80" y="175">M</text>
+    <circle cx="220" cy="170" r="18" fill="#e8f0fc" stroke="#1f5fbf"/><text x="220" y="175">D</text>
+  </g>
+  <g font-size="10.5" fill="#13306b" font-weight="bold">
+    <text x="62" y="32">9 / 12</text><text x="200" y="32">10 / 11</text><text x="346" y="82">1 / 4</text><text x="486" y="82">2 / 3</text><text x="60" y="206">7 / 8</text><text x="246" y="200">5 / 6</text>
+  </g>
+  <g font-size="10.5" fill="#5b6575"><text x="530" y="60">d / f: DFS with</text><text x="530" y="74">alphabetical outer</text><text x="530" y="88">loop A, D, L, M, P, S</text></g>
+  <!-- linear order -->
+  <text x="20" y="250" font-size="11.5" font-weight="bold" fill="#1b7f4b">Sorted by decreasing finish time:</text>
+  <g stroke="#1b7f4b" stroke-width="1.5" fill="none" marker-end="url(#a8)">
+    <path d="M 70,298 Q 115,278 152,296"/>
+    <path d="M 170,296 Q 315,240 452,296"/>
+    <path d="M 270,296 Q 315,278 352,296"/>
+    <path d="M 370,296 Q 415,278 452,296"/>
+    <path d="M 274,298 Q 420,230 552,296"/>
+    <path d="M 470,298 Q 515,278 552,298"/>
+  </g>
+  <g font-size="13" text-anchor="middle" font-weight="bold">
+    <rect x="44" y="298" width="36" height="26" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="62" y="316">P</text>
+    <rect x="144" y="298" width="36" height="26" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="162" y="316">S</text>
+    <rect x="244" y="298" width="36" height="26" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="262" y="316">M</text>
+    <rect x="344" y="298" width="36" height="26" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="362" y="316">D</text>
+    <rect x="444" y="298" width="36" height="26" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="462" y="316">A</text>
+    <rect x="544" y="298" width="36" height="26" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="562" y="316">L</text>
+  </g>
+  <g font-size="10" fill="#5b6575" text-anchor="middle"><text x="62" y="340">f 12</text><text x="162" y="340">f 11</text><text x="262" y="340">f 8</text><text x="362" y="340">f 6</text><text x="462" y="340">f 4</text><text x="562" y="340">f 3</text></g>
+  <text x="595" y="310" font-size="10.5" fill="#1b7f4b">all arrows</text><text x="595" y="324" font-size="10.5" fill="#1b7f4b">point right</text>
+</svg>
+<figcaption>Figure 6.1 – Top: the prerequisite DAG with DFS times. Bottom: listing vertices by decreasing finish time gives P, S, M, D, A, L, and every edge points forward.</figcaption>
+</figure>
+
+<h3>Method 1: DFS, then sort by decreasing finish time</h3>
+<div class="formula">TOPOLOGICAL-SORT(G)
+  1. run DFS(G) to get finish times v.f
+  2. as each vertex finishes, insert it at the FRONT of a linked list
+  3. return the list                        (no actual sorting needed)
+Time Θ(V + E).
+Why it works: in a DAG, for every edge u → v we get v.f < u.f
+(no back edges, and tree/forward/cross edges all finish v first).</div>
+<p>DFS trace: A (1) → L (2, finish 3) → finish A (4); D (5, A black, finish 6); L black; M (7, D and L black, finish 8); P (9) → S (10, A black, finish 11) → finish P (12). Decreasing finish time: <b>P, S, M, D, A, L</b>.</p>
+
+<h3>Method 2: Kahn’s algorithm (repeatedly remove a source)</h3>
+<p>A vertex with in-degree 0 has no unfinished prerequisite, so it can go first. Take it out, lower the in-degree of its neighbours, and repeat.</p>
+<div class="formula">KAHN(G)
+  compute in-degree of every vertex;  put all in-degree-0 vertices in a queue
+  while queue not empty
+      u = dequeue;  append u to the output
+      for each v in Adj[u]:  in-deg[v] = in-deg[v] − 1;  if 0, enqueue v
+  if output has fewer than V vertices → the graph has a cycle
+Time Θ(V + E).</div>
+
+<table>
+  <tr><th>Step</th><th>Take out</th><th>In-degrees after (A, D, L, S)</th><th>Ready vertices</th></tr>
+  <tr><td>start</td><td>–</td><td>A 2, D 1, L 2, S 1</td><td>M, P</td></tr>
+  <tr><td>1</td><td><b>M</b></td><td>A 2, D 0, L 1, S 1</td><td>D, P</td></tr>
+  <tr><td>2</td><td><b>D</b></td><td>A 1, L 1, S 1</td><td>P</td></tr>
+  <tr><td>3</td><td><b>P</b></td><td>A 1, L 1, S 0</td><td>S</td></tr>
+  <tr><td>4</td><td><b>S</b></td><td>A 0, L 1</td><td>A</td></tr>
+  <tr><td>5</td><td><b>A</b></td><td>L 0</td><td>L</td></tr>
+  <tr><td>6</td><td><b>L</b></td><td>–</td><td>–</td></tr>
+</table>
+<p class="small">When several vertices are ready we take the alphabetically smallest (so the “queue” acts as a min-priority queue on names). Output: <b>M, D, P, S, A, L</b>. A plain FIFO queue would give M, P, D, S, A, L, which is also valid.</p>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+The two methods gave <b>different</b> answers (P, S, M, D, A, L and M, D, P, S, A, L), and <b>both are correct</b>. A topological order is usually <b>not unique</b>; it is unique only when the DAG has a path through all vertices (a Hamiltonian path).</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Getting ready for office: you must wear the vest before the shirt and the socks before the shoes, but the watch can go on any time. Any dressing order that respects the “before” rules is a valid topological order, and there are many.</div>
+
+<div class="box trap"><b class="lbl">Common traps (your quiz linked DFS with this)</b>
+<ul>
+  <li>“Topological sort orders vertices by <b>increasing</b> finish time.” No, <b>decreasing</b>. Increasing finish time gives the reverse.</li>
+  <li>“Topological sort works on any directed graph.” Only on a <b>DAG</b>. On a cyclic graph DFS finds a back edge, and Kahn’s algorithm gets stuck with vertices left over.</li>
+  <li>“Topological sort applies to undirected graphs.” No; “before” needs a direction.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 7. SCC ============================ -->
+<section>
+<h2>7. Strongly connected components (Kosaraju’s algorithm)</h2>
+<p>In a directed graph, two vertices are in the same <b>strongly connected component (SCC)</b> if each can reach the other. The SCCs split the vertices into groups. If you shrink each SCC to a single dot, the result is the <b>component graph</b>, and it is always a <b>DAG</b> (a cycle between two components would merge them into one).</p>
+
+<figure>
+<svg width="680" height="300" viewBox="0 0 680 300">
+  <defs>
+    <marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker>
+    <marker id="a10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker>
+  </defs>
+  <rect x="35" y="30" width="190" height="165" rx="14" fill="#e8f0fc" stroke="#1f5fbf" stroke-dasharray="5 3"/>
+  <rect x="295" y="30" width="190" height="165" rx="14" fill="#fff3dc" stroke="#a05e00" stroke-dasharray="5 3"/>
+  <rect x="215" y="215" width="220" height="70" rx="14" fill="#e6f4ec" stroke="#1b7f4b" stroke-dasharray="5 3"/>
+  <g stroke="#5b6575" stroke-width="1.6" fill="none" marker-end="url(#a9)">
+    <line x1="88" y1="70" x2="170" y2="70"/>
+    <line x1="180" y1="86" x2="141" y2="144"/>
+    <line x1="120" y1="145" x2="80" y2="88"/>
+    <line x1="208" y1="70" x2="310" y2="70"/>
+    <line x1="348" y1="70" x2="430" y2="70"/>
+    <line x1="440" y1="86" x2="401" y2="144"/>
+    <line x1="380" y1="145" x2="340" y2="88"/>
+    <line x1="144" y1="172" x2="236" y2="240"/>
+    <line x1="268" y1="244" x2="380" y2="244"/>
+    <line x1="382" y1="256" x2="270" y2="256"/>
+    <line x1="392" y1="178" x2="398" y2="230"/>
+  </g>
+  <g font-size="13" text-anchor="middle" font-weight="bold">
+    <circle cx="70" cy="70" r="18" fill="#fff" stroke="#1f5fbf"/><text x="70" y="75">A</text>
+    <circle cx="190" cy="70" r="18" fill="#fff" stroke="#1f5fbf"/><text x="190" y="75">B</text>
+    <circle cx="130" cy="160" r="18" fill="#fff" stroke="#1f5fbf"/><text x="130" y="165">C</text>
+    <circle cx="330" cy="70" r="18" fill="#fff" stroke="#a05e00"/><text x="330" y="75">D</text>
+    <circle cx="450" cy="70" r="18" fill="#fff" stroke="#a05e00"/><text x="450" y="75">E</text>
+    <circle cx="390" cy="160" r="18" fill="#fff" stroke="#a05e00"/><text x="390" y="165">F</text>
+    <circle cx="250" cy="250" r="18" fill="#fff" stroke="#1b7f4b"/><text x="250" y="255">G</text>
+    <circle cx="400" cy="250" r="18" fill="#fff" stroke="#1b7f4b"/><text x="400" y="255">H</text>
+  </g>
+  <g font-size="10" fill="#13306b"><text x="40" y="46">1/16</text><text x="196" y="46">2/15</text><text x="80" y="188">3/8</text><text x="300" y="46">9/14</text><text x="438" y="46">10/13</text><text x="410" y="185">11/12</text><text x="220" y="280">4/7</text><text x="414" y="280">5/6</text></g>
+  <!-- component DAG -->
+  <text x="610" y="20" text-anchor="middle" font-size="11" font-weight="bold" fill="#5b6575">component graph</text>
+  <g font-size="12" text-anchor="middle" font-weight="bold">
+    <rect x="565" y="40" width="90" height="34" rx="8" fill="#e8f0fc" stroke="#1f5fbf"/><text x="610" y="62">{A, B, C}</text>
+    <rect x="565" y="130" width="90" height="34" rx="8" fill="#fff3dc" stroke="#a05e00"/><text x="610" y="152">{D, E, F}</text>
+    <rect x="565" y="220" width="90" height="34" rx="8" fill="#e6f4ec" stroke="#1b7f4b"/><text x="610" y="242">{G, H}</text>
+  </g>
+  <g stroke="#1b7f4b" stroke-width="2" fill="none" marker-end="url(#a10)">
+    <line x1="600" y1="74" x2="600" y2="128"/><line x1="600" y1="164" x2="600" y2="218"/>
+    <path d="M 655,60 C 680,110 680,190 657,232"/>
+  </g>
+  <text x="610" y="285" text-anchor="middle" font-size="10.5" fill="#1b7f4b">a DAG</text>
+</svg>
+<figcaption>Figure 7.1 – Edges A→B, B→C, C→A, B→D, D→E, E→F, F→D, C→G, G→H, H→G, F→H. Three SCCs (dashed boxes); d/f are from the first DFS.</figcaption>
+</figure>
+
+<div class="formula">KOSARAJU / STRONGLY-CONNECTED-COMPONENTS(G)            (CLRS)
+  1. DFS(G) to compute finish times u.f
+  2. build the transpose Gᵀ (reverse every edge)            Θ(V + E)
+  3. DFS(Gᵀ), but in the outer loop take vertices in DECREASING u.f
+  4. each tree of the second DFS forest is one SCC
+Total time Θ(V + E) with adjacency lists.</div>
+
+<p><b>Trace.</b> The first DFS (alphabetical) gives the times in Figure 7.1, so the decreasing-finish order is <b>A (16), B (15), D (14), E (13), F (12), C (8), G (7), H (6)</b>. In Gᵀ every arrow is reversed. The second DFS starts at A: in Gᵀ, A can reach C (from C→A) and C can reach B (from B→C), so the first tree is <b>{A, B, C}</b>. Next white vertex in the order is D: it reaches F and E, giving <b>{D, E, F}</b>; it cannot climb back into {A, B, C} because in Gᵀ the edge B→D has become D→B, which points into B’s component, which is already black. Then G gives <b>{G, H}</b>. Three SCCs.</p>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+G and Gᵀ have <b>exactly the same SCCs</b> (reversing all arrows keeps “u reaches v and v reaches u”). Starting the second pass from the latest-finishing vertex makes each DFS tree stay inside one component.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+One-way streets in an old city. A <b>strongly connected</b> neighbourhood is one where you can drive from any house to any other and back without leaving it. Between neighbourhoods the one-way roads only lead “downhill”, never back up, which is why the neighbourhood map is a DAG.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+“In the second pass you can use any order.” <b>No.</b> If you start the second DFS of Gᵀ from the wrong vertex (for example H here, in increasing order), the tree can swallow several components. The order must be <b>decreasing finish time of the first pass</b>. Also: SCCs are only defined for <b>directed</b> graphs; for undirected graphs you just use connected components.</div>
+</section>
+
+<!-- ============================ 8. MST BASICS ============================ -->
+<section>
+<h2>8. Spanning trees, the MST, and the cut and cycle properties</h2>
+<p>Let G be a <b>connected, undirected, weighted</b> graph. A <b>spanning tree</b> is a subset of edges that connects all V vertices and has no cycle. Every spanning tree has exactly <b>V − 1 edges</b>. A <b>minimum spanning tree (MST)</b> is a spanning tree whose total edge weight is as small as possible.</p>
+<ul>
+  <li>Remove any edge of a spanning tree → it splits into exactly two pieces.</li>
+  <li>Add any non-tree edge → it creates <b>exactly one</b> cycle.</li>
+  <li>A disconnected graph has no spanning tree; the best you can do is a minimum spanning <b>forest</b>.</li>
+</ul>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A state government laying water pipelines to connect 7 villages. Every village must be connected (spanning), there is no point in a loop of pipes (tree), and the total pipe cost should be the lowest (minimum). That is exactly an MST.</div>
+
+<h3>The cut property (why greedy is safe)</h3>
+<p>A <b>cut</b> splits the vertices into two sides, S and V − S. An edge <b>crosses</b> the cut if its ends are on different sides. A <b>light edge</b> is a crossing edge of minimum weight.</p>
+
+<figure>
+<svg width="680" height="200" viewBox="0 0 680 200">
+  <ellipse cx="170" cy="100" rx="130" ry="80" fill="#e8f0fc" stroke="#1f5fbf"/>
+  <ellipse cx="510" cy="100" rx="130" ry="80" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="170" y="36" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f5fbf">S</text>
+  <text x="510" y="36" text-anchor="middle" font-size="12" font-weight="bold" fill="#a05e00">V − S</text>
+  <g stroke="#7a8699" stroke-width="1.5"><line x1="110" y1="80" x2="220" y2="60"/><line x1="110" y1="80" x2="200" y2="140"/><line x1="460" y1="70" x2="560" y2="130"/><line x1="460" y1="70" x2="570" y2="60"/></g>
+  <line x1="220" y1="60" x2="460" y2="70" stroke="#7a8699" stroke-width="1.8"/>
+  <line x1="200" y1="140" x2="460" y2="70" stroke="#1b7f4b" stroke-width="4"/>
+  <line x1="200" y1="140" x2="560" y2="130" stroke="#7a8699" stroke-width="1.8"/>
+  <g font-size="12" font-weight="bold" text-anchor="middle"><text x="340" y="56">8</text><text x="300" y="88" fill="#1b7f4b">3 ← light edge</text><text x="380" y="152">6</text></g>
+  <g font-size="12" text-anchor="middle" font-weight="bold">
+    <circle cx="110" cy="80" r="14" fill="#fff" stroke="#1f5fbf"/><circle cx="220" cy="60" r="14" fill="#fff" stroke="#1f5fbf"/><circle cx="200" cy="140" r="14" fill="#fff" stroke="#1f5fbf"/>
+    <circle cx="460" cy="70" r="14" fill="#fff" stroke="#a05e00"/><circle cx="570" cy="60" r="14" fill="#fff" stroke="#a05e00"/><circle cx="560" cy="130" r="14" fill="#fff" stroke="#a05e00"/>
+  </g>
+  <text x="340" y="194" text-anchor="middle" font-size="10.5" fill="#5b6575">Three edges cross the cut (8, 3, 6). The lightest one, 3, is safe to put in the MST.</text>
+</svg>
+<figcaption>Figure 8.1 – The cut property. Whatever the rest of the graph looks like, some MST uses the light crossing edge.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:20%">Property</th><th>Statement</th><th style="width:28%">Used by</th></tr>
+  <tr><td><b>Cut property</b></td><td>For any cut, a light edge crossing it belongs to <b>some</b> MST. If it is the <b>unique</b> lightest crossing edge, it belongs to <b>every</b> MST. (CLRS: a light edge crossing a cut that respects the edges chosen so far is <b>safe</b>.)</td><td>Prim (cut = tree vs rest) and Kruskal (cut = one component vs rest)</td></tr>
+  <tr><td><b>Cycle property</b></td><td>On any cycle, an edge that is <b>strictly heavier than every other edge on that cycle</b> is in <b>no</b> MST.</td><td>why Kruskal can throw away a cycle-closing edge</td></tr>
+  <tr><td><b>Uniqueness</b></td><td>If all edge weights are <b>distinct</b>, the MST is <b>unique</b>. With ties there may be several MSTs, but they all have the <b>same total weight</b>.</td><td>“how many MSTs?” questions</td></tr>
+</table>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+Both MST algorithms in this chapter are <b>greedy</b> (Chapter 6): at each step they add the cheapest <b>safe</b> edge and never undo it. The cut property is the proof that this greedy choice never hurts. Your quiz asked “Kruskal uses which approach?” → <b>greedy</b>, and “Kruskal’s objective?” → <b>minimum spanning tree</b> (not shortest path, not longest path).</div>
+</section>
+
+<!-- ============================ 9. KRUSKAL ============================ -->
+<section>
+<h2>9. Kruskal’s algorithm</h2>
+<p>Kruskal grows a <b>forest</b>. It looks at the edges in <b>increasing order of weight</b> and keeps an edge whenever its two ends are in <b>different</b> trees (so it cannot create a cycle). Each kept edge merges two trees. It stops when one tree remains, after V − 1 edges.</p>
+
+<div class="formula">MST-KRUSKAL(G, w)
+  A = ∅
+  for each vertex v:  MAKE-SET(v)
+  sort the edges of G by weight, increasing
+  for each edge (u, v) in that order
+      if FIND-SET(u) ≠ FIND-SET(v)          // different trees → no cycle
+          A = A ∪ {(u, v)}
+          UNION(u, v)
+  return A</div>
+
+<h3>Worked example</h3>
+<p>A graph with 7 vertices and 10 edges, all weights distinct (so the MST is unique).</p>
+
+<figure>
+<svg width="680" height="300" viewBox="0 0 680 300">
+  <!-- MST edges -->
+  <g stroke="#1b7f4b" stroke-width="4">
+    <line x1="330" y1="50" x2="450" y2="120"/><line x1="140" y1="210" x2="300" y2="210"/><line x1="60" y1="120" x2="180" y2="50"/>
+    <line x1="180" y1="50" x2="140" y2="210"/><line x1="180" y1="50" x2="330" y2="50"/><line x1="300" y1="210" x2="450" y2="280"/>
+  </g>
+  <!-- rejected -->
+  <g stroke="#b3261e" stroke-width="1.6" stroke-dasharray="6 4">
+    <line x1="450" y1="120" x2="300" y2="210"/><line x1="60" y1="120" x2="140" y2="210"/><line x1="450" y1="120" x2="450" y2="280"/><line x1="330" y1="50" x2="300" y2="210"/>
+  </g>
+  <g font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="400" y="78" fill="#1b7f4b">1</text><text x="220" y="202" fill="#1b7f4b">2</text><text x="112" y="78" fill="#1b7f4b">3</text>
+    <text x="176" y="134" fill="#1b7f4b">4</text><text x="255" y="42" fill="#1b7f4b">5</text><text x="366" y="228" fill="#1b7f4b">8</text>
+    <text x="398" y="182" fill="#b3261e">6 ✗</text><text x="80" y="174" fill="#b3261e">7 ✗</text><text x="474" y="204" fill="#b3261e">9 ✗</text><text x="334" y="134" fill="#b3261e">10 ✗</text>
+  </g>
+  <g font-size="13" text-anchor="middle" font-weight="bold">
+    <circle cx="60" cy="120" r="17" fill="#e8f0fc" stroke="#1f5fbf"/><text x="60" y="125">A</text>
+    <circle cx="180" cy="50" r="17" fill="#e8f0fc" stroke="#1f5fbf"/><text x="180" y="55">B</text>
+    <circle cx="330" cy="50" r="17" fill="#e8f0fc" stroke="#1f5fbf"/><text x="330" y="55">C</text>
+    <circle cx="450" cy="120" r="17" fill="#e8f0fc" stroke="#1f5fbf"/><text x="450" y="125">D</text>
+    <circle cx="140" cy="210" r="17" fill="#e8f0fc" stroke="#1f5fbf"/><text x="140" y="215">E</text>
+    <circle cx="300" cy="210" r="17" fill="#e8f0fc" stroke="#1f5fbf"/><text x="300" y="215">F</text>
+    <circle cx="450" cy="280" r="17" fill="#e8f0fc" stroke="#1f5fbf"/><text x="450" y="285">G</text>
+  </g>
+  <g font-size="10.5">
+    <line x1="520" y1="60" x2="550" y2="60" stroke="#1b7f4b" stroke-width="4"/><text x="556" y="64">MST edge</text>
+    <line x1="520" y1="84" x2="550" y2="84" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="6 4"/><text x="556" y="88">not in MST</text>
+    <text x="520" y="120" font-weight="bold">Total weight</text>
+    <text x="520" y="136">1+2+3+4+5+8 = 23</text>
+    <text x="520" y="160">V − 1 = 6 edges</text>
+  </g>
+</svg>
+<figcaption>Figure 9.1 – Edges: CD 1, EF 2, AB 3, BE 4, BC 5, DF 6, AE 7, FG 8, DG 9, CF 10. Green edges form the MST of weight 23.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:7%">#</th><th style="width:12%">Edge (w)</th><th style="width:22%">FIND-SET of ends</th><th style="width:12%">Action</th><th>Trees (sets) after this step</th></tr>
+  <tr><td>0</td><td>–</td><td>–</td><td>–</td><td>{A} {B} {C} {D} {E} {F} {G}</td></tr>
+  <tr><td>1</td><td>CD (1)</td><td>different</td><td style="color:#1b7f4b"><b>take</b></td><td>{A} {B} <b>{C, D}</b> {E} {F} {G}</td></tr>
+  <tr><td>2</td><td>EF (2)</td><td>different</td><td style="color:#1b7f4b"><b>take</b></td><td>{A} {B} {C, D} <b>{E, F}</b> {G}</td></tr>
+  <tr><td>3</td><td>AB (3)</td><td>different</td><td style="color:#1b7f4b"><b>take</b></td><td><b>{A, B}</b> {C, D} {E, F} {G}</td></tr>
+  <tr><td>4</td><td>BE (4)</td><td>different</td><td style="color:#1b7f4b"><b>take</b></td><td><b>{A, B, E, F}</b> {C, D} {G}</td></tr>
+  <tr><td>5</td><td>BC (5)</td><td>different</td><td style="color:#1b7f4b"><b>take</b></td><td><b>{A, B, C, D, E, F}</b> {G}</td></tr>
+  <tr><td>6</td><td>DF (6)</td><td><b>same</b> set</td><td style="color:#b3261e"><b>skip</b></td><td>unchanged (would close cycle D–F–E–B–C–D)</td></tr>
+  <tr><td>7</td><td>AE (7)</td><td><b>same</b> set</td><td style="color:#b3261e"><b>skip</b></td><td>unchanged (would close cycle A–B–E–A)</td></tr>
+  <tr><td>8</td><td>FG (8)</td><td>different</td><td style="color:#1b7f4b"><b>take</b></td><td><b>{A, B, C, D, E, F, G}</b>: 6 edges, done</td></tr>
+  <tr><td>9–10</td><td>DG, CF</td><td>same set</td><td>skip</td><td>(CLRS still scans them; you may stop early)</td></tr>
+</table>
+<div class="formula">MST = {CD, EF, AB, BE, BC, FG}      weight = 1 + 2 + 3 + 4 + 5 + 8 = 23
+Check: 6 edges = V − 1 ✓   all 7 vertices covered ✓   no cycle ✓</div>
+
+<h3>The disjoint-set (union–find) structure</h3>
+<p>Kruskal needs to ask “are u and v in the same tree?” quickly. The <b>disjoint-set forest</b> stores each set as a rooted tree whose root is the set’s name. Two tricks make it almost constant time:</p>
+<ul>
+  <li><b>Union by rank</b>: hang the root of the shorter tree (smaller rank) under the root of the taller one, so trees stay shallow.</li>
+  <li><b>Path compression</b>: during FIND-SET, make every node on the search path point <b>directly</b> to the root.</li>
+</ul>
+
+<figure>
+<svg width="680" height="190" viewBox="0 0 680 190">
+  <defs><marker id="a11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <text x="170" y="16" text-anchor="middle" font-size="12" font-weight="bold">Union by rank</text>
+  <g stroke="#5b6575" stroke-width="1.6" marker-end="url(#a11)">
+    <line x1="80" y1="112" x2="112" y2="66"/><line x1="140" y1="112" x2="124" y2="68"/><line x1="80" y1="162" x2="80" y2="132"/>
+    <line x1="230" y1="112" x2="230" y2="70"/>
+    <line x1="230" y1="52" x2="140" y2="48" stroke="#1b7f4b" stroke-width="2.5"/>
+  </g>
+  <g font-size="12" text-anchor="middle" font-weight="bold">
+    <circle cx="120" cy="50" r="15" fill="#1f5fbf"/><text x="120" y="55" fill="#fff">r1</text>
+    <circle cx="80" cy="115" r="13" fill="#e8f0fc" stroke="#1f5fbf"/><circle cx="140" cy="115" r="13" fill="#e8f0fc" stroke="#1f5fbf"/><circle cx="80" cy="165" r="13" fill="#e8f0fc" stroke="#1f5fbf"/>
+    <circle cx="230" cy="52" r="15" fill="#a05e00"/><text x="230" y="57" fill="#fff">r2</text>
+    <circle cx="230" cy="115" r="13" fill="#fff3dc" stroke="#a05e00"/>
+  </g>
+  <g font-size="10.5" fill="#5b6575"><text x="70" y="30">rank 2</text><text x="250" y="40">rank 1</text><text x="160" y="185">r2 (lower rank) points to r1</text></g>
+  <text x="510" y="16" text-anchor="middle" font-size="12" font-weight="bold">Path compression during FIND-SET(x)</text>
+  <g stroke="#5b6575" stroke-width="1.6" marker-end="url(#a11)">
+    <line x1="400" y1="162" x2="400" y2="134"/><line x1="400" y1="112" x2="400" y2="84"/><line x1="400" y1="62" x2="400" y2="40"/>
+  </g>
+  <g font-size="12" text-anchor="middle" font-weight="bold">
+    <circle cx="400" cy="25" r="13" fill="#1f5fbf"/><text x="400" y="30" fill="#fff">r</text>
+    <circle cx="400" cy="73" r="12" fill="#e8f0fc" stroke="#1f5fbf"/><text x="400" y="77">c</text>
+    <circle cx="400" cy="123" r="12" fill="#e8f0fc" stroke="#1f5fbf"/><text x="400" y="127">b</text>
+    <circle cx="400" cy="173" r="12" fill="#e8f0fc" stroke="#1f5fbf"/><text x="400" y="177">x</text>
+  </g>
+  <text x="470" y="105" font-size="20" fill="#5b6575">⇒</text>
+  <g stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#a11)">
+    <line x1="540" y1="110" x2="584" y2="56"/><line x1="600" y1="110" x2="600" y2="58"/><line x1="660" y1="110" x2="616" y2="56"/>
+  </g>
+  <g font-size="12" text-anchor="middle" font-weight="bold">
+    <circle cx="600" cy="45" r="13" fill="#1f5fbf"/><text x="600" y="50" fill="#fff">r</text>
+    <circle cx="540" cy="122" r="12" fill="#e8f0fc" stroke="#1f5fbf"/><text x="540" y="126">x</text>
+    <circle cx="600" cy="122" r="12" fill="#e8f0fc" stroke="#1f5fbf"/><text x="600" y="126">b</text>
+    <circle cx="660" cy="122" r="12" fill="#e8f0fc" stroke="#1f5fbf"/><text x="660" y="126">c</text>
+  </g>
+  <text x="600" y="165" text-anchor="middle" font-size="10.5" fill="#5b6575">next FIND-SET(x) takes 1 hop</text>
+</svg>
+<figcaption>Figure 9.2 – The two union–find heuristics. Together, m operations on n elements cost O(m α(n)), where α grows so slowly it is at most 4 in practice.</figcaption>
+</figure>
+
+<h3>Running time</h3>
+<div class="formula">MAKE-SET for V vertices                 O(V)
+sort E edges                            O(E lg E)
+2E FIND-SET + (V − 1) UNION             O(E α(V))     (almost linear)
+Total                                   O(E lg E) = O(E lg V)
+  because E < V², so lg E < 2 lg V</div>
+
+<div class="box trap"><b class="lbl">Common traps (asked in your quiz)</b>
+<ul>
+  <li>Edges are taken in <b>increasing</b> order of weight, not decreasing, not by vertex degree, not at random.</li>
+  <li>“Kruskal keeps one connected tree at every step.” <b>No</b>, that is Prim. Kruskal’s partial answer is a <b>forest</b> (after step 3 above it has four separate trees: {A, B}, {C, D}, {E, F}, {G}).</li>
+  <li>“Kruskal takes the V − 1 smallest edges.” No: here the 6 smallest are 1–6, but 6 (DF) closes a cycle and is skipped; 8 is taken instead.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 10. PRIM ============================ -->
+<section>
+<h2>10. Prim’s algorithm</h2>
+<p>Prim grows <b>one tree</b> from a chosen root r. At each step it adds the cheapest edge that joins the tree to a vertex <b>outside</b> it. Each outside vertex v keeps <b>key[v]</b> = the weight of the lightest edge from v to the tree so far (∞ if none), and <b>π[v]</b> = the tree end of that edge. All outside vertices sit in a <b>min-priority queue</b> ordered by key.</p>
+
+<div class="formula">MST-PRIM(G, w, r)
+  for each u:  key[u] = ∞,  π[u] = NIL
+  key[r] = 0;   Q = min-priority queue of all vertices by key
+  while Q is not empty
+      u = EXTRACT-MIN(Q)                     // u joins the tree via (π[u], u)
+      for each v in Adj[u]
+          if v in Q and w(u, v) < key[v]
+              π[v] = u;  key[v] = w(u, v)    // DECREASE-KEY</div>
+
+<h3>Trace on the same graph, root A</h3>
+<table>
+  <tr><th>Extract</th><th>Edge added</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr>
+  <tr><td>start</td><td>–</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr>
+  <tr><td><b>A</b> (0)</td><td>root</td><td style="background:#e6f4ec;">3</td><td>∞</td><td>∞</td><td style="background:#e6f4ec;">7</td><td>∞</td><td>∞</td></tr>
+  <tr><td><b>B</b> (3)</td><td>AB 3</td><td>–</td><td style="background:#e6f4ec;">5</td><td>∞</td><td style="background:#e6f4ec;">4</td><td>∞</td><td>∞</td></tr>
+  <tr><td><b>E</b> (4)</td><td>BE 4</td><td>–</td><td>5</td><td>∞</td><td>–</td><td style="background:#e6f4ec;">2</td><td>∞</td></tr>
+  <tr><td><b>F</b> (2)</td><td>EF 2</td><td>–</td><td>5 <span class="small">(CF 10 not better)</span></td><td style="background:#e6f4ec;">6</td><td>–</td><td>–</td><td style="background:#e6f4ec;">8</td></tr>
+  <tr><td><b>C</b> (5)</td><td>BC 5</td><td>–</td><td>–</td><td style="background:#e6f4ec;">1</td><td>–</td><td>–</td><td>8</td></tr>
+  <tr><td><b>D</b> (1)</td><td>CD 1</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>8 <span class="small">(DG 9 not better)</span></td></tr>
+  <tr><td><b>G</b> (8)</td><td>FG 8</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+</table>
+<p class="small">Green cells are keys that just decreased. Extraction order A, B, E, F, C, D, G. Total = 3 + 4 + 2 + 5 + 1 + 8 = <b>23</b>, the same tree as Kruskal (the MST is unique because the weights are distinct).</p>
+
+<figure>
+<svg width="680" height="120" viewBox="0 0 680 120">
+  <g font-size="11" text-anchor="middle">
+    <g font-weight="bold" text-anchor="start"><text x="6" y="21" fill="#1f5fbf">Prim order</text><text x="6" y="81" fill="#a05e00">Kruskal order</text></g>
+  </g>
+  <g font-size="12" text-anchor="middle" font-weight="bold">
+    <rect x="150" y="4" width="70" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="185" y="21">AB 3</text>
+    <rect x="230" y="4" width="70" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="265" y="21">BE 4</text>
+    <rect x="310" y="4" width="70" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="345" y="21">EF 2</text>
+    <rect x="390" y="4" width="70" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="425" y="21">BC 5</text>
+    <rect x="470" y="4" width="70" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="505" y="21">CD 1</text>
+    <rect x="550" y="4" width="70" height="24" rx="5" fill="#e8f0fc" stroke="#1f5fbf"/><text x="585" y="21">FG 8</text>
+    <rect x="150" y="64" width="70" height="24" rx="5" fill="#fff3dc" stroke="#a05e00"/><text x="185" y="81">CD 1</text>
+    <rect x="230" y="64" width="70" height="24" rx="5" fill="#fff3dc" stroke="#a05e00"/><text x="265" y="81">EF 2</text>
+    <rect x="310" y="64" width="70" height="24" rx="5" fill="#fff3dc" stroke="#a05e00"/><text x="345" y="81">AB 3</text>
+    <rect x="390" y="64" width="70" height="24" rx="5" fill="#fff3dc" stroke="#a05e00"/><text x="425" y="81">BE 4</text>
+    <rect x="470" y="64" width="70" height="24" rx="5" fill="#fff3dc" stroke="#a05e00"/><text x="505" y="81">BC 5</text>
+    <rect x="550" y="64" width="70" height="24" rx="5" fill="#fff3dc" stroke="#a05e00"/><text x="585" y="81">FG 8</text>
+  </g>
+  <text x="385" y="46" text-anchor="middle" font-size="10.5" fill="#5b6575">one connected tree at all times; weights go 3, 4, 2, 5, 1, 8 (not sorted)</text>
+  <text x="385" y="108" text-anchor="middle" font-size="10.5" fill="#5b6575">a forest that merges; weights always non-decreasing</text>
+</svg>
+<figcaption>Figure 10.1 – Same six edges, different order. Prim follows the growing tree; Kruskal follows the sorted edge list.</figcaption>
+</figure>
+
+<h3>Running time depends on the priority queue</h3>
+<table>
+  <tr><th style="width:34%">Priority queue</th><th>EXTRACT-MIN × V</th><th>DECREASE-KEY × E</th><th>Total</th></tr>
+  <tr><td>Plain array (scan for min)</td><td>O(V) each</td><td>O(1) each</td><td><b>O(V²)</b> – best for <b>dense</b> graphs</td></tr>
+  <tr><td>Binary min-heap</td><td>O(lg V) each</td><td>O(lg V) each</td><td><b>O(E lg V)</b></td></tr>
+  <tr><td>Fibonacci heap</td><td>O(lg V) amortised</td><td>O(1) amortised</td><td><b>O(E + V lg V)</b></td></tr>
+</table>
+
+<div class="box tip"><b class="lbl">Exam tip – which version for which graph?</b>
+When E is close to V² (dense), the array version O(V²) beats the binary heap O(E lg V) = O(V² lg V). When E is about V (sparse), the binary heap gives O(V lg V), much better than V². The Fibonacci heap is the best in theory for both.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A tiffin delivery boy expanding his route. He starts at the kitchen and, each day, adds the one nearest new building that he can reach from <b>any</b> building already on his route. Kruskal is more like a city planner who builds the cheapest road anywhere in the city first, as long as it does not create a loop, and the separate stretches join up later.</div>
+</section>
+
+<!-- ============================ 11. COMPARISON & TRAPS ============================ -->
+<section>
+<h2>11. Kruskal vs Prim, and the MST traps</h2>
+<table>
+  <tr><th style="width:24%"></th><th style="width:38%">Kruskal</th><th>Prim</th></tr>
+  <tr><td><b>Grows</b></td><td>a forest that merges into one tree</td><td>one tree from a root</td></tr>
+  <tr><td><b>Chooses next</b></td><td>globally cheapest edge that joins two different trees</td><td>cheapest edge leaving the current tree</td></tr>
+  <tr><td><b>Key structure</b></td><td>sorting + <b>disjoint-set</b> (union–find)</td><td><b>min-priority queue</b> (heap)</td></tr>
+  <tr><td><b>Time</b></td><td>O(E lg V)</td><td>O(E lg V) binary heap; O(E + V lg V) Fibonacci; O(V²) array</td></tr>
+  <tr><td><b>Better for</b></td><td>sparse graphs, edges already sorted, edge-list input</td><td>dense graphs (array version), adjacency-list or matrix input</td></tr>
+  <tr><td><b>Disconnected graph</b></td><td>naturally gives a minimum spanning forest</td><td>spans only the root’s component</td></tr>
+  <tr><td><b>Strategy</b></td><td colspan="2" style="text-align:center;">both are <b>greedy</b>, both rely on the cut property, both give an MST of the same weight</td></tr>
+</table>
+
+<h3>Trap 1: an MST is not a shortest-path tree</h3>
+<figure>
+<svg width="680" height="170" viewBox="0 0 680 170">
+  <text x="170" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="#1b7f4b">MST (weight 6)</text>
+  <text x="510" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f5fbf">Shortest paths from A (weight 8)</text>
+  <!-- left -->
+  <g stroke-width="4" stroke="#1b7f4b"><line x1="70" y1="130" x2="170" y2="45"/><line x1="170" y1="45" x2="270" y2="130"/></g>
+  <line x1="70" y1="130" x2="270" y2="130" stroke="#c9d2df" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <g font-size="12" font-weight="bold" text-anchor="middle"><text x="108" y="80">3</text><text x="232" y="80">3</text><text x="170" y="148" fill="#7a8699">5</text></g>
+  <!-- right -->
+  <g stroke-width="4" stroke="#1f5fbf"><line x1="410" y1="130" x2="510" y2="45"/><line x1="410" y1="130" x2="610" y2="130"/></g>
+  <line x1="510" y1="45" x2="610" y2="130" stroke="#c9d2df" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <g font-size="12" font-weight="bold" text-anchor="middle"><text x="448" y="80">3</text><text x="572" y="80" fill="#7a8699">3</text><text x="510" y="148">5</text></g>
+  <g font-size="13" text-anchor="middle" font-weight="bold">
+    <circle cx="70" cy="130" r="16" fill="#e6f4ec" stroke="#1b7f4b"/><text x="70" y="135">A</text>
+    <circle cx="170" cy="45" r="16" fill="#e6f4ec" stroke="#1b7f4b"/><text x="170" y="50">B</text>
+    <circle cx="270" cy="130" r="16" fill="#e6f4ec" stroke="#1b7f4b"/><text x="270" y="135">C</text>
+    <circle cx="410" cy="130" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="410" y="135">A</text>
+    <circle cx="510" cy="45" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="510" y="50">B</text>
+    <circle cx="610" cy="130" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="610" y="135">C</text>
+  </g>
+  <text x="340" y="166" text-anchor="middle" font-size="10.5" fill="#5b6575">In the MST, A to C costs 3 + 3 = 6; the direct edge costs only 5.</text>
+</svg>
+<figcaption>Figure 11.1 – The MST minimises the total of all edges; a shortest-path tree minimises each distance from one source. They can differ (Chapter 8 builds shortest-path trees).</figcaption>
+</figure>
+
+<h3>More traps</h3>
+<table>
+  <tr><th style="width:44%">Claim</th><th>Truth</th></tr>
+  <tr><td>Add the same constant c to every edge weight. Does the MST change?</td><td><b>No.</b> Every spanning tree has V − 1 edges, so every tree’s weight rises by exactly c(V − 1); the order of trees is unchanged. (Shortest paths <b>can</b> change, because paths have different edge counts.)</td></tr>
+  <tr><td>Multiply all weights by a positive constant, or square positive weights?</td><td>MST unchanged: Kruskal only uses the <b>sorted order</b> of edges, and these keep it.</td></tr>
+  <tr><td>The heaviest edge of the graph is never in an MST.</td><td><b>False.</b> If it is a <b>bridge</b> (the only link to some vertex), every spanning tree must use it. The correct rule is the cycle property: the <b>unique heaviest edge on a cycle</b> is in no MST.</td></tr>
+  <tr><td>The lightest edge of the graph is always in an MST.</td><td><b>True</b> (cut property with one end alone on one side). If it is the unique lightest, it is in <b>every</b> MST.</td></tr>
+  <tr><td>Negative edge weights break Kruskal and Prim.</td><td><b>False.</b> Both work with negative weights; only comparisons are used. (Negative weights do trouble Dijkstra, Chapter 8.)</td></tr>
+  <tr><td>A graph with repeated weights has a unique MST.</td><td>Not necessarily. Several MSTs may exist, but all have the same total weight.</td></tr>
+</table>
+
+<div class="box tip"><b class="lbl">Exam tip – quick MST checks for any MCQ</b>
+Count the edges (must be V − 1), check every vertex is covered, check there is no cycle, and if weights are distinct, run Kruskal mentally. If two options have equal weight and distinct edge weights were given, one of them is wrong.</div>
+</section>
+
+<!-- ============================ 12. REVISION ============================ -->
+<section class="page-break">
+<h2>12. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+  <li>Σ deg = 2E; max edges V(V−1)/2 undirected, V(V−1) directed; tree has V − 1 edges.</li>
+  <li><b>BFS</b>: queue, mark grey <b>when enqueued</b>, d[v] = fewest edges, works for <b>unweighted</b> shortest paths, bipartite test, components.</li>
+  <li><b>DFS</b>: recursion/stack, times d &lt; f in 1..2V, parenthesis theorem (nested or disjoint).</li>
+  <li>Edge types: tree (white), back (grey), forward / cross (black). Undirected: only tree and back.</li>
+  <li>Directed cycle ⇔ DFS finds a <b>back edge</b>.</li>
+  <li><b>Topological sort</b>: DAG only; decreasing finish time, or Kahn’s in-degree-0 queue; not unique.</li>
+  <li><b>SCC</b> (Kosaraju): DFS(G), transpose, DFS(Gᵀ) in decreasing f; component graph is a DAG.</li>
+  <li><b>Cut property</b>: light crossing edge is safe. <b>Cycle property</b>: unique heaviest on a cycle is out. Distinct weights → unique MST.</li>
+  <li><b>Kruskal</b>: sort edges increasing, union–find, forest. <b>Prim</b>: one tree, min-priority queue on key[].</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">Σ deg(v) = 2E
+Σ in = Σ out = E (directed)
+max E = V(V−1)/2
+forest components = V − E
+BFS, DFS:  Θ(V+E) list
+           Θ(V²) matrix
+DFS times: 1 … 2V
+topo, Kahn, SCC: Θ(V+E)
+Kruskal: O(E lg V)
+Prim heap:  O(E lg V)
+Prim Fib:   O(E + V lg V)
+Prim array: O(V²)
+union–find: O(m α(n))</div>
+</div>
+</div>
+
+<h3>Symptom → answer map</h3>
+<table>
+  <tr><th>If the question says …</th><th>The answer is about …</th></tr>
+  <tr><td>fewest hops / degrees of separation / unweighted shortest path</td><td>BFS</td></tr>
+  <tr><td>shortest path with different weights (km, minutes, rupees)</td><td>not BFS: Dijkstra / Bellman–Ford (Chapter 8)</td></tr>
+  <tr><td>when is a vertex marked in BFS</td><td>when it is enqueued</td></tr>
+  <tr><td>explore deep then backtrack; uses a stack / recursion</td><td>DFS</td></tr>
+  <tr><td>detect a cycle / circular dependency / deadlock in a directed graph</td><td>DFS back edge (or Kahn leaves vertices)</td></tr>
+  <tr><td>order tasks with prerequisites</td><td>topological sort of a DAG</td></tr>
+  <tr><td>groups where everyone reaches everyone (one-way links)</td><td>strongly connected components (Kosaraju)</td></tr>
+  <tr><td>split into two teams with every edge across</td><td>bipartite check with BFS levels</td></tr>
+  <tr><td>connect all sites at least total cost</td><td>minimum spanning tree (Kruskal / Prim)</td></tr>
+  <tr><td>edges in increasing weight, skip cycle-making ones</td><td>Kruskal + union–find</td></tr>
+  <tr><td>very dense graph MST</td><td>Prim with an array, O(V²)</td></tr>
+  <tr><td>every weight increased by the same amount</td><td>MST unchanged; shortest paths may change</td></tr>
+</table>
+</section>
+
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1>Workbook – Chapter 7: Graph Traversal and MSTs</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 40 minutes · Don’t look back at the notes.</p>
+
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+
+<div class="q"><div class="stem"><span class="num">Q1.</span>Which data structure does BFS use to decide which vertex to explore next?</div>
+<div class="opts"><div>(a) A stack</div><div>(b) A FIFO queue</div><div>(c) A min-heap keyed on edge weight</div><div>(d) A disjoint-set forest</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q2.</span>What is the running time of DFS on a graph stored as adjacency lists?</div>
+<div class="opts"><div>(a) Θ(V²)</div><div>(b) Θ(E lg V)</div><div>(c) Θ(V + E)</div><div>(d) Θ(V · E)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q3.</span>In BFS, a vertex should be marked as discovered (grey):</div>
+<div class="opts one"><div>(a) when it is inserted into the queue</div><div>(b) when it is removed from the queue</div><div>(c) after all its neighbours have been dequeued</div><div>(d) only if it has no unvisited neighbours</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q4.</span>During DFS of a directed graph, an edge u → v is found where v is grey. What does this tell you?</div>
+<div class="opts one"><div>(a) v is a descendant of u, so it is a forward edge</div><div>(b) u and v are in different DFS trees</div><div>(c) the graph is a DAG</div><div>(d) it is a back edge, so the graph contains a cycle</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q5.</span>A topological ordering of a directed graph exists if and only if the graph:</div>
+<div class="opts"><div>(a) has no directed cycle</div><div>(b) is strongly connected</div><div>(c) is a tree</div><div>(d) has distinct edge weights</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q6.</span>How many edges does every spanning tree of a connected graph with V vertices have?</div>
+<div class="opts"><div>(a) V</div><div>(b) V + 1</div><div>(c) V − 1</div><div>(d) E − V</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q7.</span>Kruskal’s algorithm checks whether an edge would create a cycle using:</div>
+<div class="opts one"><div>(a) a BFS from one end of the edge each time</div><div>(b) a disjoint-set (union–find) structure</div><div>(c) a min-priority queue of vertex keys</div><div>(d) the in-degree of each vertex</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q8.</span>The running time of Prim’s algorithm with a binary min-heap is:</div>
+<div class="opts"><div>(a) O(V²)</div><div>(b) O(V + E)</div><div>(c) O(E + V lg V)</div><div>(d) O(E lg V)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q9.</span>Which edge types can appear in a DFS of an undirected graph?</div>
+<div class="opts one"><div>(a) Only tree edges and back edges</div><div>(b) Tree, back, forward and cross edges</div><div>(c) Only tree edges</div><div>(d) Only tree edges and cross edges</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q10.</span>The parenthesis theorem says that for any two vertices u and v, the DFS intervals [u.d, u.f] and [v.d, v.f] are:</div>
+<div class="opts one"><div>(a) always disjoint</div><div>(b) always nested</div><div>(c) either disjoint or one entirely inside the other, never partly overlapping</div><div>(d) partly overlapping whenever u and v are adjacent</div></div></div>
+
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+
+<div class="q"><div class="stem"><span class="num">Q11.</span>A professional networking app wants to show “you are 3 connections away from this person”, meaning the fewest friend-of-friend links. Every link counts the same. Which algorithm should compute this?</div>
+<div class="opts one"><div>(a) Kruskal’s algorithm on the friendship graph</div><div>(b) DFS from the user, reporting the depth at which the person is first seen</div><div>(c) Topological sort of the friendship graph</div><div>(d) BFS from the user; d[v] is the fewest links</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q12.</span>A build tool must compile 200 modules, where some modules must be compiled before others. It must also report an error if the dependencies are circular. What should it do?</div>
+<div class="opts one"><div>(a) Sort the modules by name and compile in that order</div><div>(b) Run a topological sort (DFS or Kahn); a back edge, or vertices left over in Kahn’s method, means a circular dependency</div><div>(c) Build an MST of the dependency graph and compile along it</div><div>(d) Run BFS and compile in BFS order, which always respects dependencies</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q13.</span>A bank wants to link its 40 branches with leased lines so that every branch can reach every other (possibly through others), at the lowest total rental. The rental of each possible link is known. What is this problem?</div>
+<div class="opts one"><div>(a) A minimum spanning tree problem</div><div>(b) A single-source shortest path problem from the head office</div><div>(c) A topological sorting problem</div><div>(d) A strongly connected components problem</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q14.</span>An intern builds a metro journey planner. Each edge has a travel time in minutes. He uses BFS to find the “fastest route” and users complain that some suggested routes are slower than others. What is the best explanation?</div>
+<div class="opts one"><div>(a) BFS fails because the metro graph has cycles</div><div>(b) BFS needs an adjacency matrix to be correct</div><div>(c) BFS should mark vertices when dequeued instead of enqueued</div><div>(d) BFS minimises the number of stops, not total minutes; weighted travel times need Dijkstra (Chapter 8)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q15.</span>A logistics firm needs an MST of a graph with 3,000 depots where almost every pair of depots has a possible road (E is close to V²). Which choice has the best worst-case bound?</div>
+<div class="opts one"><div>(a) Kruskal, because sorting is always fastest</div><div>(b) Prim with a binary heap, O(E lg V)</div><div>(c) BFS, because it is Θ(V + E)</div><div>(d) Prim with a plain array for keys, O(V²)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q16.</span>A search engine wants to group web pages so that, inside a group, every page can reach every other page by following links (links are one-way). Which algorithm fits?</div>
+<div class="opts one"><div>(a) Connected components with BFS, ignoring link direction</div><div>(b) Kosaraju: DFS, transpose the graph, DFS again in decreasing finish time</div><div>(c) Prim’s algorithm</div><div>(d) Kahn’s topological sort</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q17.</span>A university wants to hold its exams in just two time slots. Two exams that share a student must be in different slots. How can it check quickly whether two slots are enough?</div>
+<div class="opts one"><div>(a) Build the clash graph and run BFS; two slots work exactly when no edge joins two vertices at the same BFS level</div><div>(b) Run Kruskal and check that the MST weight is even</div><div>(c) Topologically sort the exams</div><div>(d) Two slots are always enough for any clash graph</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q18.</span>A telecom company has computed the MST of its tower network. Next year every link’s cost rises by exactly ₹500. What happens to the MST?</div>
+<div class="opts one"><div>(a) It must be recomputed; the edges will be different</div><div>(b) The cheapest edge drops out</div><div>(c) The same edges still form an MST; its total rises by 500 × (V − 1)</div><div>(d) The MST no longer exists because all weights changed</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q19.</span>A spreadsheet app must detect a circular reference, such as A1 uses B1, B1 uses C1 and C1 uses A1. Which method is correct?</div>
+<div class="opts one"><div>(a) Run Prim’s algorithm on the cell graph</div><div>(b) Count edges; a cycle exists only if E &gt; V</div><div>(c) Run DFS on the directed cell graph; a back edge means a circular reference</div><div>(d) Check whether the adjacency matrix is symmetric</div></div></div>
+
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q"><div class="stem"><span class="num">Q20.</span>In an unweighted graph, BFS from s gives a path with the fewest edges from s to every vertex reachable from s.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q21.</span>The topological order of a DAG is always unique.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q22.</span>If all edge weights of a connected graph are distinct, its minimum spanning tree is unique.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q23.</span>At every step of Kruskal’s algorithm, the edges chosen so far always form a single connected tree.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q24.</span>A directed graph and its transpose have the same strongly connected components.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q25.</span>An MST always contains a shortest path between every pair of vertices.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q26.</span>The component graph obtained by shrinking each strongly connected component to one vertex is a DAG.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q27.</span>The heaviest edge of a connected graph is never part of any minimum spanning tree.</div><div class="tf">True / False</div></div>
+
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+
+<div class="q"><div class="stem"><span class="num">Q28.</span>What is the maximum number of edges in a simple undirected graph with 10 vertices?</div>
+<div class="opts"><div>(a) 90</div><div>(b) 45</div><div>(c) 100</div><div>(d) 55</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q29.</span>An undirected graph has six vertices with degrees 4, 3, 3, 2, 2, 2. How many edges does it have?</div>
+<div class="opts"><div>(a) 8</div><div>(b) 16</div><div>(c) 6</div><div>(d) 32</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q30.</span>Undirected edges: P–Q, P–S, Q–R, Q–T, S–T, R–U, T–U. BFS starts at P and visits neighbours alphabetically. What is the BFS order?</div>
+<div class="opts"><div>(a) P, Q, R, U, T, S</div><div>(b) P, Q, R, S, T, U</div><div>(c) P, Q, S, R, T, U</div><div>(d) P, S, Q, T, R, U</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q31.</span>Directed edges: A→B, A→C, B→D, C→D. DFS starts at A, clock starts at 1, neighbours taken alphabetically. What are C’s discovery and finish times?</div>
+<div class="opts"><div>(a) 3 / 4</div><div>(b) 5 / 6</div><div>(c) 2 / 7</div><div>(d) 6 / 7</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q32.</span>A DAG has edges 1→2, 1→3, 2→4, 3→4, 4→5. Which of these is a valid topological order?</div>
+<div class="opts"><div>(a) 1, 2, 4, 3, 5</div><div>(b) 1, 3, 2, 4, 5</div><div>(c) 2, 1, 3, 4, 5</div><div>(d) 1, 2, 3, 5, 4</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q33.</span>Undirected weighted edges: A–B 1, B–C 2, A–C 3, C–D 4, B–D 5, D–E 6, C–E 7. What is the weight of the MST?</div>
+<div class="opts"><div>(a) 10</div><div>(b) 12</div><div>(c) 13</div><div>(d) 16</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q34.</span>On the graph of Q33, Prim’s algorithm starts at D. In what order are the vertices added to the tree?</div>
+<div class="opts"><div>(a) D, C, B, A, E</div><div>(b) D, C, A, B, E</div><div>(c) D, B, C, A, E</div><div>(d) D, E, C, B, A</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q35.</span>Directed edges: 1→2, 2→3, 3→1, 3→4, 4→5, 5→4, 6→5. How many strongly connected components are there?</div>
+<div class="opts"><div>(a) 6</div><div>(b) 1</div><div>(c) 2</div><div>(d) 3</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q36.</span>An undirected graph with 10 vertices and 7 edges has no cycle. How many connected components does it have?</div>
+<div class="opts"><div>(a) 7</div><div>(b) 3</div><div>(c) 17</div><div>(d) 2</div></div></div>
+</section>
+
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break">
+<h1>Answer key with short explanations</h1>
+<table class="key" style="break-inside:auto;">
+  <tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+  <tr><td>1</td><td>b</td><td>BFS processes vertices first-in first-out, which produces the ring-by-ring order. A stack gives DFS.</td></tr>
+  <tr><td>2</td><td>c</td><td>Each vertex is visited once and each adjacency list scanned once. Θ(V²) is the matrix version.</td></tr>
+  <tr><td>3</td><td>a</td><td>Mark on insertion so no vertex is enqueued twice.</td></tr>
+  <tr><td>4</td><td>d</td><td>A grey v is an ancestor still on the recursion stack, so u → v is a back edge and closes a cycle.</td></tr>
+  <tr><td>5</td><td>a</td><td>Topological order exists exactly for DAGs; a cycle would need a vertex before itself.</td></tr>
+  <tr><td>6</td><td>c</td><td>A tree on V vertices always has V − 1 edges.</td></tr>
+  <tr><td>7</td><td>b</td><td>FIND-SET(u) ≠ FIND-SET(v) means different trees, so the edge is safe; UNION merges them.</td></tr>
+  <tr><td>8</td><td>d</td><td>V EXTRACT-MINs and up to E DECREASE-KEYs at O(lg V) each. O(E + V lg V) is the Fibonacci heap.</td></tr>
+  <tr><td>9</td><td>a</td><td>Undirected DFS gives only tree and back edges (CLRS Theorem 20.10).</td></tr>
+  <tr><td>10</td><td>c</td><td>Intervals nest (descendant) or are disjoint; they never cross.</td></tr>
+  <tr><td>11</td><td>d</td><td>Unweighted fewest hops is exactly what BFS distances d[v] measure. DFS depth is not a shortest distance.</td></tr>
+  <tr><td>12</td><td>b</td><td>Dependencies form a DAG to topologically sort; a cycle shows up as a back edge or as leftover vertices in Kahn.</td></tr>
+  <tr><td>13</td><td>a</td><td>Connect all nodes at least total cost, no need for direct links: MST.</td></tr>
+  <tr><td>14</td><td>d</td><td>BFS counts edges; with minutes on edges, fewer stops can still take longer.</td></tr>
+  <tr><td>15</td><td>d</td><td>Dense graph: E ≈ V², so O(V²) beats O(E lg V) = O(V² lg V).</td></tr>
+  <tr><td>16</td><td>b</td><td>Mutual reachability along one-way links = strongly connected components (Kosaraju).</td></tr>
+  <tr><td>17</td><td>a</td><td>Two slots = bipartite clash graph = no same-level edge in BFS (no odd cycle).</td></tr>
+  <tr><td>18</td><td>c</td><td>Every spanning tree has V − 1 edges, so all rise by the same amount; the minimum stays minimum.</td></tr>
+  <tr><td>19</td><td>c</td><td>A directed cycle exists exactly when DFS finds a back edge.</td></tr>
+  <tr><td>20</td><td>T</td><td>BFS discovers vertices in increasing distance, so d[v] = δ(s, v).</td></tr>
+  <tr><td>21</td><td>F</td><td>Usually many orders exist (Section 6 found two for the same DAG).</td></tr>
+  <tr><td>22</td><td>T</td><td>With distinct weights the light edge of every cut is unique, so the MST is unique.</td></tr>
+  <tr><td>23</td><td>F</td><td>Kruskal keeps a forest; pieces merge later. One growing tree is Prim.</td></tr>
+  <tr><td>24</td><td>T</td><td>Reversing every edge keeps “u reaches v and v reaches u”.</td></tr>
+  <tr><td>25</td><td>F</td><td>Triangle 3, 3, 5: the MST path A–B–C costs 6 but the direct edge A–C costs 5.</td></tr>
+  <tr><td>26</td><td>T</td><td>A cycle between two components would merge them, so the component graph has no cycle.</td></tr>
+  <tr><td>27</td><td>F</td><td>A heaviest edge that is a bridge is in every spanning tree. Only the unique heaviest edge on a cycle is excluded.</td></tr>
+  <tr><td>28</td><td>b</td><td>V(V − 1)/2 = 10 × 9 / 2 = 45. 90 is the directed count.</td></tr>
+  <tr><td>29</td><td>a</td><td>Sum of degrees 16 = 2E, so E = 8.</td></tr>
+  <tr><td>30</td><td>c</td><td>P; then Q, S; from Q: R, T; S adds nothing new; from R: U. Option (a) is the DFS order.</td></tr>
+  <tr><td>31</td><td>d</td><td>A 1, B 2, D 3, D done 4, B done 5, C 6 (D black), C done 7, A done 8.</td></tr>
+  <tr><td>32</td><td>b</td><td>(a) puts 4 before 3, (c) puts 2 before 1, (d) puts 5 before 4. Only (b) respects every edge.</td></tr>
+  <tr><td>33</td><td>c</td><td>Kruskal: take 1, 2; skip A–C 3 (cycle); take C–D 4; skip B–D 5; take D–E 6. 1 + 2 + 4 + 6 = 13.</td></tr>
+  <tr><td>34</td><td>a</td><td>From D keys C 4, B 5, E 6 → C; then B 2, A 3 → B; then A 1 → A; finally E 6.</td></tr>
+  <tr><td>35</td><td>d</td><td>{1, 2, 3} is a cycle, {4, 5} is a cycle, {6} alone: 3 SCCs.</td></tr>
+  <tr><td>36</td><td>b</td><td>A forest has V − E components: 10 − 7 = 3.</td></tr>
+</table>
+
+<div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready for Chapter 8 (Shortest Paths and Network Flow). <b>26–31:</b> reread the trap boxes and redo the traces in Sections 2, 4 and 9. <b>Below 26:</b> reread Sections 2, 5, 6, 8 and 9; they carry most of the marks.</div>
+</section>

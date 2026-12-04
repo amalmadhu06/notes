@@ -1,0 +1,1319 @@
+<!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+  <div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ECS 5101</div>
+  <h1>Design and Analysis of Algorithms</h1>
+  <div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 3: Sorting and Order Statistics</b></div>
+  <div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">Quicksort, heaps and heapsort, why n lg n is a hard floor, how counting, radix and bucket sort slip under it, and finding the median in linear time</div>
+  <div>
+    <span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+    <span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+  </div>
+
+  <h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+  <svg width="680" height="120" viewBox="0 0 680 120">
+    <g font-size="10.5" text-anchor="middle">
+      <text x="153" y="14" font-size="11" font-weight="bold" fill="#a05e00">FOUNDATIONS</text>
+      <text x="378" y="14" font-size="11" font-weight="bold" fill="#1b7f4b">DESIGN TECHNIQUES</text>
+      <text x="528" y="14" font-size="11" font-weight="bold" fill="#1f5fbf">GRAPHS</text>
+      <text x="641" y="14" font-size="11" font-weight="bold" fill="#b3261e">HARDNESS</text>
+      <rect x="5" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="41" y="44">Ch 1</text><text x="41" y="60">Basics ✓</text>
+      <rect x="80" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="116" y="44">Ch 2</text><text x="116" y="60">Recursion ✓</text>
+      <rect x="155" y="24" width="72" height="48" rx="6" fill="#1f5fbf"/><text x="191" y="44" fill="#fff" font-weight="bold">Ch 3</text><text x="191" y="60" fill="#fff" font-weight="bold">Sorting</text>
+      <rect x="230" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="266" y="44">Ch 4</text><text x="266" y="60">Trees</text>
+      <rect x="305" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="341" y="44">Ch 5</text><text x="341" y="60">DP</text>
+      <rect x="380" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="416" y="44">Ch 6</text><text x="416" y="60">Greedy</text>
+      <rect x="455" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="491" y="44">Ch 7</text><text x="491" y="60">Graph/MST</text>
+      <rect x="530" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="566" y="44">Ch 8</text><text x="566" y="60">Path/Flow</text>
+      <rect x="605" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="641" y="44">Ch 9</text><text x="641" y="60">NP &amp; more</text>
+      <line x1="302.5" y1="22" x2="302.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="452.5" y1="22" x2="452.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="602.5" y1="22" x2="602.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <text x="340" y="100" font-size="10.5" fill="#5b6575">Syllabus: Sorting and searching: quick sort, heap sort, sorting in linear time, order statistics</text>
+    </g>
+  </svg>
+
+  <div class="box oneline" style="margin-top:14px;">
+    <b class="lbl">What you will be able to answer after this chapter</b>
+    <ul>
+      <li>The best, average and worst case, extra space and stability of <b>every sort</b> in the syllabus, from one table.</li>
+      <li>How Lomuto <b>PARTITION</b> moves elements, and why quicksort with a fixed end pivot is <b>Θ(n²)</b> on sorted input (your quiz asked this).</li>
+      <li>Heap index rules (1-indexed <b>⌊i/2⌋, 2i, 2i+1</b> and 0-indexed <b>2i+1, 2i+2</b>), <b>MAX-HEAPIFY</b>, the <b>O(n)</b> bottom-up build, and heapsort.</li>
+      <li>Why no comparison sort can beat <b>Ω(n lg n)</b>, using a decision tree with n! leaves.</li>
+      <li>How <b>counting</b>, <b>radix</b> and <b>bucket</b> sort run in linear time, and what each one assumes.</li>
+      <li>How to find the minimum and maximum together in about <b>3n/2</b> comparisons, and the median in <b>linear</b> time.</li>
+    </ul>
+  </div>
+  <h3>What is inside</h3>
+  <ol class="toc" style="columns:2;">
+    <li>Sorting words and the big table</li>
+    <li>Quicksort and PARTITION</li>
+    <li>How fast is quicksort?</li>
+    <li>Heaps: a tree inside an array</li>
+    <li>MAX-HEAPIFY and building a heap</li>
+    <li>Heapsort and priority queues</li>
+    <li>The Ω(n lg n) lower bound</li>
+    <li>Counting sort</li>
+    <li>Radix sort</li>
+    <li>Bucket sort</li>
+    <li>Order statistics and selection</li>
+    <li>Revision sheet</li>
+    <li>Workbook and answer key</li>
+  </ol>
+</section>
+
+<!-- ============================ 1. VOCABULARY ============================ -->
+<section class="page-break">
+<h2>1. Sorting words you must know, and the big comparison table</h2>
+<p>Sorting means putting n keys in non-decreasing order. Chapter 1 gave you insertion sort and Chapter 2 gave you merge sort. This chapter adds quicksort, heapsort, three linear-time sorts and selection of the i-th smallest key. First, four words that MCQs use all the time.</p>
+
+<table>
+  <tr><th style="width:20%">Word</th><th>Meaning in plain words</th><th style="width:28%">Example</th></tr>
+  <tr><td><b>Stable</b></td><td>Two records with <b>equal keys</b> come out in the <b>same relative order</b> they went in.</td><td>merge, insertion, counting sort</td></tr>
+  <tr><td><b>In-place</b></td><td>Only <b>O(1)</b> elements are ever kept outside the array (CLRS definition). A small recursion stack is usually allowed.</td><td>insertion sort, heapsort, quicksort</td></tr>
+  <tr><td><b>Comparison sort</b></td><td>Learns about the keys <b>only</b> by asking “is a ≤ b?”. It never looks inside a key.</td><td>all of merge, heap, quick, insertion</td></tr>
+  <tr><td><b>Adaptive</b></td><td>Runs <b>faster</b> when the input is already nearly sorted.</td><td>insertion sort: Θ(n) on sorted input</td></tr>
+</table>
+
+<figure>
+<svg width="680" height="222" viewBox="0 0 680 222">
+  <rect x="240" y="8" width="200" height="32" rx="8" fill="#a05e00"/>
+  <text x="340" y="29" text-anchor="middle" font-size="13" fill="#fff" font-weight="bold">Sorting algorithms</text>
+  <line x1="300" y1="40" x2="180" y2="68" stroke="#5b6575" stroke-width="2"/>
+  <line x1="380" y1="40" x2="515" y2="68" stroke="#5b6575" stroke-width="2"/>
+  <rect x="20" y="70" width="320" height="44" rx="8" fill="#e8f0fc" stroke="#1f5fbf"/>
+  <text x="180" y="89" text-anchor="middle" font-size="12.5" font-weight="bold">Comparison sorts</text>
+  <text x="180" y="106" text-anchor="middle" font-size="10.5">only ask “is a ≤ b?”</text>
+  <rect x="370" y="70" width="290" height="44" rx="8" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="515" y="89" text-anchor="middle" font-size="12.5" font-weight="bold">Non-comparison sorts</text>
+  <text x="515" y="106" text-anchor="middle" font-size="10.5">use the values / digits of the keys</text>
+  <g font-size="10.5" text-anchor="middle">
+    <rect x="20" y="130" width="102" height="58" rx="6" fill="#fdecea" stroke="#b3261e"/>
+    <text x="71" y="147" font-weight="bold">Θ(n²) worst</text><text x="71" y="163">insertion,</text><text x="71" y="179">selection, bubble</text>
+    <rect x="129" y="130" width="102" height="58" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/>
+    <text x="180" y="147" font-weight="bold">Θ(n lg n) worst</text><text x="180" y="163">merge sort,</text><text x="180" y="179">heapsort</text>
+    <rect x="238" y="130" width="102" height="58" rx="6" fill="#fff3dc" stroke="#a05e00"/>
+    <text x="289" y="147" font-weight="bold">quicksort</text><text x="289" y="163">Θ(n lg n) average</text><text x="289" y="179">Θ(n²) worst</text>
+    <rect x="370" y="130" width="92" height="58" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/>
+    <text x="416" y="152" font-weight="bold">counting</text><text x="416" y="170">Θ(n + k)</text>
+    <rect x="468" y="130" width="92" height="58" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/>
+    <text x="514" y="152" font-weight="bold">radix</text><text x="514" y="170">Θ(d(n + k))</text>
+    <rect x="566" y="130" width="94" height="58" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/>
+    <text x="613" y="152" font-weight="bold">bucket</text><text x="613" y="170">Θ(n) expected</text>
+  </g>
+  <text x="180" y="210" text-anchor="middle" font-size="10.5" fill="#5b6575">all need Ω(n lg n) comparisons (Section 7)</text>
+  <text x="515" y="210" text-anchor="middle" font-size="10.5" fill="#5b6575">beat n lg n by assuming something about keys</text>
+</svg>
+<figcaption>Figure 1.1 – The family of sorts in this course. The left branch is limited by the Ω(n lg n) lower bound; the right branch is not, because it does more than compare.</figcaption>
+</figure>
+
+<h3>The big table – learn it row by row</h3>
+<table style="font-size:9.5pt;">
+  <tr><th style="width:15%">Sort</th><th>Best</th><th>Average</th><th>Worst</th><th style="width:19%">Extra space</th><th>Stable?</th><th>In-place?</th></tr>
+  <tr><td><b>Insertion</b></td><td>Θ(n)</td><td>Θ(n²)</td><td>Θ(n²)</td><td>Θ(1)</td><td>yes</td><td>yes</td></tr>
+  <tr><td><b>Selection</b></td><td>Θ(n²)</td><td>Θ(n²)</td><td>Θ(n²)</td><td>Θ(1)</td><td>no (swap version)</td><td>yes</td></tr>
+  <tr><td><b>Bubble</b> (with “no swap → stop”)</td><td>Θ(n)</td><td>Θ(n²)</td><td>Θ(n²)</td><td>Θ(1)</td><td>yes</td><td>yes</td></tr>
+  <tr><td><b>Merge</b></td><td>Θ(n lg n)</td><td>Θ(n lg n)</td><td>Θ(n lg n)</td><td>Θ(n) for merging</td><td>yes</td><td>no</td></tr>
+  <tr style="background:#fff3dc;"><td><b>Quick</b></td><td>Θ(n lg n)</td><td>Θ(n lg n)</td><td><b>Θ(n²)</b></td><td>Θ(log n) stack on average, Θ(n) worst</td><td>no</td><td>yes (usually counted so)</td></tr>
+  <tr style="background:#e8f0fc;"><td><b>Heap</b></td><td>Θ(n lg n)</td><td>Θ(n lg n)</td><td>Θ(n lg n)</td><td>Θ(1)</td><td>no</td><td>yes</td></tr>
+  <tr style="background:#e6f4ec;"><td><b>Counting</b></td><td>Θ(n + k)</td><td>Θ(n + k)</td><td>Θ(n + k)</td><td>Θ(n + k)</td><td>yes</td><td>no</td></tr>
+  <tr style="background:#e6f4ec;"><td><b>Radix</b> (LSD)</td><td>Θ(d(n + k))</td><td>Θ(d(n + k))</td><td>Θ(d(n + k))</td><td>Θ(n + k)</td><td>yes</td><td>no</td></tr>
+  <tr style="background:#e6f4ec;"><td><b>Bucket</b></td><td>Θ(n)</td><td>Θ(n) expected</td><td>Θ(n²)</td><td>Θ(n)</td><td>yes (insertion sort in buckets)</td><td>no</td></tr>
+</table>
+<p class="small">k = range of key values (0..k) for counting sort; for radix sort k = number of possible values of one digit, d = number of digits. Heapsort’s best case is Θ(n lg n) for distinct keys. The quicksort space and in-place entries are the same as in the Chapter 1 table.</p>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A railway reservation clerk sorting a stack of forms by train number. If two forms for the same train were in time order before, a <b>stable</b> sort keeps them in time order. If the clerk sorts them on the same desk with no second desk, the sort is <b>in-place</b>. If the stack was almost sorted and the clerk finishes in one quick pass, the method is <b>adaptive</b>.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“In-place means zero extra memory.” <b>No.</b> It means O(1) <i>elements</i> outside the array. Quicksort is still called in-place although it uses a recursion stack.</li>
+  <li>“Heapsort is stable because it is in-place.” <b>No.</b> The two properties are unrelated. Heapsort is in-place but <b>not stable</b>; merge sort is stable but <b>not in-place</b>.</li>
+  <li>“Quicksort is Θ(n lg n).” Only in the best and average case. Its <b>worst</b> case is Θ(n²).</li>
+</ul></div>
+</section>
+
+<!-- ============================ 2. QUICKSORT ============================ -->
+<section class="page-break">
+<h2>2. Quicksort and the PARTITION procedure</h2>
+<p>Quicksort is divide and conquer (Chapter 2), but all the hard work happens <b>before</b> the recursive calls.</p>
+<ul>
+  <li><b>Divide:</b> pick a <b>pivot</b> x. Rearrange A[p..r] so everything ≤ x is on its left and everything &gt; x is on its right. The pivot lands at its <b>final</b> sorted position q.</li>
+  <li><b>Conquer:</b> sort A[p..q−1] and A[q+1..r] recursively.</li>
+  <li><b>Combine:</b> nothing to do. The array is already sorted in place.</li>
+</ul>
+
+<figure>
+<svg width="680" height="210" viewBox="0 0 680 210">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <rect x="202" y="10" width="32" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="218" y="28.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="236" y="10" width="32" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="252" y="28.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text> <rect x="270" y="10" width="32" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="286" y="28.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="304" y="10" width="32" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="320" y="28.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="338" y="10" width="32" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="354" y="28.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="372" y="10" width="32" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="388" y="28.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="406" y="10" width="32" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="422" y="28.3" text-anchor="middle" font-size="12" fill="#1a1a1a">6</text> <rect x="440" y="10" width="32" height="28" rx="4" fill="#1f5fbf" stroke="#1f5fbf"/> <text x="456" y="28.3" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="bold">4</text>
+  <line x1="338" y1="42" x2="338" y2="70" stroke="#5b6575" stroke-width="2" marker-end="url(#a2)"/>
+  <text x="350" y="61" font-size="11">PARTITION(A, 1, 8) around pivot x = 4</text>
+  <rect x="202" y="74" width="32" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="218" y="92.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="236" y="74" width="32" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="252" y="92.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="270" y="74" width="32" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="286" y="92.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="304" y="74" width="32" height="28" rx="4" fill="#1f5fbf" stroke="#1f5fbf"/> <text x="320" y="92.3" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="bold">4</text> <rect x="338" y="74" width="32" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="354" y="92.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="372" y="74" width="32" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="388" y="92.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="406" y="74" width="32" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="422" y="92.3" text-anchor="middle" font-size="12" fill="#1a1a1a">6</text> <rect x="440" y="74" width="32" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="456" y="92.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text>
+  <text x="253" y="118" text-anchor="middle" font-size="11" fill="#1b7f4b" font-weight="bold">all ≤ 4</text>
+  <text x="321" y="118" text-anchor="middle" font-size="11" fill="#1f5fbf" font-weight="bold">final</text>
+  <text x="389" y="118" text-anchor="middle" font-size="11" fill="#a05e00" font-weight="bold">all &gt; 4</text>
+  <line x1="253" y1="124" x2="175" y2="150" stroke="#5b6575" stroke-width="2" marker-end="url(#a2)"/>
+  <line x1="389" y1="124" x2="495" y2="150" stroke="#5b6575" stroke-width="2" marker-end="url(#a2)"/>
+  <rect x="70" y="152" width="200" height="26" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="170" y="169" text-anchor="middle" font-size="11.5">QUICKSORT(A, 1, 3)</text>
+  <rect x="410" y="152" width="200" height="26" rx="5" fill="#fff3dc" stroke="#a05e00"/><text x="510" y="169" text-anchor="middle" font-size="11.5">QUICKSORT(A, 5, 8)</text>
+  <text x="340" y="200" text-anchor="middle" font-size="10.5" fill="#5b6575">No combine step: when both sides are sorted in place, the whole array is sorted.</text>
+</svg>
+<figcaption>Figure 2.1 – One level of quicksort on the CLRS array ⟨2, 8, 7, 1, 3, 5, 6, 4⟩. After PARTITION, the pivot 4 never moves again.</figcaption>
+</figure>
+
+<div class="formula">QUICKSORT(A, p, r)                      // first call QUICKSORT(A, 1, n)
+1  if p &lt; r
+2      q = PARTITION(A, p, r)             // pivot is now at A[q]
+3      QUICKSORT(A, p, q − 1)
+4      QUICKSORT(A, q + 1, r)
+
+PARTITION(A, p, r)                      // Lomuto scheme, as in CLRS
+1  x = A[r]                              // pivot = LAST element
+2  i = p − 1                             // A[p..i] holds keys ≤ x
+3  for j = p to r − 1
+4      if A[j] ≤ x
+5          i = i + 1
+6          exchange A[i] with A[j]
+7  exchange A[i + 1] with A[r]           // put the pivot between the parts
+8  return i + 1</div>
+
+<p>While the loop runs, the subarray is always split into four regions. This picture is the <b>loop invariant</b> of PARTITION.</p>
+
+<figure>
+<svg width="680" height="112" viewBox="0 0 680 112">
+  <rect x="40" y="20" width="160" height="34" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/>
+  <rect x="200" y="20" width="160" height="34" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/>
+  <rect x="360" y="20" width="220" height="34" fill="#ffffff" stroke="#c9d2df" stroke-width="2"/>
+  <rect x="580" y="20" width="60" height="34" fill="#1f5fbf"/>
+  <g font-size="12" text-anchor="middle">
+    <text x="120" y="42" font-weight="bold">≤ x</text>
+    <text x="280" y="42" font-weight="bold">&gt; x</text>
+    <text x="470" y="42">not looked at yet</text>
+    <text x="610" y="42" fill="#fff" font-weight="bold">x</text>
+  </g>
+  <g font-size="10.5" fill="#5b6575">
+    <text x="42" y="70">p</text>
+    <text x="197" y="70" text-anchor="end">i</text><text x="203" y="70">i+1</text>
+    <text x="357" y="70" text-anchor="end">j−1</text><text x="363" y="70">j</text>
+    <text x="577" y="70" text-anchor="end">r−1</text><text x="610" y="70" text-anchor="middle">r</text>
+  </g>
+  <text x="340" y="98" text-anchor="middle" font-size="10.5" fill="#5b6575">Each step looks at A[j]. If A[j] ≤ x, the green part grows by one (i = i + 1, then swap). Otherwise only j moves on.</text>
+</svg>
+<figcaption>Figure 2.2 – The four regions of Lomuto PARTITION. When j reaches r, the white region is empty and one last swap puts x between green and orange.</figcaption>
+</figure>
+
+<h3>Full trace on ⟨2, 8, 7, 1, 3, 5, 6, 4⟩</h3>
+<figure>
+<svg width="680" height="302" viewBox="0 0 680 302">
+  <text x="38" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">1</text>
+  <text x="76" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">2</text>
+  <text x="114" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">3</text>
+  <text x="152" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">4</text>
+  <text x="190" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">5</text>
+  <text x="228" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">6</text>
+  <text x="266" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">7</text>
+  <text x="304" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">8</text>
+  <rect x="20" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="38" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="58" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="76" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text> <rect x="96" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="114" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="134" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="152" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="172" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="190" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="210" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="228" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="248" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="266" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">6</text> <rect x="286" y="22" width="36" height="28" rx="4" fill="#1f5fbf" stroke="#1f5fbf"/> <text x="304" y="40.3" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="bold">4</text>
+  <text x="338" y="40" font-size="11">start: x = A[8] = 4, i = 0</text>
+  <rect x="20" y="58" width="36" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="38" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="58" y="58" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="76" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text> <rect x="96" y="58" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="114" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="134" y="58" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="152" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="172" y="58" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="190" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="210" y="58" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="228" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="248" y="58" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="266" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">6</text> <rect x="286" y="58" width="36" height="28" rx="4" fill="#1f5fbf" stroke="#1f5fbf"/> <text x="304" y="76.3" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="bold">4</text>
+  <text x="338" y="76" font-size="11">j = 1: 2 ≤ 4 → i = 1, swap A[1] ↔ A[1]</text>
+  <rect x="20" y="94" width="36" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="38" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="58" y="94" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="76" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text> <rect x="96" y="94" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="114" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="134" y="94" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="152" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="172" y="94" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="190" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="210" y="94" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="228" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="248" y="94" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="266" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">6</text> <rect x="286" y="94" width="36" height="28" rx="4" fill="#1f5fbf" stroke="#1f5fbf"/> <text x="304" y="112.3" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="bold">4</text>
+  <text x="338" y="112" font-size="11">j = 2, 3: 8 and 7 are &gt; 4 → nothing</text>
+  <rect x="20" y="130" width="36" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="38" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="58" y="130" width="36" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="76" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="96" y="130" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="114" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="134" y="130" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="152" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text> <rect x="172" y="130" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="190" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="210" y="130" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="228" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="248" y="130" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="266" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">6</text> <rect x="286" y="130" width="36" height="28" rx="4" fill="#1f5fbf" stroke="#1f5fbf"/> <text x="304" y="148.3" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="bold">4</text>
+  <text x="338" y="148" font-size="11">j = 4: 1 ≤ 4 → i = 2, swap A[2] ↔ A[4]</text>
+  <rect x="20" y="166" width="36" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="38" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="58" y="166" width="36" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="76" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="96" y="166" width="36" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="114" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="134" y="166" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="152" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text> <rect x="172" y="166" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="190" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="210" y="166" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="228" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="248" y="166" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="266" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">6</text> <rect x="286" y="166" width="36" height="28" rx="4" fill="#1f5fbf" stroke="#1f5fbf"/> <text x="304" y="184.3" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="bold">4</text>
+  <text x="338" y="184" font-size="11">j = 5: 3 ≤ 4 → i = 3, swap A[3] ↔ A[5]</text>
+  <rect x="20" y="202" width="36" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="38" y="220.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="58" y="202" width="36" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="76" y="220.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="96" y="202" width="36" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="114" y="220.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="134" y="202" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="152" y="220.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text> <rect x="172" y="202" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="190" y="220.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="210" y="202" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="228" y="220.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="248" y="202" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="266" y="220.3" text-anchor="middle" font-size="12" fill="#1a1a1a">6</text> <rect x="286" y="202" width="36" height="28" rx="4" fill="#1f5fbf" stroke="#1f5fbf"/> <text x="304" y="220.3" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="bold">4</text>
+  <text x="338" y="220" font-size="11">j = 6, 7: 5 and 6 are &gt; 4 → nothing</text>
+  <rect x="20" y="238" width="36" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="38" y="256.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="58" y="238" width="36" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="76" y="256.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="96" y="238" width="36" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="114" y="256.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="134" y="238" width="36" height="28" rx="4" fill="#1f5fbf" stroke="#1f5fbf"/> <text x="152" y="256.3" text-anchor="middle" font-size="12" fill="#ffffff" font-weight="bold">4</text> <rect x="172" y="238" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="190" y="256.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="210" y="238" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="228" y="256.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="248" y="238" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="266" y="256.3" text-anchor="middle" font-size="12" fill="#1a1a1a">6</text> <rect x="286" y="238" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="304" y="256.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text>
+  <text x="338" y="256" font-size="11">last: swap A[4] ↔ A[8], return q = 4</text>
+  <rect x="20" y="280" width="12" height="10" fill="#e6f4ec" stroke="#1b7f4b"/><text x="37" y="289" font-size="10.5">≤ pivot (A[p..i])</text>
+  <rect x="164.4" y="280" width="12" height="10" fill="#fff3dc" stroke="#a05e00"/><text x="181.4" y="289" font-size="10.5">&gt; pivot (A[i+1..j−1])</text>
+  <rect x="352.20000000000005" y="280" width="12" height="10" fill="#ffffff" stroke="#c9d2df"/><text x="369.20000000000005" y="289" font-size="10.5">not seen yet</text>
+  <rect x="465.6" y="280" width="12" height="10" fill="#1f5fbf" stroke="#1f5fbf"/><text x="482.6" y="289" font-size="10.5">pivot</text>
+</svg>
+<figcaption>Figure 2.3 – Lomuto PARTITION step by step. It makes exactly r − p = 7 comparisons A[j] ≤ x and returns q = 4.</figcaption>
+</figure>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+PARTITION on n elements makes <b>n − 1</b> comparisons and runs in <b>Θ(n)</b>. It returns q, and the pivot A[q] is in its final place.</div>
+
+<h3>Other pivot rules and Hoare’s scheme</h3>
+<table>
+  <tr><th style="width:26%">Variant</th><th>How it works</th><th style="width:28%">Bad input</th></tr>
+  <tr><td><b>Last element</b> (Lomuto, CLRS)</td><td>x = A[r], as above.</td><td>already sorted or reverse sorted; all keys equal</td></tr>
+  <tr><td><b>First element</b></td><td>x = A[p]; often swap A[p] with A[r] and run Lomuto.</td><td>already sorted or reverse sorted</td></tr>
+  <tr><td><b>Random element</b></td><td>RANDOMIZED-PARTITION: swap A[r] with a random A[i], i in p..r, then Lomuto.</td><td>no fixed bad input; only bad luck</td></tr>
+  <tr><td><b>Median of three</b></td><td>pivot = median of first, middle and last element.</td><td>rare, specially built inputs</td></tr>
+  <tr><td><b>Hoare partition</b></td><td>x = A[p]. Index i moves right until A[i] ≥ x, j moves left until A[j] ≤ x; swap them; repeat until they cross; return j.</td><td>sorted input with x = A[p]</td></tr>
+</table>
+
+<div class="formula">HOARE-PARTITION(A, p, r)        // CLRS Problem 7-1
+1  x = A[p];  i = p − 1;  j = r + 1
+2  while TRUE
+3      repeat j = j − 1  until A[j] ≤ x
+4      repeat i = i + 1  until A[i] ≥ x
+5      if i &lt; j  exchange A[i] with A[j]
+6      else return j
+// then recurse on A[p..j] and A[j+1..r]; the pivot need NOT be at A[j]</div>
+
+<div class="box tip"><b class="lbl">Exam tip – Lomuto vs Hoare</b>
+Hoare makes about <b>three times fewer swaps</b> on average and handles many equal keys well. But after Hoare partition the pivot is <b>not</b> necessarily in its final place, so quicksort recurses on A[p..j] and A[j+1..r] (j is included). With Lomuto, the pivot at q is final and is left out of both calls.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A teacher sorting answer sheets by marks. She picks one sheet (the pivot, say 54 marks) and makes two piles: “54 or less” on the left, “more than 54” on the right, and puts the 54 sheet in the middle. That sheet is now exactly where it will be in the final order. She then repeats the same trick on each pile. Nobody ever has to merge the piles.</div>
+</section>
+
+<!-- ============================ 3. QUICKSORT ANALYSIS ============================ -->
+<section class="page-break">
+<h2>3. How fast is quicksort? Best, worst, unbalanced and randomized</h2>
+<p>PARTITION costs Θ(n). Everything depends on <b>how evenly</b> it splits the array.</p>
+
+<figure>
+<svg width="680" height="246" viewBox="0 0 680 246">
+  <line x1="340" y1="8" x2="340" y2="238" stroke="#c9d2df" stroke-dasharray="3 3"/>
+  <text x="165" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="#1b7f4b">Best: pivot is always the median</text>
+  <text x="510" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="#b3261e">Worst: split is always 0 and n − 1</text>
+  <g stroke="#7a8699" stroke-width="1.5">
+    <line x1="150" y1="50" x2="95" y2="70"/><line x1="150" y1="50" x2="205" y2="70"/>
+    <line x1="95" y1="92" x2="68" y2="112"/><line x1="95" y1="92" x2="122" y2="112"/>
+    <line x1="205" y1="92" x2="178" y2="112"/><line x1="205" y1="92" x2="232" y2="112"/>
+    <line x1="460" y1="50" x2="414" y2="70"/><line x1="460" y1="50" x2="492" y2="70"/>
+    <line x1="492" y1="92" x2="459" y2="112"/><line x1="492" y1="92" x2="532" y2="112"/>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <rect x="130" y="28" width="40" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/><text x="150" y="43">n</text>
+    <rect x="75" y="70" width="40" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/><text x="95" y="85">n/2</text>
+    <rect x="185" y="70" width="40" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/><text x="205" y="85">n/2</text>
+    <rect x="48" y="112" width="40" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/><text x="68" y="127">n/4</text>
+    <rect x="102" y="112" width="40" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/><text x="122" y="127">n/4</text>
+    <rect x="158" y="112" width="40" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/><text x="178" y="127">n/4</text>
+    <rect x="212" y="112" width="40" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/><text x="232" y="127">n/4</text>
+    <text x="68" y="156">⋮</text><text x="150" y="156">⋮</text><text x="232" y="156">⋮</text>
+    <text x="150" y="182">1   1   1   1   …   1   1   1   1</text>
+    <rect x="440" y="28" width="40" height="22" rx="4" fill="#fdecea" stroke="#b3261e"/><text x="460" y="43">n</text>
+    <rect x="400" y="70" width="28" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/><text x="414" y="85">0</text>
+    <rect x="470" y="70" width="44" height="22" rx="4" fill="#fdecea" stroke="#b3261e"/><text x="492" y="85">n − 1</text>
+    <rect x="445" y="112" width="28" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/><text x="459" y="127">0</text>
+    <rect x="510" y="112" width="44" height="22" rx="4" fill="#fdecea" stroke="#b3261e"/><text x="532" y="127">n − 2</text>
+    <text x="565" y="156">⋱</text>
+    <rect x="580" y="166" width="28" height="22" rx="4" fill="#fdecea" stroke="#b3261e"/><text x="594" y="181">1</text>
+  </g>
+  <g font-size="10.5" fill="#5b6575" text-anchor="end">
+    <text x="318" y="43">cn</text><text x="318" y="85">cn</text><text x="318" y="127">cn</text><text x="318" y="182">cn</text>
+    <text x="672" y="43">cn</text><text x="672" y="85">c(n − 1)</text><text x="672" y="127">c(n − 2)</text><text x="672" y="181">c</text>
+  </g>
+  <text x="165" y="214" text-anchor="middle" font-size="11">about lg n levels × cn per level</text>
+  <text x="165" y="232" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1b7f4b">T(n) = 2T(n/2) + Θ(n) = Θ(n lg n)</text>
+  <text x="510" y="214" text-anchor="middle" font-size="11">n levels: cn + c(n − 1) + … + c</text>
+  <text x="510" y="232" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#b3261e">T(n) = T(n − 1) + Θ(n) = Θ(n²)</text>
+</svg>
+<figcaption>Figure 3.1 – Recursion trees for the best and worst splits. The right one is a long chain because one side is always empty.</figcaption>
+</figure>
+
+<h3>When does the worst case happen?</h3>
+<p>With a <b>fixed</b> pivot position (last or first element), the worst case happens when the pivot is always the <b>largest or smallest</b> key of its subarray:</p>
+<ul>
+  <li><b>Already sorted</b> input with x = A[r]: the pivot is the maximum, so the split is n − 1 and 0.</li>
+  <li><b>Reverse sorted</b> input: the pivot is the minimum, so the split is 0 and n − 1.</li>
+  <li><b>All keys equal</b> with Lomuto: every A[j] ≤ x is true, so q = r every time. Again Θ(n²).</li>
+</ul>
+<div class="formula">Worst case comparisons = (n − 1) + (n − 2) + … + 1 = n(n − 1)/2 = Θ(n²)
+e.g. n = 10 sorted keys, pivot = last:  9 + 8 + … + 1 = 45 comparisons</div>
+
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz, twice)</b>
+“Quicksort with the <b>first</b> element as pivot on a <b>strictly increasing</b> array: total time?” Each partition gives sizes 0 and n − 1, so T(n) = T(n − 1) + Θ(n) = <b>Θ(n²)</b>, not Θ(n lg n). And “when is the worst case?” → when the pivot <b>repeatedly makes highly unbalanced partitions</b>. A sorted input is the most common example, not a lucky one.</div>
+
+<h3>Even a lopsided split is fine</h3>
+<p>Suppose every PARTITION splits 9 : 1. That looks bad, but it is still Θ(n lg n).</p>
+
+<figure>
+<svg width="680" height="232" viewBox="0 0 680 232">
+  <g stroke="#7a8699" stroke-width="1.5">
+    <line x1="300" y1="42" x2="150" y2="62"/><line x1="300" y1="42" x2="450" y2="62"/>
+    <line x1="150" y1="84" x2="90" y2="104"/><line x1="150" y1="84" x2="210" y2="104"/>
+    <line x1="450" y1="84" x2="390" y2="104"/><line x1="450" y1="84" x2="510" y2="104"/>
+    <line x1="90" y1="126" x2="62" y2="150" stroke-dasharray="4 3"/>
+    <line x1="510" y1="126" x2="538" y2="180" stroke-dasharray="4 3"/>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <rect x="270" y="20" width="60" height="22" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="300" y="35">cn</text>
+    <rect x="117" y="62" width="66" height="22" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="150" y="77">cn/10</text>
+    <rect x="417" y="62" width="66" height="22" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="450" y="77">9cn/10</text>
+    <rect x="57" y="104" width="66" height="22" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="90" y="119">cn/100</text>
+    <rect x="177" y="104" width="66" height="22" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="210" y="119">9cn/100</text>
+    <rect x="357" y="104" width="66" height="22" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="390" y="119">9cn/100</text>
+    <rect x="477" y="104" width="66" height="22" rx="4" fill="#e8f0fc" stroke="#1f5fbf"/><text x="510" y="119">81cn/100</text>
+    <rect x="50" y="150" width="24" height="20" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/><text x="62" y="164">1</text>
+    <rect x="526" y="180" width="24" height="20" rx="4" fill="#fdecea" stroke="#b3261e"/><text x="538" y="194">1</text>
+  </g>
+  <text x="82" y="164" font-size="10.5" fill="#1b7f4b">shortest path: log₁₀ n levels</text>
+  <text x="518" y="194" font-size="10.5" fill="#b3261e" text-anchor="end">longest path: log₁₀/₉ n levels</text>
+  <g font-size="10.5" fill="#5b6575" text-anchor="end">
+    <text x="672" y="35">cn</text><text x="672" y="77">cn</text><text x="672" y="119">cn</text>
+    <text x="672" y="164">≤ cn</text><text x="672" y="194">≤ cn</text>
+  </g>
+  <text x="330" y="222" text-anchor="middle" font-size="11">Every level costs at most cn and there are log₁₀/₉ n = Θ(lg n) levels → O(n lg n).</text>
+</svg>
+<figcaption>Figure 3.2 – A 9 : 1 split (CLRS Figure 7.4 idea). Any split by a <b>constant</b> ratio gives depth Θ(lg n), so the total stays Θ(n lg n).</figcaption>
+</figure>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+Quicksort is slow only when the split is <b>lopsided by a non-constant amount</b> (like 0 : n − 1) <b>again and again</b>. A fixed ratio like 9 : 1 or even 99 : 1 is still Θ(n lg n).</div>
+
+<h3>Randomized quicksort</h3>
+<p>RANDOMIZED-QUICKSORT picks the pivot uniformly at random from A[p..r]. Now no particular input is bad; only bad luck is, and bad luck is very unlikely.</p>
+<ul>
+  <li>The i-th and j-th smallest keys are compared <b>at most once</b>, and with probability <b>2/(j − i + 1)</b>.</li>
+  <li>Adding these up, the expected number of comparisons is about <b>2n ln n ≈ 1.39 n lg n</b>, so the expected time is <b>Θ(n lg n)</b> on <b>every</b> input.</li>
+  <li>The <b>worst</b> case is still Θ(n²) (every random pick could be the maximum), but its probability is tiny.</li>
+</ul>
+
+<div class="two">
+<div class="box tip"><b class="lbl">Exam tip – quicksort facts in one place</b>
+<ul>
+  <li>Best and average Θ(n lg n); worst Θ(n²).</li>
+  <li><b>Not stable</b>: the long-distance swaps can jump equal keys over each other.</li>
+  <li>Stack: Θ(lg n) on average, Θ(n) in the worst case. Recursing on the <b>smaller</b> part first (and looping on the larger) keeps it O(lg n) always.</li>
+  <li>In practice often the fastest sort: small constants, good cache use.</li>
+</ul></div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“Randomized quicksort is always Θ(n lg n).” <b>No</b>: <i>expected</i> Θ(n lg n); worst case still Θ(n²).</li>
+  <li>“Randomizing removes the bad input, so sorted input is now fast <i>and</i> the worst case is gone.” Only the first half is true.</li>
+  <li>“Quicksort needs Θ(n) extra array like merge sort.” <b>No</b>; it partitions in place.</li>
+</ul></div>
+</div>
+</section>
+
+<!-- ============================ 4. HEAPS ============================ -->
+<section class="page-break">
+<h2>4. Heaps: a tree stored inside an array</h2>
+<p>A <b>binary heap</b> is a <b>nearly complete binary tree</b>: every level is full except possibly the last, which is filled <b>from the left</b>. Because the shape is so regular, we store it in a plain array with <b>no pointers</b>. We use CLRS’s <b>1-indexed</b> array A[1..n].</p>
+
+<figure>
+<svg width="680" height="320" viewBox="0 0 680 320">
+  <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <line x1="340.0" y1="32.0" x2="200.0" y2="84.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="340.0" y1="32.0" x2="480.0" y2="84.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="200.0" y1="84.0" x2="130.0" y2="136.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="200.0" y1="84.0" x2="270.0" y2="136.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="480.0" y1="84.0" x2="410.0" y2="136.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="480.0" y1="84.0" x2="550.0" y2="136.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="130.0" y1="136.0" x2="95.0" y2="188.0" stroke="#7a8699" stroke-width="1.5"/> <circle cx="340.0" cy="32.0" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="340.0" y="36.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">9</text> <text x="357.0" y="19.0" font-size="9" fill="#a05e00">1</text> <circle cx="200.0" cy="84.0" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="200.0" y="88.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">8</text> <text x="217.0" y="71.0" font-size="9" fill="#a05e00">2</text> <circle cx="480.0" cy="84.0" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="480.0" y="88.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">7</text> <text x="497.0" y="71.0" font-size="9" fill="#a05e00">3</text> <circle cx="130.0" cy="136.0" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="130.0" y="140.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">6</text> <text x="147.0" y="123.0" font-size="9" fill="#a05e00">4</text> <circle cx="270.0" cy="136.0" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="270.0" y="140.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">4</text> <text x="287.0" y="123.0" font-size="9" fill="#a05e00">5</text> <circle cx="410.0" cy="136.0" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="410.0" y="140.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">1</text> <text x="427.0" y="123.0" font-size="9" fill="#a05e00">6</text> <circle cx="550.0" cy="136.0" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="550.0" y="140.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">3</text> <text x="567.0" y="123.0" font-size="9" fill="#a05e00">7</text> <circle cx="95.0" cy="188.0" r="15" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="95.0" y="192.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">2</text> <text x="112.0" y="175.0" font-size="9" fill="#a05e00">8</text>
+  <text x="173" y="232" text-anchor="middle" font-size="10" fill="#5b6575">1</text>
+  <text x="221" y="232" text-anchor="middle" font-size="10" fill="#5b6575">2</text>
+  <text x="269" y="232" text-anchor="middle" font-size="10" fill="#5b6575">3</text>
+  <text x="317" y="232" text-anchor="middle" font-size="10" fill="#5b6575">4</text>
+  <text x="365" y="232" text-anchor="middle" font-size="10" fill="#5b6575">5</text>
+  <text x="413" y="232" text-anchor="middle" font-size="10" fill="#5b6575">6</text>
+  <text x="461" y="232" text-anchor="middle" font-size="10" fill="#5b6575">7</text>
+  <text x="509" y="232" text-anchor="middle" font-size="10" fill="#5b6575">8</text>
+  <rect x="150" y="238" width="46" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="173" y="256.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">9</text> <rect x="198" y="238" width="46" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="221" y="256.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">8</text> <rect x="246" y="238" width="46" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="269" y="256.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">7</text> <rect x="294" y="238" width="46" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="317" y="256.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">6</text> <rect x="342" y="238" width="46" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="365" y="256.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">4</text> <rect x="390" y="238" width="46" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="413" y="256.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">1</text> <rect x="438" y="238" width="46" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="461" y="256.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">3</text> <rect x="486" y="238" width="46" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="509" y="256.5" text-anchor="middle" font-size="12.5" fill="#1a1a1a">2</text>
+  <path d="M173,268 Q197.0,296 221,268" fill="none" stroke="#1b7f4b" stroke-width="1.5" marker-end="url(#a6)"/>
+  <path d="M173,268 Q221.0,308 269,268" fill="none" stroke="#1b7f4b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a6)"/>
+  <path d="M221,268 Q269.0,296 317,268" fill="none" stroke="#a05e00" stroke-width="1.5" marker-end="url(#a6)"/>
+  <path d="M221,268 Q293.0,308 365,268" fill="none" stroke="#a05e00" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a6)"/>
+  <path d="M269,268 Q341.0,296 413,268" fill="none" stroke="#1f5fbf" stroke-width="1.5" marker-end="url(#a6)"/>
+  <path d="M269,268 Q365.0,308 461,268" fill="none" stroke="#1f5fbf" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a6)"/>
+  <text x="20" y="252" font-size="11" font-weight="bold">A[1..8]</text>
+  <text x="560" y="262" font-size="10.5" fill="#5b6575">solid: i → 2i (left)</text>
+  <text x="560" y="277" font-size="10.5" fill="#5b6575">dashed: i → 2i+1</text>
+  <text x="20" y="20" font-size="10.5" fill="#a05e00">small orange numbers = array index</text>
+  <text x="440" y="20" font-size="10.5" fill="#5b6575">height = ⌊lg 8⌋ = 3 edges</text>
+</svg>
+<figcaption>Figure 4.1 – The max-heap [9, 8, 7, 6, 4, 1, 3, 2] as a tree and as an array. Reading the tree level by level, left to right, gives the array.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:26%"></th><th>1-indexed (CLRS, this course)</th><th>0-indexed (C, Python, Java)</th></tr>
+  <tr><td><b>Root</b></td><td>A[1]</td><td>A[0]</td></tr>
+  <tr><td><b>Parent of i</b></td><td>⌊i/2⌋</td><td>⌊(i − 1)/2⌋</td></tr>
+  <tr><td><b>Left child of i</b></td><td>2i</td><td><b>2i + 1</b></td></tr>
+  <tr><td><b>Right child of i</b></td><td>2i + 1</td><td>2i + 2</td></tr>
+  <tr><td><b>Leaves</b></td><td>A[⌊n/2⌋ + 1 .. n]</td><td>A[⌊n/2⌋ .. n − 1]</td></tr>
+</table>
+
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“In a <b>zero-indexed</b> array representation of a complete binary tree, the left child of node i is at …?” → <b>2i + 1</b>, not 2i. The formula 2i is the 1-indexed rule. Always check which indexing the question uses before you pick.</div>
+
+<h3>The heap property</h3>
+<ul>
+  <li><b>Max-heap:</b> A[parent(i)] ≥ A[i] for every node except the root. So the <b>largest</b> key is at the root.</li>
+  <li><b>Min-heap:</b> A[parent(i)] ≤ A[i]. So the <b>smallest</b> key is at the root (your quiz asked this).</li>
+  <li>The property is only between a parent and its children. <b>Siblings are in no order</b>, and a heap is <b>not</b> sorted.</li>
+</ul>
+
+<h3>Shape facts you will be asked</h3>
+<div class="formula">height of an n-element heap        = ⌊lg n⌋   (counted in edges)
+a heap of height h has between      2^h  and  2^(h+1) − 1  elements
+leaves are at indices               ⌊n/2⌋ + 1, …, n      (⌈n/2⌉ leaves)
+nodes of height h                   at most ⌈n / 2^(h+1)⌉
+e.g. n = 8:  height ⌊lg 8⌋ = 3;  leaves A[5..8];  internal nodes A[1..4]
+e.g. n = 13: height ⌊lg 13⌋ = 3; leaves A[7..13]; 7 leaves = ⌈13/2⌉</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A company org chart where every manager earns at least as much as each person reporting to them. The CEO at the top earns the most (max-heap root). But two people at the same level can be in any order, and a junior in one department may earn more than a manager in another. It is a <b>pecking order</b>, not a sorted list.</div>
+
+<div class="box tip"><b class="lbl">Exam tip – quick checks</b>
+<ul>
+  <li>An array sorted in <b>decreasing</b> order is always a max-heap; sorted <b>increasing</b> is always a min-heap.</li>
+  <li>In a max-heap with distinct keys the <b>smallest</b> key is at some <b>leaf</b>, and the <b>second largest</b> is a child of the root (A[2] or A[3]).</li>
+  <li>To test “is this array a max-heap?”, check A[i] ≥ A[2i] and A[i] ≥ A[2i + 1] only for i = 1 .. ⌊n/2⌋.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 5. HEAPIFY + BUILD ============================ -->
+<section class="page-break">
+<h2>5. MAX-HEAPIFY and BUILD-MAX-HEAP</h2>
+<p><b>MAX-HEAPIFY(A, i)</b> repairs one bad node. It assumes the subtrees under LEFT(i) and RIGHT(i) are already max-heaps, but A[i] may be smaller than a child. It lets A[i] “sink” by swapping with the <b>larger</b> child until it is no smaller than its children.</p>
+
+<div class="formula">MAX-HEAPIFY(A, i)
+ 1  l = LEFT(i);  r = RIGHT(i)                       // 2i and 2i + 1
+ 2  if l ≤ A.heap-size and A[l] &gt; A[i]   largest = l
+ 3  else largest = i
+ 4  if r ≤ A.heap-size and A[r] &gt; A[largest]   largest = r
+ 5  if largest ≠ i
+ 6      exchange A[i] with A[largest]
+ 7      MAX-HEAPIFY(A, largest)                    // keep sinking</div>
+
+<figure>
+<svg width="680" height="226" viewBox="0 0 680 226">
+  <line x1="117.5" y1="34.0" x2="63.8" y2="78.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="117.5" y1="34.0" x2="171.2" y2="78.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="63.8" y1="78.0" x2="36.9" y2="122.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="63.8" y1="78.0" x2="90.6" y2="122.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="171.2" y1="78.0" x2="144.4" y2="122.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="171.2" y1="78.0" x2="198.1" y2="122.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="36.9" y1="122.0" x2="23.4" y2="166.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="36.9" y1="122.0" x2="50.3" y2="166.0" stroke="#7a8699" stroke-width="1.5"/> <circle cx="117.5" cy="34.0" r="12" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="117.5" y="38.0" text-anchor="middle" font-size="11" fill="#1a1a1a">3</text> <circle cx="63.8" cy="78.0" r="12" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="63.8" y="82.0" text-anchor="middle" font-size="11" fill="#1a1a1a" font-weight="bold">14</text> <circle cx="171.2" cy="78.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="171.2" y="82.0" text-anchor="middle" font-size="11" fill="#1a1a1a">11</text> <circle cx="36.9" cy="122.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="36.9" y="126.0" text-anchor="middle" font-size="11" fill="#1a1a1a">7</text> <circle cx="90.6" cy="122.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="90.6" y="126.0" text-anchor="middle" font-size="11" fill="#1a1a1a">9</text> <circle cx="144.4" cy="122.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="144.4" y="126.0" text-anchor="middle" font-size="11" fill="#1a1a1a">10</text> <circle cx="198.1" cy="122.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="198.1" y="126.0" text-anchor="middle" font-size="11" fill="#1a1a1a">5</text> <circle cx="23.4" cy="166.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="23.4" y="170.0" text-anchor="middle" font-size="11" fill="#1a1a1a">2</text> <circle cx="50.3" cy="166.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="50.3" y="170.0" text-anchor="middle" font-size="11" fill="#1a1a1a">6</text>
+  <text x="117" y="200" text-anchor="middle" font-size="11" font-weight="bold">① 3 &lt; 14, its larger child</text>
+  <text x="117" y="216" text-anchor="middle" font-size="10.5" fill="#5b6575">swap A[1] ↔ A[2]</text>
+  <line x1="342.5" y1="34.0" x2="288.8" y2="78.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="342.5" y1="34.0" x2="396.2" y2="78.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="288.8" y1="78.0" x2="261.9" y2="122.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="288.8" y1="78.0" x2="315.6" y2="122.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="396.2" y1="78.0" x2="369.4" y2="122.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="396.2" y1="78.0" x2="423.1" y2="122.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="261.9" y1="122.0" x2="248.4" y2="166.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="261.9" y1="122.0" x2="275.3" y2="166.0" stroke="#7a8699" stroke-width="1.5"/> <circle cx="342.5" cy="34.0" r="12" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="342.5" y="38.0" text-anchor="middle" font-size="11" fill="#1a1a1a">14</text> <circle cx="288.8" cy="78.0" r="12" fill="#fdecea" stroke="#b3261e" stroke-width="2"/> <text x="288.8" y="82.0" text-anchor="middle" font-size="11" fill="#1a1a1a">3</text> <circle cx="396.2" cy="78.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="396.2" y="82.0" text-anchor="middle" font-size="11" fill="#1a1a1a">11</text> <circle cx="261.9" cy="122.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="261.9" y="126.0" text-anchor="middle" font-size="11" fill="#1a1a1a">7</text> <circle cx="315.6" cy="122.0" r="12" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="315.6" y="126.0" text-anchor="middle" font-size="11" fill="#1a1a1a" font-weight="bold">9</text> <circle cx="369.4" cy="122.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="369.4" y="126.0" text-anchor="middle" font-size="11" fill="#1a1a1a">10</text> <circle cx="423.1" cy="122.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="423.1" y="126.0" text-anchor="middle" font-size="11" fill="#1a1a1a">5</text> <circle cx="248.4" cy="166.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="248.4" y="170.0" text-anchor="middle" font-size="11" fill="#1a1a1a">2</text> <circle cx="275.3" cy="166.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="275.3" y="170.0" text-anchor="middle" font-size="11" fill="#1a1a1a">6</text>
+  <text x="342" y="200" text-anchor="middle" font-size="11" font-weight="bold">② 3 &lt; 9, its larger child</text>
+  <text x="342" y="216" text-anchor="middle" font-size="10.5" fill="#5b6575">swap A[2] ↔ A[5]</text>
+  <line x1="567.5" y1="34.0" x2="513.8" y2="78.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="567.5" y1="34.0" x2="621.2" y2="78.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="513.8" y1="78.0" x2="486.9" y2="122.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="513.8" y1="78.0" x2="540.6" y2="122.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="621.2" y1="78.0" x2="594.4" y2="122.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="621.2" y1="78.0" x2="648.1" y2="122.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="486.9" y1="122.0" x2="473.4" y2="166.0" stroke="#7a8699" stroke-width="1.5"/> <line x1="486.9" y1="122.0" x2="500.3" y2="166.0" stroke="#7a8699" stroke-width="1.5"/> <circle cx="567.5" cy="34.0" r="12" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="567.5" y="38.0" text-anchor="middle" font-size="11" fill="#1a1a1a">14</text> <circle cx="513.8" cy="78.0" r="12" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="513.8" y="82.0" text-anchor="middle" font-size="11" fill="#1a1a1a">9</text> <circle cx="621.2" cy="78.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="621.2" y="82.0" text-anchor="middle" font-size="11" fill="#1a1a1a">11</text> <circle cx="486.9" cy="122.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="486.9" y="126.0" text-anchor="middle" font-size="11" fill="#1a1a1a">7</text> <circle cx="540.6" cy="122.0" r="12" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="540.6" y="126.0" text-anchor="middle" font-size="11" fill="#1a1a1a">3</text> <circle cx="594.4" cy="122.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="594.4" y="126.0" text-anchor="middle" font-size="11" fill="#1a1a1a">10</text> <circle cx="648.1" cy="122.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="648.1" y="126.0" text-anchor="middle" font-size="11" fill="#1a1a1a">5</text> <circle cx="473.4" cy="166.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="473.4" y="170.0" text-anchor="middle" font-size="11" fill="#1a1a1a">2</text> <circle cx="500.3" cy="166.0" r="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.2"/> <text x="500.3" y="170.0" text-anchor="middle" font-size="11" fill="#1a1a1a">6</text>
+  <text x="567" y="200" text-anchor="middle" font-size="11" font-weight="bold">③ node 5 is a leaf</text>
+  <text x="567" y="216" text-anchor="middle" font-size="10.5" fill="#5b6575">stop: heap again</text>
+  <line x1="232" y1="30" x2="232" y2="190" stroke="#c9d2df" stroke-dasharray="3 3"/>
+  <line x1="457" y1="30" x2="457" y2="190" stroke="#c9d2df" stroke-dasharray="3 3"/>
+  <text x="12" y="14" font-size="10.5" fill="#5b6575">red = node being fixed · orange = larger child · green = settled</text>
+</svg>
+<figcaption>Figure 5.1 – MAX-HEAPIFY(A, 1) on [3, 14, 11, 7, 9, 10, 5, 2, 6]. The 3 sinks two levels; result [14, 9, 11, 7, 3, 10, 5, 2, 6].</figcaption>
+</figure>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+MAX-HEAPIFY does Θ(1) work per level and walks down at most one path, so it costs <b>O(h) = O(lg n)</b>. (CLRS writes T(n) ≤ T(2n/3) + Θ(1), because a child’s subtree has at most 2n/3 nodes.)</div>
+
+<h3>BUILD-MAX-HEAP: fix the nodes from the bottom up</h3>
+<p>Leaves are already one-element heaps. So we call MAX-HEAPIFY on every <b>internal</b> node, starting from the <b>last</b> one, ⌊n/2⌋, and going <b>down to 1</b>. When we reach node i, both its subtrees are already heaps, which is exactly what MAX-HEAPIFY needs.</p>
+
+<div class="formula">BUILD-MAX-HEAP(A, n)
+1  A.heap-size = n
+2  for i = ⌊n/2⌋ downto 1
+3      MAX-HEAPIFY(A, i)</div>
+
+<figure>
+<svg width="680" height="230" viewBox="0 0 680 230">
+  <text x="38" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">1</text>
+  <text x="76" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">2</text>
+  <text x="114" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">3</text>
+  <text x="152" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">4</text>
+  <text x="190" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">5</text>
+  <text x="228" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">6</text>
+  <text x="266" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">7</text>
+  <text x="304" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">8</text>
+  <rect x="20" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="38" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="58" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="76" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">6</text> <rect x="96" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="114" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="134" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="152" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">9</text> <rect x="172" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="190" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">4</text> <rect x="210" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="228" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="248" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="266" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="286" y="22" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="304" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text>
+  <text x="338" y="40" font-size="11">start (n = 8, so i runs 4, 3, 2, 1)</text>
+  <rect x="20" y="58" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="38" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="58" y="58" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="76" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">6</text> <rect x="96" y="58" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="114" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="134" y="58" width="36" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="152" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">9</text> <rect x="172" y="58" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="190" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">4</text> <rect x="210" y="58" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="228" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="248" y="58" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="266" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="286" y="58" width="36" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="304" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text>
+  <text x="338" y="76" font-size="11">i = 4: 9 ≥ child 8 → no swap</text>
+  <rect x="20" y="94" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="38" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="58" y="94" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="76" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">6</text> <rect x="96" y="94" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="114" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="134" y="94" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="152" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">9</text> <rect x="172" y="94" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="190" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">4</text> <rect x="210" y="94" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="228" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="248" y="94" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="266" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="286" y="94" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="304" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text>
+  <text x="338" y="112" font-size="11">i = 3: 1 ↔ 7</text>
+  <rect x="20" y="130" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="38" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="58" y="130" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="76" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">9</text> <rect x="96" y="130" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="114" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="134" y="130" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="152" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text> <rect x="172" y="130" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="190" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">4</text> <rect x="210" y="130" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="228" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="248" y="130" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="266" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="286" y="130" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="304" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">6</text>
+  <text x="338" y="148" font-size="11">i = 2: 6 ↔ 9, then 6 ↔ 8</text>
+  <rect x="20" y="166" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="38" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">9</text> <rect x="58" y="166" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="76" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text> <rect x="96" y="166" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="114" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="134" y="166" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="152" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">6</text> <rect x="172" y="166" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="190" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">4</text> <rect x="210" y="166" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="228" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="248" y="166" width="36" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="266" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="286" y="166" width="36" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="304" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text>
+  <text x="338" y="184" font-size="11">i = 1: 2 ↔ 9, 2 ↔ 8, 2 ↔ 6</text>
+  <rect x="20" y="208" width="12" height="10" fill="#fff3dc" stroke="#a05e00"/><text x="37" y="217" font-size="10.5">moved in this step</text>
+  <rect x="170.60000000000002" y="208" width="12" height="10" fill="#e8f0fc" stroke="#1f5fbf"/><text x="187.60000000000002" y="217" font-size="10.5">compared, no move</text>
+</svg>
+<figcaption>Figure 5.2 – BUILD-MAX-HEAP on [2, 6, 1, 9, 4, 7, 3, 8]. The final array is the heap drawn in Figure 4.1.</figcaption>
+</figure>
+
+<div class="box trap"><b class="lbl">Common trap (asked in your quiz)</b>
+“Bottom-up heap construction on [4, 10, 3, 5, 1] gives?” Here n = 5, so i runs 2, 1. At i = 2, 10 is already bigger than 5 and 1. At i = 1, 4 swaps with 10, then <b>keeps sinking</b> and swaps with 5. Answer <b>[10, 5, 3, 4, 1]</b>. The wrong option [10, 4, 3, 5, 1] stops after the first swap, which breaks the heap at node 2.</div>
+
+<h3>Why BUILD-MAX-HEAP is O(n), not O(n lg n)</h3>
+<p>The easy bound is n/2 calls × O(lg n) = O(n lg n). It is true but not tight. Most nodes are near the bottom, where MAX-HEAPIFY is cheap:</p>
+<div class="formula">about n/2 nodes have height 0 → cost 0 each
+about n/4 nodes have height 1 → cost ≤ 1 swap each
+about n/8 nodes have height 2 → cost ≤ 2 swaps each   … and so on
+
+total ≤ Σ  ⌈n / 2^(h+1)⌉ · O(h)  =  O( n · Σ h / 2^h )  =  O(n · 2)  =  O(n)
+          h=0..⌊lg n⌋                         (since Σ h/2^h = 2)</div>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+<b>BUILD-MAX-HEAP is Θ(n).</b> Building the same heap by n separate INSERTs (each bubbling up) can cost <b>Θ(n lg n)</b> in the worst case, for example when keys arrive in increasing order. MCQs offer “Θ(n lg n)” for BUILD-MAX-HEAP as a distractor.</div>
+</section>
+
+<!-- ============================ 6. HEAPSORT + PQ ============================ -->
+<section class="page-break">
+<h2>6. Heapsort and priority queues</h2>
+<p>A max-heap gives us the largest key in Θ(1). Heapsort uses this again and again: build a max-heap, swap the root (the maximum) to the <b>end</b> of the array, shrink the heap by one, and repair the root with MAX-HEAPIFY.</p>
+
+<div class="formula">HEAPSORT(A, n)
+1  BUILD-MAX-HEAP(A, n)                  // Θ(n)
+2  for i = n downto 2
+3      exchange A[1] with A[i]           // largest left goes to its final place
+4      A.heap-size = A.heap-size − 1
+5      MAX-HEAPIFY(A, 1)                 // O(lg n)</div>
+
+<figure>
+<svg width="680" height="266" viewBox="0 0 680 266">
+  <text x="40" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">1</text>
+  <text x="82" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">2</text>
+  <text x="124" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">3</text>
+  <text x="166" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">4</text>
+  <text x="208" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">5</text>
+  <text x="250" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">6</text>
+  <rect x="20" y="22" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="40" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">9</text> <rect x="62" y="22" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="82" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="104" y="22" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="124" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="146" y="22" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="166" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">4</text> <rect x="188" y="22" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="208" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="230" y="22" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="250" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text>
+  <text x="286" y="40" font-size="11">after BUILD-MAX-HEAP on [4, 7, 2, 9, 5, 1]</text>
+  <rect x="20" y="58" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="40" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="62" y="58" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="82" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="104" y="58" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="124" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="146" y="58" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="166" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">4</text> <rect x="188" y="58" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="208" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="230" y="58" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="250" y="76.3" text-anchor="middle" font-size="12" fill="#1a1a1a">9</text>
+  <text x="286" y="76" font-size="11">swap 9 to the end, heapify size 5</text>
+  <rect x="20" y="94" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="40" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="62" y="94" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="82" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">4</text> <rect x="104" y="94" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="124" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="146" y="94" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="166" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="188" y="94" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="208" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="230" y="94" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="250" y="112.3" text-anchor="middle" font-size="12" fill="#1a1a1a">9</text>
+  <text x="286" y="112" font-size="11">swap 7 to the end, heapify size 4</text>
+  <rect x="20" y="130" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="40" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">4</text> <rect x="62" y="130" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="82" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="104" y="130" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="124" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="146" y="130" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="166" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="188" y="130" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="208" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="230" y="130" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="250" y="148.3" text-anchor="middle" font-size="12" fill="#1a1a1a">9</text>
+  <text x="286" y="148" font-size="11">swap 5 to the end, heapify size 3</text>
+  <rect x="20" y="166" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="40" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="62" y="166" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="82" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="104" y="166" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="124" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">4</text> <rect x="146" y="166" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="166" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="188" y="166" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="208" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="230" y="166" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="250" y="184.3" text-anchor="middle" font-size="12" fill="#1a1a1a">9</text>
+  <text x="286" y="184" font-size="11">swap 4 to the end, heapify size 2</text>
+  <rect x="20" y="202" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="40" y="220.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="62" y="202" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="82" y="220.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="104" y="202" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="124" y="220.3" text-anchor="middle" font-size="12" fill="#1a1a1a">4</text> <rect x="146" y="202" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="166" y="220.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="188" y="202" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="208" y="220.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="230" y="202" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="250" y="220.3" text-anchor="middle" font-size="12" fill="#1a1a1a">9</text>
+  <text x="286" y="220" font-size="11">swap 2 to the end: done, sorted</text>
+  <rect x="20" y="244" width="12" height="10" fill="#e8f0fc" stroke="#1f5fbf"/><text x="37" y="253" font-size="10.5">still in the heap</text>
+  <rect x="164.4" y="244" width="12" height="10" fill="#e6f4ec" stroke="#1b7f4b"/><text x="181.4" y="253" font-size="10.5">final sorted place</text>
+</svg>
+<figcaption>Figure 6.1 – Heapsort on [4, 7, 2, 9, 5, 1]. The green sorted part grows from the right, one maximum at a time.</figcaption>
+</figure>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+Heapsort = Θ(n) build + (n − 1) × O(lg n) heapify = <b>O(n lg n) in the worst case</b>, <b>in-place</b> (Θ(1) extra), but <b>not stable</b>.</div>
+
+<div class="two">
+<div class="box tip"><b class="lbl">Exam tip (your quiz asked these)</b>
+<ul>
+  <li>After swapping the root with the last element of the active heap, the next step is to <b>heapify the reduced heap</b>, not to merge or binary-search.</li>
+  <li>A <b>max-heap</b> gives <b>ascending</b> order, because each maximum is placed at the end. A min-heap used the same way gives descending order.</li>
+  <li>Main advantage over quicksort: a <b>guaranteed O(n lg n) worst case</b> with O(1) extra space.</li>
+</ul></div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“Heapsort is stable.” <b>No.</b> Moving the root to the end can carry an equal key past another (e.g. two 5s swap order).</li>
+  <li>“Heapsort needs O(n) auxiliary space.” <b>No</b>, that is merge sort.</li>
+  <li>“Heapsort is always faster than quicksort.” <b>No.</b> In practice quicksort usually wins on constants and cache.</li>
+</ul></div>
+</div>
+
+<h3>Priority queues</h3>
+<p>A <b>max-priority queue</b> keeps a set S of keys and supports the operations below. A binary max-heap is the standard way to build one.</p>
+<table>
+  <tr><th style="width:28%">Operation</th><th>What it does with a max-heap</th><th style="width:15%">Time</th></tr>
+  <tr><td><b>MAXIMUM(S)</b></td><td>return A[1]</td><td>Θ(1)</td></tr>
+  <tr><td><b>EXTRACT-MAX(S)</b></td><td>save A[1], move A[n] to A[1], shrink, MAX-HEAPIFY(A, 1)</td><td>O(lg n)</td></tr>
+  <tr><td><b>INCREASE-KEY(S, x, k)</b></td><td>raise the key, then swap it <b>upward</b> with its parent while the parent is smaller</td><td>O(lg n)</td></tr>
+  <tr><td><b>INSERT(S, x)</b></td><td>add at A[n + 1] with key −∞, then INCREASE-KEY to the real key</td><td>O(lg n)</td></tr>
+</table>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A hospital emergency desk. Patients arrive at any time with a seriousness score. The doctor always takes the most serious patient next (EXTRACT-MAX). If someone’s condition gets worse, their score goes up and they move ahead (INCREASE-KEY). A plain bank queue (first come, first served) cannot do this.</div>
+
+<div class="formula">Top-k with a heap:   k largest of n keys = BUILD-MAX-HEAP + k × EXTRACT-MAX
+                     = O(n + k lg n)       e.g. top 10 of 10⁶ keys ≈ n work
+Sorting by n INSERTs then n EXTRACT-MAXs = O(n lg n)</div>
+</section>
+
+<!-- ============================ 7. LOWER BOUND ============================ -->
+<section class="page-break">
+<h2>7. Why no comparison sort can beat Ω(n lg n)</h2>
+<p>Merge sort and heapsort both take Θ(n lg n). Could a cleverer comparison sort do better? <b>No.</b> The proof uses a <b>decision tree</b>: a binary tree that shows every comparison a sorting algorithm might make on an input of size n.</p>
+<ul>
+  <li>Each <b>internal node</b> “i:j” means “compare a<sub>i</sub> with a<sub>j</sub>”. Go left if a<sub>i</sub> ≤ a<sub>j</sub>, right otherwise.</li>
+  <li>Each <b>leaf</b> is a final answer: a permutation saying which order the keys are in.</li>
+  <li>One run of the algorithm = one path from the root to a leaf. The <b>worst-case number of comparisons = the height</b> of the tree.</li>
+</ul>
+
+<figure>
+<svg width="680" height="262" viewBox="0 0 680 262">
+  <g stroke="#7a8699" stroke-width="1.5">
+    <line x1="500" y1="96" x2="420" y2="128"/><line x1="500" y1="96" x2="580" y2="126"/>
+    <line x1="180" y1="96" x2="100" y2="128"/>
+    <line x1="580" y1="154" x2="520" y2="188"/><line x1="580" y1="154" x2="636" y2="188"/>
+    <line x1="260" y1="154" x2="200" y2="188"/>
+  </g>
+  <g stroke="#b3261e" stroke-width="2.5">
+    <line x1="180" y1="96" x2="260" y2="126"/>
+    <line x1="260" y1="154" x2="320" y2="188"/>
+  </g>
+  <g font-size="12" text-anchor="middle">
+    <ellipse cx="340" cy="26" rx="28" ry="14" fill="#e8f0fc" stroke="#1f5fbf"/><text x="340" y="30">1:2</text>
+    <ellipse cx="180" cy="82" rx="28" ry="14" fill="#e8f0fc" stroke="#1f5fbf"/><text x="180" y="86">2:3</text>
+    <ellipse cx="500" cy="82" rx="28" ry="14" fill="#e8f0fc" stroke="#1f5fbf"/><text x="500" y="86">1:3</text>
+    <ellipse cx="260" cy="140" rx="28" ry="14" fill="#e8f0fc" stroke="#1f5fbf"/><text x="260" y="144">1:3</text>
+    <ellipse cx="580" cy="140" rx="28" ry="14" fill="#e8f0fc" stroke="#1f5fbf"/><text x="580" y="144">2:3</text>
+  </g>
+  <line x1="322" y1="36" x2="192" y2="70" stroke="#b3261e" stroke-width="2.5"/>
+  <line x1="358" y1="36" x2="488" y2="70" stroke="#7a8699" stroke-width="1.5"/>
+  <g font-size="11" text-anchor="middle">
+    <rect x="68" y="128" width="64" height="24" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="100" y="144">⟨1, 2, 3⟩</text>
+    <rect x="388" y="128" width="64" height="24" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="420" y="144">⟨2, 1, 3⟩</text>
+    <rect x="168" y="188" width="64" height="24" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="200" y="204">⟨1, 3, 2⟩</text>
+    <rect x="288" y="188" width="64" height="24" rx="5" fill="#fdecea" stroke="#b3261e" stroke-width="2"/><text x="320" y="204">⟨3, 1, 2⟩</text>
+    <rect x="488" y="188" width="64" height="24" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="520" y="204">⟨2, 3, 1⟩</text>
+    <rect x="604" y="188" width="64" height="24" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/><text x="636" y="204">⟨3, 2, 1⟩</text>
+  </g>
+  <g font-size="11" fill="#5b6575">
+    <text x="246" y="46">≤</text><text x="428" y="46">&gt;</text>
+    <text x="128" y="110">≤</text><text x="226" y="106">&gt;</text>
+    <text x="448" y="110">≤</text><text x="546" y="106">&gt;</text>
+    <text x="218" y="170">≤</text><text x="296" y="166">&gt;</text>
+    <text x="538" y="170">≤</text><text x="614" y="166">&gt;</text>
+  </g>
+  <text x="340" y="236" text-anchor="middle" font-size="10.5" fill="#5b6575">⟨3, 1, 2⟩ means a₃ ≤ a₁ ≤ a₂. There are 3! = 6 leaves, so the height must be at least ⌈lg 6⌉ = 3.</text>
+  <text x="340" y="252" text-anchor="middle" font-size="10.5" fill="#b3261e">Red path: one of the longest runs, 3 comparisons.</text>
+</svg>
+<figcaption>Figure 7.1 – The decision tree of insertion sort on three keys (CLRS Figure 8.1). Every permutation must appear as a reachable leaf.</figcaption>
+</figure>
+
+<h3>The argument in four lines</h3>
+<div class="formula">1. A correct sort must be able to output every one of the n! orders → ≥ n! leaves
+2. A binary tree of height h has at most 2^h leaves                   → 2^h ≥ n!
+3. So h ≥ lg(n!)
+4. lg(n!) ≥ lg((n/2)^(n/2)) = (n/2) lg(n/2) = Ω(n lg n)     (Stirling gives Θ)</div>
+
+<table>
+  <tr><th>n</th><th>n!</th><th>minimum worst-case comparisons ⌈lg n!⌉</th></tr>
+  <tr><td>3</td><td>6</td><td>3</td></tr>
+  <tr><td>4</td><td>24</td><td>5</td></tr>
+  <tr><td>5</td><td>120</td><td>7</td></tr>
+  <tr><td>10</td><td>3,628,800</td><td>22 (because 2²¹ = 2,097,152 &lt; 10! &lt; 2²² = 4,194,304)</td></tr>
+</table>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+Any comparison sort makes <b>Ω(n lg n)</b> comparisons in the worst case, so merge sort and heapsort are <b>asymptotically optimal</b>. (The average case is also Ω(n lg n).)</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“No sorting algorithm can run faster than n lg n.” <b>Wrong.</b> The bound is only for <b>comparison</b> sorts. Counting, radix and bucket sort beat it by using the key values.</li>
+  <li>“The tree has exactly n leaves.” <b>No</b>, at least <b>n!</b>: one per possible order.</li>
+  <li>“The lower bound says every input needs n lg n comparisons.” <b>No</b>, it is about the <b>worst</b> (and average) case. Insertion sort uses only n − 1 on sorted input.</li>
+</ul></div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+The game “guess my number” where you may only ask yes/no questions. If there are 1,024 possible answers, you need 10 questions in the worst case, because each answer can at most halve the possibilities. A comparison is a yes/no question, and there are n! possible orders to tell apart.</div>
+</section>
+
+<!-- ============================ 8. COUNTING SORT ============================ -->
+<section class="page-break">
+<h2>8. Counting sort – Θ(n + k) for small integer keys</h2>
+<p>Assume every key is an integer in <b>0..k</b>. Counting sort never compares two keys. It <b>counts</b> how many keys are ≤ each value, and that count is exactly the position where the key belongs.</p>
+
+<div class="formula">COUNTING-SORT(A, n, k)              // keys in 0..k; output in B[1..n]
+ 1  let B[1..n] and C[0..k] be new arrays
+ 2  for i = 0 to k:   C[i] = 0
+ 3  for j = 1 to n:   C[A[j]] = C[A[j]] + 1        // C[i] = # keys equal to i
+ 4  for i = 1 to k:   C[i] = C[i] + C[i − 1]       // C[i] = # keys ≤ i
+ 5  for j = n downto 1                            // BACKWARDS → stable
+ 6      B[C[A[j]]] = A[j]
+ 7      C[A[j]] = C[A[j]] − 1
+ 8  return B</div>
+
+<figure>
+<svg width="680" height="254" viewBox="0 0 680 254">
+  <defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a05e00"/></marker></defs>
+  <text x="170" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">1</text>
+  <text x="212" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">2</text>
+  <text x="254" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">3</text>
+  <text x="296" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">4</text>
+  <text x="338" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">5</text>
+  <text x="380" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">6</text>
+  <text x="422" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">7</text>
+  <text x="464" y="16" text-anchor="middle" font-size="9.5" fill="#5b6575">8</text>
+  <text x="20" y="40" font-size="11.5" font-weight="bold">input A[1..8]</text>
+  <rect x="150" y="22" width="40" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="170" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="192" y="22" width="40" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="212" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="234" y="22" width="40" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="254" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">4</text> <rect x="276" y="22" width="40" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="296" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="318" y="22" width="40" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="338" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">0</text> <rect x="360" y="22" width="40" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="380" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="402" y="22" width="40" height="28" rx="4" fill="#ffffff" stroke="#c9d2df"/> <text x="422" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="444" y="22" width="40" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="464" y="40.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text>
+  <text x="170" y="76" text-anchor="middle" font-size="9.5" fill="#5b6575">0</text>
+  <text x="212" y="76" text-anchor="middle" font-size="9.5" fill="#5b6575">1</text>
+  <text x="254" y="76" text-anchor="middle" font-size="9.5" fill="#5b6575">2</text>
+  <text x="296" y="76" text-anchor="middle" font-size="9.5" fill="#5b6575">3</text>
+  <text x="338" y="76" text-anchor="middle" font-size="9.5" fill="#5b6575">4</text>
+  <text x="20" y="100" font-size="11.5" font-weight="bold">C: counts</text>
+  <rect x="150" y="82" width="40" height="28" rx="4" fill="#f1f3f7" stroke="#c9d2df"/> <text x="170" y="100.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="192" y="82" width="40" height="28" rx="4" fill="#f1f3f7" stroke="#c9d2df"/> <text x="212" y="100.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="234" y="82" width="40" height="28" rx="4" fill="#f1f3f7" stroke="#c9d2df"/> <text x="254" y="100.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="276" y="82" width="40" height="28" rx="4" fill="#f1f3f7" stroke="#c9d2df"/> <text x="296" y="100.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="318" y="82" width="40" height="28" rx="4" fill="#f1f3f7" stroke="#c9d2df"/> <text x="338" y="100.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text>
+  <text x="480" y="100" font-size="10.5" fill="#5b6575">C[i] = how many keys equal i</text>
+  <text x="20" y="146" font-size="11.5" font-weight="bold">C: running sum</text>
+  <rect x="150" y="128" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="170" y="146.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="192" y="128" width="40" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="212" y="146.3" text-anchor="middle" font-size="12" fill="#1a1a1a">4</text> <rect x="234" y="128" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="254" y="146.3" text-anchor="middle" font-size="12" fill="#1a1a1a">5</text> <rect x="276" y="128" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="296" y="146.3" text-anchor="middle" font-size="12" fill="#1a1a1a">7</text> <rect x="318" y="128" width="40" height="28" rx="4" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/> <text x="338" y="146.3" text-anchor="middle" font-size="12" fill="#1a1a1a">8</text>
+  <text x="480" y="146" font-size="10.5" fill="#5b6575">C[i] = how many keys are ≤ i</text>
+  <text x="170" y="186" text-anchor="middle" font-size="9.5" fill="#5b6575">1</text>
+  <text x="212" y="186" text-anchor="middle" font-size="9.5" fill="#5b6575">2</text>
+  <text x="254" y="186" text-anchor="middle" font-size="9.5" fill="#5b6575">3</text>
+  <text x="296" y="186" text-anchor="middle" font-size="9.5" fill="#5b6575">4</text>
+  <text x="338" y="186" text-anchor="middle" font-size="9.5" fill="#5b6575">5</text>
+  <text x="380" y="186" text-anchor="middle" font-size="9.5" fill="#5b6575">6</text>
+  <text x="422" y="186" text-anchor="middle" font-size="9.5" fill="#5b6575">7</text>
+  <text x="464" y="186" text-anchor="middle" font-size="9.5" fill="#5b6575">8</text>
+  <text x="20" y="210" font-size="11.5" font-weight="bold">output B[1..8]</text>
+  <rect x="150" y="192" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="170" y="210.3" text-anchor="middle" font-size="12" fill="#1a1a1a">0</text> <rect x="192" y="192" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="212" y="210.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="234" y="192" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="254" y="210.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="276" y="192" width="40" height="28" rx="4" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/> <text x="296" y="210.3" text-anchor="middle" font-size="12" fill="#1a1a1a">1</text> <rect x="318" y="192" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="338" y="210.3" text-anchor="middle" font-size="12" fill="#1a1a1a">2</text> <rect x="360" y="192" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="380" y="210.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="402" y="192" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="422" y="210.3" text-anchor="middle" font-size="12" fill="#1a1a1a">3</text> <rect x="444" y="192" width="40" height="28" rx="4" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/> <text x="464" y="210.3" text-anchor="middle" font-size="12" fill="#1a1a1a">4</text>
+  <path d="M464,52 L464,118 L212,118 L212,126" fill="none" stroke="#a05e00" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a8)"/>
+  <path d="M212,158 L212,172 L296,172 L296,190" fill="none" stroke="#a05e00" stroke-width="1.5" marker-end="url(#a8)"/>
+  <text x="340" y="244" text-anchor="middle" font-size="10.5" fill="#a05e00">first placement (j = 8): A[8] = 1, C[1] = 4 → B[4] = 1, then C[1] becomes 3</text>
+</svg>
+<figcaption>Figure 8.1 – Counting sort on A = [3, 1, 4, 1, 0, 3, 2, 1] with k = 4. The running sum C says the last “1” belongs at position 4.</figcaption>
+</figure>
+
+<h3>Placing the rest (j = 8 down to 1)</h3>
+<table style="font-size:9.5pt;">
+  <tr><th>j</th><th>A[j]</th><th>goes to</th><th>C after</th><th>j</th><th>A[j]</th><th>goes to</th><th>C after</th></tr>
+  <tr><td>8</td><td>1</td><td>B[4]</td><td>[1, 3, 5, 7, 8]</td><td>4</td><td>1</td><td>B[3]</td><td>[0, 2, 4, 6, 8]</td></tr>
+  <tr><td>7</td><td>2</td><td>B[5]</td><td>[1, 3, 4, 7, 8]</td><td>3</td><td>4</td><td>B[8]</td><td>[0, 2, 4, 6, 7]</td></tr>
+  <tr><td>6</td><td>3</td><td>B[7]</td><td>[1, 3, 4, 6, 8]</td><td>2</td><td>1</td><td>B[2]</td><td>[0, 1, 4, 6, 7]</td></tr>
+  <tr><td>5</td><td>0</td><td>B[1]</td><td>[0, 3, 4, 6, 8]</td><td>1</td><td>3</td><td>B[6]</td><td>[0, 1, 4, 5, 7]</td></tr>
+</table>
+<p class="small">The three 1s were at positions 2, 4, 8 of A. They land at B[2], B[3], B[4] in that same order: stable.</p>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+Counting sort: <b>Θ(n + k)</b> time and Θ(n + k) extra space, <b>stable</b>, not in-place. It is linear when <b>k = O(n)</b>.</div>
+
+<div class="two">
+<div class="box tip"><b class="lbl">Exam tip</b>
+<ul>
+  <li>The <b>last</b> loop runs <b>backwards</b> (n downto 1). That is what makes it stable, and stability is why radix sort can use it.</li>
+  <li>After line 4, C[i] = number of keys ≤ i. So C[k] = n always.</li>
+  <li>If k = n², counting sort is Θ(n²): worse than merge sort.</li>
+</ul></div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“Counting sort is Θ(n) for any integers.” Only if k = O(n).</li>
+  <li>“Run the last loop forwards; it is the same.” The output is still sorted, but equal keys come out <b>reversed</b>: no longer stable.</li>
+  <li>“Counting sort works on real numbers.” No, keys must be small integers (they are used as array indices).</li>
+</ul></div>
+</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Seating an exam hall by section. First count: 12 students in section A, 9 in B, 15 in C. Then you know at once that B starts at seat 13 and C at seat 22, without comparing any two students. Students of the same section sit in the order they came to the door.</div>
+</section>
+
+<!-- ============================ 9. RADIX SORT ============================ -->
+<section class="page-break">
+<h2>9. Radix sort – one digit at a time, least significant first</h2>
+<p>Radix sort handles keys with <b>d digits</b>. The CLRS version (LSD radix sort) sorts on the <b>least significant digit first</b>, then the next one, and so on, using a <b>stable</b> sort (usually counting sort) for each pass.</p>
+
+<div class="formula">RADIX-SORT(A, n, d)
+1  for i = 1 to d                       // digit 1 = lowest-order (units) digit
+2      use a STABLE sort to sort A[1..n] on digit i</div>
+
+<figure>
+<svg width="680" height="252" viewBox="0 0 680 252">
+  <defs><marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <text x="85" y="18" text-anchor="middle" font-size="11" font-weight="bold">input</text>
+  <rect x="53" y="34" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="85" y="50" text-anchor="middle" font-size="13" font-family="Menlo, monospace">362</text>
+  <rect x="53" y="60" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="85" y="76" text-anchor="middle" font-size="13" font-family="Menlo, monospace">745</text>
+  <rect x="53" y="86" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="85" y="102" text-anchor="middle" font-size="13" font-family="Menlo, monospace">218</text>
+  <rect x="53" y="112" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="85" y="128" text-anchor="middle" font-size="13" font-family="Menlo, monospace">534</text>
+  <rect x="53" y="138" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="85" y="154" text-anchor="middle" font-size="13" font-family="Menlo, monospace">127</text>
+  <rect x="53" y="164" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="85" y="180" text-anchor="middle" font-size="13" font-family="Menlo, monospace">461</text>
+  <rect x="53" y="190" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="85" y="206" text-anchor="middle" font-size="13" font-family="Menlo, monospace">358</text>
+  <line x1="125" y1="113" x2="213" y2="113" stroke="#5b6575" stroke-width="2" marker-end="url(#a9)"/>
+  <text x="170" y="105" text-anchor="middle" font-size="10" fill="#5b6575">stable sort</text>
+  <text x="255" y="18" text-anchor="middle" font-size="11" font-weight="bold">pass 1: by 1s digit</text>
+  <rect x="223" y="34" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="255" y="50" text-anchor="middle" font-size="13" font-family="Menlo, monospace">46<tspan fill="#b3261e" font-weight="bold">1</tspan></text>
+  <rect x="223" y="60" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="255" y="76" text-anchor="middle" font-size="13" font-family="Menlo, monospace">36<tspan fill="#b3261e" font-weight="bold">2</tspan></text>
+  <rect x="223" y="86" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="255" y="102" text-anchor="middle" font-size="13" font-family="Menlo, monospace">53<tspan fill="#b3261e" font-weight="bold">4</tspan></text>
+  <rect x="223" y="112" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="255" y="128" text-anchor="middle" font-size="13" font-family="Menlo, monospace">74<tspan fill="#b3261e" font-weight="bold">5</tspan></text>
+  <rect x="223" y="138" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="255" y="154" text-anchor="middle" font-size="13" font-family="Menlo, monospace">12<tspan fill="#b3261e" font-weight="bold">7</tspan></text>
+  <rect x="223" y="164" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="255" y="180" text-anchor="middle" font-size="13" font-family="Menlo, monospace">21<tspan fill="#b3261e" font-weight="bold">8</tspan></text>
+  <rect x="223" y="190" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="255" y="206" text-anchor="middle" font-size="13" font-family="Menlo, monospace">35<tspan fill="#b3261e" font-weight="bold">8</tspan></text>
+  <line x1="295" y1="113" x2="383" y2="113" stroke="#5b6575" stroke-width="2" marker-end="url(#a9)"/>
+  <text x="340" y="105" text-anchor="middle" font-size="10" fill="#5b6575">stable sort</text>
+  <text x="425" y="18" text-anchor="middle" font-size="11" font-weight="bold">pass 2: by 10s digit</text>
+  <rect x="393" y="34" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="425" y="50" text-anchor="middle" font-size="13" font-family="Menlo, monospace">2<tspan fill="#b3261e" font-weight="bold">1</tspan>8</text>
+  <rect x="393" y="60" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="425" y="76" text-anchor="middle" font-size="13" font-family="Menlo, monospace">1<tspan fill="#b3261e" font-weight="bold">2</tspan>7</text>
+  <rect x="393" y="86" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="425" y="102" text-anchor="middle" font-size="13" font-family="Menlo, monospace">5<tspan fill="#b3261e" font-weight="bold">3</tspan>4</text>
+  <rect x="393" y="112" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="425" y="128" text-anchor="middle" font-size="13" font-family="Menlo, monospace">7<tspan fill="#b3261e" font-weight="bold">4</tspan>5</text>
+  <rect x="393" y="138" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="425" y="154" text-anchor="middle" font-size="13" font-family="Menlo, monospace">3<tspan fill="#b3261e" font-weight="bold">5</tspan>8</text>
+  <rect x="393" y="164" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="425" y="180" text-anchor="middle" font-size="13" font-family="Menlo, monospace">4<tspan fill="#b3261e" font-weight="bold">6</tspan>1</text>
+  <rect x="393" y="190" width="64" height="22" rx="4" fill="#f1f3f7" stroke="#c9d2df"/>
+  <text x="425" y="206" text-anchor="middle" font-size="13" font-family="Menlo, monospace">3<tspan fill="#b3261e" font-weight="bold">6</tspan>2</text>
+  <line x1="465" y1="113" x2="553" y2="113" stroke="#5b6575" stroke-width="2" marker-end="url(#a9)"/>
+  <text x="510" y="105" text-anchor="middle" font-size="10" fill="#5b6575">stable sort</text>
+  <text x="595" y="18" text-anchor="middle" font-size="11" font-weight="bold">pass 3: by 100s digit</text>
+  <rect x="563" y="34" width="64" height="22" rx="4" fill="#e6f4ec" stroke="#c9d2df"/>
+  <text x="595" y="50" text-anchor="middle" font-size="13" font-family="Menlo, monospace"><tspan fill="#b3261e" font-weight="bold">1</tspan>27</text>
+  <rect x="563" y="60" width="64" height="22" rx="4" fill="#e6f4ec" stroke="#c9d2df"/>
+  <text x="595" y="76" text-anchor="middle" font-size="13" font-family="Menlo, monospace"><tspan fill="#b3261e" font-weight="bold">2</tspan>18</text>
+  <rect x="563" y="86" width="64" height="22" rx="4" fill="#e6f4ec" stroke="#c9d2df"/>
+  <text x="595" y="102" text-anchor="middle" font-size="13" font-family="Menlo, monospace"><tspan fill="#b3261e" font-weight="bold">3</tspan>58</text>
+  <rect x="563" y="112" width="64" height="22" rx="4" fill="#e6f4ec" stroke="#c9d2df"/>
+  <text x="595" y="128" text-anchor="middle" font-size="13" font-family="Menlo, monospace"><tspan fill="#b3261e" font-weight="bold">3</tspan>62</text>
+  <rect x="563" y="138" width="64" height="22" rx="4" fill="#e6f4ec" stroke="#c9d2df"/>
+  <text x="595" y="154" text-anchor="middle" font-size="13" font-family="Menlo, monospace"><tspan fill="#b3261e" font-weight="bold">4</tspan>61</text>
+  <rect x="563" y="164" width="64" height="22" rx="4" fill="#e6f4ec" stroke="#c9d2df"/>
+  <text x="595" y="180" text-anchor="middle" font-size="13" font-family="Menlo, monospace"><tspan fill="#b3261e" font-weight="bold">5</tspan>34</text>
+  <rect x="563" y="190" width="64" height="22" rx="4" fill="#e6f4ec" stroke="#c9d2df"/>
+  <text x="595" y="206" text-anchor="middle" font-size="13" font-family="Menlo, monospace"><tspan fill="#b3261e" font-weight="bold">7</tspan>45</text>
+  <text x="340" y="228" text-anchor="middle" font-size="10.5" fill="#5b6575">Red digit = the digit this pass sorted on. In pass 1, 218 and 358 both end in 8:</text>
+  <text x="340" y="243" text-anchor="middle" font-size="10.5" fill="#5b6575">218 stays ahead of 358, because each pass is a stable sort.</text>
+</svg>
+<figcaption>Figure 9.1 – LSD radix sort on seven 3-digit numbers. After pass i, the numbers are sorted on their last i digits.</figcaption>
+</figure>
+
+<p><b>Why stability matters:</b> in pass 2, 461 and 362 have the same tens digit (6). Pass 1 already put 461 before 362 (1 &lt; 2 in the units digit). A stable pass keeps that order, so the work of pass 1 is not undone. With an unstable digit sort, radix sort can give a wrong answer.</p>
+
+<h3>Running time</h3>
+<div class="formula">d passes, each a counting sort with digits in 0..k−1:     Θ(d(n + k))
+b-bit keys cut into r-bit digits (d = b/r, k = 2^r):     Θ((b/r)(n + 2^r))
+
+Example: n = 1000 keys in 0 .. 10⁹ − 1  (that is 0 .. n³ − 1)
+  base 10:    d = 9 digits  → 9 passes of Θ(n + 10)
+  base 1000:  d = 3 digits  → 3 passes of Θ(n + 1000) = Θ(n)  → total Θ(n)
+In general: n keys in 0 .. n^c − 1, base n → c passes → Θ(cn) = Θ(n)</div>
+
+<div class="box tip"><b class="lbl">Exam tip – sorting n numbers in 0..n³ − 1 in O(n)</b>
+Write each number in <b>base n</b>. It has 3 digits, each in 0..n − 1. Three counting-sort passes cost Θ(3(n + n)) = <b>Θ(n)</b>. A comparison sort would need Ω(n lg n). This is a classic CLRS exercise (8.3-4).</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“LSD radix sort starts from the most significant digit.” <b>No</b>, it starts from the <b>least</b> significant digit. (MSD radix sort exists but works differently, by splitting into buckets.)</li>
+  <li>“Any digit sort will do.” <b>No</b>, the digit sort must be <b>stable</b>.</li>
+  <li>“Radix sort is always faster than quicksort.” Not in practice: it is not in-place and its constant factors can be large.</li>
+</ul></div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Arranging a pile of old railway tickets by date. First sort the whole pile by <b>day</b>, then (keeping that order for equal months) by <b>month</b>, then by <b>year</b>. The last pass decides the main order; the earlier passes settle ties.</div>
+</section>
+
+<!-- ============================ 10. BUCKET SORT ============================ -->
+<section>
+<h2>10. Bucket sort – linear on average for uniform input</h2>
+<p>Bucket sort assumes the input is drawn <b>uniformly and independently</b> from [0, 1). It splits [0, 1) into n equal <b>buckets</b>, drops each key into its bucket, sorts each bucket with insertion sort, and joins the buckets in order.</p>
+
+<div class="formula">BUCKET-SORT(A, n)                    // keys in [0, 1)
+1  let B[0..n−1] be empty lists
+2  for i = 1 to n:  insert A[i] into list B[⌊n · A[i]⌋]
+3  for i = 0 to n − 1:  sort list B[i] with insertion sort
+4  concatenate B[0], B[1], …, B[n − 1] in order</div>
+
+<figure>
+<svg width="680" height="192" viewBox="0 0 680 192">
+  <text x="340" y="16" text-anchor="middle" font-size="11">input (n = 10): 0.42, 0.07, 0.71, 0.36, 0.15, 0.48, 0.93, 0.31, 0.77, 0.12</text>
+  <text x="340" y="32" text-anchor="middle" font-size="10.5" fill="#5b6575">x goes into bucket ⌊10·x⌋ – e.g. 0.36 → ⌊3.6⌋ = 3</text>
+  <rect x="22" y="44" width="56" height="26" rx="4" fill="#1f5fbf"/>
+  <text x="50" y="62" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="bold">B[0]</text>
+  <line x1="50" y1="70" x2="50" y2="80" stroke="#7a8699"/>
+  <rect x="28" y="80" width="44" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="50" y="95" text-anchor="middle" font-size="11">.07</text>
+  <rect x="86" y="44" width="56" height="26" rx="4" fill="#1f5fbf"/>
+  <text x="114" y="62" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="bold">B[1]</text>
+  <line x1="114" y1="70" x2="114" y2="80" stroke="#7a8699"/>
+  <rect x="92" y="80" width="44" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="114" y="95" text-anchor="middle" font-size="11">.12</text>
+  <line x1="114" y1="100" x2="114" y2="110" stroke="#7a8699"/>
+  <rect x="92" y="110" width="44" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="114" y="125" text-anchor="middle" font-size="11">.15</text>
+  <rect x="150" y="44" width="56" height="26" rx="4" fill="#1f5fbf"/>
+  <text x="178" y="62" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="bold">B[2]</text>
+  <text x="178" y="92" text-anchor="middle" font-size="10.5" fill="#7a8699">empty</text>
+  <rect x="214" y="44" width="56" height="26" rx="4" fill="#1f5fbf"/>
+  <text x="242" y="62" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="bold">B[3]</text>
+  <line x1="242" y1="70" x2="242" y2="80" stroke="#7a8699"/>
+  <rect x="220" y="80" width="44" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="242" y="95" text-anchor="middle" font-size="11">.31</text>
+  <line x1="242" y1="100" x2="242" y2="110" stroke="#7a8699"/>
+  <rect x="220" y="110" width="44" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="242" y="125" text-anchor="middle" font-size="11">.36</text>
+  <rect x="278" y="44" width="56" height="26" rx="4" fill="#1f5fbf"/>
+  <text x="306" y="62" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="bold">B[4]</text>
+  <line x1="306" y1="70" x2="306" y2="80" stroke="#7a8699"/>
+  <rect x="284" y="80" width="44" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="306" y="95" text-anchor="middle" font-size="11">.42</text>
+  <line x1="306" y1="100" x2="306" y2="110" stroke="#7a8699"/>
+  <rect x="284" y="110" width="44" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="306" y="125" text-anchor="middle" font-size="11">.48</text>
+  <rect x="342" y="44" width="56" height="26" rx="4" fill="#1f5fbf"/>
+  <text x="370" y="62" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="bold">B[5]</text>
+  <text x="370" y="92" text-anchor="middle" font-size="10.5" fill="#7a8699">empty</text>
+  <rect x="406" y="44" width="56" height="26" rx="4" fill="#1f5fbf"/>
+  <text x="434" y="62" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="bold">B[6]</text>
+  <text x="434" y="92" text-anchor="middle" font-size="10.5" fill="#7a8699">empty</text>
+  <rect x="470" y="44" width="56" height="26" rx="4" fill="#1f5fbf"/>
+  <text x="498" y="62" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="bold">B[7]</text>
+  <line x1="498" y1="70" x2="498" y2="80" stroke="#7a8699"/>
+  <rect x="476" y="80" width="44" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="498" y="95" text-anchor="middle" font-size="11">.71</text>
+  <line x1="498" y1="100" x2="498" y2="110" stroke="#7a8699"/>
+  <rect x="476" y="110" width="44" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="498" y="125" text-anchor="middle" font-size="11">.77</text>
+  <rect x="534" y="44" width="56" height="26" rx="4" fill="#1f5fbf"/>
+  <text x="562" y="62" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="bold">B[8]</text>
+  <text x="562" y="92" text-anchor="middle" font-size="10.5" fill="#7a8699">empty</text>
+  <rect x="598" y="44" width="56" height="26" rx="4" fill="#1f5fbf"/>
+  <text x="626" y="62" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="bold">B[9]</text>
+  <line x1="626" y1="70" x2="626" y2="80" stroke="#7a8699"/>
+  <rect x="604" y="80" width="44" height="22" rx="4" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="626" y="95" text-anchor="middle" font-size="11">.93</text>
+  <text x="340" y="160" text-anchor="middle" font-size="10.5" fill="#5b6575">each list is sorted by insertion sort (shown sorted), then lists are joined left to right</text>
+  <text x="340" y="180" text-anchor="middle" font-size="11.5" font-weight="bold">output: 0.07, 0.12, 0.15, 0.31, 0.36, 0.42, 0.48, 0.71, 0.77, 0.93</text>
+</svg>
+<figcaption>Figure 10.1 – Bucket sort with n = 10 buckets. Uniform input means most buckets hold only 0, 1 or 2 keys.</figcaption>
+</figure>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+If keys are uniform, each bucket gets about 1 key, E[n<sub>i</sub>²] = 2 − 1/n, and the expected time is <b>Θ(n)</b>. If all keys fall into one bucket, insertion sort makes it <b>Θ(n²)</b>.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+“Bucket sort is linear for every input.” <b>No.</b> The Θ(n) is an <b>expected</b> time that relies on the <b>uniform distribution</b> assumption. A skewed input (say, all readings between 0.30 and 0.31) puts everything in one bucket.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A post office sorting letters into pigeon-holes by the first digit of the PIN code. If letters are spread evenly across India, each pigeon-hole gets a small bundle that is quick to arrange by hand. If every letter is for Patna, one pigeon-hole holds everything and you are back to sorting one huge pile.</div>
+</section>
+
+<!-- ============================ 11. ORDER STATISTICS ============================ -->
+<section class="page-break">
+<h2>11. Order statistics: minimum, maximum, median and SELECT</h2>
+<p>The <b>i-th order statistic</b> is the i-th smallest key. The minimum is i = 1, the maximum is i = n, and the (lower) <b>median</b> is i = ⌊(n + 1)/2⌋. Sorting finds any of them in Θ(n lg n), but we can do better.</p>
+
+<h3>Minimum and maximum together</h3>
+<p>The minimum alone needs exactly <b>n − 1</b> comparisons (every other key must lose once). Doing min and max separately costs 2n − 2. The trick: take keys in <b>pairs</b>. Compare the two keys of a pair with each other (1 comparison), then the smaller with the current min and the larger with the current max (2 more). That is <b>3 comparisons per 2 keys</b>.</p>
+<div class="formula">n odd:   start min = max = A[1]; then (n − 1)/2 pairs × 3   = 3⌊n/2⌋
+n even:  compare A[1], A[2] (1); then (n − 2)/2 pairs × 3    = 3n/2 − 2
+At most 3⌊n/2⌋ in both cases (CLRS).
+e.g. n = 9 → 12 comparisons;  n = 100 → 148 (not 2·99 = 198)</div>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+Second smallest of n keys: run a knockout <b>tournament</b> for the minimum (n − 1 comparisons). The second smallest lost directly to the winner, and the winner played ⌈lg n⌉ matches. So the total is <b>n + ⌈lg n⌉ − 2</b>.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A cricket selector who wants both the highest and lowest scorer. Instead of checking every player against the best and the worst, he first pairs players up and lets each pair compare scores. Only the pair’s better player is checked against the best so far, and only the weaker one against the worst so far.</div>
+
+<h3>RANDOMIZED-SELECT – quicksort that recurses on one side</h3>
+<p>Partition around a random pivot, exactly as in randomized quicksort. The pivot lands at position q, so it is the k-th smallest in A[p..r], where k = q − p + 1. Now we only need to look on <b>one</b> side.</p>
+
+<figure>
+<svg width="680" height="160" viewBox="0 0 680 160">
+  <rect x="40" y="22" width="260" height="34" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/>
+  <rect x="300" y="22" width="44" height="34" fill="#1f5fbf"/>
+  <rect x="344" y="22" width="296" height="34" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/>
+  <g font-size="12" text-anchor="middle">
+    <text x="170" y="44" font-weight="bold">≤ pivot</text>
+    <text x="322" y="44" fill="#fff" font-weight="bold">A[q]</text>
+    <text x="492" y="44" font-weight="bold">&gt; pivot</text>
+  </g>
+  <g font-size="10.5" fill="#5b6575"><text x="42" y="16">p</text><text x="322" y="16" text-anchor="middle">q</text><text x="638" y="16" text-anchor="end">r</text></g>
+  <path d="M40,64 L40,70 L344,70 L344,64" fill="none" stroke="#1f5fbf" stroke-width="1.5"/>
+  <text x="192" y="86" text-anchor="middle" font-size="10.5" fill="#1f5fbf">k = q − p + 1 keys (pivot included)</text>
+  <g font-size="11">
+    <text x="40" y="112"><tspan font-weight="bold" fill="#1f5fbf">i = k</tspan>  → the pivot A[q] is the answer. Stop.</text>
+    <text x="40" y="132"><tspan font-weight="bold" fill="#1b7f4b">i &lt; k</tspan>  → recurse on the green part A[p..q − 1], still looking for the i-th smallest.</text>
+    <text x="40" y="152"><tspan font-weight="bold" fill="#a05e00">i &gt; k</tspan>  → recurse on the orange part A[q + 1..r], now looking for the (i − k)-th smallest.</text>
+  </g>
+</svg>
+<figcaption>Figure 11.1 – One step of RANDOMIZED-SELECT. Quicksort would recurse on both parts; SELECT throws one part away.</figcaption>
+</figure>
+
+<div class="formula">RANDOMIZED-SELECT(A, p, r, i)          // i-th smallest of A[p..r]
+1  if p == r   return A[p]
+2  q = RANDOMIZED-PARTITION(A, p, r)
+3  k = q − p + 1
+4  if i == k        return A[q]
+5  elseif i &lt; k     return RANDOMIZED-SELECT(A, p, q − 1, i)
+6  else             return RANDOMIZED-SELECT(A, q + 1, r, i − k)</div>
+
+<p><b>Expected Θ(n):</b> a random pivot usually throws away a constant fraction, so the work is about n + (3/4)n + (3/4)²n + … = O(n). <b>Worst case Θ(n²):</b> if every pivot is the largest key, we only shrink by one each time, just like quicksort’s worst case.</p>
+
+<h3>SELECT with median of medians – linear in the worst case</h3>
+<p>To <b>guarantee</b> a good pivot, Blum, Floyd, Pratt, Rivest and Tarjan choose it carefully:</p>
+<ol>
+  <li>Split the n keys into ⌈n/5⌉ <b>groups of 5</b> (the last group may be smaller).</li>
+  <li>Find the median of each group by insertion sort (constant time per group).</li>
+  <li><b>Recursively</b> SELECT the median x of these ⌈n/5⌉ medians.</li>
+  <li>Partition around x. Say x is the k-th smallest.</li>
+  <li>If i = k return x; otherwise recurse on the one side that contains the answer.</li>
+</ol>
+
+<figure>
+<svg width="680" height="214" viewBox="0 0 680 214">
+  <defs><marker id="a11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <rect x="322" y="24" width="172" height="92" rx="6" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/>
+  <rect x="184" y="84" width="170" height="92" rx="6" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2" fill-opacity="0.85"/>
+  <g fill="#e8f0fc" stroke="#1f5fbf">
+    <circle cx="200" cy="40" r="8"/><circle cx="200" cy="70" r="8"/><circle cx="200" cy="130" r="8"/><circle cx="200" cy="160" r="8"/>
+    <circle cx="246" cy="40" r="8"/><circle cx="246" cy="70" r="8"/><circle cx="246" cy="130" r="8"/><circle cx="246" cy="160" r="8"/>
+    <circle cx="292" cy="40" r="8"/><circle cx="292" cy="70" r="8"/><circle cx="292" cy="130" r="8"/><circle cx="292" cy="160" r="8"/>
+    <circle cx="338" cy="40" r="8"/><circle cx="338" cy="70" r="8"/><circle cx="338" cy="130" r="8"/><circle cx="338" cy="160" r="8"/>
+    <circle cx="384" cy="40" r="8"/><circle cx="384" cy="70" r="8"/><circle cx="384" cy="130" r="8"/><circle cx="384" cy="160" r="8"/>
+    <circle cx="430" cy="40" r="8"/><circle cx="430" cy="70" r="8"/><circle cx="430" cy="130" r="8"/><circle cx="430" cy="160" r="8"/>
+    <circle cx="476" cy="40" r="8"/><circle cx="476" cy="70" r="8"/><circle cx="476" cy="130" r="8"/><circle cx="476" cy="160" r="8"/>
+  </g>
+  <g fill="#ffffff" stroke="#1f5fbf" stroke-width="2.5">
+    <circle cx="200" cy="100" r="8"/><circle cx="246" cy="100" r="8"/><circle cx="292" cy="100" r="8"/>
+    <circle cx="384" cy="100" r="8"/><circle cx="430" cy="100" r="8"/><circle cx="476" cy="100" r="8"/>
+  </g>
+  <circle cx="338" cy="100" r="10" fill="#b3261e"/>
+  <text x="338" y="104" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">x</text>
+  <line x1="160" y1="170" x2="160" y2="34" stroke="#5b6575" stroke-width="1.5" marker-end="url(#a11)"/>
+  <text x="150" y="40" text-anchor="end" font-size="10.5" fill="#5b6575">larger</text>
+  <text x="150" y="104" text-anchor="end" font-size="10.5" fill="#5b6575">group medians</text>
+  <text x="150" y="120" text-anchor="end" font-size="10.5" fill="#5b6575">(white)</text>
+  <text x="150" y="166" text-anchor="end" font-size="10.5" fill="#5b6575">smaller</text>
+  <g font-size="10.5">
+    <text x="508" y="44" fill="#a05e00" font-weight="bold">orange: all ≥ x</text>
+    <text x="508" y="60" fill="#a05e00">3 per group, about half</text>
+    <text x="508" y="76" fill="#a05e00">the groups → ≥ 3n/10 − 6</text>
+    <text x="508" y="140" fill="#1b7f4b" font-weight="bold">green: all ≤ x</text>
+    <text x="508" y="156" fill="#1b7f4b">same count on this side</text>
+  </g>
+  <text x="340" y="200" text-anchor="middle" font-size="10.5" fill="#5b6575">Each column = one sorted group of 5, columns ordered by median; x = median of the white row.</text>
+</svg>
+<figcaption>Figure 11.2 – Why median of medians is a good pivot (CLRS Figure 9.1 idea). At least about 3n/10 keys lie on each side of x, so at most about 7n/10 survive.</figcaption>
+</figure>
+
+<div class="formula">T(n) ≤ T(⌈n/5⌉) + T(7n/10 + 6) + O(n)
+         ↑ find x       ↑ recurse on one side   ↑ groups + partition
+Since 1/5 + 7/10 = 9/10 &lt; 1, the work shrinks by a constant factor per level
+→ T(n) = O(n), and so Θ(n) in the WORST case.
+Groups of 3:  1/3 + 2/3 = 1   → only O(n lg n).    Groups of 7: still O(n).</div>
+
+<div class="two">
+<div class="box tip"><b class="lbl">Exam tip – the three selection results</b>
+<ul>
+  <li>Min or max alone: n − 1 comparisons. Both: ≤ 3⌊n/2⌋.</li>
+  <li>RANDOMIZED-SELECT: <b>expected Θ(n)</b>, <b>worst Θ(n²)</b>.</li>
+  <li>Median of medians SELECT: <b>worst Θ(n)</b>, groups of 5.</li>
+  <li>Median-of-medians SELECT as the pivot rule makes quicksort Θ(n lg n) worst case (but slow in practice).</li>
+</ul></div>
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“Finding the median needs sorting, so Ω(n lg n).” <b>No</b>, selection is Θ(n).</li>
+  <li>“RANDOMIZED-SELECT is Θ(n) in the worst case.” <b>No</b>, only expected.</li>
+  <li>“Any group size works.” Groups of <b>3</b> fail to give linear time.</li>
+</ul></div>
+</div>
+</section>
+
+<!-- ============================ 12. REVISION ============================ -->
+<section class="page-break">
+<h2>12. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+  <li><b>Stable</b>: insertion, merge, counting, radix, bucket. <b>Not stable</b>: quick, heap, selection.</li>
+  <li><b>In-place</b>: insertion, selection, quick, heap. <b>Not</b>: merge, counting, radix, bucket.</li>
+  <li>Lomuto PARTITION: pivot = A[r], n − 1 comparisons, returns q; pivot final.</li>
+  <li>Quicksort: Θ(n lg n) best/average, <b>Θ(n²) worst</b> (sorted input, fixed end pivot; or all keys equal with Lomuto). Any constant split ratio → Θ(n lg n).</li>
+  <li>Randomized quicksort: <b>expected</b> Θ(n lg n) on every input; worst still Θ(n²).</li>
+  <li>Heap (1-indexed): parent ⌊i/2⌋, children 2i, 2i + 1. 0-indexed: 2i + 1, 2i + 2.</li>
+  <li>Height ⌊lg n⌋; leaves ⌊n/2⌋ + 1 .. n. Max-heap root = max; min-heap root = min.</li>
+  <li>MAX-HEAPIFY O(lg n); BUILD-MAX-HEAP <b>O(n)</b>, i = ⌊n/2⌋ downto 1.</li>
+  <li>Heapsort: Θ(n lg n) worst, in-place, not stable; max-heap → ascending.</li>
+  <li>Comparison sorts: Ω(n lg n), decision tree with ≥ n! leaves.</li>
+  <li>Counting Θ(n + k), stable (last loop backwards). LSD radix needs a stable digit sort.</li>
+  <li>Bucket: expected Θ(n) only for uniform input.</li>
+  <li>SELECT: randomized expected Θ(n) / worst Θ(n²); median of medians worst Θ(n).</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">best quick:  T(n) = 2T(n/2) + Θ(n)
+            = Θ(n lg n)
+worst quick: T(n) = T(n−1) + Θ(n)
+            = Θ(n²);  n(n−1)/2 comps
+heap height = ⌊lg n⌋
+leaves = ⌊n/2⌋+1 .. n
+build-heap = Σ h·n/2^(h+1) = O(n)
+lower bound: h ≥ ⌈lg n!⌉
+  n = 3 → 3, n = 4 → 5, n = 5 → 7
+counting = Θ(n + k)
+radix = Θ(d(n + k))
+  n keys in 0..n³−1 → Θ(n)
+min+max ≤ 3⌊n/2⌋
+  (n even: 3n/2 − 2)
+2nd smallest = n + ⌈lg n⌉ − 2
+MoM: T(n) ≤ T(n/5) + T(7n/10+6)
+           + O(n) = O(n)</div>
+</div>
+</div>
+
+<h3>Symptom → answer map</h3>
+<table>
+  <tr><th>If the question says …</th><th>The answer is about …</th></tr>
+  <tr><td>quicksort very slow on sorted / reverse-sorted input</td><td>fixed first/last pivot → 0 : n − 1 splits → Θ(n²); use a random pivot</td></tr>
+  <tr><td>quicksort splits 9 : 1 (or any fixed ratio) every time</td><td>still Θ(n lg n)</td></tr>
+  <tr><td>guaranteed O(n lg n) worst case and O(1) extra space</td><td>heapsort</td></tr>
+  <tr><td>equal keys must keep their earlier order</td><td>stable sort: merge, insertion, counting (not heap, not quick)</td></tr>
+  <tr><td>left child in a zero-indexed heap</td><td>2i + 1</td></tr>
+  <tr><td>root of a min-heap</td><td>the minimum element</td></tr>
+  <tr><td>after swapping root with last element in heapsort</td><td>heapify the reduced heap (MAX-HEAPIFY(A, 1))</td></tr>
+  <tr><td>bottom-up heap build cost</td><td>O(n), not O(n lg n)</td></tr>
+  <tr><td>“can any sort beat n lg n?”</td><td>not by comparisons; yes with counting / radix / bucket under assumptions</td></tr>
+  <tr><td>integers in a small range 0..k</td><td>counting sort, Θ(n + k)</td></tr>
+  <tr><td>fixed-length digit keys (PIN codes, phone numbers)</td><td>LSD radix sort with stable counting sort per digit</td></tr>
+  <tr><td>reals spread uniformly in [0, 1)</td><td>bucket sort, expected Θ(n)</td></tr>
+  <tr><td>median / k-th smallest without sorting</td><td>SELECT: expected Θ(n) randomized, worst Θ(n) median of medians</td></tr>
+  <tr><td>top k of n keys</td><td>BUILD-MAX-HEAP + k EXTRACT-MAX = O(n + k lg n)</td></tr>
+</table>
+</section>
+
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1>Workbook – Chapter 3: Sorting and Order Statistics</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 40 minutes · Don’t look back at the notes.</p>
+
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+
+<div class="q"><div class="stem"><span class="num">Q1.</span>Which property means that records with equal keys appear in the output in the same relative order as in the input?</div>
+<div class="opts"><div>(a) In-place</div><div>(b) Stable</div><div>(c) Adaptive</div><div>(d) Comparison-based</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q2.</span>In the CLRS (Lomuto) PARTITION(A, p, r), which element is used as the pivot?</div>
+<div class="opts one"><div>(a) The first element A[p]</div><div>(b) The median of the first, middle and last elements</div><div>(c) A uniformly random element of A[p..r]</div><div>(d) The last element A[r]</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q3.</span>A heap is stored in a <b>1-indexed</b> array A[1..n]. What is the index of the parent of node i (i &gt; 1)?</div>
+<div class="opts"><div>(a) ⌊i/2⌋</div><div>(b) 2i</div><div>(c) ⌊(i − 1)/2⌋</div><div>(d) 2i + 1</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q4.</span>What is the tight running time of BUILD-MAX-HEAP on n elements?</div>
+<div class="opts"><div>(a) Θ(lg n)</div><div>(b) Θ(n lg n)</div><div>(c) Θ(n)</div><div>(d) Θ(n²)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q5.</span>What is the lower bound on the worst-case number of comparisons made by any comparison sort on n keys?</div>
+<div class="opts"><div>(a) Ω(n)</div><div>(b) Ω(lg n)</div><div>(c) Ω(n lg n)</div><div>(d) Ω(n²)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q6.</span>For which algorithm is it essential that the sort used on each digit is stable?</div>
+<div class="opts"><div>(a) LSD radix sort</div><div>(b) Heapsort</div><div>(c) Quicksort</div><div>(d) Selection sort</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q7.</span>Counting sort on n integer keys, each in the range 0..k, runs in:</div>
+<div class="opts"><div>(a) Θ(n lg n)</div><div>(b) Θ(k lg n)</div><div>(c) Θ(nk)</div><div>(d) Θ(n + k)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q8.</span>What is the <b>worst-case</b> running time of RANDOMIZED-SELECT on n elements?</div>
+<div class="opts"><div>(a) Θ(n)</div><div>(b) Θ(n²)</div><div>(c) Θ(n lg n)</div><div>(d) Θ(lg n)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q9.</span>In a max-heap of n distinct keys stored in A[1..n], where must the smallest key be?</div>
+<div class="opts one"><div>(a) At one of the leaves, A[⌊n/2⌋ + 1 .. n]</div><div>(b) Always at A[n]</div><div>(c) Always at A[2] or A[3]</div><div>(d) At the root A[1]</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q10.</span>Which of these sorting algorithms is <b>not</b> stable in its standard form?</div>
+<div class="opts"><div>(a) Insertion sort</div><div>(b) Merge sort</div><div>(c) Counting sort</div><div>(d) Heapsort</div></div></div>
+
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+
+<div class="q"><div class="stem"><span class="num">Q11.</span>A logistics firm sorts its nightly shipment list with quicksort that always uses the last element as pivot. The list usually arrives already sorted by shipment ID, and the job takes far longer than expected. Which explanation and fix are correct?</div>
+<div class="opts one"><div>(a) Sorted input causes cache misses; buying faster RAM will fix it</div><div>(b) Quicksort is Θ(n²) on average, so they should switch to bubble sort</div><div>(c) Every partition splits n − 1 and 0, giving Θ(n²); they should pick the pivot at random</div><div>(d) The IDs are too long to compare; they should use counting sort on the full IDs</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q12.</span>A bank’s ATM firmware must sort the day’s transactions by amount. The device has almost no spare memory, and the bank insists on an O(n lg n) bound even in the worst case. Which algorithm fits?</div>
+<div class="opts"><div>(a) Quicksort with a last-element pivot</div><div>(b) Heapsort</div><div>(c) Merge sort</div><div>(d) Counting sort on amounts in paise</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q13.</span>A results portal already has students sorted by name. It now sorts them by marks, and students with equal marks must stay in alphabetical order. Which algorithm should be used for this second sort?</div>
+<div class="opts one"><div>(a) Merge sort</div><div>(b) Heapsort</div><div>(c) Quicksort with Lomuto partition</div><div>(d) Selection sort that swaps the minimum into place</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q14.</span>IRCTC wants the 10 highest fares from 10 lakh bookings stored in an unsorted array. Which approach does the least work?</div>
+<div class="opts one"><div>(a) Insertion sort on all fares, then take the last 10</div><div>(b) Insert fares one by one into a sorted array, then take the top 10</div><div>(c) Run a full heapsort, then take the last 10</div><div>(d) BUILD-MAX-HEAP in O(n), then EXTRACT-MAX 10 times: O(n + 10 lg n)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q15.</span>A delivery app must sort 1 crore orders by 6-digit PIN code. A colleague says radix sort can beat merge sort here. Why is that possible?</div>
+<div class="opts one"><div>(a) Radix sort compares keys like merge sort, but with a smaller constant</div><div>(b) Each key has 6 decimal digits, so radix sort takes Θ(6(n + 10)) = Θ(n); the Ω(n lg n) bound applies only to comparison sorts</div><div>(c) Radix sort is in-place, so it uses the cache better</div><div>(d) Radix sort can use any digit sort, even an unstable one, so it is simpler</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q16.</span>A hospital triage system must repeatedly add newly arrived patients, raise a patient’s urgency when their condition worsens, and remove the most urgent patient. Which data structure gives O(lg n) time for all three operations?</div>
+<div class="opts"><div>(a) A sorted array</div><div>(b) An unsorted linked list</div><div>(c) A binary max-heap</div><div>(d) A stack</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q17.</span>A statistics office needs the median income of 50 lakh households. The software contract demands a linear-time bound in the <b>worst case</b>. Which method meets it?</div>
+<div class="opts one"><div>(a) RANDOMIZED-SELECT</div><div>(b) SELECT with median of medians (groups of 5)</div><div>(c) Heapsort, then read the middle element</div><div>(d) Counting sort on the incomes, then read the middle element</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q18.</span>A sensor network sends millions of readings that are real numbers spread uniformly over [0, 1). The team wants expected linear-time sorting. Which algorithm should they use?</div>
+<div class="opts"><div>(a) Heapsort</div><div>(b) Randomized quicksort</div><div>(c) Counting sort</div><div>(d) Bucket sort</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q19.</span>A developer changes the final loop of counting sort from “for j = n downto 1” to “for j = 1 to n”, keeping the body the same. What happens?</div>
+<div class="opts one"><div>(a) The output is no longer sorted</div><div>(b) The output is still sorted, but equal keys come out in reverse input order, so the sort is no longer stable</div><div>(c) The running time becomes Θ(n²)</div><div>(d) Nothing changes; the loop direction never matters</div></div></div>
+
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q"><div class="stem"><span class="num">Q20.</span>Randomized quicksort always runs in Θ(n lg n) time on every run.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q21.</span>In a heap stored in A[1..n], the elements A[⌊n/2⌋ + 1 .. n] are all leaves.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q22.</span>The decision tree of any correct comparison sort on n distinct keys has at least n! reachable leaves.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q23.</span>Counting sort always runs in time linear in n, whatever the range k of the keys.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q24.</span>A quicksort whose partitions always split in the ratio 9 : 1 still runs in O(n lg n) time.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q25.</span>Heapsort always keeps records with equal keys in their original order.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q26.</span>Building a max-heap by n successive INSERT operations takes Θ(n) time in every case, just like BUILD-MAX-HEAP.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q27.</span>The median-of-medians SELECT still runs in linear worst-case time if groups of 7 are used instead of groups of 5.</div><div class="tf">True / False</div></div>
+
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+
+<div class="q"><div class="stem"><span class="num">Q28.</span>Lomuto PARTITION(A, 1, 6) is run on A = [5, 9, 2, 7, 3, 6]. What is the array afterwards, and what is the returned q?</div>
+<div class="opts"><div>(a) [5, 2, 3, 6, 7, 9], q = 4</div><div>(b) [2, 3, 5, 6, 7, 9], q = 4</div><div>(c) [5, 2, 3, 6, 9, 7], q = 4</div><div>(d) [5, 2, 3, 7, 9, 6], q = 3</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q29.</span>Quicksort with Lomuto PARTITION (pivot = last element) is run on 8 distinct keys that are already in increasing order. How many comparisons A[j] ≤ x are made in total?</div>
+<div class="opts"><div>(a) 28</div><div>(b) 36</div><div>(c) 24</div><div>(d) 64</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q30.</span>BUILD-MAX-HEAP (bottom-up) is run on A = [2, 9, 4, 7, 1, 8, 5]. What is the resulting array?</div>
+<div class="opts"><div>(a) [9, 8, 7, 5, 4, 2, 1]</div><div>(b) [9, 8, 7, 2, 1, 4, 5]</div><div>(c) [9, 2, 8, 7, 1, 4, 5]</div><div>(d) [9, 7, 8, 2, 1, 4, 5]</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q31.</span>A heap has 20 elements in A[1..20]. What is its height (in edges), and which indices hold the leaves?</div>
+<div class="opts"><div>(a) height 4; leaves A[11..20]</div><div>(b) height 5; leaves A[10..20]</div><div>(c) height 4; leaves A[10..20]</div><div>(d) height 5; leaves A[11..20]</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q32.</span>Counting sort is run on A = [2, 0, 3, 2, 1, 0, 2, 4] with k = 4. What is C[0..4] right after the running-sum loop (C[i] = number of keys ≤ i)?</div>
+<div class="opts"><div>(a) [2, 1, 3, 1, 1]</div><div>(b) [0, 2, 3, 6, 7]</div><div>(c) [2, 3, 6, 7, 8]</div><div>(d) [2, 3, 5, 7, 8]</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q33.</span>What is the minimum possible worst-case number of comparisons needed to sort 4 distinct keys by comparisons, according to the decision-tree bound ⌈lg n!⌉?</div>
+<div class="opts"><div>(a) 5</div><div>(b) 4</div><div>(c) 6</div><div>(d) 24</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q34.</span>n = 1000 integers lie in the range 0 .. 10⁹ − 1. Radix sort writes them in base n = 1000 and uses counting sort per digit. How many counting-sort passes are needed?</div>
+<div class="opts"><div>(a) 9</div><div>(b) 30</div><div>(c) 10</div><div>(d) 3</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q35.</span>The pairing method finds both the minimum and the maximum of 100 keys. Exactly how many comparisons does it make?</div>
+<div class="opts"><div>(a) 198</div><div>(b) 148</div><div>(c) 150</div><div>(d) 99</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q36.</span>Heapsort is working on the max-heap A = [12, 9, 10, 4, 8, 7]. It swaps A[1] with A[6], reduces the heap size to 5 and calls MAX-HEAPIFY(A, 1). What is the array now?</div>
+<div class="opts"><div>(a) [9, 8, 10, 4, 7, 12]</div><div>(b) [7, 9, 10, 4, 8, 12]</div><div>(c) [10, 9, 7, 4, 8, 12]</div><div>(d) [10, 7, 9, 4, 8, 12]</div></div></div>
+</section>
+
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break">
+<h1>Answer key with short explanations</h1>
+<table class="key" style="break-inside:auto;">
+  <tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+  <tr><td>1</td><td>b</td><td>Stable = equal keys keep their input order. In-place is about memory, adaptive about nearly sorted input.</td></tr>
+  <tr><td>2</td><td>d</td><td>Lomuto uses x = A[r]. Random and median-of-three are other pivot rules; Hoare uses A[p].</td></tr>
+  <tr><td>3</td><td>a</td><td>1-indexed parent is ⌊i/2⌋. ⌊(i − 1)/2⌋ is the 0-indexed rule; 2i and 2i + 1 are children.</td></tr>
+  <tr><td>4</td><td>c</td><td>Most nodes are near the bottom; Σ h/2^h = 2 gives O(n). Θ(n lg n) is only the loose bound.</td></tr>
+  <tr><td>5</td><td>c</td><td>Decision tree has ≥ n! leaves, so height ≥ lg n! = Ω(n lg n).</td></tr>
+  <tr><td>6</td><td>a</td><td>LSD radix sort relies on each pass keeping the order set by the lower digits.</td></tr>
+  <tr><td>7</td><td>d</td><td>Loops over k + 1 counters and n keys: Θ(n + k).</td></tr>
+  <tr><td>8</td><td>b</td><td>Expected Θ(n), but if each random pivot is the largest key, only one key is removed per call: Θ(n²).</td></tr>
+  <tr><td>9</td><td>a</td><td>A node with a child is bigger than that child, so the minimum has no children: it is a leaf. It need not be A[n].</td></tr>
+  <tr><td>10</td><td>d</td><td>Heapsort’s root-to-end swaps can reorder equal keys. The other three are stable.</td></tr>
+  <tr><td>11</td><td>c</td><td>Sorted input + last-element pivot → splits 0 and n − 1 → Θ(n²). A random pivot gives expected Θ(n lg n).</td></tr>
+  <tr><td>12</td><td>b</td><td>Heapsort: O(n lg n) worst case with O(1) extra. Merge sort needs Θ(n) extra; quicksort is Θ(n²) worst; amounts have a huge range.</td></tr>
+  <tr><td>13</td><td>a</td><td>Only merge sort among these is stable, so equal marks stay in name order.</td></tr>
+  <tr><td>14</td><td>d</td><td>O(n + 10 lg n) ≈ O(n). Full sorting costs Θ(n lg n) or Θ(n²).</td></tr>
+  <tr><td>15</td><td>b</td><td>Radix sort does not compare keys; with d = 6 and k = 10 it is Θ(n).</td></tr>
+  <tr><td>16</td><td>c</td><td>Max-heap: INSERT, INCREASE-KEY and EXTRACT-MAX are each O(lg n). A sorted array needs Θ(n) inserts; an unsorted list needs Θ(n) extracts.</td></tr>
+  <tr><td>17</td><td>b</td><td>Median of medians is Θ(n) worst case. Randomized SELECT is only expected Θ(n); heapsort is Θ(n lg n).</td></tr>
+  <tr><td>18</td><td>d</td><td>Uniform reals in [0, 1) is exactly bucket sort’s assumption. Counting sort needs small integer keys.</td></tr>
+  <tr><td>19</td><td>b</td><td>Placement is still correct, but the first of equal keys now takes the last slot: sorted but not stable.</td></tr>
+  <tr><td>20</td><td>F</td><td>Expected Θ(n lg n); an unlucky run can still take Θ(n²).</td></tr>
+  <tr><td>21</td><td>T</td><td>For i ≥ ⌊n/2⌋ + 1, the left child 2i &gt; n, so node i has no children.</td></tr>
+  <tr><td>22</td><td>T</td><td>Each of the n! orders needs its own leaf, or the sort would be wrong on some input.</td></tr>
+  <tr><td>23</td><td>F</td><td>It is Θ(n + k); with k = n² it is Θ(n²).</td></tr>
+  <tr><td>24</td><td>T</td><td>Depth is log₁₀/₉ n = Θ(lg n) and each level costs ≤ cn.</td></tr>
+  <tr><td>25</td><td>F</td><td>Heapsort is not stable.</td></tr>
+  <tr><td>26</td><td>F</td><td>Repeated INSERT can cost Θ(n lg n), e.g. on increasing keys; BUILD-MAX-HEAP is Θ(n).</td></tr>
+  <tr><td>27</td><td>T</td><td>With groups of 7, 1/7 + 5/7 = 6/7 &lt; 1, so the recurrence is still linear.</td></tr>
+  <tr><td>28</td><td>c</td><td>x = 6: 5 stays (i = 1); 2 ↔ 9 (i = 2); 3 ↔ 9 (i = 3) → [5, 2, 3, 7, 9, 6]; swap A[4] ↔ A[6] → [5, 2, 3, 6, 9, 7], q = 4.</td></tr>
+  <tr><td>29</td><td>a</td><td>Partitions on 8, 7, …, 2 keys make 7 + 6 + … + 1 = 8·7/2 = 28 comparisons.</td></tr>
+  <tr><td>30</td><td>d</td><td>i = 3: 4 ↔ 8. i = 2: 9 is fine. i = 1: 2 ↔ 9, then 2 ↔ 7 → [9, 7, 8, 2, 1, 4, 5]. Option (c) forgets to keep sinking.</td></tr>
+  <tr><td>31</td><td>a</td><td>⌊lg 20⌋ = 4 (2⁴ = 16 ≤ 20 &lt; 32); leaves start at ⌊20/2⌋ + 1 = 11.</td></tr>
+  <tr><td>32</td><td>c</td><td>Counts [2, 1, 3, 1, 1]; running sums 2, 3, 6, 7, 8.</td></tr>
+  <tr><td>33</td><td>a</td><td>4! = 24 and 2⁴ = 16 &lt; 24 ≤ 32 = 2⁵, so ⌈lg 24⌉ = 5.</td></tr>
+  <tr><td>34</td><td>d</td><td>10⁹ = 1000³, so every key has 3 base-1000 digits: 3 passes, Θ(n) total.</td></tr>
+  <tr><td>35</td><td>b</td><td>n even: 1 comparison for the first pair + 49 pairs × 3 = 148 = 3·100/2 − 2.</td></tr>
+  <tr><td>36</td><td>c</td><td>[7, 9, 10, 4, 8 | 12]; 7 &lt; 10 (larger child) → swap → [10, 9, 7, 4, 8, 12]; node 3’s child 6 is outside the heap.</td></tr>
+</table>
+
+<div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready for Chapter 4 (Data Structures and Search Trees). <b>26–31:</b> reread the trap boxes and the big table in Section 1. <b>Below 26:</b> reread Sections 3, 5, 7 and 11; they carry most of the marks.</div>
+</section>

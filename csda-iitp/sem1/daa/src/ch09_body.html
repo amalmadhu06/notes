@@ -1,0 +1,1275 @@
+<!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+  <div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ECS 5101</div>
+  <h1>Design and Analysis of Algorithms</h1>
+  <div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 9: NP-Completeness and Advanced Topics</b></div>
+  <div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">Tell easy problems from (probably) hard ones with P, NP and reductions, then meet the advanced tools: string matching, the FFT, approximation and randomized algorithms</div>
+  <div>
+    <span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+    <span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+  </div>
+
+  <h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+  <svg width="680" height="120" viewBox="0 0 680 120">
+    <g font-size="10.5" text-anchor="middle">
+      <text x="153" y="14" font-size="11" font-weight="bold" fill="#a05e00">FOUNDATIONS</text>
+      <text x="378" y="14" font-size="11" font-weight="bold" fill="#1b7f4b">DESIGN TECHNIQUES</text>
+      <text x="528" y="14" font-size="11" font-weight="bold" fill="#1f5fbf">GRAPHS</text>
+      <text x="641" y="14" font-size="11" font-weight="bold" fill="#b3261e">HARDNESS</text>
+      <rect x="5" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="41" y="44">Ch 1</text><text x="41" y="60">Basics ✓</text>
+      <rect x="80" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="116" y="44">Ch 2</text><text x="116" y="60">Recursion ✓</text>
+      <rect x="155" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="191" y="44">Ch 3</text><text x="191" y="60">Sorting ✓</text>
+      <rect x="230" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="266" y="44">Ch 4</text><text x="266" y="60">Trees ✓</text>
+      <rect x="305" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="341" y="44">Ch 5</text><text x="341" y="60">DP ✓</text>
+      <rect x="380" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="416" y="44">Ch 6</text><text x="416" y="60">Greedy ✓</text>
+      <rect x="455" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="491" y="44">Ch 7</text><text x="491" y="60">Graph/MST ✓</text>
+      <rect x="530" y="24" width="72" height="48" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="566" y="44">Ch 8</text><text x="566" y="60">Path/Flow ✓</text>
+      <rect x="605" y="24" width="72" height="48" rx="6" fill="#1f5fbf"/><text x="641" y="44" fill="#fff" font-weight="bold">Ch 9</text><text x="641" y="60" fill="#fff" font-weight="bold">NP &amp; more</text>
+      <line x1="302.5" y1="22" x2="302.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="452.5" y1="22" x2="452.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="602.5" y1="22" x2="602.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <text x="340" y="100" font-size="10.5" fill="#5b6575">Syllabus: NP-completeness; string matching, FFT-DFT, basics of approximation and randomized algorithms</text>
+    </g>
+  </svg>
+
+  <div class="box oneline" style="margin-top:14px;">
+    <b class="lbl">What you will be able to answer after this chapter</b>
+    <ul>
+      <li>What <b>polynomial time</b> means, and why a <b>decision</b> problem is used to define P and NP.</li>
+      <li>The difference between <b>P</b>, <b>NP</b>, <b>co-NP</b>, <b>NP-hard</b> and <b>NP-complete</b>, and the Venn diagram that ties them together.</li>
+      <li>Which way a <b>reduction</b> A ≤<sub>p</sub> B must point to prove B hard, and what follows if one NP-complete problem is in P.</li>
+      <li>Which famous problems are easy (2-SAT, MST, max-flow, Euler tour) and which are NP-complete (3-SAT, CLIQUE, vertex cover, Hamiltonian cycle, TSP, subset sum).</li>
+      <li>Full traces of <b>naive</b>, <b>Rabin–Karp</b> and <b>KMP</b> string matching, including the prefix function π and spurious hits.</li>
+      <li>How the <b>FFT</b> multiplies two polynomials in Θ(n lg n) using complex roots of unity.</li>
+      <li>The approximation ratio of <b>APPROX-VERTEX-COVER</b> and metric <b>TSP</b>, and the difference between <b>Las Vegas</b> and <b>Monte Carlo</b> algorithms.</li>
+    </ul>
+  </div>
+  <h3>What is inside</h3>
+  <ol class="toc" style="columns:2;">
+    <li>Easy and hard problems</li>
+    <li>P, NP and co-NP</li>
+    <li>Polynomial-time reductions</li>
+    <li>NP-hard and NP-complete</li>
+    <li>A catalogue of easy and hard problems</li>
+    <li>A worked reduction: CLIQUE to VERTEX-COVER</li>
+    <li>String matching: naive and Rabin–Karp</li>
+    <li>KMP and the prefix function</li>
+    <li>FFT and DFT</li>
+    <li>Approximation algorithms</li>
+    <li>Randomized algorithms</li>
+    <li>Revision sheet</li>
+    <li>Workbook and answer key</li>
+  </ol>
+</section>
+
+<!-- ============================ 1. EASY AND HARD ============================ -->
+<section class="page-break">
+<h2>1. Easy and hard problems</h2>
+<p>For eight chapters every problem had a fast algorithm: sorting in Θ(n lg n), shortest paths in O(E lg V), max flow in O(VE²). Each of these runs in <b>polynomial time</b>: O(n<sup>k</sup>) for some constant k, where n is the <b>size of the input</b> (number of bits, or of items, edges, characters).</p>
+<p>Many useful problems have no such algorithm known. The best known methods try something like all 2<sup>n</sup> subsets or all n! orders. Computer scientists use a simple rule of thumb:</p>
+<ul>
+  <li><b>Tractable</b> (easy) = solvable in polynomial time.</li>
+  <li><b>Intractable</b> (hard) = no polynomial-time algorithm is possible (or none is known and we strongly believe none exists).</li>
+</ul>
+
+<figure>
+<svg width="680" height="270" viewBox="0 0 680 270">
+  <line x1="60" y1="230" x2="650" y2="230" stroke="#5b6575" stroke-width="1.4"/>
+  <line x1="60" y1="230" x2="60" y2="20" stroke="#5b6575" stroke-width="1.4"/>
+  <g font-size="10.5" fill="#5b6575" text-anchor="middle">
+    <text x="60" y="246">0</text><text x="205" y="246">3</text><text x="350" y="246">6</text><text x="495" y="246">9</text><text x="640" y="246">12</text>
+    <text x="350" y="264">input size n</text>
+  </g>
+  <g font-size="10.5" fill="#5b6575" text-anchor="end"><text x="54" y="234">0</text><text x="54" y="134">2048</text><text x="54" y="34">4096</text></g>
+  <polyline fill="none" stroke="#1b7f4b" stroke-width="2.4" points="60,230 108,230 157,230 205,230 253,229 302,229 350,228 398,228 447,227 495,226 543,225 592,224 640,223"/>
+  <polyline fill="none" stroke="#1f5fbf" stroke-width="2.4" points="60,230 108,230 157,230 205,229 253,227 302,224 350,219 398,213 447,205 495,194 543,181 592,165 640,146"/>
+  <polyline fill="none" stroke="#b3261e" stroke-width="2.8" points="60,230 108,230 157,230 205,230 253,229 302,228 350,227 398,224 447,218 495,205 543,180 592,130 640,30"/>
+  <g font-size="12" font-weight="bold">
+    <text x="574" y="34" fill="#b3261e">2ⁿ</text>
+    <text x="600" y="150" fill="#1f5fbf">n³</text>
+    <text x="600" y="214" fill="#1b7f4b">n²</text>
+  </g>
+  <g font-size="10.5">
+    <text x="90" y="48" font-weight="bold">Time at 10⁹ steps per second</text>
+    <text x="90" y="66">n = 50:   n³ → 0.000125 s</text>
+    <text x="90" y="82" fill="#b3261e">n = 50:   2ⁿ → about 13 days</text>
+    <text x="90" y="98" fill="#b3261e">n = 100: 2ⁿ → about 4 × 10¹³ years</text>
+  </g>
+</svg>
+<figcaption>Figure 1.1 – Polynomial vs exponential growth. For tiny n they look alike; by n = 12 the exponential curve has left n³ far behind, and by n = 100 it is hopeless.</figcaption>
+</figure>
+
+<h3>Decision vs optimisation problems</h3>
+<p>Most real questions are <b>optimisation</b> problems: “find the <b>shortest</b> tour”, “find the <b>largest</b> clique”. The theory of NP-completeness is built on <b>decision</b> problems, whose answer is just <b>yes</b> or <b>no</b>.</p>
+<table>
+  <tr><th style="width:34%">Optimisation version</th><th>Decision version</th></tr>
+  <tr><td>Find a shortest travelling-salesman tour.</td><td>TSP: is there a tour of total cost <b>≤ k</b>?</td></tr>
+  <tr><td>Find a largest clique in G.</td><td>CLIQUE: does G have a clique of size <b>≥ k</b>?</td></tr>
+  <tr><td>Find a smallest vertex cover.</td><td>VERTEX-COVER: is there a cover of size <b>≤ k</b>?</td></tr>
+  <tr><td>Most valuable knapsack load.</td><td>KNAPSACK: can we reach value <b>≥ V</b> with weight ≤ W?</td></tr>
+</table>
+<p>The link: the decision version is <b>no harder</b> than the optimisation version. If you can find the shortest tour, you can answer “is there a tour ≤ k?” by comparing. So if the decision version is hard, the optimisation version is hard too. That is why proving a <b>decision</b> problem hard is enough.</p>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+Polynomial time O(n<sup>k</sup>) = “easy”; exponential time like 2<sup>n</sup> or n! = “hard”. Hardness theory talks about yes/no decision problems, and a hard decision problem makes its optimisation version hard too.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Packing a tiffin for a family of n. If each extra person adds a fixed amount of work (n² comparisons of likes and dislikes), the cook copes. If the cook tries every possible combination of dishes (2<sup>n</sup>), a joint family of 50 would keep the kitchen busy for days.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“O(n<sup>100</sup>) is not polynomial.” It <b>is</b> polynomial; it is just slow. In practice polynomial algorithms usually have small exponents.</li>
+  <li>“n is the numeric value of the input.” No, n is the <b>length</b> of the input. A number W takes only about lg W bits, so an O(nW) algorithm is <b>not</b> polynomial (Section 5).</li>
+</ul></div>
+</section>
+
+<!-- ============================ 2. P NP coNP ============================ -->
+<section>
+<h2>2. P, NP and co-NP</h2>
+<p>We now define three classes of decision problems.</p>
+<ul>
+  <li><b>P</b> – problems that can be <b>solved</b> in polynomial time.</li>
+  <li><b>NP</b> (nondeterministic polynomial time) – problems where a <b>yes</b> answer comes with a short proof, called a <b>certificate</b>, that can be <b>verified</b> in polynomial time. You do not have to find the certificate fast; you only have to check it fast.</li>
+  <li><b>co-NP</b> – problems whose <b>complement</b> is in NP, i.e. a <b>no</b> answer has a certificate that can be checked fast.</li>
+</ul>
+
+<figure>
+<svg width="680" height="225" viewBox="0 0 680 225">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <text x="140" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="#13306b">Instance: does G have a Hamiltonian cycle?</text>
+  <g stroke="#c9d2df" stroke-width="1.6">
+    <line x1="60" y1="60" x2="220" y2="60"/><line x1="60" y1="60" x2="140" y2="130"/><line x1="220" y1="60" x2="140" y2="130"/>
+  </g>
+  <g stroke="#1b7f4b" stroke-width="3.2">
+    <line x1="60" y1="60" x2="40" y2="180"/><line x1="40" y1="180" x2="140" y2="130"/><line x1="140" y1="130" x2="240" y2="180"/><line x1="240" y1="180" x2="220" y2="60"/><line x1="220" y1="60" x2="60" y2="60"/>
+  </g>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <circle cx="60" cy="60" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="60" y="65">1</text>
+    <circle cx="220" cy="60" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="220" y="65">2</text>
+    <circle cx="140" cy="130" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="140" y="135">3</text>
+    <circle cx="40" cy="180" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="40" y="185">4</text>
+    <circle cx="240" cy="180" r="16" fill="#e8f0fc" stroke="#1f5fbf"/><text x="240" y="185">5</text>
+  </g>
+  <text x="140" y="216" text-anchor="middle" font-size="10.5" fill="#5b6575">green = the certificate 1 → 4 → 3 → 5 → 2 → 1</text>
+  <line x1="290" y1="110" x2="350" y2="110" stroke="#5b6575" stroke-width="1.8" marker-end="url(#a1)"/>
+  <rect x="360" y="40" width="300" height="150" rx="8" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <g font-size="11">
+    <text x="374" y="62" font-weight="bold" fill="#1b7f4b">VERIFIER (polynomial time)</text>
+    <text x="374" y="84">✓ every vertex appears exactly once</text>
+    <text x="374" y="104">✓ edges 1–4, 4–3, 3–5, 5–2, 2–1 all exist</text>
+    <text x="374" y="124">✓ the last vertex joins back to the first</text>
+    <text x="374" y="148">O(V) look-ups with an adjacency matrix</text>
+    <text x="374" y="172" font-weight="bold">answer: YES, certificate accepted</text>
+  </g>
+</svg>
+<figcaption>Figure 2.1 – Finding a Hamiltonian cycle may take exponential time, but checking a proposed one is quick. That “easy to check” property is what puts HAM-CYCLE in NP.</figcaption>
+</figure>
+
+<h3>How the classes relate</h3>
+<ul>
+  <li><b>P ⊆ NP.</b> If you can solve a problem in polynomial time, you can verify it too: ignore the certificate and just solve it.</li>
+  <li><b>P ⊆ co-NP</b> as well, because P is closed under complement (swap yes and no).</li>
+  <li><b>Is P = NP?</b> Nobody knows. This is the most famous open problem in computer science (one of the Clay Millennium Prize problems). Almost everyone believes <b>P ≠ NP</b>.</li>
+  <li><b>Is NP = co-NP?</b> Also open. If NP ≠ co-NP then P ≠ NP.</li>
+</ul>
+
+<figure>
+<svg width="680" height="250" viewBox="0 0 680 250">
+  <!-- left: P, NP, NPC, NP-hard -->
+  <text x="170" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="#13306b">Assuming P ≠ NP</text>
+  <path d="M215,30 L330,30 L330,232 L215,232 Z" fill="#fdecea" stroke="#b3261e" stroke-width="1.6" opacity="0.9"/>
+  <ellipse cx="160" cy="132" rx="120" ry="92" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8" fill-opacity="0.75"/>
+  <ellipse cx="115" cy="140" rx="58" ry="46" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <path d="M215,50 A120,92 0 0 1 215,214 Z" fill="#b3261e" fill-opacity="0.25" stroke="#b3261e" stroke-width="1.8"/>
+  <g font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="115" y="138" fill="#1b7f4b">P</text>
+    <text x="160" y="60" fill="#1f5fbf">NP</text>
+    <text x="248" y="128" fill="#b3261e">NPC</text>
+    <text x="300" y="48" fill="#b3261e">NP-hard</text>
+  </g>
+  <g font-size="9.5" text-anchor="middle" fill="#5b6575">
+    <text x="115" y="154">sorting, MST,</text><text x="115" y="166">2-SAT</text>
+    <text x="248" y="144">SAT</text><text x="248" y="156">CLIQUE</text><text x="248" y="168">TSP</text>
+    <text x="300" y="214">halting</text><text x="300" y="226">problem</text>
+  </g>
+  <!-- right: NP and co-NP -->
+  <text x="510" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="#13306b">NP and co-NP (relation open)</text>
+  <ellipse cx="460" cy="132" rx="110" ry="88" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8" fill-opacity="0.7"/>
+  <ellipse cx="560" cy="132" rx="110" ry="88" fill="#fff3dc" stroke="#a05e00" stroke-width="1.8" fill-opacity="0.7"/>
+  <ellipse cx="510" cy="132" rx="38" ry="36" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <g font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="410" y="136" fill="#1f5fbf">NP</text><text x="612" y="136" fill="#a05e00">co-NP</text><text x="510" y="137" fill="#1b7f4b">P</text>
+  </g>
+  <g font-size="9.5" text-anchor="middle" fill="#5b6575">
+    <text x="410" y="152">SAT</text><text x="612" y="152">TAUTOLOGY</text><text x="510" y="238">P ⊆ NP ∩ co-NP</text>
+  </g>
+</svg>
+<figcaption>Figure 2.2 – Left: the picture CLRS draws if P ≠ NP. NP-complete (NPC) = NP ∩ NP-hard; NP-hard also contains problems outside NP. Right: P sits inside both NP and co-NP.</figcaption>
+</figure>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+P = solve fast. NP = check a “yes” certificate fast. co-NP = check a “no” certificate fast. P ⊆ NP ∩ co-NP; whether P = NP is unknown.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A Sudoku in the newspaper. Filling a blank 9 × 9 grid can take a long time. But if your friend hands you a filled grid, you can check every row, column and box in a minute. Fast to check, maybe slow to solve: that is NP.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“NP means <b>not polynomial</b>.” Wrong. NP means <b>nondeterministic polynomial</b>. Every problem in P is also in NP.</li>
+  <li>“It has been proved that P ≠ NP.” No. It is <b>open</b>; most experts only believe it.</li>
+  <li>“NP problems need exponential time.” Not proved. We only lack a polynomial algorithm for the NP-complete ones.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 3. REDUCTIONS ============================ -->
+<section>
+<h2>3. Polynomial-time reductions</h2>
+<p>A <b>reduction</b> turns one problem into another. Problem A <b>reduces</b> to problem B, written <b>A ≤<sub>p</sub> B</b>, if there is a function f, computable in polynomial time, such that for every instance x of A:</p>
+<div class="formula">x is a YES instance of A   ⇔   f(x) is a YES instance of B</div>
+<p>Read A ≤<sub>p</sub> B as “A is <b>no harder</b> than B”. If you had a fast program for B, you could solve A fast: convert x into f(x), run B’s program, and return its answer.</p>
+
+<figure>
+<svg width="680" height="170" viewBox="0 0 680 170">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <rect x="10" y="20" width="660" height="120" rx="10" fill="#f1f3f7" stroke="#c9d2df" stroke-dasharray="5 4"/>
+  <text x="340" y="160" text-anchor="middle" font-size="10.5" fill="#5b6575">the whole dashed box is an algorithm for A; it is polynomial if the box for B is</text>
+  <g stroke="#5b6575" stroke-width="1.8" marker-end="url(#a2)">
+    <line x1="80" y1="80" x2="138" y2="80"/><line x1="282" y1="80" x2="348" y2="80"/><line x1="522" y1="80" x2="586" y2="80"/>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <text x="48" y="76" font-weight="bold">x</text><text x="48" y="92" fill="#5b6575">input of A</text>
+    <text x="316" y="72" font-weight="bold">f(x)</text>
+  </g>
+  <rect x="140" y="50" width="140" height="60" rx="8" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="210" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#a05e00">reduction f</text>
+  <text x="210" y="94" text-anchor="middle" font-size="10.5">polynomial time</text>
+  <rect x="350" y="50" width="170" height="60" rx="8" fill="#e8f0fc" stroke="#1f5fbf"/>
+  <text x="435" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#1f5fbf">algorithm for B</text>
+  <text x="435" y="94" text-anchor="middle" font-size="10.5">(assumed given)</text>
+  <text x="630" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#1b7f4b">yes / no</text>
+  <text x="630" y="92" text-anchor="middle" font-size="10.5" fill="#5b6575">same for x</text>
+</svg>
+<figcaption>Figure 3.1 – A ≤<sub>p</sub> B: an instance of A is translated into an instance of B with the same answer. B is at least as hard as A.</figcaption>
+</figure>
+
+<h3>What you can conclude</h3>
+<table>
+  <tr><th style="width:38%">If A ≤<sub>p</sub> B and …</th><th>then …</th></tr>
+  <tr><td>B ∈ P</td><td>A ∈ P (solve A through B)</td></tr>
+  <tr><td>A ∉ P</td><td>B ∉ P (the same fact, read backwards)</td></tr>
+  <tr><td>A is NP-hard</td><td><b>B is NP-hard</b> (this is how hardness proofs work)</td></tr>
+  <tr><td>B ∈ NP</td><td>A ∈ NP</td></tr>
+  <tr><td>B ≤<sub>p</sub> C</td><td>A ≤<sub>p</sub> C (reductions are <b>transitive</b>; compose the two maps)</td></tr>
+  <tr><td>A is easy (A ∈ P)</td><td>nothing at all about B</td></tr>
+</table>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+Hardness flows in the <b>direction of the arrow</b>: from the known hard problem to the new one. To show your new problem X is hard, reduce a <b>known</b> NP-complete problem <b>to X</b>: L ≤<sub>p</sub> X. Memory hook: “from known hard, <b>to</b> new”.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+“To show X is NP-hard, reduce X to SAT.” That is the <b>wrong direction</b>. X ≤<sub>p</sub> SAT only says X is no harder than SAT; even a trivial problem in P reduces to SAT. MCQs love to swap the two sides.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+You cannot read Tamil, but you have a friend who can. You translate your English letter into Tamil (the reduction f), the friend answers, and you trust the answer. Being able to use the friend means your problem is “no harder” than the friend’s. If your problem is known to be very hard, the friend’s must be at least as hard.</div>
+</section>
+
+<!-- ============================ 4. NP-HARD NPC ============================ -->
+<section>
+<h2>4. NP-hard and NP-complete</h2>
+<table>
+  <tr><th style="width:22%">Term</th><th>Definition</th></tr>
+  <tr><td><b>NP-hard</b></td><td>Every problem L in NP reduces to it: L ≤<sub>p</sub> X for all L ∈ NP. X need <b>not</b> be in NP itself (it may not even be a decision problem).</td></tr>
+  <tr><td><b>NP-complete</b> (NPC)</td><td>X is NP-hard <b>and</b> X ∈ NP. These are the hardest problems inside NP.</td></tr>
+</table>
+<p><b>The big consequence.</b> If <b>any</b> NP-complete problem can be solved in polynomial time, then <b>every</b> problem in NP can, so P = NP. Equivalently, if any problem in NP is not in P, then no NP-complete problem is in P. This is why finding an NP-complete problem in your work is a signal to stop hunting for an exact fast algorithm.</p>
+
+<h3>Cook–Levin: the first NP-complete problem</h3>
+<p>Someone had to be first. The <b>Cook–Levin theorem</b> (1971) proves that <b>SAT</b> (is a Boolean formula satisfiable?) is NP-complete, by showing that the run of <b>any</b> polynomial-time verifier can be written as a Boolean formula. CLRS first proves the same for CIRCUIT-SAT (Boolean circuits) and then reduces CIRCUIT-SAT to SAT. After that, nobody needs to start from scratch again.</p>
+
+<h3>The recipe for proving X is NP-complete</h3>
+<div class="formula">Step 1.  Show X ∈ NP: describe a certificate and a polynomial-time verifier.
+Step 2.  Pick a known NP-complete problem L.
+Step 3.  Give a polynomial-time reduction f from L TO X:  L ≤p X.
+Step 4.  Prove: x is a YES instance of L  ⇔  f(x) is a YES instance of X.
+Then X is NP-hard (from steps 2–4) and in NP (step 1), so X is NP-complete.</div>
+
+<figure>
+<svg width="680" height="270" viewBox="0 0 680 270">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs>
+  <g stroke="#b3261e" stroke-width="1.8" marker-end="url(#a3)">
+    <line x1="340" y1="40" x2="340" y2="62"/><line x1="340" y1="90" x2="340" y2="112"/>
+    <line x1="320" y1="140" x2="214" y2="166"/><line x1="360" y1="140" x2="466" y2="166"/>
+    <line x1="160" y1="194" x2="110" y2="216"/>
+  </g>
+  <g font-size="11" font-weight="bold" text-anchor="middle">
+    <rect x="270" y="14" width="140" height="26" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="340" y="31">CIRCUIT-SAT</text>
+    <rect x="270" y="64" width="140" height="26" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="340" y="81">SAT</text>
+    <rect x="270" y="114" width="140" height="26" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="340" y="131">3-CNF-SAT</text>
+    <rect x="110" y="168" width="140" height="26" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="180" y="185">CLIQUE</text>
+    <rect x="410" y="168" width="140" height="26" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="480" y="185">SUBSET-SUM</text>
+    <rect x="20" y="218" width="120" height="26" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="80" y="235">VERTEX-COVER</text>
+    <rect x="200" y="218" width="120" height="26" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="260" y="235">HAM-CYCLE</text>
+  </g>
+  <line x1="140" y1="231" x2="198" y2="231" stroke="#b3261e" stroke-width="1.8" marker-end="url(#a3)"/>
+  <line x1="320" y1="231" x2="378" y2="231" stroke="#b3261e" stroke-width="1.8" marker-end="url(#a3)"/>
+  <rect x="380" y="218" width="80" height="26" rx="6" fill="#fdecea" stroke="#b3261e"/>
+  <text x="420" y="235" text-anchor="middle" font-size="11" font-weight="bold">TSP</text>
+  <g font-size="10" fill="#5b6575">
+    <text x="420" y="36">Cook–Levin: the root</text>
+    <text x="352" y="106">each clause → 3 literals</text>
+    <text x="24" y="160">3k vertices, clique of size k</text>
+    <text x="500" y="160">big decimal numbers</text>
+    <text x="18" y="210">complement</text>
+    <text x="330" y="262">costs 0 / 1, bound 0</text>
+  </g>
+</svg>
+<figcaption>Figure 4.1 – The CLRS reduction tree. Every arrow A → B is a reduction A ≤<sub>p</sub> B, so every problem in the tree is NP-complete.</figcaption>
+</figure>
+<p class="small">The CLIQUE → VERTEX-COVER arrow is worked out in Section 6. HAM-CYCLE → TSP is short: give an edge of G cost 0 and a missing edge cost 1, in a complete graph; G has a Hamiltonian cycle iff there is a tour of cost ≤ 0.</p>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+NP-hard = at least as hard as everything in NP; NP-complete = NP-hard and in NP. Prove X NP-complete by X ∈ NP plus (known NPC) ≤<sub>p</sub> X. One NPC problem in P would make P = NP.</div>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+A problem that is NP-hard but <b>not</b> in NP exists: the <b>halting problem</b> is NP-hard (SAT reduces to it) but it is undecidable, so it is certainly not in NP. Use it whenever an option claims “every NP-hard problem is in NP”.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“NP-hard and NP-complete mean the same thing.” No. NPC needs membership in NP as well.</li>
+  <li>“If X is in NP and SAT ≤<sub>p</sub> X, then X ∈ P.” Backwards. That makes X <b>NP-complete</b>.</li>
+  <li>“The first NP-complete problem was TSP.” It was <b>SAT</b> (Cook–Levin).</li>
+</ul></div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A master key cut for one lock in a building. If the NP-complete lock opens, the reduction chain means every NP lock in the building opens too (P = NP). That is why nobody expects a cheap master key to exist.</div>
+</section>
+
+<!-- ============================ 5. CATALOGUE ============================ -->
+<section>
+<h2>5. A catalogue of easy and hard problems</h2>
+<p>MCQs often give you a problem and ask “in P, NP-complete, or neither?”. Learn this table. All the “NP-complete” entries mean the <b>decision</b> version.</p>
+<table>
+  <tr><th style="width:26%">Problem</th><th style="width:15%">Class</th><th>Why / best known</th></tr>
+  <tr><td>Sorting, searching</td><td>P</td><td>Θ(n lg n), Θ(lg n) (Chapters 2–3)</td></tr>
+  <tr><td>Shortest paths (no negative cycle)</td><td>P</td><td>Dijkstra, Bellman–Ford (Chapter 8)</td></tr>
+  <tr><td>Minimum spanning tree</td><td>P</td><td>Kruskal, Prim (Chapter 7)</td></tr>
+  <tr><td>Max flow, bipartite matching</td><td>P</td><td>Edmonds–Karp O(VE²) (Chapter 8)</td></tr>
+  <tr><td>Euler tour (each <b>edge</b> once)</td><td>P</td><td>connected + every degree even; O(E)</td></tr>
+  <tr><td>2-colouring (is G bipartite?)</td><td>P</td><td>BFS/DFS in Θ(V + E)</td></tr>
+  <tr><td>2-SAT (2 literals per clause)</td><td>P</td><td>implication graph + SCCs, linear time</td></tr>
+  <tr><td>Linear programming</td><td>P</td><td>ellipsoid / interior-point methods</td></tr>
+  <tr><td>PRIMES (is n prime?)</td><td>P</td><td>AKS (2002); in practice Miller–Rabin (Section 11)</td></tr>
+  <tr style="background:#fdecea;"><td>SAT, 3-SAT (3-CNF-SAT)</td><td>NPC</td><td>Cook–Levin; SAT ≤<sub>p</sub> 3-SAT</td></tr>
+  <tr style="background:#fdecea;"><td>CLIQUE, INDEPENDENT-SET</td><td>NPC</td><td>3-SAT ≤<sub>p</sub> CLIQUE; IS = clique in the complement</td></tr>
+  <tr style="background:#fdecea;"><td>VERTEX-COVER</td><td>NPC</td><td>CLIQUE ≤<sub>p</sub> VC (Section 6)</td></tr>
+  <tr style="background:#fdecea;"><td>HAM-CYCLE (each <b>vertex</b> once)</td><td>NPC</td><td>VC ≤<sub>p</sub> HAM-CYCLE</td></tr>
+  <tr style="background:#fdecea;"><td>TSP (decision: tour ≤ k?)</td><td>NPC</td><td>HAM-CYCLE ≤<sub>p</sub> TSP</td></tr>
+  <tr style="background:#fdecea;"><td>SUBSET-SUM, 0/1 KNAPSACK (decision)</td><td>NPC</td><td>3-SAT ≤<sub>p</sub> SUBSET-SUM; pseudo-polynomial DP</td></tr>
+  <tr style="background:#fdecea;"><td>3-colouring (graph k-colouring, k ≥ 3)</td><td>NPC</td><td>backtracking is exponential (Chapter 6)</td></tr>
+  <tr style="background:#fdecea;"><td>Longest simple path (decision)</td><td>NPC</td><td>contains HAM-PATH; easy only in a DAG (Chapter 8)</td></tr>
+  <tr><td>Halting problem</td><td>NP-hard, not in NP</td><td>undecidable: no algorithm at all</td></tr>
+</table>
+
+<figure>
+<svg width="680" height="250" viewBox="0 0 680 250">
+  <g font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="190" y="18" fill="#1b7f4b">Easy (in P)</text><text x="490" y="18" fill="#b3261e">Hard (NP-complete)</text>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <rect x="90" y="28" width="200" height="24" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="190" y="44">2-SAT</text>
+    <rect x="90" y="58" width="200" height="24" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="190" y="74">Euler tour: every edge once</text>
+    <rect x="90" y="88" width="200" height="24" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="190" y="104">2-colouring</text>
+    <rect x="90" y="118" width="200" height="24" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="190" y="134">shortest simple path</text>
+    <rect x="90" y="148" width="200" height="24" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="190" y="164">MST (connect all, cheapest)</text>
+    <rect x="90" y="178" width="200" height="24" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="190" y="194">fractional knapsack</text>
+    <rect x="90" y="208" width="200" height="24" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="190" y="224">linear programming</text>
+    <rect x="390" y="28" width="200" height="24" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="490" y="44">3-SAT</text>
+    <rect x="390" y="58" width="200" height="24" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="490" y="74">Ham. cycle: every vertex once</text>
+    <rect x="390" y="88" width="200" height="24" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="490" y="104">3-colouring</text>
+    <rect x="390" y="118" width="200" height="24" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="490" y="134">longest simple path</text>
+    <rect x="390" y="148" width="200" height="24" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="490" y="164">TSP (visit all, cheapest)</text>
+    <rect x="390" y="178" width="200" height="24" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="490" y="194">0/1 knapsack (decision)</text>
+    <rect x="390" y="208" width="200" height="24" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="490" y="224">0/1 integer programming</text>
+  </g>
+  <g stroke="#7a8699" stroke-width="1.4" stroke-dasharray="4 3">
+    <line x1="292" y1="40" x2="388" y2="40"/><line x1="292" y1="70" x2="388" y2="70"/><line x1="292" y1="100" x2="388" y2="100"/><line x1="292" y1="130" x2="388" y2="130"/>
+    <line x1="292" y1="160" x2="388" y2="160"/><line x1="292" y1="190" x2="388" y2="190"/><line x1="292" y1="220" x2="388" y2="220"/>
+  </g>
+  <text x="340" y="246" text-anchor="middle" font-size="10.5" fill="#5b6575">a tiny change in the question moves it across the line (if P ≠ NP)</text>
+</svg>
+<figcaption>Figure 5.1 – Look-alike pairs. The left problem in each row is in P; its twin on the right is NP-complete (decision version; the optimisation versions are NP-hard).</figcaption>
+</figure>
+
+<h3>Pseudo-polynomial time: the knapsack puzzle</h3>
+<p>Chapter 5 solved 0/1 knapsack by DP in <b>Θ(nW)</b>. Does that make it polynomial, and so P = NP? <b>No.</b> The capacity W is written in about lg W bits. If W has b bits, W can be as large as 2<sup>b</sup>, so Θ(nW) is <b>exponential in the input length</b>. An algorithm that is polynomial in the <b>numeric value</b> of the input but not in its length is called <b>pseudo-polynomial</b>. SUBSET-SUM has the same kind of Θ(n·t) DP.</p>
+<div class="formula">n = 50 items,  W = 1,000        → nW = 50,000 table cells   (fine)
+n = 50 items,  W = 2⁶⁰ (60 bits) → nW ≈ 5.8 × 10¹⁹ cells     (hopeless)
+Input grew by only 50 bits per number, but the work exploded.</div>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+Euler vs Hamilton is the favourite swap (Chapter 6 warned you). <b>E</b>uler = <b>E</b>dges, easy. <b>H</b>amilton = vertices, <b>H</b>ard. Likewise 2-SAT and 2-colouring are easy, but 3-SAT and 3-colouring are NP-complete.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“0/1 knapsack has an O(nW) DP, so it is in P.” No: O(nW) is pseudo-polynomial.</li>
+  <li>“Primality testing is NP-complete.” No: PRIMES is in P (AKS). Factoring is not known to be NP-complete either.</li>
+  <li>“Longest path is easy because shortest path is easy.” Only in a DAG.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 6. WORKED REDUCTION ============================ -->
+<section>
+<h2>6. A worked reduction: CLIQUE to VERTEX-COVER</h2>
+<p>Three definitions for an undirected graph G = (V, E):</p>
+<ul>
+  <li>A <b>clique</b> is a set of vertices in which <b>every pair</b> is joined by an edge.</li>
+  <li>An <b>independent set</b> is a set in which <b>no pair</b> is joined.</li>
+  <li>A <b>vertex cover</b> is a set C such that every edge has <b>at least one</b> endpoint in C.</li>
+</ul>
+<p>The <b>complement</b> graph Ḡ has the same vertices and exactly the edges that G does <b>not</b> have. It has V(V − 1)/2 − E edges.</p>
+
+<h3>The key fact</h3>
+<div class="formula">G has a clique of size k
+   ⇔  Ḡ has an independent set of size k        (clique edges all vanish in Ḡ)
+   ⇔  Ḡ has a vertex cover of size |V| − k      (S independent ⇔ V − S covers)</div>
+<p><b>Why S independent ⇔ V − S is a cover:</b> an edge is uncovered by V − S exactly when both its ends lie in S, i.e. when S is not independent.</p>
+<p><b>The reduction</b> f maps a CLIQUE instance ⟨G, k⟩ to the VERTEX-COVER instance ⟨Ḡ, |V| − k⟩. Building Ḡ takes O(V²) time, which is polynomial. Since VC is clearly in NP (certificate = the set C; check every edge), VERTEX-COVER is NP-complete.</p>
+
+<figure>
+<svg width="680" height="250" viewBox="0 0 680 250">
+  <text x="150" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="#1b7f4b">G: clique {1, 2, 3} of size k = 3</text>
+  <text x="510" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="#b3261e">Ḡ: vertex cover {4, 5} of size 5 − 3 = 2</text>
+  <!-- G -->
+  <g stroke="#7a8699" stroke-width="1.6"><line x1="150" y1="150" x2="250" y2="200"/><line x1="250" y1="200" x2="50" y2="200"/><line x1="230" y1="60" x2="250" y2="200"/></g>
+  <g stroke="#1b7f4b" stroke-width="3.2"><line x1="70" y1="60" x2="230" y2="60"/><line x1="70" y1="60" x2="150" y2="150"/><line x1="230" y1="60" x2="150" y2="150"/></g>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <circle cx="70" cy="60" r="16" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="70" y="65">1</text>
+    <circle cx="230" cy="60" r="16" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="230" y="65">2</text>
+    <circle cx="150" cy="150" r="16" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="150" y="155">3</text>
+    <circle cx="250" cy="200" r="16" fill="#f1f3f7" stroke="#7a8699"/><text x="250" y="205">4</text>
+    <circle cx="50" cy="200" r="16" fill="#f1f3f7" stroke="#7a8699"/><text x="50" y="205">5</text>
+  </g>
+  <text x="150" y="240" text-anchor="middle" font-size="10.5" fill="#5b6575">E = {12, 13, 23, 24, 34, 45}: 6 edges</text>
+  <line x1="320" y1="30" x2="320" y2="230" stroke="#c9d2df" stroke-dasharray="4 4"/>
+  <!-- complement -->
+  <g stroke="#b3261e" stroke-width="2.4"><line x1="430" y1="60" x2="610" y2="200"/><line x1="430" y1="60" x2="410" y2="200"/><line x1="590" y1="60" x2="410" y2="200"/><line x1="510" y1="150" x2="410" y2="200"/></g>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <circle cx="430" cy="60" r="16" fill="#f1f3f7" stroke="#7a8699"/><text x="430" y="65">1</text>
+    <circle cx="590" cy="60" r="16" fill="#f1f3f7" stroke="#7a8699"/><text x="590" y="65">2</text>
+    <circle cx="510" cy="150" r="16" fill="#f1f3f7" stroke="#7a8699"/><text x="510" y="155">3</text>
+    <circle cx="610" cy="200" r="16" fill="#b3261e"/><text x="610" y="205" fill="#fff">4</text>
+    <circle cx="410" cy="200" r="16" fill="#b3261e"/><text x="410" y="205" fill="#fff">5</text>
+  </g>
+  <text x="510" y="240" text-anchor="middle" font-size="10.5" fill="#5b6575">edges of Ḡ: 14, 15, 25, 35 (10 − 6 = 4)</text>
+</svg>
+<figcaption>Figure 6.1 – The clique {1, 2, 3} in G becomes an independent set in Ḡ, and the other vertices {4, 5} cover every edge of Ḡ.</figcaption>
+</figure>
+
+<div class="formula">Sizes for |V| = 5:   max clique in G = 3   ⇔   min vertex cover in Ḡ = 5 − 3 = 2
+Sizes for |V| = 8:   clique of size 5      ⇔   vertex cover of size 8 − 5 = 3
+Edges of Ḡ = C(V, 2) − E:   V = 5, E = 6  →  10 − 6 = 4</div>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+Clique of size k in G ⇔ independent set of size k in Ḡ ⇔ vertex cover of size |V| − k in Ḡ. And in any one graph, S is independent ⇔ V − S is a vertex cover.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A hostel where G joins students who are friends. A clique is a gang where everyone is friends with everyone. In the “not friends” graph that gang becomes a group with no links among them, and the wardens needed to watch every “not friends” pair are simply all the other students.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+“G has a clique of size k ⇔ G has a vertex cover of size |V| − k.” The cover is in the <b>complement</b> Ḡ, not in G. Inside the <b>same</b> graph, the partner of a vertex cover is an <b>independent set</b>, not a clique.</div>
+</section>
+
+<!-- ============================ 7. STRING MATCHING ============================ -->
+<section>
+<h2>7. String matching: naive and Rabin–Karp</h2>
+<p>We now leave hardness and turn to the advanced algorithms in the syllabus. <b>String matching</b>: given a text T[1..n] and a pattern P[1..m] (m ≤ n) over an alphabet Σ, find every <b>valid shift</b> s (0 ≤ s ≤ n − m) such that T[s+1..s+m] = P[1..m]. There are <b>n − m + 1</b> possible shifts. (CLRS counts shifts from 0.)</p>
+
+<h3>The naive matcher</h3>
+<div class="formula">NAIVE-STRING-MATCHER(T, P)
+  n = T.length;  m = P.length
+  for s = 0 to n − m                      // n − m + 1 shifts
+      if P[1..m] == T[s+1..s+m]            // up to m character comparisons
+          print "Pattern occurs with shift" s</div>
+<p>No preprocessing. Worst case <b>O((n − m + 1)·m)</b>, which is Θ(n²) when m ≈ n/2. The worst case happens on inputs like T = aaaa…a, P = aa…ab, where every shift fails only at the last character.</p>
+
+<figure>
+<svg width="680" height="235" viewBox="0 0 680 235">
+  <g font-size="10.5" fill="#5b6575" text-anchor="end">
+    <text x="110" y="40">T</text><text x="110" y="78">s = 0</text><text x="110" y="108">s = 1</text><text x="110" y="138">s = 2</text><text x="110" y="168">s = 3</text><text x="110" y="198">s = 4</text>
+  </g>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <g fill="#f1f3f7" stroke="#7a8699">
+      <rect x="120" y="20" width="30" height="28"/><rect x="150" y="20" width="30" height="28"/><rect x="180" y="20" width="30" height="28"/><rect x="210" y="20" width="30" height="28"/><rect x="240" y="20" width="30" height="28"/><rect x="270" y="20" width="30" height="28"/><rect x="300" y="20" width="30" height="28"/>
+    </g>
+    <text x="135" y="39">a</text><text x="165" y="39">b</text><text x="195" y="39">a</text><text x="225" y="39">a</text><text x="255" y="39">b</text><text x="285" y="39">a</text><text x="315" y="39">b</text>
+    <!-- s0 -->
+    <rect x="120" y="60" width="30" height="26" fill="#e6f4ec" stroke="#1b7f4b"/><rect x="150" y="60" width="30" height="26" fill="#fdecea" stroke="#b3261e"/><rect x="180" y="60" width="30" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="135" y="78">a</text><text x="165" y="78">a</text><text x="195" y="78" fill="#7a8699">b</text>
+    <!-- s1 -->
+    <rect x="150" y="90" width="30" height="26" fill="#fdecea" stroke="#b3261e"/><rect x="180" y="90" width="30" height="26" fill="#fff" stroke="#c9d2df"/><rect x="210" y="90" width="30" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="165" y="108">a</text><text x="195" y="108" fill="#7a8699">a</text><text x="225" y="108" fill="#7a8699">b</text>
+    <!-- s2 -->
+    <rect x="180" y="120" width="30" height="26" fill="#e6f4ec" stroke="#1b7f4b"/><rect x="210" y="120" width="30" height="26" fill="#e6f4ec" stroke="#1b7f4b"/><rect x="240" y="120" width="30" height="26" fill="#e6f4ec" stroke="#1b7f4b"/>
+    <text x="195" y="138">a</text><text x="225" y="138">a</text><text x="255" y="138">b</text>
+    <!-- s3 -->
+    <rect x="210" y="150" width="30" height="26" fill="#e6f4ec" stroke="#1b7f4b"/><rect x="240" y="150" width="30" height="26" fill="#fdecea" stroke="#b3261e"/><rect x="270" y="150" width="30" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="225" y="168">a</text><text x="255" y="168">a</text><text x="285" y="168" fill="#7a8699">b</text>
+    <!-- s4 -->
+    <rect x="240" y="180" width="30" height="26" fill="#fdecea" stroke="#b3261e"/><rect x="270" y="180" width="30" height="26" fill="#fff" stroke="#c9d2df"/><rect x="300" y="180" width="30" height="26" fill="#fff" stroke="#c9d2df"/>
+    <text x="255" y="198">a</text><text x="285" y="198" fill="#7a8699">a</text><text x="315" y="198" fill="#7a8699">b</text>
+  </g>
+  <g font-size="10.5">
+    <text x="350" y="78">✗ 2 comparisons</text><text x="350" y="108">✗ 1 comparison</text>
+    <text x="350" y="138" fill="#1b7f4b" font-weight="bold">✓ valid shift, 3 comparisons</text>
+    <text x="350" y="168">✗ 2 comparisons</text><text x="350" y="198">✗ 1 comparison</text>
+    <text x="120" y="226">T = abaabab (n = 7), P = aab (m = 3): 7 − 3 + 1 = 5 shifts, 9 comparisons in all</text>
+  </g>
+</svg>
+<figcaption>Figure 7.1 – The naive matcher slides P one place at a time. Green = match, red = first mismatch, grey = never compared.</figcaption>
+</figure>
+
+<h3>Rabin–Karp: compare numbers, not strings</h3>
+<p>Treat each length-m window as an m-digit number in base d (d = |Σ|; d = 10 for digits). Compare the pattern’s number with each window’s number. The numbers can be huge, so work <b>modulo a prime q</b>:</p>
+<div class="formula">p   = P[1..m] mod q                          (Horner's rule, Θ(m))
+t_s = T[s+1..s+m] mod q
+Rolling update:  t_(s+1) = ( d·(t_s − T[s+1]·h) + T[s+m+1] ) mod q
+                 where h = d^(m−1) mod q
+If t_s ≠ p  → certainly not a match.
+If t_s = p  → a HIT: compare the m characters to tell valid from SPURIOUS.</div>
+<p>A <b>spurious hit</b> is a window whose hash equals p although the strings differ. Each one costs an m-character check.</p>
+
+<figure>
+<svg width="680" height="215" viewBox="0 0 680 215">
+  <g font-size="10.5" fill="#5b6575" text-anchor="end"><text x="80" y="40">T</text><text x="80" y="84">t_s mod 11</text><text x="80" y="108">window</text></g>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <g fill="#f1f3f7" stroke="#7a8699">
+      <rect x="90" y="20" width="44" height="28"/><rect x="134" y="20" width="44" height="28"/><rect x="178" y="20" width="44" height="28"/><rect x="222" y="20" width="44" height="28"/><rect x="266" y="20" width="44" height="28"/>
+      <rect x="310" y="20" width="44" height="28"/><rect x="354" y="20" width="44" height="28"/><rect x="398" y="20" width="44" height="28"/><rect x="442" y="20" width="44" height="28"/><rect x="486" y="20" width="44" height="28"/>
+    </g>
+    <text x="112" y="39">3</text><text x="156" y="39">1</text><text x="200" y="39">4</text><text x="244" y="39">1</text><text x="288" y="39">5</text><text x="332" y="39">9</text><text x="376" y="39">2</text><text x="420" y="39">6</text><text x="464" y="39">5</text><text x="508" y="39">3</text>
+  </g>
+  <g font-size="12" font-weight="bold" text-anchor="middle">
+    <rect x="112" y="66" width="44" height="26" rx="5" fill="#fff" stroke="#c9d2df"/><text x="134" y="84">9</text>
+    <rect x="156" y="66" width="44" height="26" rx="5" fill="#fff" stroke="#c9d2df"/><text x="178" y="84">3</text>
+    <rect x="200" y="66" width="44" height="26" rx="5" fill="#fff" stroke="#c9d2df"/><text x="222" y="84">8</text>
+    <rect x="244" y="66" width="44" height="26" rx="5" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="266" y="84" fill="#a05e00">4</text>
+    <rect x="288" y="66" width="44" height="26" rx="5" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="310" y="84" fill="#a05e00">4</text>
+    <rect x="332" y="66" width="44" height="26" rx="5" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><text x="354" y="84" fill="#a05e00">4</text>
+    <rect x="376" y="66" width="44" height="26" rx="5" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/><text x="398" y="84" fill="#1b7f4b">4</text>
+    <rect x="420" y="66" width="44" height="26" rx="5" fill="#fff" stroke="#c9d2df"/><text x="442" y="84">10</text>
+    <rect x="464" y="66" width="44" height="26" rx="5" fill="#fff" stroke="#c9d2df"/><text x="486" y="84">9</text>
+  </g>
+  <g font-size="10" text-anchor="middle" fill="#5b6575">
+    <text x="134" y="108">31</text><text x="178" y="108">14</text><text x="222" y="108">41</text><text x="266" y="108">15</text><text x="310" y="108">59</text><text x="354" y="108">92</text><text x="398" y="108">26</text><text x="442" y="108">65</text><text x="486" y="108">53</text>
+    <text x="134" y="124">s=0</text><text x="178" y="124">s=1</text><text x="222" y="124">s=2</text><text x="266" y="124">s=3</text><text x="310" y="124">s=4</text><text x="354" y="124">s=5</text><text x="398" y="124">s=6</text><text x="442" y="124">s=7</text><text x="486" y="124">s=8</text>
+  </g>
+  <g font-size="10.5">
+    <text x="545" y="40" font-weight="bold">P = 26, q = 11</text>
+    <text x="545" y="58">p = 26 mod 11 = 4</text>
+    <rect x="90" y="150" width="14" height="14" fill="#fff3dc" stroke="#a05e00"/><text x="110" y="161">spurious hits: 15, 59, 92 (hash 4, but strings differ) → 3 wasted checks</text>
+    <rect x="90" y="174" width="14" height="14" fill="#e6f4ec" stroke="#1b7f4b"/><text x="110" y="185">valid hit: 26 at shift s = 6</text>
+    <text x="90" y="207" fill="#5b6575">Rolling step s = 0 → 1:  (10·(9 − 3·10) + 4) mod 11 = −206 mod 11 = 3 = 14 mod 11 ✓</text>
+  </g>
+</svg>
+<figcaption>Figure 7.2 – Rabin–Karp with d = 10, q = 11 on T = 3141592653, P = 26. Four windows hash to 4; only one is a real match.</figcaption>
+</figure>
+
+<h3>Running time</h3>
+<ul>
+  <li><b>Preprocessing</b>: Θ(m) to compute p and t₀.</li>
+  <li><b>Worst case</b>: Θ((n − m + 1)·m), when almost every window is a hit (for example T = aaaa…, P = aa…a: every hit is valid).</li>
+  <li><b>Expected</b>: O(n + m) when q is a large prime and there are few valid shifts, since a window is spurious with probability about 1/q.</li>
+</ul>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+Naive: try all n − m + 1 shifts, O((n − m + 1)m). Rabin–Karp: rolling hash mod q in O(1) per shift, check characters only on a hit; expected O(n + m), worst still Θ((n − m + 1)m).</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Checking railway coaches for a lost bag by weight first. Weigh each coach (cheap); only when the weight matches the bag owner’s description do you open the doors and search (expensive). Sometimes the weight matches by coincidence: a spurious hit.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“Equal hashes mean a match.” No: equal hash ⇒ <b>possible</b> match only. Unequal hash ⇒ definitely no match.</li>
+  <li>“Rabin–Karp is O(n + m) in the worst case.” Only expected. The worst case equals the naive bound.</li>
+  <li>“The number of shifts is n − m.” It is <b>n − m + 1</b> (s = 0 to n − m).</li>
+</ul></div>
+</section>
+
+<!-- ============================ 8. KMP ============================ -->
+<section>
+<h2>8. KMP and the prefix function</h2>
+<p>The naive matcher forgets everything after a mismatch. <b>Knuth–Morris–Pratt</b> (KMP) remembers: if q characters have matched and then a mismatch happens, we already know those q text characters (they equal P[1..q]). So we can slide the pattern to the next place that is consistent with them, without going back in the text.</p>
+<p>That information is stored in the <b>prefix function</b>:</p>
+<div class="formula">π[q] = length of the longest PROPER prefix of P[1..q]
+       that is also a suffix of P[1..q]          (π[1] = 0 always)</div>
+
+<h3>Worked example: P = ababaca</h3>
+<table>
+  <tr><th style="width:8%">q</th><th style="width:8%">P[q]</th><th style="width:14%">P[1..q]</th><th style="width:8%">π[q]</th><th>Longest proper prefix that is also a suffix</th></tr>
+  <tr><td>1</td><td>a</td><td>a</td><td>0</td><td>none (a proper prefix must be shorter)</td></tr>
+  <tr><td>2</td><td>b</td><td>ab</td><td>0</td><td>“a” is not a suffix of “ab”</td></tr>
+  <tr><td>3</td><td>a</td><td>aba</td><td>1</td><td>“a”</td></tr>
+  <tr><td>4</td><td>b</td><td>abab</td><td>2</td><td>“ab”</td></tr>
+  <tr><td>5</td><td>a</td><td>ababa</td><td>3</td><td>“aba”</td></tr>
+  <tr><td>6</td><td>c</td><td>ababac</td><td>0</td><td>no prefix ends in c (k falls 3 → 1 → 0)</td></tr>
+  <tr style="background:#e6f4ec;"><td>7</td><td>a</td><td>ababaca</td><td>1</td><td>“a” → π = 0, 0, 1, 2, 3, 0, 1</td></tr>
+</table>
+
+<div class="formula">COMPUTE-PREFIX-FUNCTION(P)
+  m = P.length;  π[1] = 0;  k = 0
+  for q = 2 to m
+      while k &gt; 0 and P[k+1] ≠ P[q]
+          k = π[k]                       // fall back to a shorter border
+      if P[k+1] == P[q]
+          k = k + 1
+      π[q] = k
+  return π
+
+KMP-MATCHER(T, P)
+  n = T.length;  m = P.length;  π = COMPUTE-PREFIX-FUNCTION(P);  q = 0
+  for i = 1 to n                         // i never moves backwards
+      while q &gt; 0 and P[q+1] ≠ T[i]
+          q = π[q]
+      if P[q+1] == T[i]
+          q = q + 1
+      if q == m
+          print "Pattern occurs with shift" i − m
+          q = π[q]</div>
+
+<figure>
+<svg width="680" height="200" viewBox="0 0 680 200">
+  <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker></defs>
+  <g font-size="10.5" fill="#5b6575" text-anchor="end"><text x="80" y="40">T</text><text x="80" y="84">before</text><text x="80" y="150">after</text></g>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <g fill="#f1f3f7" stroke="#7a8699">
+      <rect x="90" y="20" width="32" height="28"/><rect x="122" y="20" width="32" height="28"/><rect x="154" y="20" width="32" height="28"/><rect x="186" y="20" width="32" height="28"/><rect x="218" y="20" width="32" height="28"/><rect x="250" y="20" width="32" height="28"/>
+      <rect x="282" y="20" width="32" height="28"/><rect x="314" y="20" width="32" height="28"/><rect x="346" y="20" width="32" height="28"/><rect x="378" y="20" width="32" height="28"/><rect x="410" y="20" width="32" height="28"/>
+    </g>
+    <text x="106" y="39">a</text><text x="138" y="39">b</text><text x="170" y="39">a</text><text x="202" y="39">b</text><text x="234" y="39">a</text><text x="266" y="39" fill="#b3261e">b</text><text x="298" y="39">a</text><text x="330" y="39">c</text><text x="362" y="39">a</text><text x="394" y="39">b</text><text x="426" y="39">a</text>
+    <!-- before: shift 0 -->
+    <g fill="#e6f4ec" stroke="#1b7f4b"><rect x="90" y="64" width="32" height="28"/><rect x="122" y="64" width="32" height="28"/><rect x="154" y="64" width="32" height="28"/><rect x="186" y="64" width="32" height="28"/><rect x="218" y="64" width="32" height="28"/></g>
+    <rect x="250" y="64" width="32" height="28" fill="#fdecea" stroke="#b3261e"/><rect x="282" y="64" width="32" height="28" fill="#fff" stroke="#c9d2df"/>
+    <text x="106" y="83">a</text><text x="138" y="83">b</text><text x="170" y="83">a</text><text x="202" y="83">b</text><text x="234" y="83">a</text><text x="266" y="83">c</text><text x="298" y="83" fill="#7a8699">a</text>
+    <!-- after: shift 2 -->
+    <g fill="#e8f0fc" stroke="#1f5fbf"><rect x="154" y="130" width="32" height="28"/><rect x="186" y="130" width="32" height="28"/><rect x="218" y="130" width="32" height="28"/></g>
+    <g fill="#e6f4ec" stroke="#1b7f4b"><rect x="250" y="130" width="32" height="28"/><rect x="282" y="130" width="32" height="28"/><rect x="314" y="130" width="32" height="28"/><rect x="346" y="130" width="32" height="28"/></g>
+    <text x="170" y="149">a</text><text x="202" y="149">b</text><text x="234" y="149">a</text><text x="266" y="149">b</text><text x="298" y="149">a</text><text x="330" y="149">c</text><text x="362" y="149">a</text>
+  </g>
+  <path d="M106,100 Q130,122 162,126" fill="none" stroke="#1f5fbf" stroke-width="1.8" marker-end="url(#a4)"/>
+  <g font-size="10.5">
+    <text x="452" y="72">5 matched, then T[6] = b ≠ c</text>
+    <text x="452" y="90" fill="#1f5fbf" font-weight="bold">q = π[5] = 3: slide by 2</text>
+    <text x="452" y="140">blue “aba” is known to match,</text>
+    <text x="452" y="156">so no text character is re-read</text>
+    <text x="452" y="174" fill="#1b7f4b" font-weight="bold">match at shift 9 − 7 = 2</text>
+  </g>
+</svg>
+<figcaption>Figure 8.1 – KMP on T = abababacaba with P = ababaca. After the mismatch, π[5] = 3 tells the matcher to keep the last 3 matched characters and continue from T[6].</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:8%">i</th><th style="width:8%">T[i]</th><th>What happens</th><th style="width:12%">q after</th></tr>
+  <tr><td>1–5</td><td>a b a b a</td><td>each character matches P[q+1]</td><td>1, 2, 3, 4, 5</td></tr>
+  <tr><td>6</td><td>b</td><td>P[6] = c ≠ b → q = π[5] = 3; now P[4] = b = T[6] ✓</td><td>4</td></tr>
+  <tr><td>7, 8</td><td>a c</td><td>match, match</td><td>5, 6</td></tr>
+  <tr style="background:#e6f4ec;"><td>9</td><td>a</td><td>match, q = 7 = m: <b>shift 9 − 7 = 2</b>; then q = π[7] = 1</td><td>1</td></tr>
+  <tr><td>10, 11</td><td>b a</td><td>match, match (text ends)</td><td>2, 3</td></tr>
+</table>
+
+<h3>Why KMP is linear</h3>
+<p>Each step of the for loop raises q by at most 1, so q goes up at most n times in total. Each pass of the while loop lowers q by at least 1, and q never drops below 0, so the while loop runs at most n times in total. Matching is <b>Θ(n)</b>; the same argument gives <b>Θ(m)</b> for COMPUTE-PREFIX-FUNCTION. Total <b>Θ(n + m)</b>, with no worst-case blow-up.</p>
+
+<h3>The finite-automaton matcher (briefly)</h3>
+<p>Build a DFA with states 0..m, where state q means “the last q text characters equal P[1..q]”. The transition is δ(q, a) = the length of the longest prefix of P that is a suffix of P[1..q]a. Matching reads each text character once: <b>Θ(n)</b>. Building the table costs O(m³|Σ|) the simple way (O(m|Σ|) with care). KMP is the same idea with the table squeezed into the m-entry array π.</p>
+
+<table>
+  <tr><th style="width:28%">Algorithm</th><th>Preprocessing</th><th>Matching time</th></tr>
+  <tr><td>Naive</td><td>0</td><td>O((n − m + 1)m)</td></tr>
+  <tr><td>Rabin–Karp</td><td>Θ(m)</td><td>O((n − m + 1)m) worst; O(n + m) expected</td></tr>
+  <tr><td>Finite automaton</td><td>O(m|Σ|)</td><td>Θ(n)</td></tr>
+  <tr style="background:#e6f4ec;"><td>KMP</td><td>Θ(m)</td><td>Θ(n)</td></tr>
+</table>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+To find π[q] quickly by hand, write P[1..q] and test the longest candidates first: is P[1..q−1] a suffix? then P[1..q−2]? … The prefix must be <b>proper</b> (shorter than q), which is why π[1] = 0 and why π of “aaaa” is 0, 1, 2, 3, not 1, 2, 3, 4.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“After a mismatch KMP moves the text pointer back.” Never. Only q (the pattern position) falls back, to π[q].</li>
+  <li>“KMP is Θ(nm) in the worst case.” No, it is Θ(n + m) always.</li>
+  <li>Forgetting to set q = π[q] after a full match, which misses <b>overlapping</b> matches.</li>
+</ul></div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Listening for your train number “12123” in the station announcer’s stream of digits. You heard “1212” and then a “1” comes instead of “3”. A careless listener starts over. A smart listener notices the last “12” could be the start of “12123” again, so with the new “1” they already have “121”. π is the list of “how much can I keep” for every point in the pattern.</div>
+</section>
+
+<!-- ============================ 9. FFT ============================ -->
+<section>
+<h2>9. FFT and DFT: fast polynomial multiplication</h2>
+<p>A polynomial of <b>degree-bound n</b> is A(x) = a₀ + a₁x + … + a<sub>n−1</sub>x<sup>n−1</sup>. Multiplying two of them by the school method (every term times every term) costs <b>Θ(n²)</b>. The <b>Fast Fourier Transform</b> (FFT) does it in <b>Θ(n lg n)</b>. The same trick powers signal processing, image compression and multiplying huge integers.</p>
+
+<h3>Two ways to store a polynomial</h3>
+<table>
+  <tr><th style="width:24%">Representation</th><th>What is stored</th><th style="width:15%">Evaluate</th><th style="width:15%">Add</th><th style="width:15%">Multiply</th></tr>
+  <tr><td><b>Coefficient</b></td><td>(a₀, a₁, …, a<sub>n−1</sub>)</td><td>Θ(n) Horner</td><td>Θ(n)</td><td>Θ(n²)</td></tr>
+  <tr><td><b>Point-value</b></td><td>n pairs (x<sub>k</sub>, A(x<sub>k</sub>)) at distinct points</td><td>Θ(n²) (interpolate first)</td><td>Θ(n)</td><td><b>Θ(n)</b> (need 2n points)</td></tr>
+</table>
+<p>So the plan is: <b>evaluate</b> both polynomials at 2n points, <b>multiply</b> pointwise, then <b>interpolate</b> back. Evaluating at arbitrary points costs Θ(n²) and so does interpolating (Lagrange). The FFT makes both steps Θ(n lg n) by choosing very special points: the <b>complex roots of unity</b>.</p>
+
+<figure>
+<svg width="680" height="215" viewBox="0 0 680 215">
+  <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker>
+  <marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <g font-size="11" text-anchor="middle">
+    <rect x="20" y="20" width="200" height="50" rx="8" fill="#e8f0fc" stroke="#1f5fbf"/><text x="120" y="41" font-weight="bold">Coefficients of A, B</text><text x="120" y="58">a₀ … a_(n−1),  b₀ … b_(n−1)</text>
+    <rect x="460" y="20" width="200" height="50" rx="8" fill="#e8f0fc" stroke="#1f5fbf"/><text x="560" y="41" font-weight="bold">Coefficients of C = AB</text><text x="560" y="58">c₀ … c_(2n−2)</text>
+    <rect x="20" y="140" width="200" height="50" rx="8" fill="#fff3dc" stroke="#a05e00"/><text x="120" y="161" font-weight="bold">Point values A(ω^k), B(ω^k)</text><text x="120" y="178">at the 2n-th roots of unity</text>
+    <rect x="460" y="140" width="200" height="50" rx="8" fill="#fff3dc" stroke="#a05e00"/><text x="560" y="161" font-weight="bold">Point values C(ω^k)</text><text x="560" y="178">= A(ω^k) · B(ω^k)</text>
+  </g>
+  <line x1="222" y1="45" x2="456" y2="45" stroke="#5b6575" stroke-width="1.8" marker-end="url(#a5)"/>
+  <line x1="222" y1="165" x2="456" y2="165" stroke="#1b7f4b" stroke-width="2.4" marker-end="url(#a6)"/>
+  <line x1="120" y1="72" x2="120" y2="136" stroke="#1b7f4b" stroke-width="2.4" marker-end="url(#a6)"/>
+  <line x1="560" y1="138" x2="560" y2="74" stroke="#1b7f4b" stroke-width="2.4" marker-end="url(#a6)"/>
+  <g font-size="10.5" text-anchor="middle">
+    <text x="339" y="38">ordinary multiplication Θ(n²)</text>
+    <text x="339" y="158" fill="#1b7f4b" font-weight="bold">pointwise multiply Θ(n)</text>
+  </g>
+  <g font-size="10.5" fill="#1b7f4b" font-weight="bold">
+    <text x="128" y="98">evaluate: FFT</text><text x="128" y="113">Θ(n lg n)</text>
+    <text x="440" y="98" text-anchor="end">interpolate: inverse FFT</text><text x="440" y="113" text-anchor="end">Θ(n lg n)</text>
+  </g>
+</svg>
+<figcaption>Figure 9.1 – Two routes from A, B to C = AB. The green route (down, across, up) costs Θ(n lg n) in total. Pad both inputs with zeros to length 2n first, since C has degree-bound 2n − 1.</figcaption>
+</figure>
+
+<h3>Complex roots of unity</h3>
+<p>A <b>complex n-th root of unity</b> is a number ω with ω<sup>n</sup> = 1. There are exactly n of them: ω<sub>n</sub><sup>0</sup>, ω<sub>n</sub><sup>1</sup>, …, ω<sub>n</sub><sup>n−1</sup>, where the <b>principal</b> root is ω<sub>n</sub> = e<sup>2πi/n</sup> = cos(2π/n) + i sin(2π/n). They sit evenly spaced on the unit circle.</p>
+<ul>
+  <li><b>Cancellation lemma:</b> ω<sub>dn</sub><sup>dk</sup> = ω<sub>n</sub><sup>k</sup>. In particular ω<sub>n</sub><sup>n/2</sup> = ω₂ = <b>−1</b>.</li>
+  <li><b>Halving lemma:</b> if n is even, the <b>squares</b> of the n complex n-th roots of unity are exactly the n/2 complex (n/2)-th roots of unity, each appearing <b>twice</b>. (Because (ω<sub>n</sub><sup>k+n/2</sup>)² = (ω<sub>n</sub><sup>k</sup>)².)</li>
+  <li><b>Summation lemma:</b> Σ<sub>j=0</sub><sup>n−1</sup> (ω<sub>n</sub><sup>k</sup>)<sup>j</sup> = 0 for any k not divisible by n. This is what makes the inverse work.</li>
+</ul>
+
+<figure>
+<svg width="680" height="255" viewBox="0 0 680 255">
+  <defs><marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <circle cx="150" cy="125" r="90" fill="none" stroke="#c9d2df" stroke-width="1.4"/>
+  <circle cx="500" cy="125" r="90" fill="none" stroke="#c9d2df" stroke-width="1.4"/>
+  <g stroke="#e3e7ee"><line x1="50" y1="125" x2="250" y2="125"/><line x1="150" y1="25" x2="150" y2="225"/><line x1="400" y1="125" x2="600" y2="125"/><line x1="500" y1="25" x2="500" y2="225"/></g>
+  <g>
+    <circle cx="240" cy="125" r="7" fill="#1f5fbf"/><circle cx="60" cy="125" r="7" fill="#1f5fbf"/>
+    <circle cx="213.6" cy="61.4" r="7" fill="#1b7f4b"/><circle cx="86.4" cy="188.6" r="7" fill="#1b7f4b"/>
+    <circle cx="150" cy="35" r="7" fill="#a05e00"/><circle cx="150" cy="215" r="7" fill="#a05e00"/>
+    <circle cx="86.4" cy="61.4" r="7" fill="#b3261e"/><circle cx="213.6" cy="188.6" r="7" fill="#b3261e"/>
+    <circle cx="590" cy="125" r="8" fill="#1f5fbf"/><circle cx="500" cy="35" r="8" fill="#1b7f4b"/><circle cx="410" cy="125" r="8" fill="#a05e00"/><circle cx="500" cy="215" r="8" fill="#b3261e"/>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <text x="268" y="129">ω⁰=1</text><text x="232" y="44">ω¹</text><text x="150" y="16">ω²=i</text><text x="68" y="44">ω³</text>
+    <text x="30" y="129">ω⁴=−1</text><text x="68" y="214">ω⁵</text><text x="150" y="246">ω⁶=−i</text><text x="232" y="214">ω⁷</text>
+    <text x="616" y="129">1</text><text x="500" y="16">i</text><text x="384" y="129">−1</text><text x="500" y="246">−i</text>
+  </g>
+  <line x1="296" y1="125" x2="368" y2="125" stroke="#5b6575" stroke-width="1.8" marker-end="url(#a7)"/>
+  <g font-size="10.5" text-anchor="middle"><text x="332" y="112">square</text><text x="332" y="145" fill="#5b6575">8 → 4 roots</text></g>
+  <g font-size="10.5" text-anchor="middle" fill="#5b6575"><text x="150" y="152">8th roots (ω = ω₈)</text><text x="500" y="152">4th roots</text></g>
+</svg>
+<figcaption>Figure 9.2 – Halving lemma for n = 8. Squaring ω⁰ and ω⁴ both give 1, ω¹ and ω⁵ both give i, and so on (same colours). Eight points collapse to four, so each recursive call has half the points to evaluate.</figcaption>
+</figure>
+
+<h3>The DFT and the recursive FFT</h3>
+<p>The <b>Discrete Fourier Transform</b> of the coefficient vector a = (a₀, …, a<sub>n−1</sub>) is the vector of values at the n-th roots of unity:</p>
+<div class="formula">y_k = A(ω_n^k) = Σ_(j=0..n−1)  a_j · ω_n^(kj),   k = 0, 1, …, n − 1
+(n a power of 2)
+Direct computation: n values × n terms = Θ(n²).</div>
+<p>The FFT splits A by even and odd coefficients: A(x) = A<sup>[0]</sup>(x²) + x·A<sup>[1]</sup>(x²), where A<sup>[0]</sup> = a₀ + a₂x + a₄x² + … and A<sup>[1]</sup> = a₁ + a₃x + a₅x² + …. By the halving lemma, x² runs over only n/2 points, so each half is a DFT of size n/2.</p>
+<div class="formula">RECURSIVE-FFT(a)                         // n = a.length, a power of 2
+  if n == 1  return a
+  ω_n = e^(2πi/n);   ω = 1
+  y⁰ = RECURSIVE-FFT(a₀, a₂, …, a_(n−2))     // even coefficients
+  y¹ = RECURSIVE-FFT(a₁, a₃, …, a_(n−1))     // odd coefficients
+  for k = 0 to n/2 − 1
+      y_k       = y⁰_k + ω · y¹_k            // "butterfly"
+      y_(k+n/2) = y⁰_k − ω · y¹_k            // uses ω_n^(n/2) = −1
+      ω = ω · ω_n
+  return y
+
+T(n) = 2T(n/2) + Θ(n)  =  Θ(n lg n)          (master theorem case 2, Chapter 2)</div>
+
+<figure>
+<svg width="680" height="190" viewBox="0 0 680 190">
+  <g stroke="#7a8699" stroke-width="1.4">
+    <line x1="340" y1="40" x2="180" y2="70"/><line x1="340" y1="40" x2="500" y2="70"/>
+    <line x1="180" y1="94" x2="100" y2="124"/><line x1="180" y1="94" x2="260" y2="124"/><line x1="500" y1="94" x2="420" y2="124"/><line x1="500" y1="94" x2="580" y2="124"/>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <rect x="230" y="16" width="220" height="24" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="340" y="32">(a0, a1, a2, a3, a4, a5, a6, a7)</text>
+    <rect x="100" y="70" width="160" height="24" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="180" y="86">(a0, a2, a4, a6)</text>
+    <rect x="420" y="70" width="160" height="24" rx="6" fill="#fff3dc" stroke="#a05e00"/><text x="500" y="86">(a1, a3, a5, a7)</text>
+    <rect x="55" y="124" width="90" height="24" rx="6" fill="#f1f3f7" stroke="#7a8699"/><text x="100" y="140">(a0, a4)</text>
+    <rect x="215" y="124" width="90" height="24" rx="6" fill="#f1f3f7" stroke="#7a8699"/><text x="260" y="140">(a2, a6)</text>
+    <rect x="375" y="124" width="90" height="24" rx="6" fill="#f1f3f7" stroke="#7a8699"/><text x="420" y="140">(a1, a5)</text>
+    <rect x="535" y="124" width="90" height="24" rx="6" fill="#f1f3f7" stroke="#7a8699"/><text x="580" y="140">(a3, a7)</text>
+  </g>
+  <g font-size="10" fill="#5b6575">
+    <text x="20" y="32">n = 8</text><text x="20" y="86">2 × n/2</text><text x="20" y="176">leaf order a0 a4 a2 a6 a1 a5 a3 a7 = bit-reversed indices; lg 8 = 3 levels of butterflies, Θ(n) work per level</text>
+  </g>
+</svg>
+<figcaption>Figure 9.3 – The FFT recursion tree for n = 8: split into even and odd positions at every level.</figcaption>
+</figure>
+
+<h3>Inverse DFT</h3>
+<p>To get back from values to coefficients, run the same FFT with ω<sub>n</sub><sup>−1</sup> in place of ω<sub>n</sub> and divide every result by n:</p>
+<div class="formula">a_j = (1/n) · Σ_(k=0..n−1)  y_k · ω_n^(−kj)          also Θ(n lg n)</div>
+
+<h3>Worked example: (1 + 2x)(3 + x)</h3>
+<div class="formula">Product has degree 2, so use n = 4 points:  ω₄ = i,  roots 1, i, −1, −i.
+a = (1, 2, 0, 0):  A(1) = 3,  A(i) = 1 + 2i,  A(−1) = −1,  A(−i) = 1 − 2i
+  (FFT view: evens (1, 0) → (1, 1); odds (2, 0) → (2, 2);
+   y0 = 1 + 1·2 = 3,  y2 = 1 − 2 = −1,  y1 = 1 + i·2,  y3 = 1 − i·2)
+b = (3, 1, 0, 0):  B(1) = 4,  B(i) = 3 + i,   B(−1) = 2,   B(−i) = 3 − i
+Pointwise:  C = (12,  (1+2i)(3+i) = 1 + 7i,  −2,  (1−2i)(3−i) = 1 − 7i)
+Inverse:   c0 = (12 + (1+7i) − 2 + (1−7i)) / 4 = 12/4 = 3
+           c1 = (12 + (1+7i)(−i) + (−2)(−1) + (1−7i)(i)) / 4 = 28/4 = 7
+           c2 = (12 − (1+7i) − 2 − (1−7i)) / 4 = 8/4 = 2,     c3 = 0
+Result: 3 + 7x + 2x²   ✓  (school method: 3 + x + 6x + 2x²)</div>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+Evaluate at the 2n-th roots of unity with the FFT (Θ(n lg n)), multiply pointwise (Θ(n)), interpolate with the inverse FFT (Θ(n lg n)). The halving lemma gives T(n) = 2T(n/2) + Θ(n).</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Two shopkeepers comparing bills line by line takes ages. Instead, each converts their bill into a few “checkpoint totals” at agreed moments (evaluation), they multiply the checkpoints quickly, and an accountant rebuilds the final bill from them (interpolation). The FFT is choosing checkpoints so cleverly that the conversions themselves become fast.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“FFT multiplies polynomials in Θ(n).” Only the pointwise step is Θ(n); evaluation and interpolation make it <b>Θ(n lg n)</b>.</li>
+  <li>“Use n points for a product of two degree-bound-n polynomials.” The product has degree-bound <b>2n − 1</b>, so you need <b>2n</b> points (pad with zeros).</li>
+  <li>“The inverse DFT uses ω<sub>n</sub> and multiplies by n.” It uses ω<sub>n</sub><sup>−1</sup> and <b>divides</b> by n.</li>
+  <li>“ω<sub>n</sub><sup>n/2</sup> = 1.” It is <b>−1</b>; that minus sign is the butterfly.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 10. APPROXIMATION ============================ -->
+<section>
+<h2>10. Approximation algorithms</h2>
+<p>If a problem is NP-complete, you can still be practical. Options: exponential algorithms for small inputs (backtracking, branch and bound, Chapter 6), fast algorithms for special cases, or <b>approximation algorithms</b>: polynomial time, with a <b>proven guarantee</b> on how far from optimal the answer can be.</p>
+<div class="formula">C  = cost of the solution the algorithm returns,   C* = cost of an optimal solution
+Approximation ratio ρ(n):  max( C / C*,  C* / C )  ≤  ρ(n)  for every input of size n
+Minimisation → C ≤ ρ·C*.   Maximisation → C ≥ C*/ρ.   ρ ≥ 1; ρ = 1 means exact.</div>
+<p>An algorithm with ratio ρ(n) is called a <b>ρ(n)-approximation algorithm</b>. An <b>approximation scheme</b> takes an extra ε &gt; 0 and gives ratio 1 + ε (PTAS, or FPTAS if also polynomial in 1/ε; subset sum has one).</p>
+
+<h3>APPROX-VERTEX-COVER: a 2-approximation</h3>
+<div class="formula">APPROX-VERTEX-COVER(G)
+  C = ∅
+  E′ = G.E
+  while E′ ≠ ∅
+      let (u, v) be any edge of E′
+      C = C ∪ {u, v}                                // take BOTH ends
+      remove from E′ every edge touching u or v
+  return C                                          // O(V + E)</div>
+<p><b>Why ratio 2:</b> let A be the edges picked. No two of them share an endpoint (after picking (u, v) we deleted everything touching u or v), so A is a <b>matching</b>. Any vertex cover, including the optimal C*, must contain at least one end of every edge in A, and these ends are all different. So |C*| ≥ |A|. The algorithm returns |C| = 2|A| ≤ 2|C*|.</p>
+
+<figure>
+<svg width="680" height="230" viewBox="0 0 680 230">
+  <g stroke="#c9d2df" stroke-width="1.8"><line x1="60" y1="50" x2="170" y2="115"/><line x1="60" y1="180" x2="170" y2="115"/><line x1="290" y1="115" x2="400" y2="50"/><line x1="290" y1="115" x2="400" y2="180"/></g>
+  <g stroke="#b3261e" stroke-width="3.6"><line x1="60" y1="50" x2="60" y2="180"/><line x1="170" y1="115" x2="290" y2="115"/><line x1="400" y1="50" x2="400" y2="180"/></g>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <circle cx="60" cy="50" r="17" fill="#fdecea" stroke="#b3261e" stroke-width="2"/><text x="60" y="55">1</text>
+    <circle cx="60" cy="180" r="17" fill="#fdecea" stroke="#b3261e" stroke-width="2"/><text x="60" y="185">2</text>
+    <circle cx="170" cy="115" r="17" fill="#fdecea" stroke="#b3261e" stroke-width="2"/><text x="170" y="120">3</text>
+    <circle cx="290" cy="115" r="17" fill="#fdecea" stroke="#b3261e" stroke-width="2"/><text x="290" y="120">4</text>
+    <circle cx="400" cy="50" r="17" fill="#fdecea" stroke="#b3261e" stroke-width="2"/><text x="400" y="55">5</text>
+    <circle cx="400" cy="180" r="17" fill="#fdecea" stroke="#b3261e" stroke-width="2"/><text x="400" y="185">6</text>
+  </g>
+  <g font-size="10.5">
+    <text x="436" y="34" font-weight="bold">Edge order:</text>
+    <text x="436" y="52">12, 13, 23, 34, 45, 46, 56</text>
+    <text x="436" y="76">pick 1–2: delete 13, 23</text>
+    <text x="436" y="94">pick 3–4: delete 45, 46</text>
+    <text x="436" y="112">pick 5–6: nothing left</text>
+    <text x="436" y="136" fill="#b3261e" font-weight="bold">C = {1, 2, 3, 4, 5, 6}, |C| = 6</text>
+    <text x="436" y="156" fill="#1b7f4b" font-weight="bold">best C* = {1, 3, 4, 5}, |C*| = 4</text>
+    <text x="436" y="176">ratio 6/4 = 1.5 ≤ 2 ✓</text>
+    <text x="436" y="196">matching A has 3 edges, so |C*| ≥ 3</text>
+  </g>
+  <text x="230" y="222" text-anchor="middle" font-size="10.5" fill="#5b6575">thick red edges = the matching A; every vertex ends up in C</text>
+</svg>
+<figcaption>Figure 10.1 – APPROX-VERTEX-COVER on two triangles joined by edge 3–4. Each triangle needs 2 cover vertices, so the optimum is 4; the algorithm returns 6.</figcaption>
+</figure>
+
+<h3>Metric TSP: a 2-approximation via the MST</h3>
+<p>In the <b>metric</b> TSP the costs obey the <b>triangle inequality</b>: c(u, w) ≤ c(u, v) + c(v, w) (a direct trip is never longer than a detour). Then:</p>
+<div class="formula">APPROX-TSP-TOUR(G, c)
+  pick a root r;  T = MST-PRIM(G, c, r)              // Chapter 7
+  H = vertices in PREORDER of a tree walk of T
+  return the tour H (visit in that order, return to r)
+
+Proof:  c(T) ≤ c(H*)        (delete one edge of the best tour H* → a spanning tree)
+        full walk W = 2·c(T) (each tree edge twice)
+        c(H) ≤ c(W)         (shortcuts never cost more: triangle inequality)
+        ⇒  c(H) ≤ 2·c(T) ≤ 2·c(H*)</div>
+
+<figure>
+<svg width="680" height="270" viewBox="0 0 680 270">
+  <text x="175" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f5fbf">MST from A, weight 3 + 4 + 4 + 4 = 15</text>
+  <text x="505" y="16" text-anchor="middle" font-size="12" font-weight="bold" fill="#1b7f4b">Preorder tour A, B, C, E, D, A = 24</text>
+  <line x1="340" y1="30" x2="340" y2="250" stroke="#c9d2df" stroke-dasharray="4 4"/>
+  <!-- left: MST -->
+  <g stroke="#1f5fbf" stroke-width="3"><line x1="40" y1="230" x2="175" y2="230"/><line x1="40" y1="230" x2="85" y2="95"/><line x1="85" y1="95" x2="220" y2="50"/><line x1="175" y1="230" x2="310" y2="185"/></g>
+  <g font-size="11" font-weight="bold" fill="#1f5fbf" text-anchor="middle"><text x="107" y="250">3</text><text x="50" y="160">4</text><text x="148" y="62">4</text><text x="252" y="228">4</text></g>
+  <!-- right: tour -->
+  <polygon fill="none" stroke="#1b7f4b" stroke-width="2.6" points="370,230 415,95 550,50 505,230 640,185"/>
+  <g font-size="11" font-weight="bold" fill="#1b7f4b" text-anchor="middle"><text x="380" y="160">4</text><text x="478" y="62">4</text><text x="544" y="142">5</text><text x="582" y="228">4</text><text x="440" y="205">7</text></g>
+  <g font-size="12" font-weight="bold" text-anchor="middle">
+    <circle cx="40" cy="230" r="14" fill="#e8f0fc" stroke="#1f5fbf"/><text x="40" y="234">A</text>
+    <circle cx="85" cy="95" r="14" fill="#e8f0fc" stroke="#1f5fbf"/><text x="85" y="99">B</text>
+    <circle cx="220" cy="50" r="14" fill="#e8f0fc" stroke="#1f5fbf"/><text x="220" y="54">C</text>
+    <circle cx="310" cy="185" r="14" fill="#e8f0fc" stroke="#1f5fbf"/><text x="310" y="189">D</text>
+    <circle cx="175" cy="230" r="14" fill="#e8f0fc" stroke="#1f5fbf"/><text x="175" y="234">E</text>
+    <circle cx="370" cy="230" r="14" fill="#e6f4ec" stroke="#1b7f4b"/><text x="370" y="234">A</text>
+    <circle cx="415" cy="95" r="14" fill="#e6f4ec" stroke="#1b7f4b"/><text x="415" y="99">B</text>
+    <circle cx="550" cy="50" r="14" fill="#e6f4ec" stroke="#1b7f4b"/><text x="550" y="54">C</text>
+    <circle cx="640" cy="185" r="14" fill="#e6f4ec" stroke="#1b7f4b"/><text x="640" y="189">D</text>
+    <circle cx="505" cy="230" r="14" fill="#e6f4ec" stroke="#1b7f4b"/><text x="505" y="234">E</text>
+  </g>
+</svg>
+<figcaption>Figure 10.2 – Five shops on a grid of roads, A(0,0), B(1,3), C(4,4), D(6,1), E(3,0), with city-block distance |Δx| + |Δy| (a metric). The tour costs 24 ≤ 2 × 15 = 30. The best tour A, B, C, D, E costs 20, so the real ratio here is 1.2.</figcaption>
+</figure>
+
+<h3>Other results to know</h3>
+<ul>
+  <li><b>General TSP</b> (no triangle inequality): for any constant ρ ≥ 1 there is <b>no</b> polynomial-time ρ-approximation unless P = NP.</li>
+  <li><b>GREEDY-SET-COVER</b> (repeatedly take the set covering the most uncovered elements): ratio H(max |S|) ≤ <b>ln |X| + 1</b>, a logarithmic factor, not a constant.</li>
+  <li>Christofides’ algorithm improves metric TSP to ratio 3/2 (not derived in CLRS).</li>
+</ul>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+Ratio ρ: answer within a factor ρ of optimal. Vertex cover: take both ends of a maximal matching, ratio 2. Metric TSP: MST + preorder walk, ratio 2, needs the triangle inequality. Greedy set cover: ratio about ln n.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Placing traffic police at junctions so every road is watched. A lazy officer picks any unwatched road and posts constables at <b>both</b> ends. You may use more constables than needed, but never more than <b>twice</b> the best plan, because the best plan needs one at each of those roads anyway.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“APPROX-VERTEX-COVER picks the highest-degree vertex.” No; it picks an arbitrary edge and takes both ends. The degree-greedy idea does <b>not</b> give ratio 2.</li>
+  <li>“The MST tour is a 2-approximation for every TSP.” Only with the <b>triangle inequality</b>.</li>
+  <li>“A 2-approximation returns exactly twice the optimum.” It returns <b>at most</b> twice; often much better (1.2 in Figure 10.2).</li>
+</ul></div>
+</section>
+
+<!-- ============================ 11. RANDOMIZED ============================ -->
+<section>
+<h2>11. Randomized algorithms</h2>
+<p>A <b>randomized algorithm</b> makes some choices by flipping coins (calling RANDOM). Its running time, or even its answer, can change from run to run on the <b>same</b> input. The benefit: no particular input is bad any more; only bad luck is, and we can make bad luck very unlikely.</p>
+
+<h3>Expected value basics</h3>
+<ul>
+  <li><b>Expected value</b>: E[X] = Σ x · Pr{X = x}. A fair die: E = (1 + 2 + … + 6)/6 = 3.5.</li>
+  <li><b>Linearity</b>: E[X + Y] = E[X] + E[Y], always, even if X and Y depend on each other.</li>
+  <li><b>Indicator variable</b>: I{A} = 1 if event A happens, else 0. Then E[I{A}] = Pr{A}. Counting problems become sums of indicators.</li>
+  <li><b>Waiting for success</b>: if each trial succeeds with probability p, the expected number of trials until the first success is <b>1/p</b> (a six on a die: 6 rolls on average).</li>
+</ul>
+
+<h3>Las Vegas vs Monte Carlo</h3>
+<figure>
+<svg width="680" height="200" viewBox="0 0 680 200">
+  <rect x="10" y="10" width="320" height="180" rx="10" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <rect x="350" y="10" width="320" height="180" rx="10" fill="#fff3dc" stroke="#a05e00"/>
+  <g font-size="13" font-weight="bold" text-anchor="middle"><text x="170" y="34" fill="#1b7f4b">LAS VEGAS</text><text x="510" y="34" fill="#a05e00">MONTE CARLO</text></g>
+  <g font-size="11">
+    <text x="26" y="60">✓ answer is <tspan font-weight="bold">always correct</tspan></text>
+    <text x="26" y="80">● running time is random</text>
+    <text x="26" y="100">● we bound the <tspan font-weight="bold">expected</tspan> time</text>
+    <text x="26" y="130" font-weight="bold">Examples</text>
+    <text x="26" y="150">randomized quicksort: E = Θ(n lg n)</text>
+    <text x="26" y="170">RANDOMIZED-SELECT: E = Θ(n)</text>
+    <text x="366" y="60">● running time is <tspan font-weight="bold">fixed</tspan> (bounded)</text>
+    <text x="366" y="80">✗ answer may be <tspan font-weight="bold">wrong</tspan> with small probability</text>
+    <text x="366" y="100">● repeat k times to shrink the error</text>
+    <text x="366" y="130" font-weight="bold">Examples</text>
+    <text x="366" y="150">Miller–Rabin primality test</text>
+    <text x="366" y="170">Karger’s random-contraction min cut</text>
+  </g>
+</svg>
+<figcaption>Figure 11.1 – Las Vegas gambles with <b>time</b>; Monte Carlo gambles with <b>correctness</b>. (Memory hook: in Las Vegas you always leave with the right answer, just maybe late.)</figcaption>
+</figure>
+
+<h3>Randomized quicksort and select (recap of Chapter 3)</h3>
+<p>RANDOMIZED-QUICKSORT picks the pivot uniformly at random. Your quiz asked when quicksort with a fixed first-element pivot hits its worst case: on already sorted input, every split is 0 and n − 1, giving Θ(n²). With a random pivot <b>no input</b> is bad: expected Θ(n lg n) on every input, though an unlucky run can still take Θ(n²). RANDOMIZED-SELECT has expected Θ(n), worst Θ(n²). Both are <b>Las Vegas</b>: the output is always correctly sorted / correctly selected.</p>
+
+<h3>The hiring problem</h3>
+<p>You interview n candidates one by one and hire each candidate who is better than everyone seen so far (firing the previous one). Hiring is expensive (cost c<sub>h</sub> each), so how many hires happen?</p>
+<ul>
+  <li><b>Worst case</b>: candidates arrive in increasing order of quality, and you hire all <b>n</b>.</li>
+  <li><b>Random order</b> (or you shuffle the list first, which makes it a randomized algorithm): let X<sub>i</sub> = I{candidate i is hired}. Candidate i is hired iff it is the best of the first i, which has probability <b>1/i</b>.</li>
+</ul>
+<div class="formula">E[hires] = Σ_(i=1..n) E[X_i] = 1 + 1/2 + 1/3 + … + 1/n = H_n = ln n + O(1)
+H_4 = 25/12 ≈ 2.08     H_7 = 363/140 ≈ 2.59     H_10 ≈ 2.93     H_100 ≈ 5.19
+Expected hiring cost O(c_h ln n), versus O(c_h n) in the worst case.</div>
+
+<figure>
+<svg width="680" height="245" viewBox="0 0 680 245">
+  <line x1="50" y1="180" x2="640" y2="180" stroke="#5b6575" stroke-width="1.4"/>
+  <g font-size="10.5" fill="#5b6575" text-anchor="middle">
+    <text x="100" y="198">1</text><text x="180" y="198">2</text><text x="260" y="198">3</text><text x="340" y="198">4</text><text x="420" y="198">5</text><text x="500" y="198">6</text><text x="580" y="198">7</text>
+    <text x="340" y="213">candidate number i (interview order)</text>
+  </g>
+  <g>
+    <rect x="80" y="108" width="40" height="72" fill="#1b7f4b"/>
+    <rect x="160" y="144" width="40" height="36" fill="#c9d2df"/>
+    <rect x="240" y="54" width="40" height="126" fill="#1b7f4b"/>
+    <rect x="320" y="90" width="40" height="90" fill="#c9d2df"/>
+    <rect x="400" y="18" width="40" height="162" fill="#1b7f4b"/>
+    <rect x="480" y="162" width="40" height="18" fill="#c9d2df"/>
+    <rect x="560" y="36" width="40" height="144" fill="#c9d2df"/>
+  </g>
+  <g font-size="11" font-weight="bold" text-anchor="middle">
+    <text x="100" y="102">4</text><text x="180" y="138">2</text><text x="260" y="48">7</text><text x="340" y="84">5</text><text x="420" y="14">9</text><text x="500" y="156">1</text><text x="580" y="30">8</text>
+  </g>
+  <polyline fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="5 4" points="80,108 240,108 240,54 400,54 400,18 640,18"/>
+  <text x="340" y="236" text-anchor="middle" font-size="10.5"><tspan fill="#1b7f4b" font-weight="bold">green = hired</tspan> · <tspan fill="#b3261e">dashed = best so far</tspan> · 3 hires here; E[hires] = H₇ ≈ 2.59</text>
+</svg>
+<figcaption>Figure 11.2 – Hiring problem with quality scores 4, 2, 7, 5, 9, 1, 8. Only candidates who beat the dashed “best so far” line are hired.</figcaption>
+</figure>
+
+<h3>Monte Carlo primality testing (briefly)</h3>
+<p>Is a 300-digit number n prime? Trial division is hopeless. <b>Fermat’s little theorem</b> says that if n is prime then a<sup>n−1</sup> ≡ 1 (mod n) for every a not divisible by n. So pick a random a and compute a<sup>n−1</sup> mod n with repeated squaring (O(lg n) multiplications). If the result is not 1, n is <b>certainly composite</b>. If it is 1, n is <b>probably prime</b>. A few composites, the <b>Carmichael numbers</b> (smallest 561 = 3 · 11 · 17), pass this test for every a coprime to n, so the plain Fermat test can be fooled.</p>
+<p><b>Miller–Rabin</b> adds a check for nontrivial square roots of 1 and closes that gap. Run with s random bases, it errs with probability at most <b>2<sup>−s</sup></b> (CLRS bound), and the error is <b>one-sided</b>: “composite” is always right; only “prime” can be wrong.</p>
+<div class="formula">Amplification: one run errs with probability ≤ 1/2.
+k independent runs all fooled:  (1/2)^k.     k = 10 → 1/1024 ≈ 0.001
+If one run errs with probability ≤ 1/4:     k = 5  → (1/4)^5 = 1/1024 as well</div>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+Las Vegas = always right, random time (randomized quicksort). Monte Carlo = fixed time, maybe wrong (Miller–Rabin, error ≤ 2<sup>−s</sup>). Hiring problem: E[hires] = H<sub>n</sub> ≈ ln n, worst case n.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Checking whether a sack of rice is adulterated. A Las Vegas inspector keeps sampling until certain, so the answer is right but the time varies. A Monte Carlo inspector takes exactly 10 random fistfuls and gives a verdict; usually right, occasionally fooled, and more fistfuls make being fooled rarer.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“Randomized quicksort is a Monte Carlo algorithm.” No: its output is always correct; only its time is random. It is <b>Las Vegas</b>.</li>
+  <li>“A randomized algorithm’s worst case improves to Θ(n lg n).” The <b>expected</b> time improves; the worst case is still Θ(n²).</li>
+  <li>“Miller–Rabin can wrongly call a prime composite.” No; the error is one-sided (only “prime” can be wrong).</li>
+  <li>“Expected hires in random order is n/2.” It is H<sub>n</sub> ≈ ln n.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 12. REVISION ============================ -->
+<section class="page-break">
+<h2>12. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+  <li>Polynomial time O(n<sup>k</sup>) = tractable; n is the input <b>length</b>.</li>
+  <li><b>P</b>: solve fast. <b>NP</b>: verify a yes-certificate fast. <b>co-NP</b>: complements of NP. P ⊆ NP ∩ co-NP. P = NP? <b>open</b>.</li>
+  <li>A ≤<sub>p</sub> B: B is at least as hard. B ∈ P ⇒ A ∈ P; A NP-hard ⇒ B NP-hard.</li>
+  <li><b>NP-hard</b>: all of NP reduces to it. <b>NPC</b> = NP-hard ∩ NP. Halting: NP-hard, not in NP.</li>
+  <li>Prove X NPC: X ∈ NP <b>and</b> known NPC ≤<sub>p</sub> X. Cook–Levin: SAT first.</li>
+  <li>Tree: CIRCUIT-SAT → SAT → 3-SAT → CLIQUE → VC → HAM-CYCLE → TSP; 3-SAT → SUBSET-SUM.</li>
+  <li>Easy: 2-SAT, 2-colouring, Euler tour, MST, shortest path, max-flow, LP, PRIMES. NPC: 3-SAT, 3-colouring, Ham. cycle, TSP, clique, VC, IS, subset sum, knapsack.</li>
+  <li>Knapsack Θ(nW) is pseudo-polynomial, not polynomial.</li>
+  <li>Clique k in G ⇔ VC |V| − k in Ḡ. S independent ⇔ V − S is a cover.</li>
+  <li>KMP: π[q] = longest proper prefix that is a suffix; text pointer never moves back; Θ(n + m).</li>
+  <li>Rabin–Karp: hash hit ≠ match (spurious); expected O(n + m), worst like naive.</li>
+  <li>FFT: evaluate at roots of unity, multiply pointwise, inverse FFT; Θ(n lg n).</li>
+  <li>APPROX-VC ratio 2 (maximal matching); metric TSP ratio 2 (MST preorder); set cover ln n + 1.</li>
+  <li>Las Vegas: always right. Monte Carlo: maybe wrong. Hiring: E = H<sub>n</sub>.</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">x ∈ A ⇔ f(x) ∈ B,  f poly time
+Naive: (n − m + 1) shifts,
+  O((n − m + 1)m)
+RK: t_(s+1) = (d(t_s − T[s+1]h)
+       + T[s+m+1]) mod q
+    h = d^(m−1) mod q
+π(ababaca) = 0 0 1 2 3 0 1
+KMP Θ(n + m);  FA Θ(n) match
+ω_n = e^(2πi/n);  ω_n^(n/2) = −1
+y_k = Σ a_j ω_n^(kj)
+a_j = (1/n) Σ y_k ω_n^(−kj)
+FFT: T(n) = 2T(n/2) + Θ(n)
+          = Θ(n lg n)
+ρ: max(C/C*, C*/C) ≤ ρ(n)
+VC: |C| = 2|A| ≤ 2|C*|
+TSP: c(H) ≤ 2c(T) ≤ 2c(H*)
+|Ē| = V(V−1)/2 − E
+E[hires] = H_n = ln n + O(1)
+MC error after k runs: ε^k</div>
+</div>
+</div>
+
+<h3>Symptom → answer map</h3>
+<table>
+  <tr><th>If the question says …</th><th>The answer is about …</th></tr>
+  <tr><td>“can be checked quickly given a solution”</td><td>NP (polynomial-time verifier)</td></tr>
+  <tr><td>“to prove X is NP-hard, reduce …”</td><td>a known NPC problem <b>to</b> X</td></tr>
+  <tr><td>“an NP-complete problem is solved in polynomial time”</td><td>then P = NP</td></tr>
+  <tr><td>NP-hard but not in NP</td><td>halting problem (undecidable)</td></tr>
+  <tr><td>every edge once / every vertex once</td><td>Euler: P / Hamiltonian: NP-complete</td></tr>
+  <tr><td>2 literals per clause / 3 literals per clause</td><td>2-SAT: P / 3-SAT: NP-complete</td></tr>
+  <tr><td>knapsack DP Θ(nW) “proves P = NP”</td><td>no: pseudo-polynomial</td></tr>
+  <tr><td>clique of size k ⇔ ?</td><td>vertex cover of size |V| − k in the complement</td></tr>
+  <tr><td>hash values equal but strings differ</td><td>spurious hit (Rabin–Karp)</td></tr>
+  <tr><td>never re-read text characters; Θ(n + m) worst case</td><td>KMP with the prefix function π</td></tr>
+  <tr><td>multiply two big polynomials or integers fast</td><td>FFT, Θ(n lg n)</td></tr>
+  <tr><td>within twice the optimum, polynomial time</td><td>2-approximation (APPROX-VC, metric TSP)</td></tr>
+  <tr><td>always correct, random running time</td><td>Las Vegas (randomized quicksort)</td></tr>
+  <tr><td>fixed time, small chance of a wrong answer</td><td>Monte Carlo (Miller–Rabin)</td></tr>
+  <tr><td>expected number of hires in random order</td><td>H<sub>n</sub> ≈ ln n</td></tr>
+</table>
+</section>
+
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1>Workbook – Chapter 9: NP-Completeness and Advanced Topics</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 40 minutes · Don’t look back at the notes.</p>
+
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+
+<div class="q"><div class="stem"><span class="num">Q1.</span>What does it mean for a decision problem to be in NP?</div>
+<div class="opts one"><div>(a) It cannot be solved in polynomial time</div><div>(b) A proposed “yes” certificate can be verified in polynomial time</div><div>(c) It can be solved in polynomial time by an ordinary deterministic algorithm</div><div>(d) Every problem in NP reduces to it in polynomial time</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q2.</span>Suppose A ≤<sub>p</sub> B. Which statement must be true?</div>
+<div class="opts one"><div>(a) If A ∈ P, then B ∈ P</div><div>(b) If B is NP-hard, then A is NP-hard</div><div>(c) A and B are equally hard</div><div>(d) If B ∈ P, then A ∈ P</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q3.</span>Which problem did the Cook–Levin theorem first prove NP-complete?</div>
+<div class="opts"><div>(a) SAT</div><div>(b) TSP</div><div>(c) CLIQUE</div><div>(d) VERTEX-COVER</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q4.</span>A problem X is NP-complete when:</div>
+<div class="opts one"><div>(a) X is in NP</div><div>(b) X is NP-hard</div><div>(c) X is in NP and X is NP-hard</div><div>(d) X has been proved to have no polynomial-time algorithm</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q5.</span>Which of these problems is known to be in P?</div>
+<div class="opts"><div>(a) 3-SAT</div><div>(b) Hamiltonian cycle</div><div>(c) Euler tour</div><div>(d) Graph 3-colouring</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q6.</span>In KMP, the prefix function value π[q] is:</div>
+<div class="opts one"><div>(a) the length of the longest proper prefix of P[1..q] that is also a suffix of P[1..q]</div><div>(b) the number of times P[q] occurs in P</div><div>(c) the next shift at which the text pointer restarts</div><div>(d) the length of the longest suffix of the text that matches P</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q7.</span>In Rabin–Karp, a <b>spurious hit</b> is:</div>
+<div class="opts one"><div>(a) a valid shift that the algorithm misses</div><div>(b) an overflow while computing the rolling hash</div><div>(c) a mismatch detected in O(1) time</div><div>(d) a window whose hash equals the pattern’s hash although the strings differ</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q8.</span>What is the running time of the recursive FFT on n = 2<sup>k</sup> points?</div>
+<div class="opts"><div>(a) Θ(n)</div><div>(b) Θ(n lg n)</div><div>(c) Θ(n²)</div><div>(d) Θ(lg n)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q9.</span>What approximation ratio does APPROX-VERTEX-COVER guarantee?</div>
+<div class="opts"><div>(a) 2</div><div>(b) 1.5</div><div>(c) ln n</div><div>(d) 1</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q10.</span>Which description fits a Las Vegas algorithm?</div>
+<div class="opts one"><div>(a) Fixed running time, but the answer may be wrong with small probability</div><div>(b) Its worst-case time is always polynomial</div><div>(c) It makes no random choices</div><div>(d) Its answer is always correct, but its running time is random</div></div></div>
+
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+
+<div class="q"><div class="stem"><span class="num">Q11.</span>A logistics firm wants the exact cheapest round trip through its 60 depots every night. Its engineer shows that the decision version of the problem is NP-complete. Road distances obey the triangle inequality. What should the firm do?</div>
+<div class="opts one"><div>(a) Keep searching for an exact polynomial algorithm; one is sure to exist</div><div>(b) Run Dijkstra from the main depot; it gives the best round trip</div><div>(c) Accept a near-optimal tour, e.g. the MST-based method that is at most twice the best</div><div>(d) Run Floyd–Warshall; its table contains the optimal tour</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q12.</span>An intern wants to prove that a new exam-scheduling problem SCHED is NP-hard. She writes a polynomial-time reduction from SCHED to SAT. Which review comment is right?</div>
+<div class="opts one"><div>(a) Wrong direction: she must reduce a known NP-complete problem, such as 3-SAT, to SCHED</div><div>(b) Correct: this proves SCHED is NP-hard</div><div>(c) Correct: this proves SCHED is in P</div><div>(d) She must first prove that SAT is in P</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q13.</span>A university plagiarism checker scans 10 lakh characters of submissions for a fixed 40-character phrase. The vendor contract demands a guaranteed worst-case linear time. Which algorithm meets it?</div>
+<div class="opts"><div>(a) Naive matcher</div><div>(b) Rabin–Karp</div><div>(c) Hash every substring of length 40</div><div>(d) Knuth–Morris–Pratt</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q14.</span>A bank’s fraud team runs Rabin–Karp on long digit strings with modulus q = 7. Real matches are rare, yet the search is slow. Which explanation is right?</div>
+<div class="opts one"><div>(a) Rabin–Karp is always Θ(n²)</div><div>(b) With so small a q, about 1 window in 7 is a spurious hit needing an m-character check; use a large prime q</div><div>(c) Each rolling-hash update costs Θ(m)</div><div>(d) q should be made even smaller to reduce collisions</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q15.</span>A cryptography team must multiply two polynomials, each with 10 lakh coefficients, many times a day. Which method is fastest?</div>
+<div class="opts one"><div>(a) The school method, multiplying every pair of terms</div><div>(b) FFT, pointwise multiplication, then inverse FFT</div><div>(c) Evaluate at 2n random integers and use Lagrange interpolation</div><div>(d) Horner’s rule on each coefficient</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q16.</span>A telecom firm must place monitors at road junctions so that every road has a monitor at one end or the other. It needs an answer in polynomial time with a proven quality bound. What should it run?</div>
+<div class="opts one"><div>(a) Try every subset of junctions</div><div>(b) Repeatedly take the highest-degree junction; this is guaranteed within 2 of optimal</div><div>(c) Repeatedly take any unwatched road and place monitors at both ends; at most twice the optimum</div><div>(d) Dijkstra from the busiest junction</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q17.</span>An e-commerce site sorts product lists with quicksort that always uses the last element as pivot. A rival keeps sending already sorted lists, and the server slows down badly. What is the best fix?</div>
+<div class="opts one"><div>(a) Choose the pivot at random, giving expected Θ(n lg n) on every input</div><div>(b) Switch to a Monte Carlo sort that may occasionally misorder items</div><div>(c) Increase the recursion stack size</div><div>(d) Nothing; quicksort is always Θ(n lg n)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q18.</span>An HR agency interviews 100 candidates in random order and hires each one who is better than everyone seen before. About how many hires should it expect?</div>
+<div class="opts"><div>(a) 50</div><div>(b) 100</div><div>(c) 10</div><div>(d) about 5.2</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q19.</span>A fintech app generates RSA keys and runs Miller–Rabin with 20 random bases on each candidate number. Which statement is true?</div>
+<div class="opts one"><div>(a) Its answer is always correct, so it is a Las Vegas algorithm</div><div>(b) An answer of “composite” may be wrong</div><div>(c) An answer of “prime” is wrong with probability at most 2<sup>−20</sup>; “composite” is always right</div><div>(d) Its running time is exponential in the number of digits</div></div></div>
+
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q"><div class="stem"><span class="num">Q20.</span>Every NP-hard problem is in NP.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q21.</span>If any NP-complete problem can be solved in polynomial time, then P = NP.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q22.</span>NP stands for “not polynomial”, so no problem in NP can ever be solved in polynomial time.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q23.</span>P ⊆ NP.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q24.</span>In the KMP matcher, the index into the text never moves backwards.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q25.</span>Rabin–Karp always runs in O(n + m) time, even in the worst case.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q26.</span>The MST preorder tour is within twice the optimum for every TSP instance, even when the triangle inequality fails.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q27.</span>In any undirected graph G = (V, E), S is an independent set if and only if V − S is a vertex cover.</div><div class="tf">True / False</div></div>
+
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+
+<div class="q"><div class="stem"><span class="num">Q28.</span>What is the prefix function π[1..8] of P = abacabab?</div>
+<div class="opts"><div>(a) 0, 0, 1, 0, 1, 2, 3, 4</div><div>(b) 0, 0, 1, 0, 1, 2, 3, 2</div><div>(c) 0, 1, 0, 1, 0, 1, 2, 3</div><div>(d) 0, 0, 1, 1, 2, 2, 3, 2</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q29.</span>Rabin–Karp with d = 10 and q = 7 searches T = 7182818284 for P = 18. How many spurious hits occur?</div>
+<div class="opts"><div>(a) 1</div><div>(b) 0</div><div>(c) 2</div><div>(d) 3</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q30.</span>The naive matcher runs with a text of length n = 12 and a pattern of length m = 4. How many shifts does it try?</div>
+<div class="opts"><div>(a) 8</div><div>(b) 12</div><div>(c) 9</div><div>(d) 48</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q31.</span>A graph G has 8 vertices and its largest clique has 5 vertices. What is the size of a minimum vertex cover of the complement graph Ḡ?</div>
+<div class="opts"><div>(a) 5</div><div>(b) 8</div><div>(c) 13</div><div>(d) 3</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q32.</span>APPROX-VERTEX-COVER runs on the path p–q–r–s–t–u and examines edges in the order pq, qr, rs, st, tu. What are the size of its cover and the optimal size?</div>
+<div class="opts"><div>(a) 6 and 3</div><div>(b) 3 and 3</div><div>(c) 4 and 3</div><div>(d) 6 and 2</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q33.</span>For a metric TSP instance, the MST has total weight 40. What is the largest cost the tour from APPROX-TSP-TOUR can have?</div>
+<div class="opts"><div>(a) 40</div><div>(b) 80</div><div>(c) 60</div><div>(d) 120</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q34.</span>In the hiring problem with n = 4 candidates in random order, what is the expected number of hires?</div>
+<div class="opts"><div>(a) 2</div><div>(b) 4</div><div>(c) 2.5</div><div>(d) 25/12 ≈ 2.08</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q35.</span>With ω₄ = i, what is the DFT of the coefficient vector (2, 0, 1, 0), i.e. the values of A(x) = 2 + x² at 1, i, −1, −i?</div>
+<div class="opts"><div>(a) (3, 1 + i, 1, 1 − i)</div><div>(b) (3, 3, 1, 1)</div><div>(c) (3, 1, 3, 1)</div><div>(d) (2, 0, 1, 0)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q36.</span>A Monte Carlo test is wrong with probability at most 1/4 per run, and runs are independent. What is the fewest number of runs that brings the error probability to at most 1/1000?</div>
+<div class="opts"><div>(a) 4</div><div>(b) 5</div><div>(c) 10</div><div>(d) 250</div></div></div>
+</section>
+
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break">
+<h1>Answer key with short explanations</h1>
+<table class="key" style="break-inside:auto;">
+  <tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+  <tr><td>1</td><td>b</td><td>NP = a yes-answer has a certificate checkable in polynomial time. (c) is P; (d) is NP-hard.</td></tr>
+  <tr><td>2</td><td>d</td><td>Solve A by mapping it to B and running B’s fast algorithm. Hardness flows from A to B, not back.</td></tr>
+  <tr><td>3</td><td>a</td><td>Cook–Levin (1971): SAT is NP-complete. All other NPC proofs chain back to it.</td></tr>
+  <tr><td>4</td><td>c</td><td>NPC needs both: membership in NP and NP-hardness. (d) is not known for any NPC problem.</td></tr>
+  <tr><td>5</td><td>c</td><td>Euler tour (each edge once) needs connectivity and even degrees: O(E). The others are NP-complete.</td></tr>
+  <tr><td>6</td><td>a</td><td>π[q] is the longest proper prefix of P[1..q] that is also its suffix.</td></tr>
+  <tr><td>7</td><td>d</td><td>Equal hashes but different strings; the character check rejects it, wasting m comparisons.</td></tr>
+  <tr><td>8</td><td>b</td><td>T(n) = 2T(n/2) + Θ(n) = Θ(n lg n).</td></tr>
+  <tr><td>9</td><td>a</td><td>Picked edges form a matching A; |C| = 2|A| ≤ 2|C*|.</td></tr>
+  <tr><td>10</td><td>d</td><td>Las Vegas: always right, random time (randomized quicksort). (a) is Monte Carlo.</td></tr>
+  <tr><td>11</td><td>c</td><td>NP-complete, so no exact fast method is known; metric TSP has a 2-approximation via the MST.</td></tr>
+  <tr><td>12</td><td>a</td><td>To show hardness, reduce a known NPC problem TO the new one. SCHED ≤<sub>p</sub> SAT shows nothing about hardness.</td></tr>
+  <tr><td>13</td><td>d</td><td>KMP is Θ(n + m) in the worst case. Rabin–Karp is only expected linear; naive is O((n − m + 1)m).</td></tr>
+  <tr><td>14</td><td>b</td><td>A random window matches p mod 7 about 1/7 of the time, so spurious hits pile up. A large prime q makes them rare.</td></tr>
+  <tr><td>15</td><td>b</td><td>FFT route is Θ(n lg n). School method and Lagrange interpolation are Θ(n²).</td></tr>
+  <tr><td>16</td><td>c</td><td>This is APPROX-VERTEX-COVER, ratio 2. The degree-greedy rule has no ratio-2 guarantee.</td></tr>
+  <tr><td>17</td><td>a</td><td>Sorted input + fixed end pivot gives Θ(n²) splits (your quiz). A random pivot makes every input expected Θ(n lg n).</td></tr>
+  <tr><td>18</td><td>d</td><td>E[hires] = H₁₀₀ ≈ ln 100 + 0.58 ≈ 5.19.</td></tr>
+  <tr><td>19</td><td>c</td><td>Miller–Rabin is Monte Carlo with one-sided error ≤ 2<sup>−s</sup>, s = 20; it runs in polynomial time.</td></tr>
+  <tr><td>20</td><td>F</td><td>The halting problem is NP-hard but undecidable, so it is not in NP.</td></tr>
+  <tr><td>21</td><td>T</td><td>Every NP problem reduces to an NPC problem, so all of NP would be solvable in polynomial time.</td></tr>
+  <tr><td>22</td><td>F</td><td>NP = nondeterministic polynomial. Every problem in P (e.g. sorting) is also in NP.</td></tr>
+  <tr><td>23</td><td>T</td><td>A polynomial-time solver is also a verifier: ignore the certificate and solve.</td></tr>
+  <tr><td>24</td><td>T</td><td>Only q falls back to π[q]; i only increases. That is why KMP is Θ(n).</td></tr>
+  <tr><td>25</td><td>F</td><td>Expected O(n + m); worst case Θ((n − m + 1)m), e.g. when every window is a hit.</td></tr>
+  <tr><td>26</td><td>F</td><td>Shortcutting needs the triangle inequality. Without it, no constant ratio is possible unless P = NP.</td></tr>
+  <tr><td>27</td><td>T</td><td>An edge is uncovered by V − S exactly when both its ends are in S.</td></tr>
+  <tr><td>28</td><td>b</td><td>a 0, ab 0, aba 1, abac 0, abaca 1, abacab 2, abacaba 3, abacabab 2 (“ab”).</td></tr>
+  <tr><td>29</td><td>a</td><td>Window hashes 1, 4, 5, 0, 4, 4, 5, 0, 0 and p = 18 mod 7 = 4. Hits at 18, 81, 18; only 81 is spurious.</td></tr>
+  <tr><td>30</td><td>c</td><td>n − m + 1 = 12 − 4 + 1 = 9. (36 = 9 × 4 is the worst-case number of character comparisons; 48 = n × m is neither.)</td></tr>
+  <tr><td>31</td><td>d</td><td>Clique k in G ⇔ vertex cover |V| − k in Ḡ: 8 − 5 = 3.</td></tr>
+  <tr><td>32</td><td>a</td><td>Picks pq, rs, tu (each removes its neighbours) → 6 vertices. Optimum {q, s, u} or {p, r, t} has 3.</td></tr>
+  <tr><td>33</td><td>b</td><td>c(H) ≤ 2·c(T) = 2 × 40 = 80.</td></tr>
+  <tr><td>34</td><td>d</td><td>H₄ = 1 + 1/2 + 1/3 + 1/4 = 25/12.</td></tr>
+  <tr><td>35</td><td>c</td><td>A(x) = 2 + x²: A(1) = 3, A(i) = 2 − 1 = 1, A(−1) = 3, A(−i) = 1.</td></tr>
+  <tr><td>36</td><td>b</td><td>(1/4)⁴ = 1/256 &gt; 1/1000, but (1/4)⁵ = 1/1024 ≤ 1/1000.</td></tr>
+</table>
+
+<div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> this was the last chapter, so you are ready to revise the whole course for the end-sem MCQ exam: redo the workbooks of Chapters 1–9 and read every revision sheet once more. <b>26–31:</b> reread the trap boxes here and redo the traces in Sections 7, 8 and 9. <b>Below 26:</b> reread Sections 2, 3, 4, 8 and 10; they carry most of the marks, then revise the earlier chapters’ revision sheets.</div>
+</section>
