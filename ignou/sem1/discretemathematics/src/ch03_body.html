@@ -1,0 +1,1660 @@
+<style>
+  /* Descriptive workbook (1, 5 and 10 mark questions) instead of MCQs:
+     hide the MCQ score bar and result panel the build adds, style the model answers. */
+  .quizbar, #results { display: none !important; }
+  .dq { border: 1px solid #c9d2df; border-radius: 8px; padding: 10px 12px; margin: 10px 0; break-inside: avoid; }
+  .dq .stem { font-weight: 500; }
+  .dq .num { font-weight: bold; color: #13306b; margin-right: 4px; }
+  .dq .marks { float: right; font-size: 9.5pt; font-weight: bold; color: #a05e00; background: #fff3dc;
+    border-radius: 10px; padding: 1px 8px; margin-left: 8px; }
+  .dq details { margin-top: 8px; }
+  .dq summary { cursor: pointer; color: #1f5fbf; font-weight: bold; font-size: 10.5pt; }
+  .dq details[open] { background: #f6f9fe; border-left: 4px solid #1f5fbf; padding: 4px 10px 8px; border-radius: 4px; }
+  .dq details > :not(summary) { margin-top: 6px; }
+  svg { max-width: 100%; height: auto; }
+</style>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+  <div class="tag">IGNOU · MCA (New) · Semester 1 · MCS-212</div>
+  <h1>Discrete Mathematics</h1>
+  <div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 3: Regular Expressions and Finite Automata</b></div>
+  <div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">How to describe a set of strings with a short pattern, and how to build small machines that recognise them, produce output, or make guesses</div>
+  <div>
+    <span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+    <span class="pill">Exam traps</span><span class="pill">1, 5 and 10 mark questions</span><span class="pill">Model answers</span>
+  </div>
+
+  <h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+  <svg width="680" height="125" viewBox="0 0 680 125">
+    <g font-size="9.5" text-anchor="middle">
+      <text x="53" y="13" font-size="10.5" font-weight="bold" fill="#1f5fbf">BLOCK 4</text>
+      <text x="217" y="13" font-size="10.5" font-weight="bold" fill="#a05e00">BLOCK 2: SETS &amp; COMPUTATION</text>
+      <text x="463" y="13" font-size="10.5" font-weight="bold" fill="#1f5fbf">BLOCK 4: GRAPH THEORY</text>
+      <text x="627" y="13" font-size="10.5" font-weight="bold" fill="#1b7f4b">BLOCKS 1, 3</text>
+      <rect x="15" y="22" width="76" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="53" y="38">Ch 1 ✓</text><text x="53" y="54">Graph</text><text x="53" y="67">basics</text>
+      <rect x="97" y="22" width="76" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="135" y="38">Ch 2 ✓</text><text x="135" y="54">Sets, rel.</text><text x="135" y="67">&amp; functions</text>
+      <rect x="179" y="22" width="76" height="56" rx="6" fill="#1f5fbf"/><text x="217" y="38" fill="#fff" font-weight="bold">Ch 3</text><text x="217" y="54" fill="#fff" font-weight="bold">Regular exp.</text><text x="217" y="67" fill="#fff" font-weight="bold">&amp; automata</text>
+      <rect x="261" y="22" width="76" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="299" y="38">Ch 4</text><text x="299" y="54">Turing</text><text x="299" y="67">machines</text>
+      <rect x="343" y="22" width="76" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="381" y="38">Ch 5</text><text x="381" y="54">Paths &amp;</text><text x="381" y="67">trees</text>
+      <rect x="425" y="22" width="76" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="463" y="38">Ch 6</text><text x="463" y="54">Euler &amp;</text><text x="463" y="67">Hamilton</text>
+      <rect x="507" y="22" width="76" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="545" y="38">Ch 7</text><text x="545" y="54">Colouring</text><text x="545" y="67">&amp; planar</text>
+      <rect x="589" y="22" width="76" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df" stroke-dasharray="4 3"/><text x="627" y="38">Ch 8+</text><text x="627" y="54">Logic &amp;</text><text x="627" y="67">counting</text>
+      <line x1="94" y1="20" x2="94" y2="82" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="340" y1="20" x2="340" y2="82" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="586" y1="20" x2="586" y2="82" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <text x="340" y="102" font-size="10.5" fill="#5b6575">Syllabus: Block 2, Unit 2 – Automata and Languages (regular expressions, regular languages,</text>
+      <text x="340" y="117" font-size="10.5" fill="#5b6575">finite automata, Moore and Mealy machines, non-deterministic finite automata)</text>
+    </g>
+  </svg>
+
+  <div class="box oneline" style="margin-top:14px;">
+    <b class="lbl">What you will be able to answer after this chapter</b>
+    <ul>
+      <li>Define alphabet, string, length, Λ, concatenation, reverse, language, Σ* and Σ+.</li>
+      <li><b>Define a regular expression</b>, state the rules to build one, and find the RE for a list such as {aa, aba, abba, …}.</li>
+      <li>Use the algebra of regular expressions, and disprove a false identity with one string.</li>
+      <li>Write a DFA as a 5-tuple, draw its diagram and table, and trace strings through it.</li>
+      <li><b>Design a DFA</b> for a given language, with a dead state where needed.</li>
+      <li><b>Compare Moore and Mealy machines</b> and draw both for the same task.</li>
+      <li>Define an NFA, decide acceptance, state <b>DFA vs NFA</b>, and convert an NFA to a DFA.</li>
+    </ul>
+  </div>
+  <h3>What is inside</h3>
+  <ol class="toc" style="columns:2;">
+    <li>Machines that say yes or no</li>
+    <li>Alphabets and strings</li>
+    <li>Languages, Σ* and Σ+</li>
+    <li>Regular expressions</li>
+    <li>Algebra of regular expressions</li>
+    <li>Regular languages</li>
+    <li>Finite automata (DFA)</li>
+    <li>Another method; designing DFAs</li>
+    <li>Moore and Mealy machines</li>
+    <li>Non-deterministic finite automata</li>
+    <li>DFA vs NFA and equivalence</li>
+    <li>Revision sheet</li>
+    <li>Workbook with model answers</li>
+  </ol>
+</section>
+
+<!-- ============================ 1. BIG IDEA ============================ -->
+<section class="page-break">
+<h2>1. The big idea: machines that say yes or no</h2>
+<p>Think about the OTP box on a payment page. You type some digits. The page does not care what the digits mean. It only answers one question: <b>is this string the right kind of string?</b> Yes or no. A metro turnstile does the same with your token, and a form checks your mobile number the same way: “10 digits, first digit 6 to 9”.</p>
+<p>This chapter is about two tools for such checks:</p>
+<ul>
+  <li>a <b>regular expression</b>: a short <b>pattern</b> that describes a whole set of strings, like ab*a or (0 + 1)*11;</li>
+  <li>a <b>finite automaton</b> (FA): a small <b>machine</b> that reads a string one symbol at a time and, at the end, says <b>accept</b> or <b>reject</b>.</li>
+</ul>
+<p>The two tools are two sides of one coin. Every pattern has a machine, and every machine has a pattern. The sets of strings they describe are called <b>regular languages</b>.</p>
+
+<figure>
+<svg width="680" height="158" viewBox="0 0 680 158">
+  <defs><marker id="c3h1" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <text x="77" y="36" font-size="10.5" text-anchor="middle" fill="#5b6575">input: the OTP you type</text>
+  <rect x="25" y="50" width="26" height="26" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="38.0" y="68" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">4</text>
+  <rect x="51" y="50" width="26" height="26" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="64.0" y="68" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">8</text>
+  <rect x="77" y="50" width="26" height="26" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="90.0" y="68" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">2</text>
+  <rect x="103" y="50" width="26" height="26" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="116.0" y="68" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">9</text>
+  <line x1="135" y1="63" x2="208" y2="63" stroke="#5b6575" stroke-width="2" marker-end="url(#c3h1)"/>
+  <rect x="210" y="22" width="220" height="82" rx="8" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.5"/>
+  <text x="320" y="48" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">Finite automaton</text>
+  <text x="320" y="70" font-size="10.5" text-anchor="middle" fill="#222">reads one symbol at a time,</text>
+  <text x="320" y="87" font-size="10.5" text-anchor="middle" fill="#222">remembers only its current state</text>
+  <line x1="430" y1="48" x2="498" y2="31" stroke="#5b6575" stroke-width="2" marker-end="url(#c3h1)"/>
+  <line x1="430" y1="80" x2="498" y2="97" stroke="#5b6575" stroke-width="2" marker-end="url(#c3h1)"/>
+  <rect x="500" y="12" width="160" height="36" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="580" y="35" font-size="12" text-anchor="middle" fill="#1b7f4b" font-weight="bold">✓ Accept (yes)</text>
+  <rect x="500" y="80" width="160" height="36" rx="6" fill="#fdecea" stroke="#b3261e"/>
+  <text x="580" y="103" font-size="12" text-anchor="middle" fill="#b3261e" font-weight="bold">✗ Reject (no)</text>
+  <text x="340" y="145" font-size="10.5" text-anchor="middle" fill="#5b6575">OTP check, metro turnstile, chai vending machine: each one only says yes or no to what you feed it</text>
+</svg>
+<figcaption>Figure 1.1 – A finite automaton is a yes/no checker. It reads the input once, left to right, and its only memory is which state it is in.</figcaption>
+</figure>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A watchman at a housing society gate with a short rule card: “let in only cars whose number starts with KA”. He does not keep notes. He just looks at each character in turn and keeps one thing in his head: “so far, so good” or “already wrong”. That “thing in his head” is the <b>state</b>.</div>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+Regular expression = a <b>pattern</b> for strings. Finite automaton = a <b>machine</b> that checks strings. Both describe the same family: <b>regular languages</b>.</div>
+
+<div class="box tip"><b class="lbl">Notation used in this chapter (and in the IGNOU block)</b>
+<ul>
+  <li><b>Λ</b> (capital lambda) is the <b>empty string</b>. Other books write <b>ε</b> or λ. The block sometimes prints it as ∧. All mean the same thing.</li>
+  <li><b>+</b> inside a regular expression means <b>or</b> (union). Other books write | or ∪. So a + b = a | b.</li>
+  <li><b>∅</b> (also printed Φ or ϕ) is the <b>empty language</b>, with no strings at all. It is <b>not</b> Λ.</li>
+  <li>The set of accepted strings of a machine M is written <b>L(M)</b>; the block also writes T(M).</li>
+</ul></div>
+</section>
+
+<!-- ============================ 2. ALPHABETS AND STRINGS ============================ -->
+<section>
+<h2>2. Alphabets and strings</h2>
+<p>Every pattern is built from some basic symbols. A PIN uses digits 0–9. A DNA string uses A, C, G, T. A binary file uses 0 and 1. That fixed set of symbols is the <b>alphabet</b>.</p>
+<table>
+  <tr><th style="width:26%">Word</th><th>Meaning</th></tr>
+  <tr><td><b>Alphabet Σ</b></td><td>A <b>finite</b>, non-empty set of symbols. Examples: Σ = {a, b}, Σ = {0, 1}, Σ = {z}.</td></tr>
+  <tr><td><b>Letter (symbol)</b></td><td>One member of the alphabet.</td></tr>
+  <tr><td><b>String (word)</b> over Σ</td><td>A finite sequence of letters from Σ, written side by side: abba, 0110.</td></tr>
+  <tr><td><b>Length |w|</b></td><td>The number of letters in w, counting repeats. |abba| = 4.</td></tr>
+  <tr><td><b>Empty string Λ</b></td><td>The string with no letters. |Λ| = 0. Also called the null string.</td></tr>
+  <tr><td><b>Concatenation uv</b></td><td>Write u and then v. If u = ab, v = baa, then uv = abbaa and vu = baaab. |uv| = |u| + |v|.</td></tr>
+  <tr><td><b>Reverse(w)</b></td><td>w spelt backwards. reverse(abb) = bba, reverse(173) = 371. For a language, reverse(L) = {reverse(w) : w ∈ L}.</td></tr>
+  <tr><td><b>Palindrome</b></td><td>A string with reverse(w) = w: Λ, a, aba, abba, malayalam.</td></tr>
+  <tr><td><b>Substring</b></td><td>A block of consecutive letters inside w. bab is a substring of ababa.</td></tr>
+</table>
+
+<figure>
+<svg width="680" height="155" viewBox="0 0 680 155">
+  <text x="30" y="33" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">u =</text>
+  <rect x="55" y="15" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/>
+  <text x="68.0" y="33" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">a</text>
+  <rect x="81" y="15" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/>
+  <text x="94.0" y="33" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">b</text>
+  <text x="115" y="33" font-size="11" text-anchor="start" fill="#5b6575">|u| = 2</text>
+  <text x="370" y="33" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">v =</text>
+  <rect x="395" y="15" width="26" height="26" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="408.0" y="33" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">b</text>
+  <rect x="421" y="15" width="26" height="26" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="434.0" y="33" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">a</text>
+  <rect x="447" y="15" width="26" height="26" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="460.0" y="33" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">a</text>
+  <text x="481" y="33" font-size="11" text-anchor="start" fill="#5b6575">|v| = 3</text>
+  <text x="30" y="83" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">uv =</text>
+  <rect x="55" y="65" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/>
+  <text x="68.0" y="83" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">a</text>
+  <rect x="81" y="65" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/>
+  <text x="94.0" y="83" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">b</text>
+  <rect x="107" y="65" width="26" height="26" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="120.0" y="83" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">b</text>
+  <rect x="133" y="65" width="26" height="26" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="146.0" y="83" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">a</text>
+  <rect x="159" y="65" width="26" height="26" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="172.0" y="83" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">a</text>
+  <text x="193" y="83" font-size="11" text-anchor="start" fill="#5b6575">= abbaa, length 5</text>
+  <text x="370" y="83" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">vu =</text>
+  <rect x="395" y="65" width="26" height="26" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="408.0" y="83" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">b</text>
+  <rect x="421" y="65" width="26" height="26" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="434.0" y="83" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">a</text>
+  <rect x="447" y="65" width="26" height="26" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="460.0" y="83" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">a</text>
+  <rect x="473" y="65" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/>
+  <text x="486.0" y="83" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">a</text>
+  <rect x="499" y="65" width="26" height="26" fill="#e8f0fc" stroke="#1f5fbf"/>
+  <text x="512.0" y="83" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">b</text>
+  <text x="533" y="83" font-size="11" text-anchor="start" fill="#5b6575">= baaab ≠ uv</text>
+  <text x="52" y="133" font-size="12" text-anchor="middle" fill="#222" font-weight="bold">reverse(abb) =</text>
+  <rect x="105" y="115" width="26" height="26" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="118.0" y="133" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">b</text>
+  <rect x="131" y="115" width="26" height="26" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="144.0" y="133" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">b</text>
+  <rect x="157" y="115" width="26" height="26" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="170.0" y="133" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">a</text>
+  <text x="191" y="133" font-size="11" text-anchor="start" fill="#5b6575">spelt backwards</text>
+  <rect x="395" y="115" width="26" height="26" fill="#fff" stroke="#5b6575" stroke-dasharray="3 3"/>
+  <text x="408" y="133" font-size="13" text-anchor="middle" fill="#5b6575" font-weight="bold">Λ</text>
+  <text x="430" y="133" font-size="11" text-anchor="start" fill="#5b6575">empty string: length 0,  Λu = uΛ = u</text>
+</svg>
+<figcaption>Figure 2.1 – Concatenation glues strings in order, so uv and vu are usually different. Λ is the “do nothing” string.</figcaption>
+</figure>
+
+<div class="formula">Worked example (the block's Ex. 1): u = ababb, v = baa
+uv   = ababb·baa   = ababbbaa        |uv| = 5 + 3 = 8
+vu   = baa·ababb   = baaababb
+u²   = uu          = ababbababb
+v²   = vv          = baabaa
+uuv  = ababb·ababb·baa = ababbababbbaa
+reverse(u) = bbaba</div>
+
+<p><b>Powers of a single letter.</b> Over Σ = {z}, write z<sup>n</sup> for z repeated n times (z<sup>0</sup> = Λ). Then z<sup>n</sup>z<sup>m</sup> = z<sup>n+m</sup>, so concatenation works like adding lengths. The block's examples:</p>
+<ul>
+  <li>L<sub>1</sub> = {z, zz, zzz, …} = {z<sup>n</sup> : n ≥ 1}. Joining two words of L<sub>1</sub> gives a word of L<sub>1</sub> again.</li>
+  <li>L<sub>2</sub> = {z, zzz, zzzzz, …} = {z<sup>2n+1</sup> : n ≥ 0}, the odd lengths. Here zzz·zzzzz = z<sup>8</sup> has even length, so it is <b>not</b> in L<sub>2</sub>.</li>
+  <li>L<sub>3</sub> = {Λ, zz, zzzz, …}, the even lengths, Λ included. L<sub>4</sub> = {z<sup>p</sup> : p prime}.</li>
+</ul>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A vehicle number such as KA01AB1234. The alphabet is the 26 capital letters plus 10 digits. The number is a string of length 10. Concatenation is how the RTO builds it: state code “KA”, then district “01”, then series “AB”, then “1234”. Swap the parts and you get a different (wrong) number: order matters.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li><b>Λ is a string, not a letter.</b> It is never a member of Σ. It has length 0.</li>
+  <li>uv ≠ vu in general. Only over a one-letter alphabet like {z} do they always agree.</li>
+  <li>Joining two palindromes need not give a palindrome: abba·aba = abbaaba, and its reverse is abaabba.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 3. LANGUAGES AND CLOSURE ============================ -->
+<section>
+<h2>3. Languages, Kleene star Σ* and Σ+</h2>
+<p>A <b>language</b> is simply a <b>set of strings</b> over an alphabet. “All valid Indian mobile numbers” is a language over {0, …, 9}. “All palindromes over {a, b}” is a language. A language can be finite or infinite. Languages are usually named L, L<sub>1</sub>, M, ….</p>
+<p>There are two ways to describe a language: give a <b>test</b> that tells whether a string belongs (this is what a machine does), or give a <b>recipe</b> that builds every word (this is what a regular expression does).</p>
+
+<h3>Kleene closure (Kleene star) Σ*</h3>
+<p><b>Σ*</b> is the language of <b>all</b> strings over Σ, of every length, <b>including Λ</b>. For Σ = {0, 1}: Σ* = {Λ, 0, 1, 00, 01, 10, 11, 000, …}. For any non-empty alphabet Σ* is infinite.</p>
+<p><b>Positive closure Σ+</b> is the same set <b>without Λ</b>: Σ+ = Σ* − {Λ}, the strings of length at least 1.</p>
+
+<figure>
+<svg width="680" height="166" viewBox="0 0 680 166">
+  <rect x="170" y="8" width="495" height="150" rx="8" fill="#e8f0fc" stroke="#1f5fbf"/>
+  <rect x="182" y="46" width="471" height="104" rx="6" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="195" y="31" font-size="12" text-anchor="start" fill="#222">length 0:   Λ</text>
+  <text x="195" y="70" font-size="12" text-anchor="start" fill="#222">length 1:   a   b</text>
+  <text x="195" y="94" font-size="12" text-anchor="start" fill="#222">length 2:   aa   ab   ba   bb</text>
+  <text x="195" y="118" font-size="12" text-anchor="start" fill="#222">length 3:   aaa  aab  aba  abb  baa  bab  bba  bbb</text>
+  <text x="195" y="140" font-size="11" text-anchor="start" fill="#5b6575">… and so on, for every length (infinitely many strings)</text>
+  <text x="12" y="31" font-size="11" text-anchor="start" fill="#1f5fbf" font-weight="bold">Σ* (Kleene star)</text>
+  <text x="12" y="47" font-size="10.5" text-anchor="start" fill="#1f5fbf">all strings, Λ too</text>
+  <text x="12" y="94" font-size="11" text-anchor="start" fill="#a05e00" font-weight="bold">Σ+ (positive closure)</text>
+  <text x="12" y="110" font-size="10.5" text-anchor="start" fill="#a05e00">= Σ* − {Λ}</text>
+</svg>
+<figcaption>Figure 3.1 – Σ* for Σ = {a, b}, arranged by length. Σ+ is everything except the single string Λ.</figcaption>
+</figure>
+
+<h3>Star of a set of words</h3>
+<p>The star works for any set S of words, not just an alphabet. <b>S*</b> is the set of all strings made by joining <b>zero or more</b> words of S, each used as often as you like. Joining zero words gives Λ, so <b>Λ ∈ S* always</b>. <b>S+</b> allows one or more words.</p>
+<div class="formula">Worked examples
+{aa, b}* = {Λ, b, aa, bb, aab, baa, bbb, aaaa, ...}
+         = strings of a's and b's where a's come in
+           even blocks (clumps of length 2, 4, ...)
+{a, ba}* = {Λ, a, aa, ba, aaa, aba, baa, baba, ...}
+         = strings where every b is followed by an a
+{cc, d}*: ccdcccd is NOT in it (a clump of 3 c's).</div>
+
+<h3>Product (concatenation) of two languages</h3>
+<p>If S and T are sets of strings, <b>ST</b> = {st : s ∈ S, t ∈ T}, every word of S followed by every word of T, in that order.</p>
+<div class="formula">S = {a, aa, aaa},  T = {bb, bbb}
+ST = {abb, abbb, aabb, aabbb, aaabb, aaabbb}   (3 × 3 = 6)
+S = {a, bb, bab},  T = {Λ, bbbb}
+ST = {a, bb, bab, abbbb, bbbbbb, babbbbb}
+   (Λ in T keeps the words of S unchanged)</div>
+
+<h3>Theorem: S** = S*</h3>
+<div class="formula">Claim: (S*)* = S* for every set S of strings.
+(i) S* ⊆ S**: any x in S* is one factor from S*,
+    so x is in (S*)*.
+(ii) S** ⊆ S*: x in S** is x1x2...xn with each xi
+    in S*; each xi is a string of words of S, so x
+    is also a string of words of S, i.e. x is in S*.
+By (i) and (ii), S** = S*.                        ∎</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Σ* is the full list of every combination a phone keypad can ever produce, from “nothing typed yet” (Λ) to any length. Σ+ is the list of things you can actually send: you must type at least one key.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li><b>Σ* contains Λ; Σ+ does not.</b> Σ* = Σ+ ∪ {Λ}.</li>
+  <li><b>∅* = {Λ}</b>, not ∅. Joining zero words is always allowed.</li>
+  <li>{Λ} (a language with one string, the empty one) ≠ ∅ (a language with no strings). |{Λ}| = 1, |∅| = 0.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 4. REGULAR EXPRESSIONS ============================ -->
+<section class="page-break">
+<h2>4. Regular expressions</h2>
+<p>Writing a language as a long list with “…” at the end is risky: the reader must guess the pattern. A <b>regular expression</b> (RE) states the pattern exactly using three operations you already know: <b>or</b> (+), <b>followed by</b> (concatenation) and <b>repeat any number of times</b> (*).</p>
+<p>Real life: a form checks a mobile number with a pattern “one digit from 6–9, then nine digits from 0–9”. In RE notation that is (6+7+8+9)(0+1+…+9)<sup>9</sup>. Every “search with wildcards” you have used is a cousin of this idea.</p>
+
+<h3>Formal definition (rules to build an RE over Σ)</h3>
+<ol>
+  <li><b>Basis.</b> ∅ is an RE. Λ is an RE. Every letter a ∈ Σ is an RE.</li>
+  <li><b>Induction.</b> If r and s are REs, then so are
+    <ul>
+      <li>(r) – brackets,</li>
+      <li>r + s – union (“r or s”),</li>
+      <li>rs – concatenation (“r followed by s”),</li>
+      <li>r* – Kleene star (“r repeated 0 or more times”),</li>
+      <li>r<sup>+</sup> = rr* – positive closure (“1 or more times”).</li>
+    </ul></li>
+  <li><b>Closure.</b> Nothing else is an RE: every RE is built from rule 1 by using rule 2 finitely many times.</li>
+</ol>
+<p><b>Precedence</b> (like × before + in arithmetic): <b>*</b> first, then concatenation, then <b>+</b>. So ab* + c means (a(b*)) + c.</p>
+
+<h3>What an RE means: L(r)</h3>
+<table>
+  <tr><th>RE r</th><th>Language L(r)</th></tr>
+  <tr><td>∅</td><td>∅ (no strings)</td></tr>
+  <tr><td>Λ</td><td>{Λ}</td></tr>
+  <tr><td>a</td><td>{a}</td></tr>
+  <tr><td>r + s</td><td>L(r) ∪ L(s)</td></tr>
+  <tr><td>rs</td><td>L(r)L(s), the product</td></tr>
+  <tr><td>r*</td><td>L(r)*</td></tr>
+</table>
+
+<div class="formula">Examples over {0, 1} and {a, b}
+01            a 0 followed by a 1:  {01}
+0 + 1         a 0 or a 1:  {0, 1}
+0*            Λ + 0 + 00 + 000 + ...
+(0+1)*        all strings over {0, 1}
+0*10*10*      exactly two 1's
+(0+1)*11      strings ending in 11
+a*b*          all a's (if any) before all b's;
+              ab, aab are in it, ba and aba are not
+(a+b)*a(a+b)* strings with at least one a</div>
+
+<figure>
+<svg width="680" height="142" viewBox="0 0 680 142">
+  <rect x="150" y="12" width="80" height="40" rx="6" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.5"/>
+  <text x="190.0" y="39" font-size="18" text-anchor="middle" fill="#13306b" font-weight="bold">a</text>
+  <text x="190.0" y="70" font-size="10.5" text-anchor="middle" fill="#5b6575">must start with a</text>
+  <rect x="262" y="12" width="130" height="40" rx="6" fill="#fff3dc" stroke="#a05e00" stroke-width="1.5"/>
+  <text x="327.0" y="39" font-size="18" text-anchor="middle" fill="#13306b" font-weight="bold">b*</text>
+  <text x="327.0" y="70" font-size="10.5" text-anchor="middle" fill="#5b6575">zero or more b's</text>
+  <rect x="424" y="12" width="80" height="40" rx="6" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.5"/>
+  <text x="464.0" y="39" font-size="18" text-anchor="middle" fill="#13306b" font-weight="bold">a</text>
+  <text x="464.0" y="70" font-size="10.5" text-anchor="middle" fill="#5b6575">must end with a</text>
+  <text x="240" y="37" font-size="18" text-anchor="middle" fill="#5b6575" font-weight="bold">·</text>
+  <text x="408" y="37" font-size="18" text-anchor="middle" fill="#5b6575" font-weight="bold">·</text>
+  <text x="30" y="104" font-size="12" text-anchor="start" fill="#1b7f4b" font-weight="bold">In L ✓</text>
+  <text x="110" y="104" font-size="12" text-anchor="start" fill="#222">aa (b* gave Λ)  ·  aba  ·  abba  ·  abbba  ·  abbbba  ·  …</text>
+  <text x="30" y="130" font-size="12" text-anchor="start" fill="#b3261e" font-weight="bold">Not in L ✗</text>
+  <text x="110" y="130" font-size="12" text-anchor="start" fill="#222">Λ  ·  a  ·  ab  ·  ba  ·  aab  ·  abab  ·  abbab</text>
+</svg>
+<figcaption>Figure 4.1 – Reading ab*a as three slots: an a, any number (zero included) of b's, an a.</figcaption>
+</figure>
+
+<h3>Building an RE from a list (PYQ Dec 2021)</h3>
+<div class="formula">L = {aa, aba, abba, abbba, ...}. Find an RE.
+Step 1  Every word starts with a.         → a ...
+Step 2  Every word ends with a.           → ... a
+Step 3  Between them: Λ, b, bb, bbb, ...  → b*
+        (zero b's gives aa, so * not +)
+Step 4  Join in order:   r = a b* a = ab*a
+Check   n = 0: aa ✓   n = 1: aba ✓   n = 3: abbba ✓
+        ab, aab, abab are never produced ✓
+So L = L(ab*a) = { a bⁿ a : n ≥ 0 }.</div>
+<p class="small">Note: the block's Example 9 lists ∧ as a member of L(ab*a). That is a misprint: every word of ab*a has at least two a's, so the shortest word is aa.</p>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A PAN number pattern: 5 letters, 4 digits, 1 letter. You do not list all crores of PAN numbers; you write the recipe. An RE is that recipe: “letter” is a choice (+), “then” is concatenation, and “any number of” is the star.</div>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+When asked “define a regular expression and give the rules” (PYQ June 2023), write the three parts: <b>basis</b> (∅, Λ, each letter), <b>induction</b> (r + s, rs, r*, (r)), <b>closure</b> (nothing else). Then give one example with its language, e.g. ab*a → {aa, aba, abba, …}. That is the full-marks structure.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>Using + to mean “one or more” inside the expression. In IGNOU notation a + b means <b>a or b</b>; “one or more” is written with a raised plus, a<sup>+</sup> = aa*.</li>
+  <li>Forgetting that * allows <b>zero</b> repetitions. b* includes Λ; that is why aa ∈ L(ab*a).</li>
+</ul></div>
+</section>
+
+<!-- ============================ 5. ALGEBRA ============================ -->
+<section>
+<h2>5. Algebra of regular expressions</h2>
+<p>Two REs are <b>equal</b> if they describe the same language. Just as 2(x + y) = 2x + 2y in school algebra, REs obey rules that let you simplify them. Each rule is proved by turning it into a statement about sets of strings.</p>
+<p>Below, R, S, T are any REs.</p>
+<table>
+  <tr><th>#</th><th>Identity</th><th>In words</th></tr>
+  <tr><td>1</td><td>(R + S) + T = R + (S + T)</td><td>union is associative</td></tr>
+  <tr><td>2</td><td>R + R = R</td><td>union is idempotent</td></tr>
+  <tr><td>3</td><td>R + ∅ = ∅ + R = R</td><td>∅ is the identity for +</td></tr>
+  <tr><td>4</td><td>R + S = S + R</td><td>union is commutative</td></tr>
+  <tr><td>5</td><td>R∅ = ∅R = ∅</td><td>∅ “kills” concatenation (like × 0)</td></tr>
+  <tr><td>6</td><td>RΛ = ΛR = R</td><td>Λ is the identity for concatenation (like × 1)</td></tr>
+  <tr><td>7</td><td>(RS)T = R(ST)</td><td>concatenation is associative</td></tr>
+  <tr><td>8, 9</td><td>R(S + T) = RS + RT,  (S + T)R = SR + TR</td><td>distributive laws</td></tr>
+  <tr><td>10</td><td>∅* = Λ* = Λ</td><td>star of nothing is the empty string</td></tr>
+  <tr><td>11</td><td>R*R* = R* = (R*)*</td><td>starring twice changes nothing</td></tr>
+  <tr><td>12</td><td>RR* = R*R = R<sup>+</sup>,  Λ + RR* = R*</td><td>“one or more”, and “zero or more”</td></tr>
+  <tr><td>13</td><td>(R + S)* = (R*S*)* = (R* + S*)* = (R*S)*R* = R*(SR*)*</td><td>all strings made of R-pieces and S-pieces</td></tr>
+</table>
+<p class="small">Corrections to the block’s list: (a) the block prints RR* = R*R = R*; the correct statement is RR* = R*R = R<sup>+</sup> (Λ is in R* but need not be in RR*). (b) In property 13 the block also writes (R + S)* = R*S*. That is <b>false</b>: take R = a, S = b; then ba ∈ (a + b)* but ba ∉ a*b*. (c) Property 14 of the block, (RS)* = (R*S*)*, is also false: a ∈ (a*b*)* but a ∉ (ab)*. Use the corrected table above.</p>
+
+<figure>
+<svg width="680" height="158" viewBox="0 0 680 158">
+  <rect x="15" y="10" width="310" height="92" rx="8" fill="#e8f0fc" stroke="#1f5fbf"/>
+  <text x="170" y="34" font-size="15" text-anchor="middle" fill="#1f5fbf" font-weight="bold">(a + b)*</text>
+  <text x="170" y="58" font-size="11.5" text-anchor="middle" fill="#222">Λ, a, b, aa, ab, ba, bb, aab, aba, …</text>
+  <text x="170" y="82" font-size="10.5" text-anchor="middle" fill="#5b6575">any mix of a's and b's, in any order</text>
+  <rect x="355" y="10" width="310" height="92" rx="8" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="510" y="34" font-size="15" text-anchor="middle" fill="#a05e00" font-weight="bold">a* + b*</text>
+  <text x="510" y="58" font-size="11.5" text-anchor="middle" fill="#222">Λ, a, aa, aaa, …,  b, bb, bbb, …</text>
+  <text x="510" y="82" font-size="10.5" text-anchor="middle" fill="#5b6575">only a's, or only b's (no mixing)</text>
+  <text x="340" y="128" font-size="12" text-anchor="middle" fill="#b3261e" font-weight="bold">ab is in (a + b)*  ✓      ab is NOT in a* + b*  ✗</text>
+  <text x="340" y="148" font-size="10.5" text-anchor="middle" fill="#5b6575">One string in one language and not the other is enough to prove they are different.</text>
+</svg>
+<figcaption>Figure 5.1 – (a + b)* and a* + b* look similar but are different languages. One counter-example settles it.</figcaption>
+</figure>
+
+<h3>Two proofs to learn</h3>
+<div class="formula">Theorem: R + R = R
+L(R + R) = L(R) ∪ L(R) = L(R)   (A ∪ A = A for sets)
+So R + R = R.                                      ∎
+
+Theorem: R(S + T) = RS + RT
+L(R(S + T)) = L(R) · L(S + T)
+            = L(R) · (L(S) ∪ L(T))
+            = L(R)L(S) ∪ L(R)L(T)
+              (x·y with y in S or in T)
+            = L(RS + RT)                           ∎</div>
+
+<div class="formula">Worked example (block Ex. 15)
+Show R + RS*S = a*bS*, where R = b + aa*b.
+R + RS*S = RΛ + RS*S        (6:  R = RΛ)
+         = R(Λ + S*S)       (8:  distributive)
+         = R(Λ + SS*)       (12: S*S = SS*)
+         = RS*              (12: Λ + SS* = S*)
+         = (b + aa*b)S*     (put in R)
+         = (Λ + aa*)bS*     (6, 9: take b out)
+         = a*bS*            (12: Λ + aa* = a*)  ∎</div>
+
+<div class="formula">Worked example (block Ex. 5)
+b*(abb* + aabb* + aaabb*)*
+ = b*((ab + aab + aaab)b*)*   (9: take b* out right)
+ = (b + ab + aab + aaab)*     (13: R*(SR*)* = (R+S)*
+                               with R = b,
+                               S = ab + aab + aaab)</div>
+<p class="small">The block cites property 7 for the last step; the step actually uses property 13, R*(SR*)* = (R + S)*.</p>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+∅ behaves like the number 0 and Λ like the number 1. “Add 0, nothing changes” (R + ∅ = R). “Multiply by 0, everything vanishes” (R∅ = ∅). “Multiply by 1, nothing changes” (RΛ = R). The difference from numbers: R + R = R, not 2R.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li><b>(a + b)* ≠ a* + b*</b> and <b>(a + b)* ≠ a*b*</b>. Disprove with ab (first) or ba (second).</li>
+  <li><b>(ab)* ≠ a*b*</b>: aab is in a*b* but not in (ab)*.</li>
+  <li><b>RS ≠ SR</b> in general: ab ≠ ba. Concatenation is not commutative.</li>
+  <li>To prove two REs <b>equal</b>, use the identities (or show both sets contain each other). To prove them <b>unequal</b>, one string is enough.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 6. REGULAR LANGUAGES ============================ -->
+<section>
+<h2>6. Regular languages</h2>
+<p>A language is <b>regular</b> if some regular expression describes it. Equivalently (Section 11), if some finite automaton accepts it. So “regular” means “simple enough to check with a fixed, small memory”.</p>
+<h3>Definition (rules for regular languages over Σ)</h3>
+<ol>
+  <li>∅, {Λ} and {a} for each a ∈ Σ are regular (described by ∅, Λ and a).</li>
+  <li>If L and M are regular, described by r and s, then
+    L ∪ M (by r + s), LM = {xy : x ∈ L, y ∈ M} (by rs) and L* (by r*) are regular.</li>
+  <li>Nothing else is regular.</li>
+</ol>
+
+<h3>Theorem: every finite language is regular</h3>
+<p><b>Proof.</b> If L = {w<sub>1</sub>, w<sub>2</sub>, …, w<sub>n</sub>}, each w<sub>i</sub> is a string a<sub>1</sub>a<sub>2</sub>…a<sub>k</sub> and so an RE by concatenation. Then r = w<sub>1</sub> + w<sub>2</sub> + … + w<sub>n</sub> describes L. (If L = ∅, use the RE ∅.) ∎</p>
+<div class="formula">L = {baa, abbba, bababa}  →  baa + abbba + bababa
+L = {aa, ab, ba, bb}       →  aa + ab + ba + bb
+                           or (a + b)(a + b)
+One language can have many REs; each regular language
+has at least one.</div>
+
+<h3>Designing REs: the standard set</h3>
+<div class="formula">Over {a, b} unless stated
+even length          (aa + ab + ba + bb)*  = ((a+b)(a+b))*
+odd length           (a + b)((a+b)(a+b))*
+contains aba         (a + b)*aba(a + b)*
+starts with ab       ab(a + b)*
+ends with bb         (a + b)*bb
+contains a b         (a + b)*b(a + b)*
+{Λ, a, abb, abbbb,...}   Λ + a(bb)*
+{a, b, c}            a + b + c
+binary, no leading 0 (except "0" itself), over {0, 1}:
+                     0 + 1(0 + 1)*</div>
+
+<div class="formula">Going the other way: describe L(r)
+a + b        {a, b}
+a + b*       {a, Λ, b, bb, bbb, ...}
+a*bc* + ac   {b, ab, bc, aab, abc, bcc, ...} ∪ {ac}
+             = a's, then one b, then c's;  or ac</div>
+<p class="small">Corrections to the block’s answers: Ex. 3(b) prints ab* + ba* as an extra answer; the right RE for {Λ, a, abb, abbbb, …} is Λ + a(bb)*. Ex. 6(c) lists “a” as a word of a*bc* + ac; it is not (every word has a b, except ac), and it omits ac.</p>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A regular language is any rule a ticket checker can apply with a <b>fixed-size</b> notepad, however long the queue. “Even number of people in the group” needs one tick box (odd/even). “Exactly as many adults as children” needs an unlimited counter, so it is <b>not</b> regular.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+Not every language is regular. {a<sup>n</sup>b<sup>n</sup> : n ≥ 0} and “twice as many a’s as b’s” (the block’s Ex. 11) need unbounded counting, so <b>no RE and no FA</b> exists for them. If an exam asks for an FA for such a language, say it is not regular. (The block gives no answer to Ex. 11 for this reason; its printed “Ex. 11” answers belong to Ex. 12.)</div>
+</section>
+
+<!-- ============================ 7. FINITE AUTOMATA ============================ -->
+<section class="page-break">
+<h2>7. Finite automata (DFA)</h2>
+<p>A <b>finite automaton</b> is a machine with a fixed number of <b>states</b>. It starts in the <b>start state</b>, reads the input one symbol at a time, and on each symbol jumps to the next state given by a fixed rule. When the input ends, it <b>accepts</b> if it is in a <b>final (accepting) state</b>, otherwise it rejects. The block also calls it a finite state machine or a deterministic finite automaton (DFA).</p>
+<p>Real life: a ceiling fan regulator. Its states are speeds 0–5. The input is a click left or right. From each speed, each click leads to exactly one next speed. That “exactly one” is what <b>deterministic</b> means.</p>
+
+<h3>Formal definition</h3>
+<div class="box oneline"><b class="lbl">Definition</b>
+A finite automaton is a 5-tuple <b>M = (Q, Σ, δ, q<sub>0</sub>, F)</b> where
+Q = finite set of states; Σ = finite input alphabet; <b>δ : Q × Σ → Q</b> = transition (next-state) function; q<sub>0</sub> ∈ Q = start state; F ⊆ Q = set of final (accepting) states.</div>
+<ul>
+  <li>There is <b>exactly one</b> start state. There may be <b>any number</b> of final states, even none. The start state can also be final.</li>
+  <li>From every state, there is <b>exactly one</b> arrow for each symbol of Σ.</li>
+</ul>
+
+<h3>Three ways to show the same machine</h3>
+<p>Take Σ = {a, b}, states x, y, z, start x, final z, with the rules: x –a→ y, x –b→ z, y –a→ x, y –b→ z, and z stays at z on any input.</p>
+<p class="small">The block’s rule 3 reads “from state y and input b go to state x”; it should be <b>input a</b>, as its own table and diagram show.</p>
+<table>
+  <tr><th>State</th><th>a</th><th>b</th></tr>
+  <tr><td>→ x (start)</td><td>y</td><td>z</td></tr>
+  <tr><td>y</td><td>x</td><td>z</td></tr>
+  <tr><td>* z (final)</td><td>z</td><td>z</td></tr>
+</table>
+<figure>
+<svg width="470" height="265" viewBox="0 0 470 265">
+  <defs><marker id="c3m1" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m1g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="100" cy="70" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="100.0" y="74.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">x</text>
+  <line x1="46.0" y1="70.0" x2="78.0" y2="70.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m1g)"/>
+  <text x="43.0" y="74.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="370" cy="70" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="370.0" y="74.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">y</text>
+  <circle cx="235" cy="175" r="22" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="235" cy="175" r="18" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="235.0" y="179.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">z</text>
+  <path d="M121.3,75.7 Q235.0,106.0 348.7,75.7" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m1)"/>
+  <text x="235.0" y="104.8" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <path d="M348.7,64.3 Q235.0,34.0 121.3,64.3" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m1)"/>
+  <text x="235.0" y="43.6" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="117.4" y1="83.5" x2="217.6" y2="161.5" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m1)"/>
+  <text x="160.7" y="135.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <line x1="352.6" y1="83.5" x2="252.4" y2="161.5" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m1)"/>
+  <text x="309.3" y="135.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <path d="M245.3,194.4 C269.5,219.1 200.5,219.1 224.7,194.4" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m1)"/>
+  <text x="235.0" y="226.5" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a, b</text>
+</svg>
+<figcaption>Figure 7.1 – Transition diagram of the x, y, z machine. Circles are states; the double circle is final; the “start” arrow marks q<sub>0</sub>.</figcaption>
+</figure>
+<div class="formula">Trace 1: aaa
+x --a--> y --a--> x --a--> y     ends in y, not final
+→ aaa is REJECTED ✗
+Trace 2: abba
+x --a--> y --b--> z --b--> z --a--> z   ends in z, final
+→ abba is ACCEPTED ✓
+Language: once a b is read, the machine is stuck in z.
+L(M) = strings with at least one b = (a + b)*b(a + b)*</div>
+
+<h3>Processing a string, formally: δ*</h3>
+<p>δ tells you one step. <b>δ*</b> (the extended transition function) tells you where a whole string takes you:</p>
+<div class="formula">δ*(q, Λ)  = q                    (no input, no move)
+δ*(q, xa) = δ(δ*(q, x), a)       for x ∈ Σ*, a ∈ Σ
+Example (Figure 7.1):
+δ*(x, ab) = δ(δ*(x, a), b) = δ(y, b) = z</div>
+<div class="box oneline"><b class="lbl">Acceptance and the language of an FA</b>
+M <b>accepts</b> w if δ*(q<sub>0</sub>, w) ∈ F. The <b>language of M</b> is L(M) = {w ∈ Σ* : δ*(q<sub>0</sub>, w) ∈ F} (the block writes T(M)). An FA is therefore also called a <b>language recogniser</b>.</div>
+
+<h3>A second example (block Figure 5)</h3>
+<figure>
+<svg width="470" height="240" viewBox="0 0 470 240">
+  <defs><marker id="c3m2" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m2g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="110" cy="60" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="110.0" y="64.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q0</text>
+  <line x1="56.0" y1="60.0" x2="88.0" y2="60.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m2g)"/>
+  <text x="53.0" y="64.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="340" cy="60" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="340.0" y="64.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q1</text>
+  <circle cx="340" cy="180" r="22" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="340" cy="180" r="18" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="340.0" y="184.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q2</text>
+  <circle cx="110" cy="180" r="22" fill="#f1f3f7" stroke="#5b6575" stroke-width="1.8"/>
+  <text x="110.0" y="184.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q3</text>
+  <line x1="132.0" y1="60.0" x2="318.0" y2="60.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m2)"/>
+  <text x="225.0" y="54.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <line x1="110.0" y1="82.0" x2="110.0" y2="158.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m2)"/>
+  <text x="101.3" y="124.2" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="320.5" y1="70.2" x2="129.5" y2="169.8" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m2)"/>
+  <text x="230.1" y="133.9" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="340.0" y1="82.0" x2="340.0" y2="158.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m2)"/>
+  <text x="348.7" y="124.2" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <path d="M359.4,169.7 C384.1,145.5 384.1,214.5 359.4,190.3" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m2)"/>
+  <text x="396.2" y="184.2" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a, b</text>
+  <path d="M90.6,190.3 C65.9,214.5 65.9,145.5 90.6,169.7" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m2)"/>
+  <text x="53.8" y="184.2" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a, b</text>
+</svg>
+<figcaption>Figure 7.2 – States q0, q1, q2, q3 over {a, b}; start q0, final q2. The grey state q3 is a <b>dead (trap) state</b>: once in, you can never reach a final state.</figcaption>
+</figure>
+<table>
+  <tr><th>State</th><th>a</th><th>b</th><th>Accept?</th></tr>
+  <tr><td>→ q0</td><td>q3</td><td>q1</td><td>No</td></tr>
+  <tr><td>q1</td><td>q3</td><td>q2</td><td>No</td></tr>
+  <tr><td>* q2</td><td>q2</td><td>q2</td><td>Yes</td></tr>
+  <tr><td>q3</td><td>q3</td><td>q3</td><td>No</td></tr>
+</table>
+<div class="formula">bbaa : q0 → q1 → q2 → q2 → q2     ends in q2 → ACCEPT ✓
+abab : q0 → q3 → q3 → q3 → q3     ends in q3 → reject ✗
+bab  : q0 → q1 → q3 → q3          ends in q3 → reject ✗
+L(M) = strings that begin with bb = bb(a + b)*</div>
+<p class="small">The block says this machine accepts strings that “began with exactly two b’s” and calls it Figure 3. It is Figure 5, and it accepts every string beginning with bb, including bbb and bbab.</p>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A railway ticket turnstile. State “locked”: token → “unlocked”; push → stays “locked”. State “unlocked”: push → “locked”; token → stays “unlocked”. Every state has a move for every input, and the machine never needs to remember anything else.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li><b>A DFA must have exactly one move per symbol from every state.</b> A missing arrow is not allowed in a DFA; add a dead state to complete it.</li>
+  <li>Accept/reject is decided only <b>after the whole input</b> is read. Passing through a final state in the middle means nothing.</li>
+  <li>Λ is accepted exactly when the start state is itself final.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 8. ANOTHER METHOD AND DESIGN ============================ -->
+<section>
+<h2>8. Another method to describe FA, and designing DFAs</h2>
+<p>The block’s “another method” is the <b>state graph</b> (transition diagram) together with a <b>tabular form</b> that has an extra “Accept?” column. A computation is just the <b>sequence of states</b> visited. Since a finite automaton never writes anything, the current state is all it needs to remember.</p>
+
+<figure>
+<svg width="480" height="135" viewBox="0 0 480 135">
+  <defs><marker id="c3m3" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m3g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="100" cy="95" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="100.0" y="99.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">1</text>
+  <line x1="46.0" y1="95.0" x2="78.0" y2="95.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m3g)"/>
+  <text x="43.0" y="99.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="260" cy="95" r="22" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="260" cy="95" r="18" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="260.0" y="99.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">2</text>
+  <circle cx="420" cy="95" r="22" fill="#f1f3f7" stroke="#5b6575" stroke-width="1.8"/>
+  <text x="420.0" y="99.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">3</text>
+  <line x1="122.0" y1="95.0" x2="238.0" y2="95.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m3)"/>
+  <text x="180.0" y="89.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">1</text>
+  <line x1="282.0" y1="95.0" x2="398.0" y2="95.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m3)"/>
+  <text x="340.0" y="89.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">1</text>
+  <path d="M89.7,75.6 C65.5,50.9 134.5,50.9 110.3,75.6" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m3)"/>
+  <text x="100.0" y="51.9" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0</text>
+  <path d="M249.7,75.6 C225.5,50.9 294.5,50.9 270.3,75.6" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m3)"/>
+  <text x="260.0" y="51.9" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0</text>
+  <path d="M409.7,75.6 C385.5,50.9 454.5,50.9 430.3,75.6" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m3)"/>
+  <text x="420.0" y="51.9" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0, 1</text>
+</svg>
+<figcaption>Figure 8.1 – The block’s Figure 3: states 1, 2, 3 over {0, 1}; start 1, final 2.</figcaption>
+</figure>
+<table>
+  <tr><th>State</th><th>0</th><th>1</th><th>Accept?</th></tr>
+  <tr><td>Start 1</td><td>1</td><td>2</td><td>No</td></tr>
+  <tr><td>Final 2</td><td>2</td><td>3</td><td>Yes</td></tr>
+  <tr><td>3</td><td>3</td><td>3</td><td>No</td></tr>
+</table>
+<div class="formula">Input 0001001:
+read   0   0   0   1   0   0   1
+state 1 → 1 → 1 → 1 → 2 → 2 → 2 → 3    ends in 3 → reject ✗
+Input 00100:
+state 1 → 1 → 1 → 2 → 2 → 2            ends in 2 → ACCEPT ✓
+L(M) = strings with exactly one 1 = 0*10*</div>
+<p>As a 5-tuple: M = ({1, 2, 3}, {0, 1}, δ, 1, {2}), with δ given by the table.</p>
+
+<h3>How to design a DFA (four steps)</h3>
+<ol>
+  <li>Decide what the machine must <b>remember</b> about the part read so far. Each different “memory” is a state.</li>
+  <li>Mark the start state (nothing read yet) and the final states (the memories that mean “yes”).</li>
+  <li>For <b>every</b> state and <b>every</b> symbol, draw exactly one arrow. Use a dead state for “already wrong”.</li>
+  <li>Test with at least one string that should be accepted and one that should be rejected.</li>
+</ol>
+
+<h3>Design 1: strings of even length over {a, b}</h3>
+<p>Memory needed: is the length so far even or odd? Two states.</p>
+<figure>
+<svg width="400" height="130" viewBox="0 0 400 130">
+  <defs><marker id="c3m4" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m4g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="110" cy="70" r="26" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="110" cy="70" r="22" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="110.0" y="73.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">even</text>
+  <line x1="52.0" y1="70.0" x2="84.0" y2="70.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m4g)"/>
+  <text x="49.0" y="74.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="300" cy="70" r="26" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="300.0" y="73.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">odd</text>
+  <path d="M134.3,79.2 Q205.0,106.0 275.7,79.2" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m4)"/>
+  <text x="205.0" y="106.6" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a, b</text>
+  <path d="M275.7,60.8 Q205.0,34.0 134.3,60.8" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m4)"/>
+  <text x="205.0" y="41.8" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a, b</text>
+</svg>
+<figcaption>Figure 8.2 – Even-length DFA. The start state is also final, so Λ (length 0) is accepted.</figcaption>
+</figure>
+<div class="formula">abab : even → odd → even → odd → even   ACCEPT ✓
+aba  : even → odd → even → odd          reject ✗
+Λ    : stays in even                     ACCEPT ✓
+RE: (aa + ab + ba + bb)*</div>
+<p class="small">The block’s answer to Ex. 9 draws a four-state machine and prints the RE without the star; the language needs (aa + ab + ba + bb)*. Two states are enough.</p>
+
+<h3>Design 2: the language ab*a (PYQ Dec 2021 pattern)</h3>
+<p>Memory needed: nothing read (q0); read the first a and maybe some b’s (q1); read the closing a (q2, final); something went wrong (d, dead).</p>
+<figure>
+<svg width="500" height="255" viewBox="0 0 500 255">
+  <defs><marker id="c3m5" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m5g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="100" cy="80" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="100.0" y="84.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q0</text>
+  <line x1="46.0" y1="80.0" x2="78.0" y2="80.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m5g)"/>
+  <text x="43.0" y="84.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="260" cy="80" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="260.0" y="84.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q1</text>
+  <circle cx="420" cy="80" r="22" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="420" cy="80" r="18" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="420.0" y="84.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q2</text>
+  <circle cx="260" cy="180" r="22" fill="#f1f3f7" stroke="#5b6575" stroke-width="1.8"/>
+  <text x="260.0" y="184.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">d</text>
+  <line x1="122.0" y1="80.0" x2="238.0" y2="80.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m5)"/>
+  <text x="180.0" y="74.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="282.0" y1="80.0" x2="398.0" y2="80.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m5)"/>
+  <text x="340.0" y="74.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="118.7" y1="91.7" x2="241.3" y2="168.3" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m5)"/>
+  <text x="174.1" y="143.6" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <line x1="401.3" y1="91.7" x2="278.7" y2="168.3" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m5)"/>
+  <text x="349.0" y="148.6" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a, b</text>
+  <path d="M249.7,60.6 C225.5,35.9 294.5,35.9 270.3,60.6" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m5)"/>
+  <text x="260.0" y="36.9" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <path d="M270.3,199.4 C294.5,224.1 225.5,224.1 249.7,199.4" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m5)"/>
+  <text x="260.0" y="231.5" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a, b</text>
+</svg>
+<figcaption>Figure 8.3 – Complete DFA for ab*a. Every state has one a-arrow and one b-arrow.</figcaption>
+</figure>
+<table>
+  <tr><th>State</th><th>a</th><th>b</th></tr>
+  <tr><td>→ q0</td><td>q1</td><td>d</td></tr>
+  <tr><td>q1</td><td>q2</td><td>q1</td></tr>
+  <tr><td>* q2</td><td>d</td><td>d</td></tr>
+  <tr><td>d (dead)</td><td>d</td><td>d</td></tr>
+</table>
+<div class="formula">abba : q0 → q1 → q1 → q1 → q2    ends in q2 → ACCEPT ✓
+abab : q0 → q1 → q1 → q2 → d     ends in d  → reject ✗
+ba   : q0 → d → d                ends in d  → reject ✗</div>
+
+<h3>An FA with no final states: the lift controller (block Example 17)</h3>
+<p>A lift serves two floors. Inputs: 0 = no call, 1 = call to floor 1, 2 = call to floor 2. States: W1 (waiting on floor 1), U1 (about to go up), UP (going up), DN (going down), W2 (waiting on floor 2), D2 (about to go down).</p>
+<table>
+  <tr><th>State</th><th>0 (none)</th><th>1 (call to 1)</th><th>2 (call to 2)</th></tr>
+  <tr><td>→ W1</td><td>W1</td><td>W1</td><td>UP</td></tr>
+  <tr><td>U1</td><td>UP</td><td>U1</td><td>UP</td></tr>
+  <tr><td>UP</td><td>W2</td><td>D2</td><td>W2</td></tr>
+  <tr><td>DN</td><td>W1</td><td>W1</td><td>U1</td></tr>
+  <tr><td>W2</td><td>W2</td><td>DN</td><td>W2</td></tr>
+  <tr><td>D2</td><td>DN</td><td>DN</td><td>D2</td></tr>
+</table>
+<p>Here nobody “accepts” anything; the states themselves are what matter (going up, waiting, …). This is the bridge to machines that produce <b>output</b> (Section 9). Notice: if the lift is going up and someone calls floor 1, it arrives at floor 2 in state D2, “about to go down”: it remembers the call.</p>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A chai vending machine that takes ₹5 coins and serves at ₹10. States: “₹0 paid”, “₹5 paid”, “serve”. Coin → next state; the “serve” state is final. It never counts beyond ₹10, so a few states are enough: that is why it is <b>finite</b>.</div>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+For any “design a DFA” question, give all four: (1) the diagram with start arrow and double circles, (2) the transition table, (3) the 5-tuple, (4) two traces, one accepted and one rejected. Examiners give marks for each.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+Forgetting the dead state. In Figure 8.3, if you leave out d, the machine has no move for b from q0, and it is no longer a DFA (it becomes an NFA, Section 10).</div>
+</section>
+
+<!-- ============================ 9. MOORE AND MEALY ============================ -->
+<section class="page-break">
+<h2>9. Finite automata as output devices: Moore and Mealy machines</h2>
+<p>A DFA only says yes or no. Many real machines must <b>produce output</b> as they run: a traffic signal shows colours, a toll booth opens the barrier, a ticket machine prints a ticket. Moore and Mealy machines are DFAs with an output attached. They have <b>no final states</b>; we care about the output string, not acceptance.</p>
+<ul>
+  <li><b>Moore machine</b> (Moore, 1956): output is attached to each <b>state</b>. Write “state/output” inside the circle. Each time a state is entered, its output is produced, so an output is produced even at the very start.</li>
+  <li><b>Mealy machine</b> (Mealy, 1955): output is attached to each <b>transition</b>. Write “input/output” on the arrow. Output is produced while moving.</li>
+</ul>
+
+<figure>
+<svg width="640" height="120" viewBox="0 0 640 120">
+  <defs><marker id="c3m6" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m6g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="60" cy="50" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="60.0" y="54.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">i</text>
+  <circle cx="230" cy="50" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="230.0" y="54.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">j</text>
+  <line x1="82.0" y1="50.0" x2="208.0" y2="50.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m6)"/>
+  <text x="145.0" y="44.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a/x</text>
+  <circle cx="400" cy="50" r="24" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="400.0" y="54.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">i/x</text>
+  <circle cx="570" cy="50" r="24" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="570.0" y="54.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">j/y</text>
+  <line x1="424.0" y1="50.0" x2="546.0" y2="50.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m6)"/>
+  <text x="485.0" y="44.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <text x="145.0" y="100.0" font-size="11" text-anchor="middle" fill="#5b6575">Mealy: output written on the arrow</text>
+  <text x="485.0" y="100.0" font-size="11" text-anchor="middle" fill="#5b6575">Moore: output written inside the state</text>
+</svg>
+<figcaption>Figure 9.1 – One step of each. Mealy: in state i, on input a, print x and go to j. Moore: on input a go to j, and j prints y.</figcaption>
+</figure>
+
+<h3>Formal definitions (6-tuples)</h3>
+<div class="formula">Moore  M = (Q, Σ, Δ, δ, λ, q0)
+       Δ = output alphabet,  δ : Q × Σ → Q,
+       λ : Q → Δ          (output depends on state only)
+Mealy  M = (Q, Σ, Δ, δ, λ, q0)
+       δ : Q × Σ → Q,
+       λ : Q × Σ → Δ      (output depends on state+input)
+Input of length n:  Moore gives n + 1 output symbols,
+                    Mealy gives n output symbols.</div>
+
+<h3>Example: counting occurrences of bab (block Example 18)</h3>
+<p>Memory needed: how much of “bab” has just been seen. State 0: nothing useful; 1: just saw b; 2: just saw ba; 3: just saw bab. Output 1 means “a bab has just ended here”.</p>
+<figure>
+<svg width="640" height="225" viewBox="0 0 640 225">
+  <defs><marker id="c3m7" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m7g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="110" cy="110" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="110.0" y="114.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">0</text>
+  <line x1="110.0" y1="164.0" x2="110.0" y2="132.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m7g)"/>
+  <text x="110.0" y="178.0" font-size="10.5" text-anchor="middle" fill="#1b7f4b">start</text>
+  <circle cx="260" cy="110" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="260.0" y="114.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">1</text>
+  <circle cx="410" cy="110" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="410.0" y="114.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">2</text>
+  <circle cx="560" cy="110" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="560.0" y="114.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">3</text>
+  <path d="M90.6,120.3 C65.9,144.5 65.9,75.5 90.6,99.7" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m7)"/>
+  <text x="57.5" y="114.2" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a/0</text>
+  <line x1="132.0" y1="110.0" x2="238.0" y2="110.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m7)"/>
+  <text x="185.0" y="104.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b/0</text>
+  <path d="M257.3,131.8 C262.9,165.9 206.4,126.4 240.4,120.0" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m7)"/>
+  <text x="229.8" y="157.3" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b/0</text>
+  <line x1="282.0" y1="110.0" x2="388.0" y2="110.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m7)"/>
+  <text x="335.0" y="104.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a/0</text>
+  <line x1="432.0" y1="110.0" x2="538.0" y2="110.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m7)"/>
+  <text x="485.0" y="104.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b/1</text>
+  <path d="M393.0,96.0 Q260.0,-14.0 127.0,96.0" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m7)"/>
+  <text x="260.0" y="35.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a/0</text>
+  <path d="M541.9,97.5 Q485.0,58.0 428.1,97.5" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m7)"/>
+  <text x="485.0" y="72.1" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a/0</text>
+  <path d="M543.0,124.0 Q410.0,234.0 277.0,124.0" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m7)"/>
+  <text x="410.0" y="193.0" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b/0</text>
+</svg>
+<figcaption>Figure 9.2 – Mealy machine. The only arrow that prints 1 is 2 –b/1→ 3.</figcaption>
+</figure>
+<figure>
+<svg width="640" height="225" viewBox="0 0 640 225">
+  <defs><marker id="c3m8" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m8g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="110" cy="110" r="24" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="110.0" y="114.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">0/0</text>
+  <line x1="110.0" y1="166.0" x2="110.0" y2="134.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m8g)"/>
+  <text x="110.0" y="180.0" font-size="10.5" text-anchor="middle" fill="#1b7f4b">start</text>
+  <circle cx="260" cy="110" r="24" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="260.0" y="114.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">1/0</text>
+  <circle cx="410" cy="110" r="24" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="410.0" y="114.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">2/0</text>
+  <circle cx="560" cy="110" r="24" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="560.0" y="114.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">3/1</text>
+  <path d="M88.8,121.3 C64.3,145.7 64.3,74.3 88.8,98.7" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m8)"/>
+  <text x="63.3" y="114.2" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="134.0" y1="110.0" x2="236.0" y2="110.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m8)"/>
+  <text x="185.0" y="104.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <path d="M257.1,133.8 C263.0,167.9 204.5,127.0 238.6,120.9" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m8)"/>
+  <text x="231.3" y="155.1" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <line x1="284.0" y1="110.0" x2="386.0" y2="110.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m8)"/>
+  <text x="335.0" y="104.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="434.0" y1="110.0" x2="536.0" y2="110.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m8)"/>
+  <text x="485.0" y="104.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <path d="M391.5,94.7 Q260.0,-14.0 128.5,94.7" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m8)"/>
+  <text x="260.0" y="34.8" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <path d="M540.3,96.3 Q485.0,58.0 429.7,96.3" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m8)"/>
+  <text x="485.0" y="71.6" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <path d="M541.5,125.3 Q410.0,234.0 278.5,125.3" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m8)"/>
+  <text x="410.0" y="193.6" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+</svg>
+<figcaption>Figure 9.3 – Equivalent Moore machine. Same arrows, but the output sits in the state: only state 3 prints 1.</figcaption>
+</figure>
+<div class="formula">Input:        a b a b a b a a b a b b      (12 symbols)
+Mealy output: 0 0 0 1 0 1 0 0 0 0 1 0       (12 symbols)
+Moore output: 0 0 0 0 1 0 1 0 0 0 0 1 0     (13 symbols;
+              the first 0 is from start state 0/0)
+Number of 1's = 3 = number of bab's  ✓
+(bab ends at positions 4, 6 and 11.)</div>
+
+<h3>Example: traffic signal (block Example 19)</h3>
+<p>An east–west road meets a north–south road. East–west stays green until a sensor detects north–south traffic (input 1). Output pairs: first letter = east–west light, second = north–south light (G green, Y yellow, R red).</p>
+<figure>
+<svg width="520" height="270" viewBox="0 0 520 270">
+  <defs><marker id="c3m9" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m9g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="130" cy="95" r="27" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="130.0" y="99.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">0/GR</text>
+  <line x1="71.0" y1="95.0" x2="103.0" y2="95.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m9g)"/>
+  <text x="68.0" y="99.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="400" cy="95" r="27" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="400.0" y="99.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">1/YR</text>
+  <circle cx="400" cy="215" r="27" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="400.0" y="219.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">2/RG</text>
+  <circle cx="130" cy="215" r="27" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="130.0" y="219.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">3/RY</text>
+  <path d="M117.3,71.2 C92.4,46.9 167.6,46.9 142.7,71.2" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m9)"/>
+  <text x="130.0" y="47.8" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0</text>
+  <line x1="157.0" y1="95.0" x2="373.0" y2="95.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m9)"/>
+  <text x="265.0" y="89.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">1</text>
+  <line x1="400.0" y1="122.0" x2="400.0" y2="188.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m9)"/>
+  <text x="419.9" y="159.2" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0, 1</text>
+  <line x1="373.0" y1="215.0" x2="157.0" y2="215.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m9)"/>
+  <text x="265.0" y="229.0" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0, 1</text>
+  <line x1="130.0" y1="188.0" x2="130.0" y2="122.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m9)"/>
+  <text x="110.1" y="159.2" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0, 1</text>
+</svg>
+<figcaption>Figure 9.4 – Moore machine for the signal. Each state is one light pattern, so Moore fits naturally. In the block’s printed figure some arrowheads point the wrong way; the correct cycle is GR → YR → RG → RY → GR.</figcaption>
+</figure>
+<div class="formula">Input  : 0  0  1  0  0  0  0
+States : 0  0  0  1  2  3  0  0
+Output : GR GR GR YR RG RY GR GR
+(E-W turns yellow, then N-S gets green, then yellow,
+ then E-W is green again.)</div>
+
+<h3>Converting between them (idea)</h3>
+<ul>
+  <li><b>Moore → Mealy:</b> on each arrow p –a→ q, write a/λ(q), the output of the state you enter. Same states. (Figure 9.3 → Figure 9.2: the arrow into 3/1 becomes b/1.)</li>
+  <li><b>Mealy → Moore:</b> if arrows entering a state q carry different outputs, split q into copies q/0, q/1, …, one for each output; then put the output in the state. The Moore machine may need more states.</li>
+  <li>Ignoring the extra first output of the Moore machine, the two produce the same output, so <b>Moore and Mealy machines are equivalent</b> in power.</li>
+</ul>
+
+<table>
+  <tr><th>Point</th><th>Moore machine</th><th>Mealy machine</th></tr>
+  <tr><td>Output depends on</td><td>current state only, λ : Q → Δ</td><td>state and input, λ : Q × Σ → Δ</td></tr>
+  <tr><td>Where written</td><td>inside the state: q/0</td><td>on the arrow: a/0</td></tr>
+  <tr><td>Output length for n inputs</td><td>n + 1 (one at start)</td><td>n</td></tr>
+  <tr><td>Response</td><td>one step later (after entering the state)</td><td>immediate (during the move)</td></tr>
+  <tr><td>Number of states</td><td>usually more</td><td>usually fewer</td></tr>
+  <tr><td>Good for</td><td>outputs tied to a situation (signal colours)</td><td>outputs tied to events (count each bab)</td></tr>
+</table>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+<b>Moore</b> is the traffic signal: the colour belongs to the <b>state</b> it is in, and you see it all the time. <b>Mealy</b> is a toll booth: it beeps and lifts the barrier <b>at the moment</b> a FASTag is read, an output tied to the <b>event</b> (input) and the state together.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li><b>Moore output is on states; Mealy output is on transitions.</b> Mixing these up loses all the marks.</li>
+  <li>Moore and Mealy machines have <b>no final states</b>; do not draw double circles.</li>
+  <li>For n inputs, a Moore machine gives <b>n + 1</b> outputs, not n.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 10. NFA ============================ -->
+<section class="page-break">
+<h2>10. Non-deterministic finite automata (NFA)</h2>
+<p>In a DFA every state has exactly one arrow per symbol. An <b>NFA</b> drops this rule: from a state, a symbol may lead to <b>several</b> states, or to <b>none</b>. You can picture an NFA as making lucky guesses, or as being in <b>several states at once</b>.</p>
+<p>Real life: you want to check whether an SMS ends with “OTP”. You do not know where the last three characters begin. An NFA simply guesses: “maybe the O I am reading now is the start of the ending”. If any guess works out, the message is accepted.</p>
+
+<h3>Example: strings over {0, 1} ending in 01</h3>
+<figure>
+<svg width="500" height="130" viewBox="0 0 500 130">
+  <defs><marker id="c3m10" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m10g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="110" cy="95" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="110.0" y="99.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q0</text>
+  <line x1="56.0" y1="95.0" x2="88.0" y2="95.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m10g)"/>
+  <text x="53.0" y="99.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="270" cy="95" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="270.0" y="99.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q1</text>
+  <circle cx="430" cy="95" r="22" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="430" cy="95" r="18" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="430.0" y="99.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q2</text>
+  <path d="M99.7,75.6 C75.5,50.9 144.5,50.9 120.3,75.6" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m10)"/>
+  <text x="110.0" y="51.9" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0, 1</text>
+  <line x1="132.0" y1="95.0" x2="248.0" y2="95.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m10)"/>
+  <text x="190.0" y="89.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0</text>
+  <line x1="292.0" y1="95.0" x2="408.0" y2="95.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m10)"/>
+  <text x="350.0" y="89.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">1</text>
+</svg>
+<figcaption>Figure 10.1 – NFA for strings ending in 01. On 0 in q0 there are two choices (stay in q0, or go to q1). q1 has no 0-arrow and q2 has no arrows at all.</figcaption>
+</figure>
+<table>
+  <tr><th>State</th><th>0</th><th>1</th></tr>
+  <tr><td>→ q0</td><td>{q0, q1}</td><td>{q0}</td></tr>
+  <tr><td>q1</td><td>∅</td><td>{q2}</td></tr>
+  <tr><td>* q2</td><td>∅</td><td>∅</td></tr>
+</table>
+
+<h3>Formal definition</h3>
+<div class="box oneline"><b class="lbl">Definition</b>
+An NFA is a 5-tuple <b>A = (Q, Σ, δ, q<sub>0</sub>, F)</b>, the same as a DFA except that <b>δ : Q × Σ → 2<sup>Q</sup></b> (the power set of Q). So δ(q, a) is a <b>set</b> of states, possibly empty. In tables the braces are often dropped: “q0, q1” means {q0, q1}.</div>
+<div class="box oneline"><b class="lbl">Acceptance</b>
+An NFA accepts w if <b>at least one</b> path labelled w leads from q<sub>0</sub> to a final state. Formally, δ*(q<sub>0</sub>, w) ∩ F ≠ ∅. Paths that get stuck or end elsewhere do not matter.</div>
+
+<figure>
+<svg width="640" height="250" viewBox="0 0 640 250">
+  <defs><marker id="c3m11" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m11g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <text x="115.0" y="22.0" font-size="11" text-anchor="middle" fill="#a05e00" font-weight="bold">read 0</text>
+  <text x="225.0" y="22.0" font-size="11" text-anchor="middle" fill="#a05e00" font-weight="bold">read 0</text>
+  <text x="335.0" y="22.0" font-size="11" text-anchor="middle" fill="#a05e00" font-weight="bold">read 1</text>
+  <text x="445.0" y="22.0" font-size="11" text-anchor="middle" fill="#a05e00" font-weight="bold">read 0</text>
+  <text x="555.0" y="22.0" font-size="11" text-anchor="middle" fill="#a05e00" font-weight="bold">read 1</text>
+  <circle cx="60" cy="70" r="16" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="60.0" y="73.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">q0</text>
+  <circle cx="170" cy="70" r="16" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="170.0" y="73.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">q0</text>
+  <line x1="76.0" y1="70.0" x2="154.0" y2="70.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m11)"/>
+  <circle cx="170" cy="130" r="16" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="170.0" y="133.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">q1</text>
+  <line x1="74.0" y1="77.7" x2="156.0" y2="122.3" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m11)"/>
+  <circle cx="280" cy="70" r="16" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="280.0" y="73.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">q0</text>
+  <line x1="186.0" y1="70.0" x2="264.0" y2="70.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m11)"/>
+  <circle cx="280" cy="130" r="16" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="280.0" y="133.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">q1</text>
+  <line x1="184.0" y1="77.7" x2="266.0" y2="122.3" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m11)"/>
+  <text x="191.0" y="134.0" font-size="10.5" text-anchor="start" fill="#b3261e" font-weight="bold">✗ stuck</text>
+  <circle cx="390" cy="70" r="16" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="390.0" y="73.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">q0</text>
+  <line x1="296.0" y1="70.0" x2="374.0" y2="70.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m11)"/>
+  <circle cx="390" cy="190" r="16" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="390" cy="190" r="12" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="390.0" y="193.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">q2</text>
+  <line x1="294.0" y1="137.7" x2="376.0" y2="182.3" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m11)"/>
+  <circle cx="500" cy="70" r="16" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="500.0" y="73.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">q0</text>
+  <line x1="406.0" y1="70.0" x2="484.0" y2="70.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m11)"/>
+  <circle cx="500" cy="130" r="16" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="500.0" y="133.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">q1</text>
+  <line x1="404.0" y1="77.7" x2="486.0" y2="122.3" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m11)"/>
+  <text x="411.0" y="194.0" font-size="10.5" text-anchor="start" fill="#b3261e" font-weight="bold">✗ stuck</text>
+  <circle cx="610" cy="70" r="16" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="610.0" y="73.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">q0</text>
+  <line x1="516.0" y1="70.0" x2="594.0" y2="70.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m11)"/>
+  <circle cx="610" cy="190" r="16" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="610" cy="190" r="12" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="610.0" y="193.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">q2</text>
+  <line x1="514.0" y1="137.7" x2="596.0" y2="182.3" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m11)"/>
+  <text x="60.0" y="236.0" font-size="10.5" text-anchor="middle" fill="#5b6575">{q0}</text>
+  <text x="170.0" y="236.0" font-size="10.5" text-anchor="middle" fill="#5b6575">{q0, q1}</text>
+  <text x="280.0" y="236.0" font-size="10.5" text-anchor="middle" fill="#5b6575">{q0, q1}</text>
+  <text x="390.0" y="236.0" font-size="10.5" text-anchor="middle" fill="#5b6575">{q0, q2}</text>
+  <text x="500.0" y="236.0" font-size="10.5" text-anchor="middle" fill="#5b6575">{q0, q1}</text>
+  <text x="610.0" y="236.0" font-size="10.5" text-anchor="middle" fill="#1b7f4b" font-weight="bold">{q0, q2}</text>
+</svg>
+<figcaption>Figure 10.2 – All paths of the NFA of Figure 10.1 on 00101. Some branches get stuck, but one path ends in q2, so 00101 is accepted. The bottom row is the set of states the NFA is “in” after each symbol.</figcaption>
+</figure>
+<div class="formula">Set-of-states trace (the easy way)
+w = 00101:
+{q0} -0-> {q0,q1} -0-> {q0,q1} -1-> {q0,q2}
+     -0-> {q0,q1} -1-> {q0,q2}    contains q2 → ACCEPT ✓
+w = 010:
+{q0} -0-> {q0,q1} -1-> {q0,q2} -0-> {q0,q1}
+                                no q2 → reject ✗</div>
+
+<h3>Block Example 20</h3>
+<p>Q = {q0, q1, q2}, Σ = {a, b}, start q0, final {q1}.</p>
+<table>
+  <tr><th>State</th><th>a</th><th>b</th></tr>
+  <tr><td>→ q0</td><td>{q1, q2}</td><td>{q0}</td></tr>
+  <tr><td>* q1</td><td>{q1}</td><td>∅</td></tr>
+  <tr><td>q2</td><td>{q1}</td><td>{q2}</td></tr>
+</table>
+<figure>
+<svg width="470" height="250" viewBox="0 0 470 250">
+  <defs><marker id="c3m12" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m12g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="110" cy="125" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="110.0" y="129.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q0</text>
+  <line x1="56.0" y1="125.0" x2="88.0" y2="125.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m12g)"/>
+  <text x="53.0" y="129.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="330" cy="60" r="22" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="330" cy="60" r="18" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="330.0" y="64.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q1</text>
+  <circle cx="330" cy="190" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="330.0" y="194.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q2</text>
+  <line x1="131.1" y1="118.8" x2="308.9" y2="66.2" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m12)"/>
+  <text x="217.0" y="86.5" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="131.1" y1="131.2" x2="308.9" y2="183.8" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m12)"/>
+  <text x="217.0" y="171.9" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="330.0" y1="168.0" x2="330.0" y2="82.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m12)"/>
+  <text x="338.7" y="129.2" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <path d="M99.7,105.6 C75.5,80.9 144.5,80.9 120.3,105.6" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m12)"/>
+  <text x="110.0" y="81.9" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <path d="M349.4,49.7 C374.1,25.5 374.1,94.5 349.4,70.3" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m12)"/>
+  <text x="375.0" y="64.2" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <path d="M349.4,179.7 C374.1,155.5 374.1,224.5 349.4,200.3" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m12)"/>
+  <text x="375.0" y="194.2" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+</svg>
+<figcaption>Figure 10.3 – The NFA of Example 20. From q0 on a there are two arrows; from q1 on b there is none.</figcaption>
+</figure>
+<div class="formula">w = aba
+Path 1: q0 -a-> q1 -b-> (no move: stuck)
+Path 2: q0 -a-> q2 -b-> q2 -a-> q1   final ✓
+At least one path ends in q1 → aba is ACCEPTED.
+Set view: {q0} -a-> {q1,q2} -b-> {q2} -a-> {q1}
+w = ab
+{q0} -a-> {q1,q2} -b-> {q2}    q1 not in set → reject ✗</div>
+
+<div class="box tip"><b class="lbl">ε-moves (not in the IGNOU unit)</b>
+Many textbooks also allow arrows labelled ε (or Λ): the NFA may jump along them <b>without reading</b> any input. This ε-NFA is convenient for turning an RE into a machine. It still accepts only regular languages; ε-moves can always be removed. If a question mentions them, follow the ε-arrows (the “ε-closure”) before and after each symbol.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Searching for a friend in a mall with several exits. A DFA walks one fixed route. An NFA sends a copy of you down every corridor at once; copies that hit a wall just disappear. If any copy finds the friend, the search succeeded.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>An NFA <b>accepts if some path</b> ends in a final state. It does not need all paths to succeed, and a stuck path is not a rejection of the whole string.</li>
+  <li>In an NFA table, an empty entry means ∅ (no move), not “stay in the same state”.</li>
+  <li>The block’s answer to Ex. 13 writes q1 on input 1 as “–”; it should be q2 (Figure 10.1). Its conclusions (001 and 011101 accepted; 01110 and 010 rejected) are still right.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 11. DFA vs NFA ============================ -->
+<section>
+<h2>11. DFA vs NFA, and why they are equivalent</h2>
+<table>
+  <tr><th>Point</th><th>DFA</th><th>NFA</th></tr>
+  <tr><td>Transition function</td><td>δ : Q × Σ → Q</td><td>δ : Q × Σ → 2<sup>Q</sup></td></tr>
+  <tr><td>Moves per (state, symbol)</td><td>exactly one</td><td>zero, one or many</td></tr>
+  <tr><td>Current position</td><td>one state at a time</td><td>a set of states at a time</td></tr>
+  <tr><td>Acceptance</td><td>the unique path ends in F</td><td>some path ends in F</td></tr>
+  <tr><td>Dead state</td><td>often needed to complete the table</td><td>not needed; missing moves are allowed</td></tr>
+  <tr><td>ε (Λ) moves</td><td>not allowed</td><td>allowed in ε-NFA (other books)</td></tr>
+  <tr><td>Design</td><td>harder, more states</td><td>easier, fewer states</td></tr>
+  <tr><td>Running on a computer</td><td>direct and fast, no backtracking</td><td>must track all paths (or convert first)</td></tr>
+  <tr><td>Size after conversion</td><td>up to 2<sup>n</sup> states for an n-state NFA</td><td>n states</td></tr>
+  <tr><td>Power</td><td colspan="2" style="text-align:center"><b>the same</b>: both accept exactly the regular languages</td></tr>
+</table>
+
+<h3>Subset construction: NFA → DFA</h3>
+<p>Idea: the set of states the NFA could be in is a single, definite thing. So make each such <b>set</b> one state of a new DFA.</p>
+<ol>
+  <li>Start state of the DFA = {q<sub>0</sub>}.</li>
+  <li>For a DFA state S and symbol a, the move is the union of δ(q, a) for all q ∈ S.</li>
+  <li>Repeat for every new set that appears, until no new set appears. (∅, if it appears, is a dead state.)</li>
+  <li>A DFA state is final if the set contains at least one NFA final state.</li>
+</ol>
+<div class="formula">Convert the NFA of Figure 10.1 (ends in 01)
+{q0}     on 0: δ(q0,0) = {q0,q1}             → new
+         on 1: δ(q0,1) = {q0}
+{q0,q1}  on 0: {q0,q1} ∪ ∅ = {q0,q1}
+         on 1: {q0} ∪ {q2}  = {q0,q2}         → new
+{q0,q2}  on 0: {q0,q1} ∪ ∅ = {q0,q1}
+         on 1: {q0} ∪ ∅    = {q0}
+No new sets. Final: {q0,q2} (it contains q2).</div>
+<table>
+  <tr><th>DFA state</th><th>0</th><th>1</th></tr>
+  <tr><td>→ A = {q0}</td><td>B</td><td>A</td></tr>
+  <tr><td>B = {q0, q1}</td><td>B</td><td>C</td></tr>
+  <tr><td>* C = {q0, q2}</td><td>B</td><td>A</td></tr>
+</table>
+<figure>
+<svg width="620" height="200" viewBox="0 0 620 200">
+  <defs><marker id="c3m13" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m13g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="120" cy="95" r="32" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="120.0" y="98.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">{q0}</text>
+  <line x1="56.0" y1="95.0" x2="88.0" y2="95.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m13g)"/>
+  <text x="53.0" y="99.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="310" cy="95" r="32" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="310.0" y="98.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">{q0,q1}</text>
+  <circle cx="500" cy="95" r="32" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="500" cy="95" r="28" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="500.0" y="98.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">{q0,q2}</text>
+  <path d="M105.0,66.7 C79.4,43.0 160.6,43.0 135.0,66.7" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m13)"/>
+  <text x="120.0" y="43.8" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">1</text>
+  <path d="M295.0,66.7 C269.4,43.0 350.6,43.0 325.0,66.7" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m13)"/>
+  <text x="310.0" y="43.8" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0</text>
+  <line x1="152.0" y1="95.0" x2="278.0" y2="95.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m13)"/>
+  <text x="215.0" y="89.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0</text>
+  <path d="M340.3,84.8 Q405.0,63.0 469.7,84.8" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m13)"/>
+  <text x="405.0" y="68.3" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">1</text>
+  <path d="M469.7,105.2 Q405.0,127.0 340.3,105.2" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m13)"/>
+  <text x="405.0" y="130.1" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0</text>
+  <path d="M471.4,109.4 Q310.0,191.0 148.6,109.4" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m13)"/>
+  <text x="310.0" y="164.2" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">1</text>
+</svg>
+<figcaption>Figure 11.1 – The DFA built by the subset construction. 3 states, not 2<sup>3</sup> = 8: only reachable sets are kept.</figcaption>
+</figure>
+<div class="formula">Check both machines on the same strings
+1101 : A -1-> A -1-> A -0-> B -1-> C    ACCEPT ✓
+       (NFA: ends in {q0,q2}, contains q2 ✓)
+0110 : A -0-> B -1-> C -1-> A -0-> B    reject ✗
+       (NFA: ends in {q0,q1}, no q2 ✗)</div>
+
+<div class="box oneline"><b class="lbl">Theorem (equivalence)</b>
+For every NFA N there is a DFA D with L(D) = L(N) (subset construction). Every DFA is already an NFA (each δ(q, a) is a one-element set). So DFAs and NFAs accept exactly the same languages: the regular languages.</div>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A family WhatsApp group deciding where to eat. The NFA is every member suggesting a different place at once. The DFA is the group admin who keeps one note: “the list of places still in the running”. The list changes step by step, but there is always exactly one list: deterministic.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+“An NFA is more powerful than a DFA.” <b>False.</b> An NFA is more <b>convenient</b> (fewer states, easier to design), not more powerful: every NFA can be converted into an equivalent DFA. (Non-determinism does add power for some other machines, such as pushdown automata, but not for finite automata.)</div>
+</section>
+
+<!-- ============================ 12. REVISION ============================ -->
+<section class="page-break">
+<h2>12. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+  <li><b>Alphabet</b> Σ: finite set of symbols. <b>String</b>: finite sequence. |Λ| = 0.</li>
+  <li><b>Language</b>: any set of strings over Σ.</li>
+  <li><b>Σ*</b> includes Λ; <b>Σ+</b> = Σ* − {Λ}. ∅* = {Λ}.</li>
+  <li><b>RE rules</b>: basis ∅, Λ, a; then r + s, rs, r*; nothing else.</li>
+  <li>Precedence: * then concatenation then +.</li>
+  <li><b>Regular language</b> = described by an RE = accepted by an FA. Every finite language is regular.</li>
+  <li><b>DFA</b> 5-tuple (Q, Σ, δ, q<sub>0</sub>, F), δ : Q × Σ → Q, one arrow per symbol per state.</li>
+  <li>Accept iff δ*(q<sub>0</sub>, w) ∈ F, after the <b>whole</b> input.</li>
+  <li><b>Moore</b>: output on states, n + 1 outputs. <b>Mealy</b>: output on arrows, n outputs. Equivalent.</li>
+  <li><b>NFA</b>: δ : Q × Σ → 2<sup>Q</sup>; accept if <b>some</b> path ends in F.</li>
+  <li><b>DFA ≡ NFA</b> in power (subset construction).</li>
+</ul>
+</div>
+<div>
+<h3>Key facts</h3>
+<div class="formula">|uv| = |u| + |v|
+R + ∅ = R      R∅ = ∅
+RΛ = R         ∅* = Λ* = Λ
+R*R* = R* = (R*)*
+RR* = R+       Λ + RR* = R*
+(R+S)* = (R*S*)* = R*(SR*)*
+(a+b)* ≠ a*+b*,  ≠ a*b*
+ab*a = {a bⁿ a : n ≥ 0}
+DFA δ: Q×Σ → Q
+NFA δ: Q×Σ → 2^Q
+NFA n states → DFA ≤ 2ⁿ
+Moore λ: Q → Δ
+Mealy λ: Q×Σ → Δ</div>
+</div>
+</div>
+
+<h3>Symptom → answer map</h3>
+<table>
+  <tr><th>If the question says …</th><th>The answer is about …</th></tr>
+  <tr><td>“find an RE for {aa, aba, abba, …}”</td><td>first letter · middle part with * · last letter → ab*a</td></tr>
+  <tr><td>“define RE and the rules to build one”</td><td>basis (∅, Λ, a), induction (+, ·, *), closure</td></tr>
+  <tr><td>“is (a + b)* = a* + b*?”</td><td>no; counter-example ab</td></tr>
+  <tr><td>“simplify / prove R + RS*S = …”</td><td>identities 6, 8, 12 (Λ + SS* = S*)</td></tr>
+  <tr><td>“all strings / at least one / ends with …”</td><td>(a + b)* with the fixed part placed in it</td></tr>
+  <tr><td>“design a DFA”</td><td>memory = states; one arrow per symbol; dead state; table; 5-tuple; two traces</td></tr>
+  <tr><td>“is w accepted?”</td><td>trace δ* from q<sub>0</sub>; check the last state</td></tr>
+  <tr><td>“output on state / output on arrow”</td><td>Moore / Mealy</td></tr>
+  <tr><td>“more than one next state, or none”</td><td>NFA, δ into 2<sup>Q</sup></td></tr>
+  <tr><td>“convert NFA to DFA”</td><td>subset construction, start {q<sub>0</sub>}, finals = sets containing an NFA final</td></tr>
+  <tr><td>“twice as many a’s as b’s”, “aⁿbⁿ”</td><td>not regular: no FA exists</td></tr>
+</table>
+</section>
+
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1>Workbook – Chapter 3: Regular Expressions and Finite Automata</h1>
+<p class="small">23 questions · 100 marks · in the style of the IGNOU term-end paper · Try each one on paper first, then open the model answer.</p>
+<div class="box tip"><b class="lbl">How to use this workbook</b>
+<b>1-mark</b> answers are one line. <b>5-mark</b> answers need a definition or statement, the working, and a small figure where it helps (about half a page). <b>10-mark</b> answers need all parts, each with a reason. Mark yourself honestly: give the marks only if your answer has the same key steps as the model answer.<br>
+<b>80–100:</b> ready for Chapter 4. <b>55–79:</b> reread the trap boxes and Sections 7–11. <b>Below 55:</b> reread the whole chapter, then try again.</div>
+
+<div class="sec-head">Section A – 1-mark questions (Q1–Q10)</div>
+
+<div class="dq"><div class="stem"><span class="num">Q1.</span>Define an alphabet and give one example. <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>A finite, non-empty set of symbols, usually written Σ. Example: Σ = {0, 1}.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q2.</span>What is the length of the empty string, and how is it written in the IGNOU block? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>Length 0. It is written Λ (printed ∧ in places); other books write ε.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q3.</span>If u = ab and v = baa, write uv and vu. <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>uv = abbaa, vu = baaab (so uv ≠ vu).</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q4.</span>For Σ = {a}, is Λ a member of Σ+? Give a reason. <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>No. Σ+ = Σ* − {Λ} contains only strings of length ≥ 1: Σ+ = {a, aa, aaa, …}.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q5.</span>Write a regular expression for all strings over {a, b} that end with bb. <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>(a + b)*bb.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q6.</span>Describe in words the language of the regular expression a*b*. <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>All strings of a’s and b’s in which every a (if any) comes before every b (if any), e.g. Λ, a, b, aab, abb; not ba.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q7.</span>What is ∅* equal to? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>∅* = {Λ} (written ∅* = Λ as an RE), because joining zero words always gives Λ.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q8.</span>Name the five components of a DFA. <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>M = (Q, Σ, δ, q<sub>0</sub>, F): states, input alphabet, transition function δ : Q × Σ → Q, start state, set of final states.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q9.</span>In an NFA, what is the codomain (range) of the transition function δ? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>The power set 2<sup>Q</sup>: δ : Q × Σ → 2<sup>Q</sup>, so δ(q, a) is a set of states (possibly ∅).</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q10.</span>In a Mealy machine, what does the arrow label a/1 from p to q mean? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>In state p, on reading input a, the machine prints output 1 and moves to state q.</p></details></div>
+
+<div class="sec-head">Section B – 5-mark questions (Q11–Q18)</div>
+
+<div class="dq"><div class="stem"><span class="num">Q11.</span>Define a regular expression. State the rules used to build regular expressions over an alphabet Σ, and give an example with the language it represents. (PYQ June 2023) <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Definition.</b> A regular expression is an algebraic formula that describes a language over Σ, built from letters of Σ using union (+), concatenation and Kleene star (*). The language it describes is written L(r).</p>
+<p><b>Rules.</b></p>
+<ol>
+  <li><b>Basis:</b> ∅ is an RE with L(∅) = ∅; Λ is an RE with L(Λ) = {Λ}; each a ∈ Σ is an RE with L(a) = {a}.</li>
+  <li><b>Induction:</b> if r and s are REs then (r), r + s (L(r) ∪ L(s)), rs (L(r)L(s)) and r* (L(r)*) are REs; also r<sup>+</sup> = rr*.</li>
+  <li><b>Closure:</b> nothing else is an RE.</li>
+</ol>
+<p>Precedence: * before concatenation before +.</p>
+<p><b>Examples.</b> Over {a, b}: ab*a denotes {aa, aba, abba, …}; (a + b)*bb denotes all strings ending in bb; over {0, 1}, 0*10*10* denotes strings with exactly two 1’s.</p>
+<p class="small">Marks: definition 1, three rules 3, example with language 1.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q12.</span>Find a regular expression for L = {aa, aba, abba, abbba, …}. Explain each step, and draw a DFA that accepts L. (PYQ Dec 2021) <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<div class="formula">1. Every word begins with a              → a ...
+2. Every word ends with a                → ... a
+3. Between: Λ, b, bb, bbb, ... (any number
+   of b's, zero allowed)                 → b*
+4. Concatenate in order:  r = ab*a
+Check: aa (zero b's) ✓, aba ✓, abbba ✓;
+       ab, aab, ba are not generated ✓
+L = L(ab*a) = { a bⁿ a : n ≥ 0 }</div>
+<figure>
+<svg width="500" height="255" viewBox="0 0 500 255">
+  <defs><marker id="c3m14" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m14g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="100" cy="80" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="100.0" y="84.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q0</text>
+  <line x1="46.0" y1="80.0" x2="78.0" y2="80.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m14g)"/>
+  <text x="43.0" y="84.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="260" cy="80" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="260.0" y="84.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q1</text>
+  <circle cx="420" cy="80" r="22" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="420" cy="80" r="18" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="420.0" y="84.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">q2</text>
+  <circle cx="260" cy="180" r="22" fill="#f1f3f7" stroke="#5b6575" stroke-width="1.8"/>
+  <text x="260.0" y="184.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">d</text>
+  <line x1="122.0" y1="80.0" x2="238.0" y2="80.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m14)"/>
+  <text x="180.0" y="74.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="282.0" y1="80.0" x2="398.0" y2="80.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m14)"/>
+  <text x="340.0" y="74.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="118.7" y1="91.7" x2="241.3" y2="168.3" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m14)"/>
+  <text x="174.1" y="143.6" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <line x1="401.3" y1="91.7" x2="278.7" y2="168.3" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m14)"/>
+  <text x="349.0" y="148.6" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a, b</text>
+  <path d="M249.7,60.6 C225.5,35.9 294.5,35.9 270.3,60.6" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m14)"/>
+  <text x="260.0" y="36.9" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <path d="M270.3,199.4 C294.5,224.1 225.5,224.1 249.7,199.4" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m14)"/>
+  <text x="260.0" y="231.5" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a, b</text>
+</svg>
+<figcaption>DFA for ab*a: start q0, final q2, dead state d.</figcaption>
+</figure>
+<div class="formula">abba : q0 → q1 → q1 → q1 → q2   ACCEPT ✓
+abab : q0 → q1 → q1 → q2 → d    reject ✗</div>
+<p class="small">Marks: RE with reasoning 3, DFA 2.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q13.</span>Differentiate between a deterministic finite automaton (DFA) and a non-deterministic finite automaton (NFA). (PYQ Dec 2021, Dec 2022) <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p>Both are 5-tuples (Q, Σ, δ, q<sub>0</sub>, F); they differ in δ and in acceptance.</p>
+<table>
+  <tr><th>DFA</th><th>NFA</th></tr>
+  <tr><td>δ : Q × Σ → Q</td><td>δ : Q × Σ → 2<sup>Q</sup></td></tr>
+  <tr><td>exactly one next state for every (state, symbol)</td><td>zero, one or several next states</td></tr>
+  <tr><td>in one state at a time; one computation path</td><td>in a set of states; many paths</td></tr>
+  <tr><td>accepts if the unique path ends in F</td><td>accepts if at least one path ends in F</td></tr>
+  <tr><td>may need a dead state; usually more states</td><td>missing moves allowed; fewer states, easier to design</td></tr>
+  <tr><td>no ε-moves</td><td>ε-moves allowed (ε-NFA)</td></tr>
+  <tr><td>easy to implement, no backtracking</td><td>needs tracking of all paths or conversion</td></tr>
+</table>
+<p><b>Power:</b> the same. Every DFA is an NFA, and every NFA can be turned into an equivalent DFA by the subset construction (with at most 2<sup>n</sup> states). Example: the NFA q0 –0,1→ q0, q0 –0→ q1 –1→ q2 (strings ending in 01) has two choices on 0 from q0; its DFA has states {q0}, {q0,q1}, {q0,q2}.</p>
+<p class="small">Marks: 1 for each of four clear differences, 1 for “same power” with reason.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q14.</span>Distinguish between Moore and Mealy machines, with a small diagram of each. (PYQ Dec 2022, Dec 2023) <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p>Both are finite automata with output and no final states, 6-tuples (Q, Σ, Δ, δ, λ, q<sub>0</sub>) with δ : Q × Σ → Q.</p>
+<figure>
+<svg width="640" height="120" viewBox="0 0 640 120">
+  <defs><marker id="c3m15" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m15g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="60" cy="50" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="60.0" y="54.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">i</text>
+  <circle cx="230" cy="50" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="230.0" y="54.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">j</text>
+  <line x1="82.0" y1="50.0" x2="208.0" y2="50.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m15)"/>
+  <text x="145.0" y="44.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a/x</text>
+  <circle cx="400" cy="50" r="24" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="400.0" y="54.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">i/x</text>
+  <circle cx="570" cy="50" r="24" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="570.0" y="54.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">j/y</text>
+  <line x1="424.0" y1="50.0" x2="546.0" y2="50.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m15)"/>
+  <text x="485.0" y="44.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <text x="145.0" y="100.0" font-size="11" text-anchor="middle" fill="#5b6575">Mealy: output written on the arrow</text>
+  <text x="485.0" y="100.0" font-size="11" text-anchor="middle" fill="#5b6575">Moore: output written inside the state</text>
+</svg>
+<figcaption>Left: Mealy step (output x on the arrow). Right: Moore step (output y belongs to state j).</figcaption>
+</figure>
+<table>
+  <tr><th>Moore</th><th>Mealy</th></tr>
+  <tr><td>λ : Q → Δ, output depends only on the state</td><td>λ : Q × Σ → Δ, output depends on state and input</td></tr>
+  <tr><td>output written in the state, q/0</td><td>output written on the arrow, a/0</td></tr>
+  <tr><td>n inputs give n + 1 outputs (one at start)</td><td>n inputs give n outputs</td></tr>
+  <tr><td>output changes one step after the input</td><td>output reacts at once to the input</td></tr>
+  <tr><td>usually more states</td><td>usually fewer states</td></tr>
+</table>
+<p>They are <b>equivalent</b>: a Moore machine becomes a Mealy machine by writing on each arrow the output of the state it enters; a Mealy machine becomes a Moore machine by splitting states according to the output on incoming arrows. Example: counting bab, the Moore state 3/1 corresponds to the Mealy arrow 2 –b/1→ 3.</p>
+<p class="small">Marks: four differences 3, diagrams 1, equivalence 1.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q15.</span>Define Kleene closure and positive closure. For Σ = {0, 1}, list the strings of Σ* of length at most 2. Write five words of {aa, b}*. Prove that S** = S* for any set S of strings. <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Kleene closure</b> S* = set of all strings formed by joining zero or more words of S (repetition allowed); it always contains Λ. Σ* is the set of all strings over Σ. <b>Positive closure</b> S<sup>+</sup> = joining one or more words; Σ+ = Σ* − {Λ}.</p>
+<p>Σ* (length ≤ 2) for {0, 1}: Λ, 0, 1, 00, 01, 10, 11.</p>
+<p>{aa, b}*: Λ, b, aa, aab, baa (also bb, aaaa, …).</p>
+<p><b>Proof.</b> (i) S* ⊆ S**: any x ∈ S* is a single factor from S*, so x ∈ (S*)*. (ii) S** ⊆ S*: if x ∈ S**, then x = x<sub>1</sub>x<sub>2</sub>…x<sub>n</sub> with each x<sub>i</sub> ∈ S*. Each x<sub>i</sub> is a join of words of S, so x is a join of words of S, i.e. x ∈ S*. Hence S** = S*. ∎</p>
+<p class="small">Marks: definitions 2, lists 1, proof 2.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q16.</span>Prove that R + R = R and R(S + T) = RS + RT for regular expressions R, S, T. Hence show that R + RS*S = a*bS*, where R = b + aa*b. <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p>L(R + R) = L(R) ∪ L(R) = L(R), so R + R = R. L(R(S + T)) = L(R)(L(S) ∪ L(T)) = L(R)L(S) ∪ L(R)L(T) = L(RS + RT), because a word xy with y ∈ L(S) ∪ L(T) lies in L(R)L(S) or in L(R)L(T). ∎</p>
+<div class="formula">R + RS*S = RΛ + RS*S       (RΛ = R)
+         = R(Λ + S*S)      (distributive)
+         = R(Λ + SS*)      (S*S = SS*)
+         = RS*             (Λ + SS* = S*)
+         = (b + aa*b)S*
+         = (Λ + aa*)bS*    (take b out on the right)
+         = a*bS*           (Λ + aa* = a*)        ∎</div>
+<p class="small">Marks: two proofs 2, derivation 3.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q17.</span>A finite automaton over {a, b} has states x (start), y, z (final) and transitions x –a→ y, x –b→ z, y –a→ x, y –b→ z, z –a,b→ z. Write its transition table, draw its diagram, trace aaa and abba, and give the language it accepts as a regular expression. <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<table>
+  <tr><th>State</th><th>a</th><th>b</th></tr>
+  <tr><td>→ x</td><td>y</td><td>z</td></tr>
+  <tr><td>y</td><td>x</td><td>z</td></tr>
+  <tr><td>* z</td><td>z</td><td>z</td></tr>
+</table>
+<p>Diagram: as Figure 7.1 (x ⇄ y on a; x and y go to the double-circled z on b; loop a, b at z).</p>
+<div class="formula">aaa  : x → y → x → y        y not final → reject ✗
+abba : x → y → z → z → z    z final     → ACCEPT ✓</div>
+<p>On a’s alone the machine swings between x and y; the first b sends it to z, which it never leaves. So it accepts exactly the strings containing at least one b: <b>(a + b)*b(a + b)*</b>.</p>
+<p class="small">Marks: table 1, diagram 1, traces 2, language 1.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q18.</span>Define an NFA formally. For the NFA with q0 –0,1→ q0, q0 –0→ q1, q1 –1→ q2 (start q0, final q2), check whether 001, 011101, 01110 and 010 are accepted. <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p>An NFA is A = (Q, Σ, δ, q<sub>0</sub>, F) with Q finite set of states, Σ input alphabet, δ : Q × Σ → 2<sup>Q</sup>, q<sub>0</sub> ∈ Q start state, F ⊆ Q final states. It accepts w if some path for w from q<sub>0</sub> ends in F.</p>
+<p>Table: q0: 0 → {q0, q1}, 1 → {q0}; q1: 0 → ∅, 1 → {q2}; q2: ∅, ∅.</p>
+<div class="formula">001    : {q0}→{q0,q1}→{q0,q1}→{q0,q2}       ACCEPT ✓
+011101 : {q0}→{q0,q1}→{q0,q2}→{q0}→{q0}
+         →{q0,q1}→{q0,q2}                   ACCEPT ✓
+01110  : ... →{q0}→{q0}→{q0,q1}            reject ✗
+010    : {q0}→{q0,q1}→{q0,q2}→{q0,q1}      reject ✗</div>
+<p>The NFA accepts exactly the strings ending in 01; 001 and 011101 end in 01, the other two do not.</p>
+<p class="small">Marks: definition 1, four checks 4.</p></details></div>
+
+<div class="sec-head">Section C – 10-mark questions (Q19–Q23)</div>
+
+<div class="dq"><div class="stem"><span class="num">Q19.</span>(a) Define a deterministic finite automaton and the language it accepts. (b) Design a DFA that accepts all strings over {0, 1} ending in 00; draw its diagram and write its transition table and 5-tuple. (c) Trace 1100 and 1001. (d) Write a regular expression for the language. <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>(a)</b> A DFA is M = (Q, Σ, δ, q<sub>0</sub>, F): Q finite set of states, Σ finite input alphabet, δ : Q × Σ → Q, q<sub>0</sub> start state, F ⊆ Q final states. Extend δ to strings: δ*(q, Λ) = q, δ*(q, xa) = δ(δ*(q, x), a). L(M) = {w ∈ Σ* : δ*(q<sub>0</sub>, w) ∈ F}.</p>
+<p><b>(b)</b> Remember how many 0’s the input ends with: s0 = “not ending in 0”, s1 = “ends in exactly one 0”, s2 = “ends in 00” (final). A 1 always resets to s0.</p>
+<figure>
+<svg width="560" height="190" viewBox="0 0 560 190">
+  <defs><marker id="c3m16" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m16g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="100" cy="90" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="100.0" y="94.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">s0</text>
+  <line x1="46.0" y1="90.0" x2="78.0" y2="90.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m16g)"/>
+  <text x="43.0" y="94.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="280" cy="90" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="280.0" y="94.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">s1</text>
+  <circle cx="460" cy="90" r="22" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="460" cy="90" r="18" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="460.0" y="94.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">s2</text>
+  <path d="M89.7,70.6 C65.5,45.9 134.5,45.9 110.3,70.6" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m16)"/>
+  <text x="100.0" y="46.9" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">1</text>
+  <path d="M449.7,70.6 C425.5,45.9 494.5,45.9 470.3,70.6" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m16)"/>
+  <text x="460.0" y="46.9" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0</text>
+  <path d="M120.7,82.6 Q190.0,58.0 259.3,82.6" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m16)"/>
+  <text x="190.0" y="64.7" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0</text>
+  <path d="M259.3,97.4 Q190.0,122.0 120.7,97.4" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m16)"/>
+  <text x="190.0" y="123.7" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">1</text>
+  <line x1="302.0" y1="90.0" x2="438.0" y2="90.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m16)"/>
+  <text x="370.0" y="84.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0</text>
+  <path d="M441.5,101.9 Q280.0,206.0 118.5,101.9" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m16)"/>
+  <text x="280.0" y="168.0" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">1</text>
+</svg>
+<figcaption>DFA for (0 + 1)*00.</figcaption>
+</figure>
+<table>
+  <tr><th>State</th><th>0</th><th>1</th></tr>
+  <tr><td>→ s0</td><td>s1</td><td>s0</td></tr>
+  <tr><td>s1</td><td>s2</td><td>s0</td></tr>
+  <tr><td>* s2</td><td>s2</td><td>s0</td></tr>
+</table>
+<p>M = ({s0, s1, s2}, {0, 1}, δ, s0, {s2}).</p>
+<div class="formula">(c) 1100 : s0 -1-> s0 -1-> s0 -0-> s1 -0-> s2
+          ends in s2 (final) → ACCEPT ✓
+    1001 : s0 -1-> s0 -0-> s1 -0-> s2 -1-> s0
+          ends in s0 → reject ✗
+          (it passed through s2, but that does not count)</div>
+<p><b>(d)</b> (0 + 1)*00.</p>
+<p class="small">Marks: (a) 2, (b) diagram 2 + table 1 + 5-tuple 1, (c) 2, (d) 2.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q20.</span>Consider the NFA N = ({q0, q1, q2}, {a, b}, δ, q0, {q1}) with δ(q0, a) = {q1, q2}, δ(q0, b) = {q0}, δ(q1, a) = {q1}, δ(q1, b) = ∅, δ(q2, a) = {q1}, δ(q2, b) = {q2}. (a) Show all computations of N on aba and decide whether it is accepted. (b) Convert N to an equivalent DFA by the subset construction and draw it. (c) Check bba and ab on your DFA. (d) State any four differences between a DFA and an NFA. (PYQ Dec 2022) <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<div class="formula">(a) aba
+Path 1: q0 -a-> q1 -b-> stuck (δ(q1,b) = ∅)
+Path 2: q0 -a-> q2 -b-> q2 -a-> q1   q1 final ✓
+One path ends in F, so aba is ACCEPTED.</div>
+<div class="formula">(b) Subset construction (start {q0})
+{q0}     a: {q1,q2}        b: {q0}
+{q1,q2}  a: {q1}∪{q1}={q1} b: ∅∪{q2}={q2}
+{q1}     a: {q1}           b: ∅
+{q2}     a: {q1}           b: {q2}
+∅        a: ∅              b: ∅      (dead)
+Final DFA states: those containing q1:
+{q1,q2} and {q1}.</div>
+<figure>
+<svg width="680" height="300" viewBox="0 0 680 300">
+  <defs><marker id="c3m17" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m17g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="110" cy="150" r="30" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="110.0" y="153.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">{q0}</text>
+  <line x1="48.0" y1="150.0" x2="80.0" y2="150.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m17g)"/>
+  <text x="45.0" y="154.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="290" cy="150" r="30" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="290" cy="150" r="26" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="290.0" y="153.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">{q1,q2}</text>
+  <circle cx="470" cy="90" r="30" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="470" cy="90" r="26" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="470.0" y="93.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">{q1}</text>
+  <circle cx="470" cy="215" r="30" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="470.0" y="218.8" font-size="11" text-anchor="middle" fill="#13306b" font-weight="bold">{q2}</text>
+  <circle cx="610" cy="90" r="30" fill="#f1f3f7" stroke="#5b6575" stroke-width="1.8"/>
+  <text x="610.0" y="94.5" font-size="13" text-anchor="middle" fill="#13306b" font-weight="bold">∅</text>
+  <path d="M124.1,176.5 C149.4,200.4 70.6,200.4 95.9,176.5" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m17)"/>
+  <text x="110.0" y="208.0" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <line x1="140.0" y1="150.0" x2="260.0" y2="150.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m17)"/>
+  <text x="200.0" y="144.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="318.5" y1="140.5" x2="441.5" y2="99.5" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m17)"/>
+  <text x="376.6" y="114.0" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="318.2" y1="160.2" x2="441.8" y2="204.8" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m17)"/>
+  <text x="376.3" y="196.8" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <path d="M455.9,63.5 C430.6,39.6 509.4,39.6 484.1,63.5" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m17)"/>
+  <text x="470.0" y="40.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="500.0" y1="90.0" x2="580.0" y2="90.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m17)"/>
+  <text x="540.0" y="84.4" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <path d="M484.1,241.5 C509.4,265.4 430.6,265.4 455.9,241.5" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m17)"/>
+  <text x="470.0" y="273.0" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <line x1="470.0" y1="185.0" x2="470.0" y2="120.0" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m17)"/>
+  <text x="478.7" y="156.7" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <path d="M624.1,116.5 C649.4,140.4 570.6,140.4 595.9,116.5" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m17)"/>
+  <text x="610.0" y="148.0" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a, b</text>
+</svg>
+<figcaption>Equivalent DFA: 5 states; double circles are the sets containing q1; ∅ is the dead state.</figcaption>
+</figure>
+<div class="formula">(c) bba : {q0} -b-> {q0} -b-> {q0} -a-> {q1,q2}
+          final → ACCEPT ✓
+    ab  : {q0} -a-> {q1,q2} -b-> {q2}
+          not final → reject ✗
+(NFA agrees: on ab it ends in {q2}, which has no q1.)</div>
+<p><b>(d)</b> (1) DFA δ : Q × Σ → Q, NFA δ : Q × Σ → 2<sup>Q</sup>. (2) DFA has exactly one move per (state, symbol); NFA may have none or many. (3) DFA accepts if its single path ends in F; NFA if some path ends in F. (4) DFA is easier to run, NFA easier to design and usually smaller; an n-state NFA may need up to 2<sup>n</sup> DFA states. Both accept exactly the regular languages.</p>
+<p class="small">Marks: (a) 2, (b) table 2 + diagram 2, (c) 2, (d) 2.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q21.</span>(a) Define Moore and Mealy machines formally. (b) Design a Moore machine that outputs the parity of the number of 1’s read so far (0 for even, 1 for odd) over Σ = {0, 1}, and find its output for 1011. (c) Design the equivalent Mealy machine and find its output for 1011. (d) Give four differences between the two. (PYQ Dec 2023) <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>(a)</b> Moore machine: M = (Q, Σ, Δ, δ, λ, q<sub>0</sub>) with δ : Q × Σ → Q and output function λ : Q → Δ. Mealy machine: M = (Q, Σ, Δ, δ, λ, q<sub>0</sub>) with δ : Q × Σ → Q and λ : Q × Σ → Δ. Neither has final states.</p>
+<p><b>(b), (c)</b> States E (even number of 1’s so far) and O (odd). Input 1 swaps E and O; input 0 keeps the state.</p>
+<figure>
+<svg width="680" height="150" viewBox="0 0 680 150">
+  <defs><marker id="c3m19" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m19g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="100" cy="100" r="24" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="100.0" y="104.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">E/0</text>
+  <line x1="44.0" y1="100.0" x2="76.0" y2="100.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m19g)"/>
+  <text x="41.0" y="104.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="260" cy="100" r="24" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="260.0" y="104.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">O/1</text>
+  <path d="M88.7,78.8 C64.3,54.3 135.7,54.3 111.3,78.8" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m19)"/>
+  <text x="100.0" y="55.3" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0</text>
+  <path d="M248.7,78.8 C224.3,54.3 295.7,54.3 271.3,78.8" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m19)"/>
+  <text x="260.0" y="55.3" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0</text>
+  <path d="M122.3,108.9 Q180.0,132.0 237.7,108.9" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m19)"/>
+  <text x="180.0" y="134.5" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">1</text>
+  <path d="M237.7,91.1 Q180.0,68.0 122.3,91.1" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m19)"/>
+  <text x="180.0" y="73.9" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">1</text>
+  <circle cx="440" cy="100" r="24" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="440.0" y="104.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">E</text>
+  <line x1="384.0" y1="100.0" x2="416.0" y2="100.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m19g)"/>
+  <text x="381.0" y="104.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="600" cy="100" r="24" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="600.0" y="104.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">O</text>
+  <path d="M428.7,78.8 C404.3,54.3 475.7,54.3 451.3,78.8" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m19)"/>
+  <text x="440.0" y="55.3" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0/0</text>
+  <path d="M588.7,78.8 C564.3,54.3 635.7,54.3 611.3,78.8" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m19)"/>
+  <text x="600.0" y="55.3" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">0/1</text>
+  <path d="M462.3,108.9 Q520.0,132.0 577.7,108.9" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m19)"/>
+  <text x="520.0" y="134.5" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">1/1</text>
+  <path d="M577.7,91.1 Q520.0,68.0 462.3,91.1" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m19)"/>
+  <text x="520.0" y="73.9" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">1/0</text>
+  <line x1="340" y1="10" x2="340" y2="145" stroke="#c9d2df" stroke-dasharray="4 3"/>
+</svg>
+<figcaption>Left: Moore machine (outputs in states). Right: equivalent Mealy machine (outputs on arrows).</figcaption>
+</figure>
+<div class="formula">Input              1    0    1    1
+Moore states   E    O    O    E    O
+Moore output   0    1    1    0    1   → 01101 (5 = n + 1)
+Mealy output        1    1    0    1   → 1101  (4 = n)
+Mealy arrows: E-0/0->E, E-1/1->O, O-0/1->O, O-1/0->E</div>
+<p>Dropping the Moore machine’s first symbol (the output of the start state) gives 1101, the Mealy output, so the machines are equivalent.</p>
+<p><b>(d)</b> (1) Moore output depends on state only; Mealy on state and input. (2) Moore writes output in states (E/0); Mealy on arrows (1/1). (3) Moore gives n + 1 outputs for n inputs; Mealy gives n. (4) Moore responds one step later and usually needs more states; Mealy responds immediately with fewer states.</p>
+<p class="small">Marks: (a) 2, (b) 3, (c) 3, (d) 2.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q22.</span>(a) Define a regular expression and a regular language. (b) Describe the languages of a + b*, a*bc* + ac and (a + b)*a(a + b)*. (c) Write regular expressions over {a, b} for: strings of even length; strings containing aba; and, over {0, 1}, binary numerals without leading zeros. (d) Show that (a + b)* ≠ a* + b*, and prove that every finite language is regular. (PYQ June 2023) <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>(a)</b> Regular expressions over Σ: ∅, Λ and each a ∈ Σ are REs; if r, s are REs then (r), r + s, rs and r* are REs; nothing else is. A <b>regular language</b> is a language L(r) described by some regular expression r (equivalently, accepted by some finite automaton).</p>
+<p><b>(b)</b> a + b*: {a, Λ, b, bb, bbb, …}. a*bc* + ac: strings of a’s, then exactly one b, then c’s (b, ab, bc, aabcc, …), together with ac. (a + b)*a(a + b)*: all strings over {a, b} with at least one a.</p>
+<p><b>(c)</b> Even length: (aa + ab + ba + bb)*. Containing aba: (a + b)*aba(a + b)*. Binary numerals without leading zeros: 0 + 1(0 + 1)*.</p>
+<p><b>(d)</b> ab ∈ L((a + b)*), since (a + b)(a + b) gives ab. But a* + b* contains only strings of all a’s or all b’s, so ab ∉ L(a* + b*). Hence the expressions are not equal.</p>
+<p><b>Finite ⇒ regular.</b> Let L = {w<sub>1</sub>, …, w<sub>n</sub>}. Each w<sub>i</sub> = a<sub>1</sub>…a<sub>k</sub> is an RE (concatenation of letters; Λ if empty). Then w<sub>1</sub> + … + w<sub>n</sub> is an RE describing L (use ∅ if L is empty). E.g. {aa, ab, ba, bb} = L(aa + ab + ba + bb) = L((a + b)(a + b)). ∎</p>
+<p class="small">Marks: (a) 2, (b) 3, (c) 3, (d) 2.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q23.</span>(a) For u = ababb and v = baa, find uv, vu, u², reverse(u) and |uv|. (b) Is the set of odd-length strings over {z} closed under concatenation? Justify. (c) The FA below over {a, b} has start state 1 and final state 4, with 1 –a→ 2, 1 –b→ 3, 2 –b→ 2, 2 –a→ 4, 3 –a→ 3, 3 –b→ 4 and 4 –a,b→ 4. Draw it, write its table, trace abba and ab, and describe its language with a regular expression. <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>(a)</b> uv = ababbbaa, vu = baaababb, u² = ababbababb, reverse(u) = bbaba, |uv| = 5 + 3 = 8.</p>
+<p><b>(b)</b> No. zzz and zzzzz have odd length, but zzz·zzzzz = z<sup>8</sup> has even length (odd + odd = even). So the set is not closed under concatenation.</p>
+<p><b>(c)</b></p>
+<figure>
+<svg width="560" height="290" viewBox="0 0 560 290">
+  <defs><marker id="c3m18" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker><marker id="c3m18g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"/></marker></defs>
+  <circle cx="100" cy="150" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="100.0" y="154.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">1</text>
+  <line x1="46.0" y1="150.0" x2="78.0" y2="150.0" stroke="#1b7f4b" stroke-width="1.8" marker-end="url(#c3m18g)"/>
+  <text x="43.0" y="154.0" font-size="10.5" text-anchor="end" fill="#1b7f4b">start</text>
+  <circle cx="280" cy="85" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="280.0" y="89.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">2</text>
+  <circle cx="280" cy="215" r="22" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="1.8"/>
+  <text x="280.0" y="219.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">3</text>
+  <circle cx="460" cy="150" r="22" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="1.8"/>
+  <circle cx="460" cy="150" r="18" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <text x="460.0" y="154.2" font-size="12" text-anchor="middle" fill="#13306b" font-weight="bold">4</text>
+  <line x1="120.7" y1="142.5" x2="259.3" y2="92.5" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m18)"/>
+  <text x="186.3" y="111.6" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="120.7" y1="157.5" x2="259.3" y2="207.5" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m18)"/>
+  <text x="186.3" y="196.8" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <line x1="300.7" y1="92.5" x2="439.3" y2="142.5" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m18)"/>
+  <text x="373.7" y="111.6" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <line x1="300.7" y1="207.5" x2="439.3" y2="157.5" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m18)"/>
+  <text x="373.7" y="196.8" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <path d="M269.7,65.6 C245.5,40.9 314.5,40.9 290.3,65.6" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m18)"/>
+  <text x="280.0" y="41.9" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">b</text>
+  <path d="M290.3,234.4 C314.5,259.1 245.5,259.1 269.7,234.4" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m18)"/>
+  <text x="280.0" y="266.5" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a</text>
+  <path d="M479.4,139.7 C504.1,115.5 504.1,184.5 479.4,160.3" fill="none" stroke="#5b6575" stroke-width="1.6" marker-end="url(#c3m18)"/>
+  <text x="516.2" y="154.2" font-size="12" text-anchor="middle" fill="#a05e00" font-weight="bold">a, b</text>
+</svg>
+<figcaption>The block’s Figure 1: start 1, final 4.</figcaption>
+</figure>
+<table>
+  <tr><th>State</th><th>a</th><th>b</th></tr>
+  <tr><td>→ 1</td><td>2</td><td>3</td></tr>
+  <tr><td>2</td><td>4</td><td>2</td></tr>
+  <tr><td>3</td><td>3</td><td>4</td></tr>
+  <tr><td>* 4</td><td>4</td><td>4</td></tr>
+</table>
+<div class="formula">abba : 1 -a-> 2 -b-> 2 -b-> 2 -a-> 4   final → ACCEPT ✓
+ab   : 1 -a-> 2 -b-> 2                   reject ✗</div>
+<p>It is a complete DFA: every state has one a-arrow and one b-arrow. A string is accepted when its first letter appears again later: start with a, any b’s, another a; or start with b, any a’s, another b; then anything. L = <b>ab*a(a + b)* + ba*b(a + b)*</b>.</p>
+<p class="small">Marks: (a) 3, (b) 2, (c) diagram 1 + table 1 + traces 1 + language 2.</p></details></div>
+</section>
+
+<!-- The build script expects an answer-key table; this chapter's answers are inline above,
+     so the table is empty and the section it produces is hidden by the style at the top. -->
+<section>
+<table class="key"><tr><th>Q</th><th>Ans</th><th>Why</th></tr></table>
+</section>

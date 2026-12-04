@@ -1,0 +1,1447 @@
+<style>
+  /* Descriptive workbook (1, 5 and 10 mark questions) instead of MCQs:
+     hide the MCQ score bar and result panel the build adds, style the model answers. */
+  .quizbar, #results { display: none !important; }
+  .dq { border: 1px solid #c9d2df; border-radius: 8px; padding: 10px 12px; margin: 10px 0; break-inside: avoid; }
+  .dq .stem { font-weight: 500; }
+  .dq .num { font-weight: bold; color: #13306b; margin-right: 4px; }
+  .dq .marks { float: right; font-size: 9.5pt; font-weight: bold; color: #a05e00; background: #fff3dc;
+    border-radius: 10px; padding: 1px 8px; margin-left: 8px; }
+  .dq details { margin-top: 8px; }
+  .dq summary { cursor: pointer; color: #1f5fbf; font-weight: bold; font-size: 10.5pt; }
+  .dq details[open] { background: #f6f9fe; border-left: 4px solid #1f5fbf; padding: 4px 10px 8px; border-radius: 4px; }
+  .dq details > :not(summary) { margin-top: 6px; }
+  svg { max-width: 100%; height: auto; }
+</style>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+  <div class="tag">IGNOU · MCA (New) · Semester 1 · MCS-212</div>
+  <h1>Discrete Mathematics</h1>
+  <div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 4: Turing Machines, Computability and Complexity</b></div>
+  <div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">The most powerful model of a computer, the problems no computer can ever solve, and why some solvable problems still take for ever</div>
+  <div>
+    <span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+    <span class="pill">Exam traps</span><span class="pill">1, 5 and 10 mark questions</span><span class="pill">Model answers</span>
+  </div>
+
+  <h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+  <svg width="680" height="125" viewBox="0 0 680 125">
+    <g font-size="9.5" text-anchor="middle">
+      <text x="53" y="13" font-size="10.5" font-weight="bold" fill="#1f5fbf">BLOCK 4</text>
+      <text x="217" y="13" font-size="10.5" font-weight="bold" fill="#a05e00">BLOCK 2: SETS &amp; COMPUTATION</text>
+      <text x="463" y="13" font-size="10.5" font-weight="bold" fill="#1f5fbf">BLOCK 4: GRAPH THEORY</text>
+      <text x="627" y="13" font-size="10.5" font-weight="bold" fill="#1b7f4b">BLOCKS 1, 3</text>
+      <rect x="15" y="22" width="76" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="53" y="38">Ch 1 ✓</text><text x="53" y="54">Graph</text><text x="53" y="67">basics</text>
+      <rect x="97" y="22" width="76" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="135" y="38">Ch 2 ✓</text><text x="135" y="54">Sets, rel.</text><text x="135" y="67">&amp; functions</text>
+      <rect x="179" y="22" width="76" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="217" y="38">Ch 3 ✓</text><text x="217" y="54">Regular exp.</text><text x="217" y="67">&amp; automata</text>
+      <rect x="261" y="22" width="76" height="56" rx="6" fill="#1f5fbf"/><text x="299" y="38" fill="#fff" font-weight="bold">Ch 4</text><text x="299" y="54" fill="#fff" font-weight="bold">Turing</text><text x="299" y="67" fill="#fff" font-weight="bold">machines</text>
+      <rect x="343" y="22" width="76" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="381" y="38">Ch 5</text><text x="381" y="54">Paths &amp;</text><text x="381" y="67">trees</text>
+      <rect x="425" y="22" width="76" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="463" y="38">Ch 6</text><text x="463" y="54">Euler &amp;</text><text x="463" y="67">Hamilton</text>
+      <rect x="507" y="22" width="76" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="545" y="38">Ch 7</text><text x="545" y="54">Colouring</text><text x="545" y="67">&amp; planar</text>
+      <rect x="589" y="22" width="76" height="56" rx="6" fill="#f1f3f7" stroke="#c9d2df" stroke-dasharray="4 3"/><text x="627" y="38">Ch 8+</text><text x="627" y="54">Logic &amp;</text><text x="627" y="67">counting</text>
+      <line x1="94" y1="20" x2="94" y2="82" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="340" y1="20" x2="340" y2="82" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <line x1="586" y1="20" x2="586" y2="82" stroke="#c9d2df" stroke-dasharray="3 3"/>
+      <text x="340" y="102" font-size="10.5" fill="#5b6575">Syllabus: Block 2, Unit 3 – Computability and Complexity (Turing machines, non-deterministic</text>
+      <text x="340" y="117" font-size="10.5" fill="#5b6575">TMs, undecidability, the halting problem, P, NP and NP-complete)</text>
+    </g>
+  </svg>
+
+  <div class="box oneline" style="margin-top:14px;">
+    <b class="lbl">What you will be able to answer after this chapter</b>
+    <ul>
+      <li>Explain why a finite automaton cannot accept a<sup>n</sup>b<sup>n</sup>, and what extra power a Turing machine has.</li>
+      <li>Draw a Turing machine (tape, head, finite control) and <b>define it as the sextuple (Q, Σ, Γ, δ, q<sub>0</sub>, h)</b>.</li>
+      <li>Write configurations (instantaneous descriptions) and <b>trace a TM step by step</b> on a given input.</li>
+      <li><b>Design a TM</b> for a language such as a<sup>n</sup>b<sup>n</sup>, give its table and diagram, and show one accepted and one rejected input.</li>
+      <li>Tell <b>Turing-acceptable</b> from <b>Turing-decidable</b> languages, and state the Turing thesis.</li>
+      <li>Define a non-deterministic TM and explain why it is <b>not</b> more powerful than an ordinary TM.</li>
+      <li>Write short notes on <b>undecidable problems</b> and the <b>halting problem</b>, with the contradiction proof.</li>
+      <li>Define <b>P, NP, NP-complete and NP-hard</b>, with examples, and explain the P vs NP question.</li>
+    </ul>
+  </div>
+  <h3>What is inside</h3>
+  <ol class="toc" style="columns:2;">
+    <li>Why we need a stronger machine</li>
+    <li>The Turing machine: tape, head, control</li>
+    <li>Formal definition and moves</li>
+    <li>Configurations and transition diagrams</li>
+    <li>Worked TM: a<sup>n</sup>b<sup>n</sup>, traced step by step</li>
+    <li>Accept, reject or loop: acceptable vs decidable</li>
+    <li>TM as a function computer; Turing thesis</li>
+    <li>Non-deterministic Turing machines</li>
+    <li>Undecidable problems and the halting problem</li>
+    <li>Time complexity and growth rates</li>
+    <li>P, NP, NP-complete and NP-hard</li>
+    <li>Revision sheet</li>
+    <li>Workbook with model answers</li>
+  </ol>
+</section>
+
+<!-- ============================ 1. WHY A STRONGER MACHINE ============================ -->
+<section class="page-break">
+<h2>1. Why we need a stronger machine</h2>
+<p>In Chapter 3 you met the <b>finite automaton (FA)</b>. It reads the input once, left to right, and can only remember which <b>state</b> it is in. It has no paper to write on. That is enough for languages like “strings ending in ab”. It is <b>not</b> enough for a language as simple as</p>
+<div class="formula" style="text-align:center;font-size:12pt;">L = { a<sup>n</sup>b<sup>n</sup> : n ≥ 1 } = { ab, aabb, aaabbb, … }</div>
+<p>To accept aaaabbbb you must <b>count</b> the a’s and then check the b’s against that count. With n unlimited, the count can be any number. An FA with, say, 50 states cannot tell a<sup>51</sup> from a<sup>52</sup>: it runs out of states to remember the difference. So no FA accepts this language.</p>
+<p>The fix is simple. Give the machine an <b>endless strip of paper</b> on which it can <b>write</b>, <b>rub out</b>, and <b>move back and forth</b>. That machine is the <b>Turing machine (TM)</b>, invented by Alan Turing in 1936.</p>
+
+<figure>
+<svg width="680" height="195" viewBox="0 0 680 195">
+  <defs><marker id="c4m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <text x="160" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f5fbf">Finite automaton (FA)</text>
+  <text x="510" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="#a05e00">Turing machine (TM)</text>
+  <line x1="340" y1="8" x2="340" y2="188" stroke="#c9d2df" stroke-dasharray="4 3"/>
+  <g stroke="#1f5fbf" fill="#e8f0fc">
+    <rect x="58" y="32" width="34" height="30"/><rect x="92" y="32" width="34" height="30"/><rect x="126" y="32" width="34" height="30"/>
+    <rect x="160" y="32" width="34" height="30"/><rect x="194" y="32" width="34" height="30"/><rect x="228" y="32" width="34" height="30"/>
+  </g>
+  <g stroke="#a05e00" fill="#fff3dc">
+    <rect x="370" y="32" width="34" height="30"/><rect x="404" y="32" width="34" height="30"/><rect x="438" y="32" width="34" height="30"/><rect x="472" y="32" width="34" height="30"/>
+    <rect x="506" y="32" width="34" height="30"/><rect x="540" y="32" width="34" height="30"/><rect x="574" y="32" width="34" height="30"/><rect x="608" y="32" width="34" height="30"/>
+  </g>
+  <g font-size="13" text-anchor="middle" font-family="Menlo, monospace">
+    <text x="75" y="52">a</text><text x="109" y="52">a</text><text x="143" y="52">a</text><text x="177" y="52">b</text><text x="211" y="52">b</text><text x="245" y="52">b</text>
+    <text x="387" y="52">X</text><text x="421" y="52">a</text><text x="455" y="52">a</text><text x="489" y="52">Y</text><text x="523" y="52">b</text><text x="557" y="52">b</text><text x="591" y="52">#</text><text x="625" y="52">#</text>
+  </g>
+  <text x="657" y="52" font-size="13" fill="#5b6575">…</text>
+  <rect x="110" y="105" width="120" height="40" rx="6" fill="#f1f3f7" stroke="#5b6575"/>
+  <rect x="400" y="105" width="120" height="40" rx="6" fill="#f1f3f7" stroke="#5b6575"/>
+  <g font-size="11" text-anchor="middle">
+    <text x="170" y="122">finite states</text><text x="170" y="137" fill="#5b6575">no scratch paper</text>
+    <text x="460" y="122">finite states</text><text x="460" y="137" fill="#5b6575">+ the tape as paper</text>
+  </g>
+  <line x1="177" y1="105" x2="177" y2="64" stroke="#5b6575" stroke-width="2" marker-end="url(#c4m1)"/>
+  <line x1="455" y1="105" x2="455" y2="64" stroke="#5b6575" stroke-width="2" marker-end="url(#c4m1)"/>
+  <g font-size="10.5" text-anchor="middle" fill="#5b6575">
+    <text x="170" y="166">can only READ, one cell at a time,</text><text x="170" y="182">left to right; memory = its states</text>
+    <text x="510" y="166">can READ and WRITE, move left or right;</text><text x="510" y="182">tape never runs out (blanks # on the right)</text>
+  </g>
+</svg>
+<figcaption>Figure 1.1 – An FA only reads. A TM also writes on its tape (here it has already ticked off one a as X and one b as Y) and can walk back.</figcaption>
+</figure>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A ticket checker counting passengers in a long train. If he must remember the count only in his head (FA) and the train is long enough, he will lose count. Give him a <b>register and a pencil</b> (TM tape) and he can tick off each passenger, walk back to the start, and check again. He can never get confused, however long the train.</div>
+
+<div class="box oneline"><b class="lbl">In one line</b>
+A Turing machine is a finite automaton plus an <b>endless read–write tape</b> on which the head can move <b>both ways</b>. That extra memory lets it count, compare and compute.</div>
+</section>
+
+<!-- ============================ 2. TM PICTURE ============================ -->
+<section>
+<h2>2. The Turing machine: tape, head, control</h2>
+<p>Picture a clerk in a railway reservation office. He has a <b>very long register</b> divided into boxes, a <b>pencil with an eraser</b>, and a small <b>rule book</b>. He looks at one box at a time. Depending on what he sees and what “mood” (step of the procedure) he is in, the rule book tells him: what to write in the box, which mood to switch to, and whether to step one box left or right. That clerk is a Turing machine.</p>
+
+<figure>
+<svg width="680" height="205" viewBox="0 0 680 205">
+  <g stroke="#1f5fbf" fill="#e8f0fc">
+    <rect x="60" y="40" width="40" height="36"/><rect x="100" y="40" width="40" height="36"/><rect x="140" y="40" width="40" height="36" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/>
+    <rect x="180" y="40" width="40" height="36"/><rect x="220" y="40" width="40" height="36"/><rect x="260" y="40" width="40" height="36"/>
+    <rect x="300" y="40" width="40" height="36"/><rect x="340" y="40" width="40" height="36"/><rect x="380" y="40" width="40" height="36"/><rect x="420" y="40" width="40" height="36"/>
+  </g>
+  <line x1="60" y1="32" x2="60" y2="84" stroke="#13306b" stroke-width="4"/>
+  <g font-size="15" text-anchor="middle" font-family="Menlo, monospace">
+    <text x="80" y="63">d</text><text x="120" y="63">a</text><text x="160" y="63">b</text><text x="200" y="63">#</text><text x="240" y="63">c</text>
+    <text x="280" y="63">b</text><text x="320" y="63">#</text><text x="360" y="63">#</text><text x="400" y="63">#</text><text x="440" y="63">#</text>
+  </g>
+  <text x="470" y="63" font-size="12" fill="#5b6575">… no right end</text>
+  <text x="60" y="24" text-anchor="middle" font-size="10.5" fill="#5b6575">left end</text>
+  <text x="270" y="24" text-anchor="middle" font-size="11" font-weight="bold">Tape: cells, one symbol each</text>
+  <polygon points="160,80 172,92 172,110 148,110 148,92" fill="#a05e00"/>
+  <text x="180" y="104" font-size="11" fill="#a05e00" font-weight="bold">read/write head</text>
+  <line x1="160" y1="110" x2="160" y2="140" stroke="#5b6575" stroke-width="2"/>
+  <rect x="100" y="140" width="120" height="50" rx="6" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/>
+  <text x="160" y="161" text-anchor="middle" font-size="12" font-weight="bold">Finite control</text>
+  <text x="160" y="180" text-anchor="middle" font-size="11">current state: q1</text>
+  <g font-size="11">
+    <text x="300" y="120">● <tspan font-weight="bold">Tape</tspan>: endless register, one symbol per cell</text>
+    <text x="300" y="139">● <tspan font-weight="bold">Head</tspan>: sees one cell, may overwrite it</text>
+    <text x="300" y="158">● <tspan font-weight="bold">Control</tspan>: remembers only its current state</text>
+    <text x="300" y="177">● <tspan font-weight="bold">Move</tspan>: write, change state, step L, R or stay (N)</text>
+  </g>
+</svg>
+<figcaption>Figure 2.1 – A Turing machine (the block’s Fig. 3.1). The head is scanning the third cell, which holds b.</figcaption>
+</figure>
+
+<h3>The three parts</h3>
+<ol>
+  <li><b>Tape.</b> Has a left end but is <b>infinite on the right</b>. It is divided into cells; each cell holds one <b>tape symbol</b>. The input is written in the left-most cells; every other cell holds the <b>blank symbol #</b>. At any time only finitely many cells are non-blank. (Some versions use a tape infinite on both sides; the power is the same.)</li>
+  <li><b>Finite control.</b> Is always in one of finitely many <b>states</b>. Three kinds: the <b>initial state</b> q<sub>0</sub> (or s), the <b>halt state h</b> where all work stops, and the other states. h is different from q<sub>0</sub>, so <b>every TM has at least two states</b>.</li>
+  <li><b>Tape head.</b> Always sits on one cell. It reads the symbol there and passes it to the control. <b>At the start the head is on the left-most cell.</b></li>
+</ol>
+<p>A <b>move</b> depends on two things only: the <b>current state</b> and the <b>symbol under the head</b>. In one move the machine (i) writes a symbol in the scanned cell (it may write the same symbol back), (ii) goes to a new state (possibly the same one), and (iii) moves the head one cell Left, one cell Right, or keeps it there (N).</p>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+An exam answer-sheet checker with a stack of sheets laid in a row. She looks at one sheet, writes a mark on it, remembers only “which stage of checking I am in”, and moves to the next or previous sheet. She never needs to remember the whole stack: the sheets themselves hold the information.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+“The tape is infinite, so a TM has infinite memory at every moment.” Not quite. The tape is <b>unbounded</b>, but at any moment only a <b>finite</b> number of cells are non-blank. Also, the <b>control</b> is finite: the number of states never grows.</div>
+</section>
+
+<!-- ============================ 3. FORMAL DEFINITION ============================ -->
+<section>
+<h2>3. Formal definition and moves</h2>
+<p>Now the same picture in mathematical language. The block uses the <b>halt-state version</b> of a TM.</p>
+
+<div class="box oneline"><b class="lbl">Definition (Turing machine, halt-state version)</b>
+A Turing machine is a sextuple <b>M = (Q, Σ, Γ, δ, q<sub>0</sub>, h)</b> where
+<ol style="margin:4px 0 0;">
+  <li><b>Q</b> is the finite set of states;</li>
+  <li><b>Σ</b> is the finite set of input (non-blank) symbols;</li>
+  <li><b>Γ</b> is the set of tape symbols, with Σ ⊆ Γ and the blank <b>#</b> ∈ Γ (but # ∉ Σ);</li>
+  <li><b>δ</b> is the <b>next-move partial function</b> δ : Q × Γ → Q × Γ × {L, R, N};</li>
+  <li><b>q<sub>0</sub></b> ∈ Q is the initial (start) state;</li>
+  <li><b>h</b> ∈ Q is the halt state, in which the machine stops all activity.</li>
+</ol></div>
+
+<p><b>Reading a rule.</b> δ(q<sub>i</sub>, a<sub>k</sub>) = (q<sub>j</sub>, a<sub>l</sub>, x) means: “if you are in state q<sub>i</sub> and the head sees a<sub>k</sub>, then write a<sub>l</sub> in that cell, go to state q<sub>j</sub>, and move the head x”, where x = L (one cell left), R (one cell right) or N (no move).</p>
+<p><b>Why “partial”?</b> δ need not have a value for every pair (q, a). If there is no rule for the pair the machine is in, it simply cannot move: it stops without accepting. Also δ has no rules for h at all, because h means “stop”.</p>
+
+<figure>
+<svg width="680" height="150" viewBox="0 0 680 150">
+  <defs><marker id="c4m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker>
+  <marker id="c4m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a05e00"/></marker></defs>
+  <text x="110" y="22" text-anchor="middle" font-size="12" font-weight="bold">before</text>
+  <text x="570" y="22" text-anchor="middle" font-size="12" font-weight="bold">after</text>
+  <g stroke="#1f5fbf" fill="#e8f0fc">
+    <rect x="20" y="40" width="36" height="32"/><rect x="56" y="40" width="36" height="32"/><rect x="92" y="40" width="36" height="32" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><rect x="128" y="40" width="36" height="32"/><rect x="164" y="40" width="36" height="32"/>
+    <rect x="480" y="40" width="36" height="32"/><rect x="516" y="40" width="36" height="32" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><rect x="552" y="40" width="36" height="32"/><rect x="588" y="40" width="36" height="32"/><rect x="624" y="40" width="36" height="32"/>
+  </g>
+  <g font-size="14" text-anchor="middle" font-family="Menlo, monospace">
+    <text x="38" y="61">X</text><text x="74" y="61">a</text><text x="110" y="61">b</text><text x="146" y="61">b</text><text x="182" y="61">#</text>
+    <text x="498" y="61">X</text><text x="534" y="61">a</text><text x="570" y="61" fill="#a05e00" font-weight="bold">Y</text><text x="606" y="61">b</text><text x="642" y="61">#</text>
+  </g>
+  <line x1="110" y1="100" x2="110" y2="74" stroke="#a05e00" stroke-width="2" marker-end="url(#c4m3)"/>
+  <line x1="534" y1="100" x2="534" y2="74" stroke="#a05e00" stroke-width="2" marker-end="url(#c4m3)"/>
+  <text x="110" y="114" text-anchor="middle" font-size="12" font-weight="bold" fill="#a05e00">q1</text>
+  <text x="534" y="114" text-anchor="middle" font-size="12" font-weight="bold" fill="#a05e00">q2</text>
+  <line x1="250" y1="56" x2="420" y2="56" stroke="#5b6575" stroke-width="2" marker-end="url(#c4m2)"/>
+  <text x="335" y="46" text-anchor="middle" font-size="12" font-weight="bold">δ(q1, b) = (q2, Y, L)</text>
+  <text x="335" y="76" text-anchor="middle" font-size="10.5" fill="#5b6575">write Y, go to q2, step left</text>
+  <text x="340" y="140" text-anchor="middle" font-size="12" font-family="Menlo, monospace">X a q1 b b   ⊢   X q2 a Y b</text>
+</svg>
+<figcaption>Figure 3.1 – One move. The scanned cell is shaded. The bottom line is the same move written as configurations (Section 4).</figcaption>
+</figure>
+
+<h3>Example 1 (from the block): a TM that erases the tape</h3>
+<p>Q = {q<sub>0</sub>, h}, Σ = {a, b}, Γ = {a, b, #}. The input has no blank in between. The machine walks right, turning every symbol into #, and stops at the first blank.</p>
+<table>
+  <tr><th>State q</th><th>Symbol σ</th><th>δ(q, σ)</th><th>Meaning</th></tr>
+  <tr><td>q<sub>0</sub></td><td>a</td><td>(q<sub>0</sub>, #, R)</td><td>rub out a, step right</td></tr>
+  <tr><td>q<sub>0</sub></td><td>b</td><td>(q<sub>0</sub>, #, R)</td><td>rub out b, step right</td></tr>
+  <tr><td>q<sub>0</sub></td><td>#</td><td>(h, #, N)</td><td>end of input: halt</td></tr>
+  <tr><td>h</td><td>any</td><td>– (no move)</td><td>halt state: accept</td></tr>
+</table>
+<div class="formula">Trace on input ab   (state written just left of the
+scanned symbol; # = blank)
+  q0 a b      δ(q0, a) = (q0, #, R)
+⊢ # q0 b      δ(q0, b) = (q0, #, R)
+⊢ # # q0 #    δ(q0, #) = (h, #, N)
+⊢ # # h #     halt state reached: ab accepted, tape blank ✓</div>
+<p class="small">Note: the block’s table prints the symbols as capital A, B, uses braces { } instead of round brackets, and writes a last row “H, # → ACCEPT”. Read that row as “h is the halt (accepting) state”; there is no move out of h.</p>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+For “define a TM” write the sextuple, then <b>one line for each component</b> exactly as in the box above, and <b>write the type of δ</b>: Q × Γ → Q × Γ × {L, R, N}. Add one sentence on what δ(q, a) = (p, b, R) means. That is the full 4–5 marks.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>Putting the blank # in Σ. <b>No</b>: # ∈ Γ but # ∉ Σ. Σ ⊆ Γ.</li>
+  <li>Writing δ : Q × Σ → Q. That is an FA. A TM’s δ reads a <b>tape</b> symbol and outputs <b>three</b> things: new state, symbol to write, direction.</li>
+  <li>Forgetting that a TM <b>must write</b> in every move. To “just move”, it writes back the same symbol, e.g. δ(q, a) = (q, a, R).</li>
+</ul></div>
+</section>
+
+<!-- ============================ 4. CONFIGURATIONS ============================ -->
+<section>
+<h2>4. Configurations and transition diagrams</h2>
+<p>To describe a TM in the middle of its work, you need three facts: the <b>state</b>, the <b>tape contents</b>, and <b>where the head is</b>. Together these form a <b>configuration</b> (also called the <b>total configuration</b> or <b>instantaneous description, ID</b>). It is like a photograph of the machine at one instant.</p>
+<ul>
+  <li><b>Initial configuration</b>: the configuration at the start (state q<sub>0</sub>, input on the tape, head on the left-most cell).</li>
+  <li><b>Halted configuration</b>: one whose state is h.</li>
+  <li><b>C<sub>1</sub> ⊢<sub>M</sub> C<sub>2</sub></b>: C<sub>2</sub> follows from C<sub>1</sub> in <b>one</b> move of M. <b>C<sub>1</sub> ⊢* C<sub>2</sub></b>: in a finite number (zero or more) of moves.</li>
+</ul>
+
+<figure>
+<svg width="680" height="130" viewBox="0 0 680 130">
+  <defs><marker id="c4m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a05e00"/></marker></defs>
+  <line x1="22" y1="28" x2="228" y2="28" stroke="#5b6575"/><line x1="22" y1="24" x2="22" y2="32" stroke="#5b6575"/><line x1="228" y1="24" x2="228" y2="32" stroke="#5b6575"/>
+  <line x1="262" y1="28" x2="318" y2="28" stroke="#5b6575"/><line x1="262" y1="24" x2="262" y2="32" stroke="#5b6575"/><line x1="318" y1="24" x2="318" y2="32" stroke="#5b6575"/>
+  <text x="125" y="20" text-anchor="middle" font-size="10.5" fill="#5b6575">w = ##bdaf# (left part)</text>
+  <text x="290" y="20" text-anchor="middle" font-size="10.5" fill="#5b6575">u = hk</text>
+  <g stroke="#1f5fbf" fill="#e8f0fc">
+    <rect x="20" y="34" width="30" height="30"/><rect x="50" y="34" width="30" height="30"/><rect x="80" y="34" width="30" height="30"/><rect x="110" y="34" width="30" height="30"/>
+    <rect x="140" y="34" width="30" height="30"/><rect x="170" y="34" width="30" height="30"/><rect x="200" y="34" width="30" height="30"/><rect x="230" y="34" width="30" height="30" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/>
+    <rect x="260" y="34" width="30" height="30"/><rect x="290" y="34" width="30" height="30"/><rect x="320" y="34" width="30" height="30"/><rect x="350" y="34" width="30" height="30"/>
+  </g>
+  <g font-size="13" text-anchor="middle" font-family="Menlo, monospace">
+    <text x="35" y="54">#</text><text x="65" y="54">#</text><text x="95" y="54">b</text><text x="125" y="54">d</text><text x="155" y="54">a</text><text x="185" y="54">f</text>
+    <text x="215" y="54">#</text><text x="245" y="54">g</text><text x="275" y="54">h</text><text x="305" y="54">k</text><text x="335" y="54">#</text><text x="365" y="54">#</text>
+  </g>
+  <line x1="245" y1="96" x2="245" y2="66" stroke="#a05e00" stroke-width="2" marker-end="url(#c4m4)"/>
+  <text x="245" y="112" text-anchor="middle" font-size="12" font-weight="bold" fill="#a05e00">q3</text>
+  <g font-size="11">
+    <text x="400" y="40"><tspan font-weight="bold">Notation 1:</tspan> the picture itself</text>
+    <text x="400" y="62"><tspan font-weight="bold">Notation 2:</tspan> (q3, ##bdaf#, g, hk)</text>
+    <text x="400" y="80">or (q3, ##bdaf#<tspan text-decoration="underline">g</tspan>hk)  [scanned symbol underlined]</text>
+    <text x="400" y="102"><tspan font-weight="bold">Notation 3:</tspan> ##bdaf# q3 ghk</text>
+    <text x="400" y="120" fill="#5b6575">(state written just left of the scanned symbol)</text>
+  </g>
+</svg>
+<figcaption>Figure 4.1 – The three ways the block writes one configuration: state q3, scanning g. Trailing blanks are not written.</figcaption>
+</figure>
+<p>In Notation 2, (q, w, g, u) means: state q, w = string to the <b>left</b> of the head, g = symbol <b>under</b> the head, u = string to the <b>right</b> (up to the last non-blank). If the head is on the left-most cell, w = e (the empty string, also written ε). If nothing non-blank lies to the right, u = e. Example: tape abcg## with the head on g in state q<sub>6</sub> is (q<sub>6</sub>, abc, g, e), or abcq<sub>6</sub>g in Notation 3. <b>In this chapter we mostly use Notation 3</b>, because it is the quickest to write in a trace.</p>
+
+<h3>Transition diagrams</h3>
+<p>A table for δ can be hard to “see”. A <b>transition diagram</b> draws each state as a circle and each rule δ(p, x) = (q, y, M) as an arrow from p to q labelled <b>x/y, M</b> (read x, write y, move M). The block writes the label as x/(y, M).</p>
+
+<h3>Example 2 (from the block)</h3>
+<p>M = (Q, Σ, Γ, δ, q<sub>0</sub>, h) with Q = {q<sub>0</sub>, q<sub>1</sub>, q<sub>2</sub>, h}, Σ = {0, 1}, Γ = {0, 1, #}, and δ:</p>
+<table>
+  <tr><th>δ</th><th>0</th><th>1</th><th>#</th></tr>
+  <tr><td>q<sub>0</sub></td><td>–</td><td>–</td><td>(q<sub>2</sub>, #, R)</td></tr>
+  <tr><td>q<sub>1</sub></td><td>(q<sub>2</sub>, 0, R)</td><td>(q<sub>1</sub>, #, R)</td><td>(h, #, N)</td></tr>
+  <tr><td>q<sub>2</sub></td><td>(q<sub>2</sub>, 0, L)</td><td>(q<sub>1</sub>, 1, R)</td><td>(h, #, N)</td></tr>
+  <tr><td>h</td><td>–</td><td>–</td><td>–</td></tr>
+</table>
+
+<figure>
+<svg width="680" height="300" viewBox="0 0 680 300">
+  <defs><marker id="c4m5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker></defs>
+  <g stroke="#1f5fbf" stroke-width="2" fill="none">
+    <line x1="40" y1="70" x2="77" y2="70" marker-end="url(#c4m5)"/>
+    <line x1="100" y1="92" x2="100" y2="197" marker-end="url(#c4m5)"/>
+    <line x1="116.9" y1="205.9" x2="498" y2="78.9" marker-end="url(#c4m5)"/>
+    <line x1="503.1" y1="94.1" x2="122" y2="221.1" marker-end="url(#c4m5)"/>
+    <line x1="520" y1="102" x2="520" y2="197" marker-end="url(#c4m5)"/>
+    <line x1="120.5" y1="228" x2="498.5" y2="228" marker-end="url(#c4m5)"/>
+    <path d="M510,60.4 C490,20 550,20 530,60.4" marker-end="url(#c4m5)"/>
+    <path d="M90,239.6 C70,280 130,280 110,239.6" marker-end="url(#c4m5)"/>
+  </g>
+  <g fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2">
+    <circle cx="100" cy="70" r="22"/><circle cx="520" cy="80" r="22"/><circle cx="100" cy="220" r="22"/><circle cx="520" cy="220" r="22" fill="#e6f4ec" stroke="#1b7f4b"/>
+  </g>
+  <circle cx="520" cy="220" r="17" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <text x="100" y="75">q0</text><text x="520" y="85">q1</text><text x="100" y="225">q2</text><text x="520" y="225">h</text>
+  </g>
+  <g font-size="11.5" fill="#13306b">
+    <text x="36" y="74" text-anchor="end" fill="#5b6575">start</text>
+    <text x="108" y="150">#/#, R</text>
+    <text x="300" y="128" text-anchor="middle">1/1, R</text>
+    <text x="325" y="180" text-anchor="middle">0/0, R</text>
+    <text x="528" y="150">#/#, N</text>
+    <text x="310" y="246" text-anchor="middle">#/#, N</text>
+    <text x="520" y="22" text-anchor="middle">1/#, R</text>
+    <text x="100" y="292" text-anchor="middle">0/0, L</text>
+  </g>
+</svg>
+<figcaption>Figure 4.2 – Transition diagram of Example 2 (the block’s Fig. 3.2). The double circle h is the halt state.</figcaption>
+</figure>
+
+<div class="formula">Trace of Example 2 on the tape  # 1 0
+(q0 has a rule only for #, so this machine expects the
+first cell to be blank and the input to start in cell 2)
+  q0 # 1 0     δ(q0, #) = (q2, #, R)
+⊢ # q2 1 0     δ(q2, 1) = (q1, 1, R)
+⊢ # 1 q1 0     δ(q1, 0) = (q2, 0, R)
+⊢ # 1 0 q2 #   δ(q2, #) = (h, #, N)
+⊢ # 1 0 h #    halted ✓
+Tape  1 0  (no blank first):  q0 1 0  →  δ(q0, 1) is
+undefined, no move, so the input is not accepted ✗</div>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+When you trace, write the rule you used <b>next to every step</b>, as above. If the examiner sees δ(q, a) beside each ⊢, you get method marks even if you slip once. And always say clearly at the end: “state h reached, accepted” or “no move defined, rejected”.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+Writing the state to the <b>right</b> of the scanned symbol in Notation 3. The rule is: the state sits <b>immediately left of the symbol being scanned</b>. “X q2 a Y b” means the head is on a, not on X.</div>
+</section>
+
+<!-- ============================ 5. WORKED TM a^n b^n ============================ -->
+<section>
+<h2>5. Worked TM: a<sup>n</sup>b<sup>n</sup>, traced step by step</h2>
+<p>Here is the machine that does what the FA in Section 1 could not. The idea is the ticket-checker’s method: <b>tick off one a, run right and tick off one b, come back, repeat</b>. When the a’s are used up, make sure only ticked b’s remain.</p>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A bank token system with paired slips. For every customer token (a) there must be one counter slip (b). The clerk strikes out the first token (X), walks to the first unmatched slip and strikes it (Y), walks back, and repeats. If at the end a slip or a token is left over, the pairing fails.</div>
+
+<p><b>Machine.</b> L = {a<sup>n</sup>b<sup>n</sup> : n ≥ 1}. Q = {q<sub>0</sub>, q<sub>1</sub>, q<sub>2</sub>, q<sub>3</sub>, h}, Σ = {a, b}, Γ = {a, b, X, Y, #}. X marks a ticked a, Y a ticked b.</p>
+<table>
+  <tr><th>State (its job)</th><th>a</th><th>b</th><th>X</th><th>Y</th><th>#</th></tr>
+  <tr><td>q<sub>0</sub> (tick an a)</td><td>(q<sub>1</sub>, X, R)</td><td>–</td><td>–</td><td>(q<sub>3</sub>, Y, R)</td><td>–</td></tr>
+  <tr><td>q<sub>1</sub> (find a b)</td><td>(q<sub>1</sub>, a, R)</td><td>(q<sub>2</sub>, Y, L)</td><td>–</td><td>(q<sub>1</sub>, Y, R)</td><td>–</td></tr>
+  <tr><td>q<sub>2</sub> (walk back)</td><td>(q<sub>2</sub>, a, L)</td><td>–</td><td>(q<sub>0</sub>, X, R)</td><td>(q<sub>2</sub>, Y, L)</td><td>–</td></tr>
+  <tr><td>q<sub>3</sub> (final check)</td><td>–</td><td>–</td><td>–</td><td>(q<sub>3</sub>, Y, R)</td><td>(h, #, N)</td></tr>
+  <tr><td>h</td><td colspan="5">halt state, no moves (accept)</td></tr>
+</table>
+<p>A dash “–” means no move is defined: the machine stops there <b>without</b> accepting.</p>
+
+<figure>
+<svg width="680" height="280" viewBox="0 0 680 280">
+  <defs><marker id="c4m6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker></defs>
+  <g stroke="#1f5fbf" stroke-width="2" fill="none">
+    <line x1="40" y1="150" x2="97" y2="150" marker-end="url(#c4m6)"/>
+    <line x1="142" y1="150" x2="327" y2="150" marker-end="url(#c4m6)"/>
+    <line x1="372" y1="150" x2="557" y2="150" marker-end="url(#c4m6)"/>
+    <line x1="120" y1="128" x2="120" y2="63" marker-end="url(#c4m6)"/>
+    <line x1="142" y1="40" x2="327" y2="40" marker-end="url(#c4m6)"/>
+    <path d="M580,172 Q350,290 120,172" marker-end="url(#c4m6)"/>
+    <path d="M340,130.4 C320,90 380,90 360,130.4" marker-end="url(#c4m6)"/>
+    <path d="M570,130.4 C550,90 610,90 590,130.4" marker-end="url(#c4m6)"/>
+    <path d="M100.4,30 C60,10 60,70 100.4,50" marker-end="url(#c4m6)"/>
+  </g>
+  <g fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2">
+    <circle cx="120" cy="150" r="22"/><circle cx="350" cy="150" r="22"/><circle cx="580" cy="150" r="22"/><circle cx="120" cy="40" r="22"/>
+    <circle cx="350" cy="40" r="22" fill="#e6f4ec" stroke="#1b7f4b"/>
+  </g>
+  <circle cx="350" cy="40" r="17" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <text x="120" y="155">q0</text><text x="350" y="155">q1</text><text x="580" y="155">q2</text><text x="120" y="45">q3</text><text x="350" y="45">h</text>
+  </g>
+  <g font-size="11.5" fill="#13306b" text-anchor="middle">
+    <text x="40" y="142" text-anchor="start" fill="#5b6575">start</text>
+    <text x="235" y="142">a/X, R</text>
+    <text x="465" y="142">b/Y, L</text>
+    <text x="128" y="100" text-anchor="start">Y/Y, R</text>
+    <text x="235" y="32">#/#, N</text>
+    <text x="350" y="94">a/a, R · Y/Y, R</text>
+    <text x="580" y="94">a/a, L · Y/Y, L</text>
+    <text x="64" y="44" text-anchor="end">Y/Y, R</text>
+    <text x="350" y="252">X/X, R</text>
+  </g>
+  <text x="350" y="274" text-anchor="middle" font-size="10.5" fill="#5b6575">label = read/write, move · a pair with no arrow means “no move”, i.e. reject</text>
+</svg>
+<figcaption>Figure 5.1 – Transition diagram of the a<sup>n</sup>b<sup>n</sup> machine. Loop q0 → q1 → q2 → q0 ticks one a and one b per round; q3 checks that only Y’s remain.</figcaption>
+</figure>
+
+<h3>Trace 1: aabb (accepted)</h3>
+<div class="formula">Step  configuration    rule used
+ 0    q0 a a b b       start, head on cell 1
+ 1    X q1 a b b       δ(q0, a) = (q1, X, R)
+ 2    X a q1 b b       δ(q1, a) = (q1, a, R)
+ 3    X q2 a Y b       δ(q1, b) = (q2, Y, L)
+ 4    q2 X a Y b       δ(q2, a) = (q2, a, L)
+ 5    X q0 a Y b       δ(q2, X) = (q0, X, R)
+ 6    X X q1 Y b       δ(q0, a) = (q1, X, R)
+ 7    X X Y q1 b       δ(q1, Y) = (q1, Y, R)
+ 8    X X q2 Y Y       δ(q1, b) = (q2, Y, L)
+ 9    X q2 X Y Y       δ(q2, Y) = (q2, Y, L)
+10    X X q0 Y Y       δ(q2, X) = (q0, X, R)
+11    X X Y q3 Y       δ(q0, Y) = (q3, Y, R)
+12    X X Y Y q3 #     δ(q3, Y) = (q3, Y, R)
+13    X X Y Y h #      δ(q3, #) = (h, #, N)
+Halt state h reached in 13 moves → aabb accepted ✓</div>
+
+<figure>
+<svg width="680" height="270" viewBox="0 0 680 270">
+  <g font-size="11" fill="#13306b">
+    <text x="20" y="35">0 · q0 · start</text>
+    <text x="20" y="71">1 · q1</text>
+    <text x="20" y="107">3 · q2</text>
+    <text x="20" y="143">5 · q0</text>
+    <text x="20" y="179">8 · q2</text>
+    <text x="20" y="215">10 · q0</text>
+    <text x="20" y="251">13 · h</text>
+  </g>
+  <g stroke="#1f5fbf" fill="#e8f0fc">
+    <rect x="150" y="16" width="34" height="28" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><rect x="184" y="16" width="34" height="28"/><rect x="218" y="16" width="34" height="28"/><rect x="252" y="16" width="34" height="28"/><rect x="286" y="16" width="34" height="28"/>
+    <rect x="150" y="52" width="34" height="28"/><rect x="184" y="52" width="34" height="28" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><rect x="218" y="52" width="34" height="28"/><rect x="252" y="52" width="34" height="28"/><rect x="286" y="52" width="34" height="28"/>
+    <rect x="150" y="88" width="34" height="28"/><rect x="184" y="88" width="34" height="28" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><rect x="218" y="88" width="34" height="28"/><rect x="252" y="88" width="34" height="28"/><rect x="286" y="88" width="34" height="28"/>
+    <rect x="150" y="124" width="34" height="28"/><rect x="184" y="124" width="34" height="28" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><rect x="218" y="124" width="34" height="28"/><rect x="252" y="124" width="34" height="28"/><rect x="286" y="124" width="34" height="28"/>
+    <rect x="150" y="160" width="34" height="28"/><rect x="184" y="160" width="34" height="28"/><rect x="218" y="160" width="34" height="28" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><rect x="252" y="160" width="34" height="28"/><rect x="286" y="160" width="34" height="28"/>
+    <rect x="150" y="196" width="34" height="28"/><rect x="184" y="196" width="34" height="28"/><rect x="218" y="196" width="34" height="28" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/><rect x="252" y="196" width="34" height="28"/><rect x="286" y="196" width="34" height="28"/>
+    <rect x="150" y="232" width="34" height="28"/><rect x="184" y="232" width="34" height="28"/><rect x="218" y="232" width="34" height="28"/><rect x="252" y="232" width="34" height="28"/><rect x="286" y="232" width="34" height="28" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/>
+  </g>
+  <g font-size="13" text-anchor="middle" font-family="Menlo, monospace">
+    <text x="167" y="35">a</text><text x="201" y="35">a</text><text x="235" y="35">b</text><text x="269" y="35">b</text><text x="303" y="35">#</text>
+    <text x="167" y="71">X</text><text x="201" y="71">a</text><text x="235" y="71">b</text><text x="269" y="71">b</text><text x="303" y="71">#</text>
+    <text x="167" y="107">X</text><text x="201" y="107">a</text><text x="235" y="107">Y</text><text x="269" y="107">b</text><text x="303" y="107">#</text>
+    <text x="167" y="143">X</text><text x="201" y="143">a</text><text x="235" y="143">Y</text><text x="269" y="143">b</text><text x="303" y="143">#</text>
+    <text x="167" y="179">X</text><text x="201" y="179">X</text><text x="235" y="179">Y</text><text x="269" y="179">Y</text><text x="303" y="179">#</text>
+    <text x="167" y="215">X</text><text x="201" y="215">X</text><text x="235" y="215">Y</text><text x="269" y="215">Y</text><text x="303" y="215">#</text>
+    <text x="167" y="251">X</text><text x="201" y="251">X</text><text x="235" y="251">Y</text><text x="269" y="251">Y</text><text x="303" y="251">#</text>
+  </g>
+  <g font-size="11" fill="#5b6575">
+    <text x="345" y="35">head on the first cell, nothing ticked yet</text>
+    <text x="345" y="71">first a ticked as X; run right to find a b</text>
+    <text x="345" y="107">first b ticked as Y; turn back</text>
+    <text x="345" y="143">bumped into X; step right, next round</text>
+    <text x="345" y="179">second a and second b ticked; turn back</text>
+    <text x="345" y="215">sees Y, not a: all a’s used, go check</text>
+    <text x="345" y="251" fill="#1b7f4b" font-weight="bold">only Y’s, then a blank: halt ✓ ACCEPT</text>
+  </g>
+</svg>
+<figcaption>Figure 5.2 – Tape snapshots during the trace of aabb. The shaded cell is under the head; the step number and state are on the left.</figcaption>
+</figure>
+
+<h3>Trace 2: aab (rejected) and two more checks</h3>
+<div class="formula">Input aab
+  q0 a a b       δ(q0, a) = (q1, X, R)
+⊢ X q1 a b       δ(q1, a) = (q1, a, R)
+⊢ X a q1 b       δ(q1, b) = (q2, Y, L)
+⊢ X q2 a Y       δ(q2, a) = (q2, a, L)
+⊢ q2 X a Y       δ(q2, X) = (q0, X, R)
+⊢ X q0 a Y       δ(q0, a) = (q1, X, R)
+⊢ X X q1 Y       δ(q1, Y) = (q1, Y, R)
+⊢ X X Y q1 #     δ(q1, #) is undefined → no move
+Stops in q1 ≠ h → aab rejected ✗ (an a found no b)
+
+Input abb:  q0 a b b ⊢ X q1 b b ⊢ q2 X Y b ⊢ X q0 Y b
+            ⊢ X Y q3 b   δ(q3, b) undefined → rejected ✗
+Input ba:   q0 b a       δ(q0, b) undefined → rejected ✗
+Input ab:   q0 a b ⊢ X q1 b ⊢ q2 X Y ⊢ X q0 Y ⊢ X Y q3 #
+            ⊢ X Y h #    accepted ✓</div>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+The same machine with 0 and 1 in place of a and b accepts {0<sup>n</sup>1<sup>n</sup> : n ≥ 1}, the most common “design a TM” question. Learn this one by heart: the <b>four jobs</b> (tick an a, find a b, walk back, final check) are easy to remember and rebuild in the exam hall.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+Forgetting the <b>final check</b> state q<sub>3</sub>. If q<sub>0</sub> on Y went straight to h, the machine would also accept abb (one b is never matched). Always ask: “what if there are <b>extra b’s</b>? extra a’s? a b before an a?” and trace one string of each kind.</div>
+</section>
+
+<!-- ============================ 6. ACCEPT / DECIDE ============================ -->
+<section>
+<h2>6. Accept, reject or loop: acceptable vs decidable</h2>
+<p>When you run a TM on an input, exactly one of three things happens. Think of booking a ticket on an app: either you get <b>“Confirmed”</b>, or you get <b>“Booking failed”</b>, or the <b>loading spinner just keeps spinning</b> and you never learn the answer.</p>
+
+<figure>
+<svg width="680" height="175" viewBox="0 0 680 175">
+  <defs><marker id="c4m7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <rect x="20" y="62" width="150" height="50" rx="7" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/>
+  <text x="95" y="83" text-anchor="middle" font-size="12" font-weight="bold">Start M in q0</text>
+  <text x="95" y="100" text-anchor="middle" font-size="11">with w on the tape</text>
+  <rect x="280" y="10" width="390" height="44" rx="7" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/>
+  <rect x="280" y="65" width="390" height="44" rx="7" fill="#fdecea" stroke="#b3261e" stroke-width="2"/>
+  <rect x="280" y="120" width="390" height="44" rx="7" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/>
+  <g stroke="#5b6575" stroke-width="2">
+    <line x1="170" y1="80" x2="279" y2="34" marker-end="url(#c4m7)"/>
+    <line x1="170" y1="87" x2="279" y2="87" marker-end="url(#c4m7)"/>
+    <line x1="170" y1="94" x2="279" y2="140" marker-end="url(#c4m7)"/>
+  </g>
+  <g font-size="11.5">
+    <text x="292" y="29" font-weight="bold" fill="#1b7f4b">1. Reaches the halt state h</text>
+    <text x="292" y="46">w is ACCEPTED ✓ (the machine says “yes”)</text>
+    <text x="292" y="84" font-weight="bold" fill="#b3261e">2. Gets stuck: no next move, or “hangs”</text>
+    <text x="292" y="101">w is REJECTED ✗ (hanging = moving left of cell 1)</text>
+    <text x="292" y="139" font-weight="bold" fill="#a05e00">3. Runs for ever (infinite loop)</text>
+    <text x="292" y="156">no answer at all, like an endless loading spinner</text>
+  </g>
+</svg>
+<figcaption>Figure 6.1 – The three possible outcomes of running a Turing machine. Outcomes 2 and 3 both mean “not accepted”.</figcaption>
+</figure>
+
+<h3>When is a string “not accepted”?</h3>
+<p>The block lists three cases:</p>
+<ol>
+  <li><b>No next move</b>: the machine is in a state q ≠ h, scanning a symbol x, and δ(q, x) is not defined.</li>
+  <li><b>Hanging configuration</b>: the head is on the left-most cell and the rule says move L. There is no cell to the left, so the move is impossible.</li>
+  <li><b>Infinite loop</b>: the machine never reaches h. Block’s example: tape <b>x y</b>, head on x in state q<sub>0</sub>, with δ(q<sub>0</sub>, x) = (q<sub>1</sub>, x, R) and δ(q<sub>1</sub>, y) = (q<sub>0</sub>, y, L).</li>
+</ol>
+<div class="formula">The block’s loop example
+  q0 x y  ⊢  x q1 y  ⊢  q0 x y  ⊢  x q1 y  ⊢  …   for ever
+The head just swings between x and y. h is never reached.</div>
+<p>The hard part is case 3. If a TM has not halted after a million moves, you <b>cannot tell</b> by watching whether it will halt at move 1,000,001 or never. This one fact leads straight to undecidability (Section 9).</p>
+
+<h3>The language of a TM</h3>
+<p><b>L(M)</b>, the language accepted by M, is the set of all strings w ∈ Σ* that M accepts (i.e. from the initial configuration with w on the tape, M reaches h in finitely many moves).</p>
+
+<div class="box oneline"><b class="lbl">Two definitions you must write correctly</b>
+<b>Turing-acceptable language</b> (also called <b>recursively enumerable</b>, r.e.): L is Turing-acceptable if there is a TM M with <b>L = L(M)</b>. For w ∈ L, M halts in h. For w ∉ L, M may reject <b>or may run for ever</b>.<br>
+<b>Turing-decidable language</b> (also called <b>recursive</b>): L is Turing-decidable if there is a TM M with <b>L = L(M)</b> that <b>halts on every input</b>, i.e. M never runs for ever: on w ∈ L it reaches h (“yes”), on w ∉ L it stops with no next move (“no”), always after finitely many moves.</div>
+<p class="small">Note: the block’s printed definition of “Turing decidable” starts with “is said to be Turing acceptable language if …”. That is a misprint; the defined term is Turing <b>decidable</b>. Also, in the halt-state version “halts on every input” must be read as “<b>stops</b> on every input” (in h or with no move), as above; otherwise it would mean M accepts everything.</p>
+
+<table>
+  <tr><th></th><th>Turing-acceptable (r.e.)</th><th>Turing-decidable (recursive)</th></tr>
+  <tr><td>On w ∈ L</td><td>halts in h (yes)</td><td>halts in h (yes)</td></tr>
+  <tr><td>On w ∉ L</td><td>rejects <b>or loops for ever</b></td><td>always stops and rejects (no)</td></tr>
+  <tr><td>Is it an algorithm?</td><td>only a “semi-algorithm”: you may wait for ever</td><td>yes, a true algorithm: always answers</td></tr>
+  <tr><td>Relation</td><td colspan="2">every decidable language is acceptable; <b>not</b> conversely (the halting language, Section 9)</td></tr>
+  <tr><td>Example</td><td>HALT = {⟨M, w⟩ : M halts on w}</td><td>a<sup>n</sup>b<sup>n</sup>, a<sup>n</sup>b<sup>n</sup>c<sup>n</sup>, all regular languages</td></tr>
+</table>
+<p>A useful extra fact (not in the block, but standard): <b>L is decidable if and only if both L and its complement are Turing-acceptable.</b> Run the two acceptors side by side, one move each in turn; one of them must halt, and that tells you the answer.</p>
+
+<figure>
+<svg width="680" height="235" viewBox="0 0 680 235">
+  <rect x="10" y="10" width="660" height="215" rx="12" fill="#f1f3f7" stroke="#c9d2df" stroke-width="2"/>
+  <rect x="40" y="42" width="600" height="173" rx="12" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/>
+  <rect x="70" y="74" width="540" height="131" rx="12" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/>
+  <rect x="100" y="106" width="480" height="89" rx="12" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/>
+  <rect x="130" y="138" width="420" height="47" rx="10" fill="#ffffff" stroke="#1f5fbf" stroke-dasharray="5 3"/>
+  <g font-size="11.5" font-weight="bold">
+    <text x="24" y="31" fill="#5b6575">All languages</text>
+    <text x="54" y="63" fill="#a05e00">Turing-acceptable (recursively enumerable)</text>
+    <text x="84" y="95" fill="#1b7f4b">Turing-decidable (recursive)</text>
+    <text x="114" y="127" fill="#1f5fbf">Context-free (pushdown automata)</text>
+    <text x="144" y="166" fill="#1f5fbf">Regular (finite automata)</text>
+  </g>
+  <g font-size="11" text-anchor="end" fill="#5b6575">
+    <text x="656" y="31">e.g. complement of HALT</text>
+    <text x="626" y="63">e.g. HALT (halting problem)</text>
+    <text x="596" y="95">e.g. aⁿbⁿcⁿ</text>
+    <text x="566" y="127">e.g. aⁿbⁿ</text>
+    <text x="536" y="166">e.g. a*b*</text>
+  </g>
+</svg>
+<figcaption>Figure 6.2 – Language classes, each strictly inside the next. The matching machines grow in power: FA ⊂ pushdown automaton ⊂ always-halting TM ⊂ TM.</figcaption>
+</figure>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Two enquiry counters at a railway station. The <b>decidable</b> counter always gives you an answer, “seat available” or “not available”, within some time. The <b>acceptable</b> counter is quick to say “available” when it is, but when it is not, the clerk may keep searching the chart for ever and you are left standing at the window, like the IRCTC “waiting” screen that never refreshes.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li><b>Acceptable ≠ decidable.</b> Acceptable only promises an answer for strings <b>in</b> L. Decidable promises an answer for <b>every</b> string.</li>
+  <li>“If a TM accepts L, then L is decidable.” <b>False</b> in general. You need a TM that also <b>stops</b> on every string not in L.</li>
+  <li>“Rejected” and “not accepted” are not the same. A looping machine never rejects; it just never accepts.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 7. FUNCTIONS + THESIS ============================ -->
+<section>
+<h2>7. TM as a function computer; Turing thesis</h2>
+<p>A TM is not only a yes/no checker. The block lists <b>three roles</b>:</p>
+<ol>
+  <li><b>Language acceptor</b>: like an FA, it says whether a string is in a language (Sections 5–6).</li>
+  <li><b>Computer of functions</b>: the input on the tape is the argument; the string left on the tape when M halts is the value. For example a SQUARE machine turns n into n².</li>
+  <li><b>Enumerator</b>: it prints the strings of a language one by one in some order, like a list.</li>
+</ol>
+<p><b>Computable function</b> (block’s definition). A function g with domain D is <b>computable</b> if some TM, started in the configuration q<sub>0</sub>w, ends in the configuration q<sub>f</sub>g(w) for every w ∈ D: when it halts, the only non-blank cells hold g(w). If no such TM exists, g is <b>uncomputable</b>. A TM that works on only part of D does not count.</p>
+
+<h3>Worked example: unary addition</h3>
+<p>In <b>unary</b>, the number m is written as m ones: 3 = 111. The input m + n is written 1<sup>m</sup>+1<sup>n</sup>. The idea: turn + into 1 (now there is one 1 too many), go to the end, and rub out the last 1. Σ = {1, +}, Γ = {1, +, #}.</p>
+<table>
+  <tr><th>State</th><th>1</th><th>+</th><th>#</th></tr>
+  <tr><td>q<sub>0</sub> (walk over m)</td><td>(q<sub>0</sub>, 1, R)</td><td>(q<sub>1</sub>, 1, R)</td><td>–</td></tr>
+  <tr><td>q<sub>1</sub> (walk over n)</td><td>(q<sub>1</sub>, 1, R)</td><td>–</td><td>(q<sub>2</sub>, #, L)</td></tr>
+  <tr><td>q<sub>2</sub> (erase one 1)</td><td>(h, #, N)</td><td>–</td><td>–</td></tr>
+</table>
+
+<figure>
+<svg width="680" height="120" viewBox="0 0 680 120">
+  <defs><marker id="c4m8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <text x="20" y="40" font-size="11.5" font-weight="bold">Input: 2 + 1</text>
+  <text x="20" y="95" font-size="11.5" font-weight="bold" fill="#1b7f4b">Output: 3</text>
+  <g stroke="#1f5fbf" fill="#e8f0fc">
+    <rect x="130" y="20" width="34" height="30"/><rect x="164" y="20" width="34" height="30"/><rect x="198" y="20" width="34" height="30"/><rect x="232" y="20" width="34" height="30"/><rect x="266" y="20" width="34" height="30"/>
+  </g>
+  <g stroke="#1b7f4b" fill="#e6f4ec">
+    <rect x="130" y="75" width="34" height="30"/><rect x="164" y="75" width="34" height="30"/><rect x="198" y="75" width="34" height="30"/><rect x="232" y="75" width="34" height="30"/><rect x="266" y="75" width="34" height="30"/>
+  </g>
+  <g font-size="13" text-anchor="middle" font-family="Menlo, monospace">
+    <text x="147" y="40">1</text><text x="181" y="40">1</text><text x="215" y="40">+</text><text x="249" y="40">1</text><text x="283" y="40">#</text>
+    <text x="147" y="95">1</text><text x="181" y="95">1</text><text x="215" y="95">1</text><text x="249" y="95">#</text><text x="283" y="95">#</text>
+  </g>
+  <line x1="215" y1="52" x2="215" y2="74" stroke="#5b6575" stroke-width="2" marker-end="url(#c4m8)"/>
+  <g font-size="11" fill="#5b6575">
+    <text x="330" y="38">q0: walk right over the 1s; turn + into 1</text>
+    <text x="330" y="58">q1: walk to the first blank, step back</text>
+    <text x="330" y="78">q2: erase that last 1 and halt</text>
+    <text x="330" y="98" fill="#1b7f4b" font-weight="bold">2 + 1 = 3: count the 1s left on the tape</text>
+  </g>
+</svg>
+<figcaption>Figure 7.1 – A TM as a function computer: the tape before and after computing 2 + 1 in unary.</figcaption>
+</figure>
+
+<div class="formula">Trace on 11+1  (2 + 1)
+  q0 1 1 + 1       δ(q0, 1) = (q0, 1, R)
+⊢ 1 q0 1 + 1       δ(q0, 1) = (q0, 1, R)
+⊢ 1 1 q0 + 1       δ(q0, +) = (q1, 1, R)
+⊢ 1 1 1 q1 1       δ(q1, 1) = (q1, 1, R)
+⊢ 1 1 1 1 q1 #     δ(q1, #) = (q2, #, L)
+⊢ 1 1 1 q2 1       δ(q2, 1) = (h, #, N)
+⊢ 1 1 1 h #        tape now holds 111 = 3 ✓
+Edge cases: 11+ gives 11 (2 + 0 = 2); +1 gives 1 ✓</div>
+
+<h3>The Turing thesis (Church–Turing thesis)</h3>
+<div class="box oneline"><b class="lbl">Statement</b>
+<b>The power of any computational process is captured within the class of Turing machines.</b> In plain words: anything that can be computed by any step-by-step method (any algorithm, on any computer, in any language) can be computed by some Turing machine.</div>
+<ul>
+  <li>It is a <b>conjecture (thesis), not a theorem</b>. “Algorithm” is an informal idea, so it cannot be proved from more basic facts.</li>
+  <li>It could be shown <b>false</b> only by a model that does everything a TM does <b>and</b> recognises at least one language no TM recognises. Since 1936 nobody has found one.</li>
+  <li>So in practice we <b>define</b> “algorithm” as “Turing machine that always halts”.</li>
+</ul>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Your phone, a supercomputer and a clerk with a pencil and an endless register are all <b>equally able</b> to compute things. The supercomputer is far faster, but there is nothing it can compute that the patient clerk cannot, given enough time and paper.</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+Writing “Church–Turing <b>theorem</b>” or “it has been proved that TMs are the most powerful model”. It is a <b>thesis</b>: widely believed, never proved, and it cannot be proved in the usual sense.</div>
+</section>
+
+<!-- ============================ 8. NDTM ============================ -->
+<section>
+<h2>8. Non-deterministic Turing machines</h2>
+<p>An ordinary TM is <b>deterministic</b>: for each (state, symbol) there is at most one move. A <b>non-deterministic TM (NDTM)</b> may have <b>several possible moves</b> for the same (state, symbol), or none. It is as if the machine can make copies of itself and try every choice at once.</p>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A dabbawala at a junction with three lanes, unsure which lane has the right office. A deterministic dabbawala must try one lane, come back, try the next. A “non-deterministic” one sends a helper down each lane at the same time. If <b>any one</b> helper finds the office, the dabba is delivered.</div>
+
+<div class="box oneline"><b class="lbl">Definition (NDTM)</b>
+An NDTM is a sextuple <b>M = (Q, Σ, Γ, δ, q<sub>0</sub>, h)</b> with Q, Σ, Γ, q<sub>0</sub>, h as before, and
+<div style="text-align:center;margin:4px 0;"><b>δ : Q × Γ → ℘(Q × Γ × {L, R, N})</b> (the power set: a <b>set</b> of possible moves)</div>
+An input w is <b>accepted</b> if <b>at least one</b> sequence of choices leads from the initial configuration to the halt state h.</div>
+<p class="small">Note: the block’s printed sextuple for the NDTM, “(Q, Σ, Γ, q<sub>0</sub>, h)”, has only five entries; δ is missing from the bracket. The full tuple is (Q, Σ, Γ, δ, q<sub>0</sub>, h).</p>
+<ul>
+  <li>δ(q, x) may be <b>empty</b>: that branch has no next move and dies.</li>
+  <li>δ(q, x) may have <b>two or more</b> triples: the computation branches. One configuration may yield several configurations.</li>
+  <li>A deterministic TM is the special case where every δ(q, x) has <b>at most one</b> element.</li>
+  <li>Because branches are independent, an NDTM can be seen as a <b>parallel</b> computation. A branch getting stuck does not stop the others.</li>
+</ul>
+
+<h3>Example (block’s Example 1, corrected): {a<sup>n</sup>b<sup>m</sup> : n ≥ 1, m ≥ 1}</h3>
+<p>Strings of at least one a followed by at least one b. The NDTM “guesses” which a is the last one.</p>
+<div class="formula">M = ({q0, q1, q2, h}, {a, b}, {a, b, #}, δ, q0, h)
+δ(q0, a) = {(q0, a, R), (q1, a, R)}   ← the guess
+δ(q1, b) = {(q2, b, R)}       need at least one b
+δ(q2, b) = {(q2, b, R)}       skip the other b's
+δ(q2, #) = {(h, #, N)}        end of input: accept
+all other pairs: empty set (that branch dies)</div>
+
+<figure>
+<svg width="680" height="165" viewBox="0 0 680 165">
+  <defs><marker id="c4m9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker></defs>
+  <g stroke="#1f5fbf" stroke-width="2" fill="none">
+    <line x1="20" y1="100" x2="67" y2="100" marker-end="url(#c4m9)"/>
+  </g>
+  <text x="20" y="92" font-size="11" fill="#5b6575">start</text>
+  <g stroke="#1f5fbf" stroke-width="2" fill="none">
+    <line x1="112" y1="100" x2="227" y2="100" marker-end="url(#c4m9)"/>
+    <line x1="272" y1="100" x2="387" y2="100" marker-end="url(#c4m9)"/>
+    <line x1="432" y1="100" x2="547" y2="100" marker-end="url(#c4m9)"/>
+    <path d="M80,80.4 C60,40 120,40 100,80.4" marker-end="url(#c4m9)"/>
+    <path d="M400,80.4 C380,40 440,40 420,80.4" marker-end="url(#c4m9)"/>
+  </g>
+  <g fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2">
+    <circle cx="90" cy="100" r="22"/><circle cx="250" cy="100" r="22"/><circle cx="410" cy="100" r="22"/><circle cx="570" cy="100" r="22" fill="#e6f4ec" stroke="#1b7f4b"/>
+  </g>
+  <circle cx="570" cy="100" r="17" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <text x="90" y="105">q0</text><text x="250" y="105">q1</text><text x="410" y="105">q2</text><text x="570" y="105">h</text>
+  </g>
+  <g font-size="11.5" fill="#13306b" text-anchor="middle">
+    <text x="90" y="42">a/a, R</text><text x="170" y="92">a/a, R</text><text x="330" y="92">b/b, R</text><text x="410" y="42">b/b, R</text><text x="490" y="92">#/#, N</text>
+  </g>
+  <text x="340" y="150" text-anchor="middle" font-size="10.5" fill="#5b6575">On (q0, a) there are two arrows: stay in q0, or jump to q1. The NDTM “guesses” that this a is the last one.</text>
+</svg>
+<figcaption>Figure 8.1 – The corrected NDTM for a<sup>n</sup>b<sup>m</sup> (n, m ≥ 1). The only non-determinism is at q0 on a.</figcaption>
+</figure>
+
+<p class="small"><b>Error in the block.</b> The block’s machine uses δ(q<sub>1</sub>, b) = {(q<sub>1</sub>, b, R), (h, b, N)}. That lets it halt as soon as it sees the <b>first</b> b, without checking the rest of the string, so it also accepts <b>aba</b> (q<sub>0</sub>aba ⊢ aq<sub>1</sub>ba ⊢ ahba). The version above only halts on the blank after the b’s, so it accepts exactly a<sup>n</sup>b<sup>m</sup>.</p>
+
+<figure>
+<svg width="680" height="300" viewBox="0 0 680 300">
+  <defs><marker id="c4m10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <line x1="225" y1="10" x2="225" y2="295" stroke="#c9d2df" stroke-dasharray="4 3"/>
+  <g stroke="#5b6575" stroke-width="1.6">
+    <line x1="110" y1="43" x2="110" y2="71" marker-end="url(#c4m10)"/><line x1="110" y1="98" x2="110" y2="126" marker-end="url(#c4m10)"/>
+    <line x1="110" y1="153" x2="110" y2="181" marker-end="url(#c4m10)"/><line x1="110" y1="208" x2="110" y2="236" marker-end="url(#c4m10)"/>
+    <line x1="430" y1="43" x2="365" y2="71" marker-end="url(#c4m10)"/><line x1="470" y1="43" x2="555" y2="71" marker-end="url(#c4m10)"/>
+    <line x1="345" y1="98" x2="298" y2="126" marker-end="url(#c4m10)"/><line x1="375" y1="98" x2="430" y2="126" marker-end="url(#c4m10)"/>
+    <line x1="440" y1="153" x2="440" y2="181" marker-end="url(#c4m10)"/><line x1="440" y1="208" x2="440" y2="236" marker-end="url(#c4m10)"/>
+  </g>
+  <g stroke="#1f5fbf" fill="#e8f0fc">
+    <rect x="62" y="17" width="96" height="26" rx="5"/><rect x="62" y="72" width="96" height="26" rx="5"/><rect x="62" y="127" width="96" height="26" rx="5"/><rect x="62" y="182" width="96" height="26" rx="5"/>
+    <rect x="62" y="237" width="96" height="26" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/>
+    <rect x="402" y="17" width="96" height="26" rx="5"/><rect x="312" y="72" width="96" height="26" rx="5"/>
+    <rect x="512" y="72" width="96" height="26" rx="5" fill="#fdecea" stroke="#b3261e"/>
+    <rect x="242" y="127" width="96" height="26" rx="5" fill="#fdecea" stroke="#b3261e"/><rect x="392" y="127" width="96" height="26" rx="5"/>
+    <rect x="392" y="182" width="96" height="26" rx="5"/><rect x="392" y="237" width="96" height="26" rx="5" fill="#e6f4ec" stroke="#1b7f4b"/>
+  </g>
+  <g font-size="12" text-anchor="middle" font-family="Menlo, monospace">
+    <text x="110" y="35">C0</text><text x="110" y="90">C1</text><text x="110" y="145">C2</text><text x="110" y="200">C3</text><text x="110" y="255" fill="#1b7f4b">h ✓</text>
+    <text x="450" y="35">q0aab</text><text x="360" y="90">aq0ab</text><text x="560" y="90">aq1ab</text>
+    <text x="290" y="145">aaq0b</text><text x="440" y="145">aaq1b</text><text x="440" y="200">aabq2#</text><text x="440" y="255" fill="#1b7f4b">aabh# ✓</text>
+  </g>
+  <g font-size="10.5" fill="#b3261e" text-anchor="middle">
+    <text x="560" y="114">q1 sees a: stuck ✗</text><text x="290" y="169">q0 sees b: stuck ✗</text>
+  </g>
+  <g font-size="11" font-weight="bold" text-anchor="middle">
+    <text x="110" y="288">DTM: one path</text>
+    <text x="450" y="288">NDTM on aab: a tree of choices</text>
+  </g>
+</svg>
+<figcaption>Figure 8.2 – Left: a deterministic TM follows a single chain of configurations. Right: the NDTM above on aab. Two branches die, one reaches h, so aab is accepted.</figcaption>
+</figure>
+
+<div class="formula">Rejected input aba: every branch dies
+q0aba ⊢ aq0ba : δ(q0, b) empty → dies ✗
+q0aba ⊢ aq1ba ⊢ abq2a : δ(q2, a) empty → dies ✗
+No branch reaches h → aba is not accepted ✓ (correct)</div>
+
+<h3>Is an NDTM more powerful?</h3>
+<div class="box oneline"><b class="lbl">Key fact</b>
+<b>No.</b> For every NDTM there is a deterministic TM that accepts the same language. NDTMs and DTMs have <b>equal computing power</b>.</div>
+<p><b>Idea of the proof.</b> The DTM explores the NDTM’s tree of choices <b>level by level</b> (breadth first): all configurations after 1 move, then after 2 moves, and so on, keeping them on its tape. If any branch reaches h, the DTM finds it at some finite level and halts. Breadth first matters: going deep down one branch could loop for ever and miss an accepting branch elsewhere.</p>
+<p>The <b>price</b> is time. If the NDTM accepts in k moves with up to c choices per move, the DTM may need to look at about c<sup>k</sup> configurations, which is <b>exponentially</b> more work. Whether this blow-up can always be avoided is exactly the <b>P vs NP</b> question (Section 11).</p>
+
+<table>
+  <tr><th></th><th>Deterministic TM</th><th>Non-deterministic TM</th></tr>
+  <tr><td>δ gives</td><td>at most one triple: Q × Γ → Q × Γ × {L, R, N}</td><td>a set of triples: Q × Γ → ℘(Q × Γ × {L, R, N})</td></tr>
+  <tr><td>Computation</td><td>a single path</td><td>a tree of paths</td></tr>
+  <tr><td>Accepts w if</td><td>the path reaches h</td><td><b>some</b> path reaches h</td></tr>
+  <tr><td>Power</td><td colspan="2">the same: same class of languages accepted</td></tr>
+  <tr><td>Design</td><td>often harder</td><td>often easier (“guess and check”)</td></tr>
+  <tr><td>Speed</td><td colspan="2">simulating an NDTM on a DTM may take exponentially longer</td></tr>
+</table>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li>“An NDTM is more powerful than a TM.” <b>False.</b> It accepts exactly the same languages. It may only be <b>faster</b> (and easier to design).</li>
+  <li>“An NDTM accepts w if <b>all</b> branches reach h.” <b>No</b>: one accepting branch is enough. Dead branches do not matter.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 9. UNDECIDABLE + HALTING ============================ -->
+<section>
+<h2>9. Undecidable problems and the halting problem</h2>
+<p>A <b>decision problem</b> is a question with a yes/no answer for each instance, like “is this number prime?” or “does this graph have a Hamiltonian cycle?”.</p>
+<div class="box oneline"><b class="lbl">Definitions</b>
+A decision problem is <b>decidable</b> (solvable) if there is an algorithm, i.e. a TM, that <b>always halts</b> and gives the correct “yes” or “no” for <b>every</b> instance. Otherwise it is <b>undecidable</b> (unsolvable).</div>
+<p>“Undecidable” does <b>not</b> mean “we have not found the algorithm yet”. It means it has been <b>proved</b> that <b>no</b> algorithm can ever exist, on any computer, however fast. It also does not mean no single instance can be answered: many instances may be easy. It means no <b>one</b> method works for <b>all</b> instances.</p>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+An app shows a loading spinner. You wait 10 seconds, a minute, an hour. Is it about to finish, or is it stuck for ever? You can never be sure just by waiting a bit longer. The halting problem asks for a <b>universal checker</b> that looks at any app and any input and always tells you, in advance, “will finish” or “stuck for ever”. Turing proved that no such checker can exist.</div>
+
+<h3>The halting problem</h3>
+<div class="box oneline"><b class="lbl">Statement</b>
+Given (the description of) a Turing machine M and an input w, decide whether M <b>eventually halts</b> when started on w.</div>
+<p><b>Why “just run it” does not work.</b> Run M on w. If it halts, you know the answer is yes. But if it has not halted yet, you cannot conclude “no”: maybe you did not wait long enough. What we need is a method that always answers, by analysing M and w. Turing showed that <b>no such method exists</b>.</p>
+
+<h3>Proof in plain steps (by contradiction)</h3>
+<p>Every TM can be written down as a string (its table of rules). Write ⟨M⟩ for this string, its “code”. A TM can be given another TM’s code as its input, just as a compiler takes a program as input.</p>
+<ol>
+  <li><b>Suppose</b> a halt-checker H exists. H takes ⟨M⟩ and w, always halts, and says “YES” if M halts on w and “NO” if it does not.</li>
+  <li>Use H to build a trouble-maker machine <b>D</b>. On input ⟨M⟩, D asks H: “does M halt when given its own code ⟨M⟩?”. Then D does the <b>opposite</b>: if H says YES, D loops for ever; if H says NO, D halts at once.</li>
+  <li>Now feed D <b>its own code</b> ⟨D⟩. Does D halt on ⟨D⟩?</li>
+  <li>If D halts on ⟨D⟩, then (by step 2) H must have said NO, i.e. “D does not halt on ⟨D⟩”. H is never wrong, so D does not halt. <b>Contradiction.</b></li>
+  <li>If D does not halt on ⟨D⟩, then H must have said YES, i.e. “D halts on ⟨D⟩”. So D halts. <b>Contradiction again.</b></li>
+  <li>Both cases are impossible, so the assumption in step 1 is false. <b>No halt-checker H exists: the halting problem is undecidable.</b> ∎</li>
+</ol>
+
+<figure>
+<svg width="680" height="300" viewBox="0 0 680 300">
+  <defs><marker id="c4m11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <rect x="130" y="4" width="540" height="140" rx="10" fill="none" stroke="#5b6575" stroke-dasharray="6 4"/>
+  <text x="142" y="134" font-size="11.5" font-weight="bold" fill="#5b6575">Machine D (built from H)</text>
+  <rect x="20" y="50" width="90" height="40" rx="6" fill="#f1f3f7" stroke="#5b6575"/>
+  <text x="65" y="75" text-anchor="middle" font-size="12" font-weight="bold">input ⟨M⟩</text>
+  <rect x="150" y="40" width="180" height="60" rx="7" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/>
+  <text x="240" y="64" text-anchor="middle" font-size="12" font-weight="bold">Ask H(M, ⟨M⟩):</text>
+  <text x="240" y="82" text-anchor="middle" font-size="11">does M halt on its own code?</text>
+  <rect x="420" y="12" width="230" height="40" rx="7" fill="#fff3dc" stroke="#a05e00" stroke-width="2"/>
+  <text x="535" y="37" text-anchor="middle" font-size="12" font-weight="bold" fill="#a05e00">then LOOP for ever</text>
+  <rect x="420" y="86" width="230" height="40" rx="7" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/>
+  <text x="535" y="111" text-anchor="middle" font-size="12" font-weight="bold" fill="#1b7f4b">then HALT at once</text>
+  <g stroke="#5b6575" stroke-width="2">
+    <line x1="110" y1="70" x2="149" y2="70" marker-end="url(#c4m11)"/>
+    <line x1="330" y1="60" x2="419" y2="34" marker-end="url(#c4m11)"/>
+    <line x1="330" y1="80" x2="419" y2="104" marker-end="url(#c4m11)"/>
+  </g>
+  <text x="360" y="38" font-size="11" font-weight="bold">YES</text>
+  <text x="362" y="113" font-size="11" font-weight="bold">NO</text>
+  <text x="340" y="164" text-anchor="middle" font-size="12" font-weight="bold">Now run D on its own code ⟨D⟩</text>
+  <rect x="20" y="176" width="310" height="112" rx="8" fill="#fdecea" stroke="#b3261e"/>
+  <rect x="350" y="176" width="310" height="112" rx="8" fill="#fdecea" stroke="#b3261e"/>
+  <g font-size="11">
+    <text x="32" y="196" font-weight="bold">Case 1: D halts on ⟨D⟩</text>
+    <text x="32" y="216">→ D halts only when H said NO</text>
+    <text x="32" y="234">→ so H claims “D does not halt on ⟨D⟩”</text>
+    <text x="32" y="252">→ H is never wrong, so D does not halt</text>
+    <text x="32" y="274" font-weight="bold" fill="#b3261e">✗ contradiction</text>
+    <text x="362" y="196" font-weight="bold">Case 2: D loops on ⟨D⟩</text>
+    <text x="362" y="216">→ D loops only when H said YES</text>
+    <text x="362" y="234">→ so H claims “D halts on ⟨D⟩”</text>
+    <text x="362" y="252">→ H is never wrong, so D halts</text>
+    <text x="362" y="274" font-weight="bold" fill="#b3261e">✗ contradiction</text>
+  </g>
+</svg>
+<figcaption>Figure 9.1 – The contradiction. If a perfect halt-checker H existed, the machine D built from it could neither halt nor loop on its own code. So H cannot exist.</figcaption>
+</figure>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A village barber who shaves exactly those people who do not shave themselves. Who shaves the barber? If he shaves himself, he must not; if he does not, he must. The rule contradicts itself, so such a barber cannot exist. D plays the barber: it does the opposite of whatever H predicts about it.</div>
+
+<h3>Halting is undecidable, but Turing-acceptable</h3>
+<p>Let HALT = {⟨M, w⟩ : M halts on w}. A <b>universal</b> TM U can simulate M on w step by step (a TM that runs other TMs, like a computer running a program). If M halts, U then halts and accepts. So:</p>
+<ul>
+  <li><b>HALT is Turing-acceptable</b> (U accepts it): every yes-instance is confirmed in finite time.</li>
+  <li><b>HALT is not Turing-decidable</b> (the proof above): no TM can also say “no” in finite time for every no-instance.</li>
+  <li>Hence the <b>complement of HALT is not even Turing-acceptable</b>. (If both HALT and its complement were acceptable, HALT would be decidable, by the fact in Section 6.)</li>
+</ul>
+
+<h3>Other undecidable problems (good for short notes)</h3>
+<ul>
+  <li>Does a given TM accept the empty string? Does it accept <b>any</b> string at all?</li>
+  <li>Do two given TMs accept the same language?</li>
+  <li>Is the language of a given TM regular? (In general, any non-trivial question about what a TM accepts is undecidable: Rice’s theorem.)</li>
+  <li>Post’s correspondence problem; whether two context-free grammars generate the same language; Hilbert’s tenth problem (does a polynomial equation have whole-number solutions?).</li>
+</ul>
+
+<div class="box tip"><b class="lbl">Exam tip (asked in Dec 2022, June 2023, Dec 2024)</b>
+For “briefly discuss the halting problem” (5 marks) write: (1) the statement, (2) why simulation alone fails, (3) the proof with H and D in 5–6 lines, (4) the conclusion “undecidable, but Turing-acceptable”. Draw Figure 9.1 small. For “short note on undecidable problem” give the definition, say it means <b>no algorithm can exist</b>, and give the halting problem plus two more examples.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li><b>“Undecidable” does not mean “no TM accepts it”.</b> HALT is undecidable but a TM (the universal TM) accepts it. Undecidable means no TM <b>decides</b> it (always halting with yes/no).</li>
+  <li>“The halting problem is undecidable because computers are too slow.” <b>No.</b> Speed has nothing to do with it; it is a logical impossibility.</li>
+  <li>“We can decide halting for this particular program, so the theorem is wrong.” No: the theorem says no <b>single</b> method works for <b>all</b> (M, w).</li>
+</ul></div>
+</section>
+
+<!-- ============================ 10. TIME COMPLEXITY ============================ -->
+<section>
+<h2>10. Time complexity and growth rates</h2>
+<p>Sections 8–9 asked “<b>can</b> it be computed at all?”. Now we ask “<b>how long</b> does it take?”. Some problems are solvable in principle but need so much time that they are useless in practice. Such problems are called <b>infeasible</b>.</p>
+<p>Many different algorithms can solve the same problem: bubble sort, insertion sort, heapsort and quicksort all sort a list, with the same final answer but very different effort. We prefer the <b>efficient</b> one, the one that uses less <b>time</b> (and memory).</p>
+
+<h3>Measuring time</h3>
+<ul>
+  <li><b>Time complexity</b> of an algorithm: the amount of time it needs, measured in <b>basic steps</b>, not seconds. For a TM, one step = <b>one move</b>. For ordinary programs, one elementary operation (like an addition) is one unit.</li>
+  <li><b>Size of the problem</b>, written n: usually the size of the input. For sorting, the number of items. For multiplying two n × n matrices, n² (the entries in each matrix). For polynomials, the degree.</li>
+  <li>Time complexity is a <b>function of n</b>, like f(n) = 5n² + 3. We compare algorithms by how fast these functions <b>grow</b> as n grows: the <b>growth rate</b>.</li>
+</ul>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Packing a suitcase. Putting n clothes in one by one takes about n steps. Checking every pair of clothes for colour clashes takes about n² steps. Trying <b>every possible subset</b> of clothes to find the best combination that fits takes 2<sup>n</sup> steps. With 10 clothes all three are fine. With 60 clothes, 2<sup>60</sup> tries would take longer than your whole life.</div>
+
+<h3>Block’s example: 1000n² versus 5n⁴</h3>
+<p>Two algorithms for the same problem take f<sub>1</sub>(n) = 1000n² and f<sub>2</sub>(n) = 5n⁴ steps.</p>
+<table>
+  <tr><th>n</th><th>f<sub>1</sub>(n) = 1000n²</th><th>f<sub>2</sub>(n) = 5n⁴</th><th>Faster</th></tr>
+  <tr><td>10</td><td>1,00,000</td><td>50,000</td><td>f<sub>2</sub></td></tr>
+  <tr><td>14</td><td>1,96,000</td><td>1,92,080</td><td>f<sub>2</sub> (just)</td></tr>
+  <tr><td>15</td><td>2,25,000</td><td>2,53,125</td><td>f<sub>1</sub></td></tr>
+  <tr><td>20</td><td>4,00,000</td><td>8,00,000</td><td>f<sub>1</sub></td></tr>
+  <tr><td>100</td><td>1 crore (10<sup>7</sup>)</td><td>50 crore (5 × 10<sup>8</sup>)</td><td>f<sub>1</sub>, by 50 times</td></tr>
+</table>
+<p>So f<sub>1</sub>(n) ≥ f<sub>2</sub>(n) for n ≤ 14 and f<sub>1</sub>(n) ≤ f<sub>2</sub>(n) for n ≥ 15, and the ratio f<sub>2</sub>/f<sub>1</sub> = n²/200 keeps growing. f<sub>2</sub> has the <b>higher growth rate</b>, so the f<sub>1</sub> algorithm is the better one for large inputs, even though its constant 1000 looks bigger. <b>For big n, the power of n matters, not the constant in front.</b></p>
+
+<h3>Polynomial versus exponential</h3>
+<p>A time complexity bounded by a <b>polynomial</b> in n (n, n², n³, n<sup>10</sup>, …) is considered <b>efficient</b>. One like 2<sup>n</sup> or n! is <b>exponential</b> (or worse) and is hopeless for large n.</p>
+<table>
+  <tr><th>n</th><th>n²</th><th>n³</th><th>2<sup>n</sup></th><th>n!</th></tr>
+  <tr><td>10</td><td>100</td><td>1,000</td><td>1,024</td><td>36,28,800</td></tr>
+  <tr><td>20</td><td>400</td><td>8,000</td><td>≈ 1.05 × 10<sup>6</sup></td><td>≈ 2.4 × 10<sup>18</sup></td></tr>
+  <tr><td>50</td><td>2,500</td><td>1,25,000</td><td>≈ 1.13 × 10<sup>15</sup></td><td>≈ 3.0 × 10<sup>64</sup></td></tr>
+  <tr><td>100</td><td>10,000</td><td>10<sup>6</sup></td><td>≈ 1.27 × 10<sup>30</sup></td><td>≈ 9.3 × 10<sup>157</sup></td></tr>
+</table>
+
+<figure>
+<svg width="680" height="275" viewBox="0 0 680 275">
+  <line x1="60" y1="230" x2="430" y2="230" stroke="#5b6575" stroke-width="1.5"/>
+  <line x1="60" y1="230" x2="60" y2="25" stroke="#5b6575" stroke-width="1.5"/>
+  <g stroke="#c9d2df" stroke-dasharray="3 3">
+    <line x1="60" y1="180" x2="430" y2="180"/><line x1="60" y1="130" x2="430" y2="130"/><line x1="60" y1="80" x2="430" y2="80"/><line x1="60" y1="30" x2="430" y2="30"/>
+  </g>
+  <g font-size="10.5" fill="#5b6575" text-anchor="middle">
+    <text x="60" y="246">0</text><text x="150" y="246">5</text><text x="240" y="246">10</text><text x="330" y="246">15</text><text x="420" y="246">20</text>
+    <text x="245" y="266">n (input size)</text>
+    <text x="60" y="16">steps</text>
+  </g>
+  <g font-size="10.5" fill="#5b6575" text-anchor="end">
+    <text x="54" y="234">0</text><text x="54" y="184">2000</text><text x="54" y="134">4000</text><text x="54" y="84">6000</text><text x="54" y="34">8000</text>
+  </g>
+  <polyline points="60,230 150,229.4 240,227.5 330,224.4 420,220" fill="none" stroke="#1b7f4b" stroke-width="2.5"/>
+  <polyline points="60,230 96,229.8 132,228.4 168,224.6 204,217.2 240,205 276,186.8 312,161.4 348,127.6 384,84.2 420,30" fill="none" stroke="#1f5fbf" stroke-width="2.5"/>
+  <polyline points="60,230 96,229.9 132,229.6 168,228.4 204,223.6 222,217.2 240,204.4 258,178.8 276,127.6 285,85.2 293.4,30" fill="none" stroke="#b3261e" stroke-width="2.5"/>
+  <g font-size="12" font-weight="bold">
+    <text x="300" y="44" fill="#b3261e">2ⁿ (exponential)</text>
+    <text x="426" y="36" fill="#1f5fbf">n³</text>
+    <text x="400" y="212" fill="#1b7f4b">n²</text>
+  </g>
+  <rect x="450" y="40" width="220" height="150" rx="8" fill="#f1f3f7" stroke="#c9d2df"/>
+  <g font-size="11">
+    <text x="462" y="60" font-weight="bold">At 10⁹ steps per second</text>
+    <text x="462" y="84" font-weight="bold">n = 50</text>
+    <text x="462" y="102">n³ : 0.000125 seconds</text>
+    <text x="462" y="120" fill="#b3261e">2ⁿ : about 13 days</text>
+    <text x="462" y="144" font-weight="bold">n = 100</text>
+    <text x="462" y="162">n³ : 0.001 seconds</text>
+    <text x="462" y="180" fill="#b3261e">2ⁿ : about 4 × 10¹³ years</text>
+  </g>
+</svg>
+<figcaption>Figure 10.1 – Growth rates. 2<sup>n</sup> stays tiny for small n, then shoots off the chart at n ≈ 13, while n³ only reaches the top at n = 20.</figcaption>
+</figure>
+
+<div class="box oneline"><b class="lbl">Tractable and intractable</b>
+A problem with a <b>polynomial-time</b> algorithm is <b>tractable</b> (efficiently solvable). A problem with <b>no known</b> polynomial-time algorithm is <b>intractable</b>.</div>
+
+<h3>Two facts the block stresses</h3>
+<ol>
+  <li><b>Non-polynomial does not always mean exponential.</b> f(n) = n<sup>log₂ n</sup> grows faster than every polynomial but slower than 2<sup>n</sup>; it lies in between.
+  <span class="small">(Note: the block’s sentence ends “but n^log_2(n) is a polynomial function”, which contradicts the sentence before it. n<sup>log₂ n</sup> is <b>not</b> a polynomial, because its exponent log₂ n keeps growing.)</span></li>
+  <li><b>A “solution” need not be an algorithm.</b> Guessing, tossing a coin, or heuristics (good guesses) may give answers, but they are not algorithms. An <b>algorithmic solution</b> A of a problem L ⊆ Σ* must (a) be a definite step-by-step method with no guesswork, and (b) <b>terminate for every</b> x ∈ Σ*, whether x ∈ L or not. In this sense only a <b>deterministic</b> TM that always halts is an algorithm. Every NDTM solution can be turned into a DTM solution (Section 8), but possibly a much slower one.</li>
+</ol>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+“5n⁴ is better than 1000n² because 5 is smaller than 1000.” Only for n ≤ 14. Growth rate decides for large n: compare the <b>highest power</b> first, the constants last.</div>
+</section>
+
+<!-- ============================ 11. P / NP ============================ -->
+<section>
+<h2>11. P, NP, NP-complete and NP-hard</h2>
+<p>Think of a Sudoku. <b>Solving</b> a hard one can take you an hour of trial and error. But if a friend hands you a filled grid, <b>checking</b> it takes two minutes: just look at each row, column and box. Many important problems are like this: <b>easy to check, (apparently) hard to solve</b>. The classes P and NP make this precise.</p>
+<p>We use <b>decision problems</b> (yes/no). Each instance is written as a string, and the problem becomes the <b>language</b> of all strings whose answer is “yes”. So P and NP are classes of languages.</p>
+
+<div class="box oneline"><b class="lbl">Definitions (block’s version)</b>
+<b>P</b> = { L : L can be decided by a <b>deterministic</b> TM in <b>polynomial time</b> }. These are the problems with at least one known polynomial-time algorithm: the <b>tractable</b> problems.<br>
+<b>NP</b> = { L : L can be decided by a <b>non-deterministic</b> TM in <b>polynomial time</b> }. NP is the set of decision problems solvable by an NDTM in polynomial time. (“NP” = <b>N</b>on-deterministic <b>P</b>olynomial.)</div>
+
+<p><b>The “checking” view of NP</b> (equivalent and easier to use). A problem is in NP if, whenever the answer is yes, there is a short <b>certificate</b> (a proposed solution) that a deterministic TM can <b>check</b> in polynomial time. The NDTM’s lucky guess is the certificate; checking is the deterministic part.</p>
+<ul>
+  <li>Sudoku: certificate = the filled grid; check rows, columns, boxes.</li>
+  <li>Hamiltonian cycle: certificate = an order of the vertices; check each vertex appears once and each consecutive pair is an edge.</li>
+  <li>SAT: certificate = a true/false value for each variable; check that the formula comes out true.</li>
+</ul>
+
+<h3>P ⊆ NP</h3>
+<p>Every deterministic TM is a special case of a non-deterministic TM (each choice set has one element). So anything a DTM decides in polynomial time, an NDTM also decides in polynomial time: <b>P ⊆ NP</b>. Whether <b>P = NP</b> is not known.</p>
+
+<div class="box oneline"><b class="lbl">The P vs NP question</b>
+If a problem can be solved in polynomial time by an NDTM (i.e. its solutions can be <b>checked</b> quickly), can it also be solved in polynomial time by a deterministic TM (i.e. <b>found</b> quickly)? Nobody knows. It is one of the deepest open questions in mathematics; most experts believe <b>P ≠ NP</b>.</div>
+
+<h3>NP-hard and NP-complete</h3>
+<p>These two ideas are not defined in the block, but you need them for any P/NP answer. They use <b>reduction</b>: problem A <b>reduces</b> to problem B (in polynomial time) if any instance of A can be converted, in polynomial time, into an instance of B with the same yes/no answer. Then a fast method for B gives a fast method for A. So B is “at least as hard” as A.</p>
+<ul>
+  <li><b>NP-hard</b>: a problem B such that <b>every</b> problem in NP reduces to B in polynomial time. B is at least as hard as every NP problem. <b>B need not be in NP</b>; it need not even be decidable.</li>
+  <li><b>NP-complete</b>: a problem that is <b>in NP and NP-hard</b>. These are the hardest problems inside NP.</li>
+  <li><b>Cook–Levin theorem</b> (1971): <b>SAT</b> (satisfiability of a Boolean formula) is NP-complete. It was the first; thousands more have been shown NP-complete by reducing a known one to them.</li>
+  <li>If <b>any one</b> NP-complete problem had a polynomial-time algorithm, then <b>P = NP</b>. If any one is proved to have none, then P ≠ NP.</li>
+</ul>
+
+<figure>
+<svg width="680" height="270" viewBox="0 0 680 270">
+  <ellipse cx="250" cy="140" rx="200" ry="110" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/>
+  <ellipse cx="500" cy="140" rx="170" ry="120" fill="#fdecea" fill-opacity="0.7" stroke="#b3261e" stroke-width="2"/>
+  <ellipse cx="170" cy="140" rx="90" ry="70" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/>
+  <text x="340" y="13" text-anchor="middle" font-size="11" fill="#5b6575">Picture assuming P ≠ NP</text>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <text x="250" y="54" fill="#1f5fbf">NP</text>
+    <text x="170" y="105" fill="#1b7f4b">P</text>
+    <text x="390" y="125" fill="#b3261e" font-size="11.5">NP-complete</text>
+    <text x="575" y="105" fill="#b3261e">NP-hard</text>
+  </g>
+  <g font-size="10.5" text-anchor="middle">
+    <text x="170" y="130">sorting</text><text x="170" y="148">searching</text><text x="170" y="166">shortest path</text>
+    <text x="390" y="145">SAT, TSP,</text><text x="390" y="162">Ham. cycle</text>
+    <text x="580" y="135">halting problem</text><text x="580" y="152">TSP optimisation</text>
+  </g>
+</svg>
+<figcaption>Figure 11.1 – P sits inside NP. NP-complete = the part of NP that is also NP-hard. NP-hard reaches outside NP (e.g. the halting problem). If P = NP, the P, NP and NP-complete regions would merge.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Class</th><th>Meaning in one line</th><th>Standard examples</th></tr>
+  <tr><td><b>P</b></td><td>solvable in polynomial time by a DTM</td><td>sorting (n log n or n²), linear/binary search, shortest path (Dijkstra), checking if a graph is connected, Euler circuit test, 2-colouring</td></tr>
+  <tr><td><b>NP</b></td><td>yes-answers checkable in polynomial time (NDTM polynomial)</td><td>everything in P, plus SAT, Hamiltonian cycle, TSP (decision), clique, vertex cover, subset sum, graph 3-colouring</td></tr>
+  <tr><td><b>NP-complete</b></td><td>in NP <b>and</b> NP-hard</td><td>SAT, 3-SAT, Hamiltonian cycle, TSP decision version (“is there a tour of cost ≤ k?”), clique, vertex cover, subset sum, 3-colouring</td></tr>
+  <tr><td><b>NP-hard</b></td><td>every NP problem reduces to it; may lie outside NP</td><td>all NP-complete problems, TSP optimisation (“find the cheapest tour”), the halting problem</td></tr>
+</table>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A delivery boy must visit every house in his area exactly once and return to the shop (Hamiltonian cycle), or do it within 20 km (TSP). If someone shows him a route, he can check it in minutes. Finding such a route among all possible orders is a different matter: for 30 houses there are more orders than grains of sand on Earth, and no one knows a method that is always fast.</div>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+For a 10-mark P/NP answer: define P and NP (both TM-based and checking-based), prove P ⊆ NP in one line, define reduction, NP-hard and NP-complete, draw Figure 11.1 <b>with the words “assuming P ≠ NP”</b>, give two examples for each class, and end with the P vs NP question.</div>
+
+<div class="box trap"><b class="lbl">Common traps</b>
+<ul>
+  <li><b>NP does not mean “Not Polynomial”.</b> It means <b>N</b>on-deterministic <b>P</b>olynomial. Every problem in P is also in NP.</li>
+  <li>“NP problems cannot be solved in polynomial time.” <b>Not proved.</b> We only do not <b>know</b> a polynomial method for NP-complete ones.</li>
+  <li><b>NP-hard problems need not be in NP.</b> The halting problem is NP-hard but not in NP (it is not even decidable).</li>
+  <li>“NP-hard” and “NP-complete” are not the same: NP-complete = NP-hard <b>and</b> in NP.</li>
+  <li>Writing “P ⊂ NP is proved”. Only <b>P ⊆ NP</b> is proved; whether the inclusion is strict is the open question.</li>
+</ul></div>
+</section>
+
+<!-- ============================ 12. REVISION ============================ -->
+<section class="page-break">
+<h2>12. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+  <li>FA cannot count: no FA accepts a<sup>n</sup>b<sup>n</sup>. A TM can, using its tape.</li>
+  <li><b>TM = (Q, Σ, Γ, δ, q<sub>0</sub>, h)</b>; # ∈ Γ, # ∉ Σ; tape infinite to the right; head starts on cell 1.</li>
+  <li>δ is a <b>partial</b> function; no rule → no move → not accepted.</li>
+  <li><b>Not accepted</b> = no next move, hanging (L from cell 1), or infinite loop.</li>
+  <li>Notation 3: state written <b>just left</b> of the scanned symbol.</li>
+  <li><b>Acceptable</b> (r.e.): halts on yes, may loop on no. <b>Decidable</b> (recursive): always stops.</li>
+  <li>Decidable ⊂ acceptable (strict). L decidable ⇔ L and its complement acceptable.</li>
+  <li><b>Turing thesis</b>: every algorithm is a TM. A thesis, not a theorem.</li>
+  <li><b>NDTM</b>: δ gives a set of moves; accepts if <b>some</b> branch reaches h. Same power as DTM, maybe exponentially faster.</li>
+  <li><b>Halting problem</b>: undecidable (H and D contradiction) but Turing-acceptable.</li>
+  <li>P ⊆ NP. NP-complete = NP ∩ NP-hard. SAT was the first NP-complete problem.</li>
+</ul>
+</div>
+<div>
+<h3>Key facts</h3>
+<div class="formula">δ : Q × Γ → Q × Γ × {L, R, N}
+NDTM δ : Q × Γ → ℘(Q × Γ × {L,R,N})
+C1 ⊢ C2 : one move
+C1 ⊢* C2 : finitely many moves
+(q, w, g, u) = w q g u
+FA ⊂ PDA ⊂ TM
+regular ⊂ CFL ⊂ decidable
+        ⊂ acceptable ⊂ all
+DTM ≡ NDTM in power
+1000n² vs 5n⁴: switch at n = 15
+poly: n, n², n³ (tractable)
+exp:  2ⁿ, n!   (intractable)
+P ⊆ NP ;  P = NP ?  (open)
+NPC = NP ∩ NP-hard</div>
+</div>
+</div>
+
+<h3>Symptom → answer map</h3>
+<table>
+  <tr><th>If the question says …</th><th>The answer is about …</th></tr>
+  <tr><td>“why is FA not enough / need for TM”</td><td>a<sup>n</sup>b<sup>n</sup> needs unbounded counting; FA has finite memory</td></tr>
+  <tr><td>“define a TM / explain symbols Q, Σ, Γ, δ”</td><td>the sextuple, with the type of δ and meaning of L, R, N</td></tr>
+  <tr><td>“design a TM for 0<sup>n</sup>1<sup>n</sup> (a<sup>n</sup>b<sup>n</sup>)”</td><td>mark X, find and mark Y, walk back, final check; table + diagram + trace</td></tr>
+  <tr><td>“instantaneous description / configuration / ⊢”</td><td>state + tape + head position; Notation 2 or 3</td></tr>
+  <tr><td>“when is a string not accepted”</td><td>no move, hanging, infinite loop</td></tr>
+  <tr><td>“Turing-acceptable vs Turing-decidable”</td><td>may loop vs always halts; decidable ⊂ acceptable; HALT example</td></tr>
+  <tr><td>“Church–Turing / Turing thesis”</td><td>every computation is a TM computation; a conjecture</td></tr>
+  <tr><td>“NDTM, compare with DTM”</td><td>set of moves, tree, one accepting branch; same power</td></tr>
+  <tr><td>“undecidable problem, short note”</td><td>no algorithm that always halts; examples: halting, TM accepts ε, PCP</td></tr>
+  <tr><td>“halting problem”</td><td>statement + H/D self-reference contradiction</td></tr>
+  <tr><td>“compare 1000n² and 5n⁴ / growth rate”</td><td>crossover at n = 15; higher power grows faster</td></tr>
+  <tr><td>“P, NP, NP-complete, NP-hard”</td><td>definitions, P ⊆ NP, reduction, Venn assuming P ≠ NP, examples</td></tr>
+</table>
+</section>
+
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1>Workbook – Chapter 4: Turing Machines, Computability and Complexity</h1>
+<p class="small">23 questions · 100 marks · in the style of the IGNOU term-end paper · Try each one on paper first, then open the model answer.</p>
+<div class="box tip"><b class="lbl">How to use this workbook</b>
+<b>1-mark</b> answers are one line. <b>5-mark</b> answers need a definition or statement, the working, and a small figure where it helps (about half a page). <b>10-mark</b> answers need all parts, each with a reason; for a “design a TM” question that means the tuple, the table, the diagram and a trace. Mark yourself honestly: give the marks only if your answer has the same key steps as the model answer.<br>
+<b>80–100:</b> ready for Chapter 5. <b>55–79:</b> reread the trap boxes and Sections 5, 6, 9 and 11. <b>Below 55:</b> reread the whole chapter, then try again.</div>
+
+<div class="sec-head">Section A – 1-mark questions (Q1–Q10)</div>
+
+<div class="dq"><div class="stem"><span class="num">Q1.</span>Write the formal definition of a Turing machine as a tuple, naming each component. <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>M = (Q, Σ, Γ, δ, q<sub>0</sub>, h): Q states, Σ input symbols, Γ tape symbols (with blank #), δ : Q × Γ → Q × Γ × {L, R, N} the next-move partial function, q<sub>0</sub> the initial state, h the halt state.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q2.</span>What is the blank symbol of a TM? Is it an input symbol? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p># is the symbol in every tape cell not holding input or written data. It is a tape symbol (# ∈ Γ) but <b>not</b> an input symbol (# ∉ Σ).</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q3.</span>What does δ(q<sub>1</sub>, a) = (q<sub>2</sub>, X, R) mean? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>If the machine is in state q<sub>1</sub> and the head reads a, it writes X in that cell, changes to state q<sub>2</sub> and moves the head one cell to the right.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q4.</span>What is a hanging configuration? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>The situation where the head is on the left-most cell and δ asks it to move Left; there is no cell there, so the move is impossible and the input is not accepted.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q5.</span>State the Turing (Church–Turing) thesis. <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>The power of any computational process is captured within the class of Turing machines: anything computable by an algorithm is computable by some TM. (It is a conjecture, not a theorem.)</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q6.</span>When does a non-deterministic TM accept a string? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>When <b>at least one</b> sequence of permitted moves leads from the initial configuration (q<sub>0</sub>, w) to the halt state h.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q7.</span>Define the complexity class P. <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>P = {L : L can be decided by a deterministic TM in polynomial time}, i.e. problems with a known polynomial-time algorithm (the tractable problems).</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q8.</span>Define the complexity class NP. <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>NP = {L : L can be decided by a non-deterministic TM in polynomial time}; equivalently, a “yes” answer has a certificate that can be checked in polynomial time.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q9.</span>Is the halting problem Turing-acceptable? Is it Turing-decidable? <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>Turing-acceptable: <b>yes</b> (simulate M on w and accept if it halts). Turing-decidable: <b>no</b> (it is undecidable).</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q10.</span>What is an intractable problem? Give one example. <span class="marks">1 mark</span></div>
+<details><summary>Model answer</summary><p>A problem with no known polynomial-time algorithm, e.g. the travelling salesman problem (or SAT, Hamiltonian cycle).</p></details></div>
+
+<div class="sec-head">Section B – 5-mark questions (Q11–Q18)</div>
+
+<div class="dq"><div class="stem"><span class="num">Q11.</span>Explain what a Turing machine is, with a neat diagram showing its parts. How is it different from a finite automaton? <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Turing machine.</b> An abstract model of computation with three parts (draw Figure 2.1):</p>
+<ul>
+  <li><b>Tape</b>: left end, infinite to the right, divided into cells, each holding one tape symbol. Input is placed in the left-most cells; all other cells hold the blank #.</li>
+  <li><b>Finite control</b>: always in one of finitely many states, including the initial state q<sub>0</sub> and the halt state h.</li>
+  <li><b>Read/write head</b>: scans one cell, starting at the left-most cell. In each move, depending on the current state and the scanned symbol, the machine writes a symbol, changes state and moves the head L, R or not at all (N).</li>
+</ul>
+<p>Formally M = (Q, Σ, Γ, δ, q<sub>0</sub>, h) with δ : Q × Γ → Q × Γ × {L, R, N}. M accepts w if it reaches h.</p>
+<p><b>Differences from FA.</b> (1) An FA only reads; a TM can also <b>write</b> on the tape. (2) An FA moves only right; a TM moves <b>both ways</b>. (3) An FA’s memory is only its states; a TM has the <b>unbounded tape</b>. (4) An FA stops when the input ends; a TM may run on, and may even loop for ever. (5) An FA is only an acceptor; a TM can also compute functions and enumerate languages. Hence a TM accepts languages such as a<sup>n</sup>b<sup>n</sup> that no FA accepts.</p>
+<p class="small">Marks: definition and parts 2, diagram 1, differences 2.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q12.</span>Define the configuration (instantaneous description) of a TM and the relations ⊢ and ⊢*. For the TM with δ(q<sub>0</sub>, a) = (q<sub>0</sub>, #, R), δ(q<sub>0</sub>, b) = (q<sub>0</sub>, #, R), δ(q<sub>0</sub>, #) = (h, #, N), write the sequence of configurations on input aba and say what the machine does. <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Configuration.</b> A description of the whole machine at one instant: the current state, the tape contents (up to the last non-blank) and the head position. Written (q, w, g, u) (state, string left of the head, scanned symbol, string to the right), or w q g u with the state just left of the scanned symbol. The initial configuration has state q<sub>0</sub> and the head on cell 1; a halted configuration has state h.</p>
+<p>C<sub>1</sub> ⊢<sub>M</sub> C<sub>2</sub> means C<sub>2</sub> follows from C<sub>1</sub> in one move of M; C<sub>1</sub> ⊢* C<sub>2</sub> means in finitely many moves.</p>
+<div class="formula">  q0 a b a      δ(q0, a) = (q0, #, R)
+⊢ # q0 b a      δ(q0, b) = (q0, #, R)
+⊢ # # q0 a      δ(q0, a) = (q0, #, R)
+⊢ # # # q0 #    δ(q0, #) = (h, #, N)
+⊢ # # # h #     halted; so q0aba ⊢* ###h#</div>
+<p>The machine <b>erases</b> its input (Example 1 of the block) and halts, so aba is accepted and the tape is left blank.</p>
+<p class="small">Marks: configuration 1, ⊢ and ⊢* 1, trace 2, conclusion 1.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q13.</span>Differentiate between Turing-acceptable and Turing-decidable languages, with an example. (PYQ June 2023) <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Turing-acceptable (recursively enumerable).</b> L is Turing-acceptable if there is a TM M with L = L(M). For w ∈ L, M reaches the halt state in finitely many moves. For w ∉ L, M either stops without accepting <b>or runs for ever</b>.</p>
+<p><b>Turing-decidable (recursive).</b> L is Turing-decidable if there is a TM M with L = L(M) that <b>halts (stops) on every input</b>: “yes” in h for w ∈ L and “no” for w ∉ L, always after finitely many moves.</p>
+<table>
+  <tr><th></th><th>Acceptable</th><th>Decidable</th></tr>
+  <tr><td>w ∉ L</td><td>reject or loop</td><td>always reject</td></tr>
+  <tr><td>Algorithm?</td><td>semi-algorithm</td><td>algorithm</td></tr>
+  <tr><td>Example</td><td>HALT = {⟨M, w⟩ : M halts on w}</td><td>{a<sup>n</sup>b<sup>n</sup> : n ≥ 1}</td></tr>
+</table>
+<p><b>Relation.</b> Every decidable language is acceptable, but not conversely: HALT is acceptable (simulate M on w) but not decidable. Also, L is decidable ⇔ L and its complement are both acceptable.</p>
+<svg width="520" height="130" viewBox="0 0 520 130">
+  <rect x="5" y="5" width="510" height="120" rx="10" fill="#f1f3f7" stroke="#c9d2df"/>
+  <rect x="25" y="32" width="470" height="85" rx="10" fill="#fff3dc" stroke="#a05e00"/>
+  <rect x="45" y="60" width="300" height="48" rx="10" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <g font-size="11" font-weight="bold">
+    <text x="15" y="23" fill="#5b6575">All languages</text>
+    <text x="35" y="50" fill="#a05e00">Turing-acceptable (r.e.)</text>
+    <text x="55" y="80" fill="#1b7f4b">Turing-decidable (recursive)</text>
+  </g>
+  <g font-size="10.5" fill="#5b6575">
+    <text x="55" y="98">aⁿbⁿ, aⁿbⁿcⁿ, all regular languages</text>
+    <text x="360" y="90">HALT</text>
+    <text x="350" y="23">complement of HALT</text>
+  </g>
+</svg>
+<p class="small">Marks: two definitions 2, differences 1, example 1, relation/figure 1.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q14.</span>Briefly discuss the halting problem. (PYQ Dec 2022) <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Statement.</b> Given a Turing machine M and an input w, determine whether M will eventually halt when started on w.</p>
+<p><b>Why simulation is not enough.</b> If we run M on w and it halts, the answer is yes. If it has not halted after many moves, we cannot conclude it never will; maybe we did not wait long enough. We need a method that always answers.</p>
+<p><b>Theorem.</b> No such method exists: the halting problem is undecidable.</p>
+<p><b>Proof (contradiction).</b> Suppose a TM H decides it: H(⟨M⟩, w) always halts, saying YES if M halts on w, NO otherwise. Build D: on input ⟨M⟩, D runs H(⟨M⟩, ⟨M⟩); if H says YES, D loops for ever; if NO, D halts. Now run D on ⟨D⟩. If D halts on ⟨D⟩, H said NO, i.e. D does not halt on ⟨D⟩. If D does not halt, H said YES, i.e. D halts. Either way a contradiction, so H cannot exist. ∎</p>
+<svg width="560" height="140" viewBox="0 0 560 140">
+  <defs><marker id="c4m13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <rect x="10" y="40" width="80" height="34" rx="6" fill="#f1f3f7" stroke="#5b6575"/>
+  <text x="50" y="62" text-anchor="middle" font-size="12" font-weight="bold">⟨M⟩</text>
+  <rect x="130" y="30" width="170" height="54" rx="7" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/>
+  <text x="215" y="53" text-anchor="middle" font-size="11.5" font-weight="bold">H: does M halt</text>
+  <text x="215" y="71" text-anchor="middle" font-size="11.5" font-weight="bold">on ⟨M⟩?</text>
+  <rect x="380" y="4" width="170" height="34" rx="7" fill="#fff3dc" stroke="#a05e00"/>
+  <text x="465" y="26" text-anchor="middle" font-size="11.5">YES → loop for ever</text>
+  <rect x="380" y="76" width="170" height="34" rx="7" fill="#e6f4ec" stroke="#1b7f4b"/>
+  <text x="465" y="98" text-anchor="middle" font-size="11.5">NO → halt</text>
+  <g stroke="#5b6575" stroke-width="2">
+    <line x1="90" y1="57" x2="129" y2="57" marker-end="url(#c4m13)"/>
+    <line x1="300" y1="47" x2="379" y2="22" marker-end="url(#c4m13)"/>
+    <line x1="300" y1="67" x2="379" y2="92" marker-end="url(#c4m13)"/>
+  </g>
+  <text x="280" y="132" text-anchor="middle" font-size="11" fill="#b3261e" font-weight="bold">Machine D on ⟨D⟩: halts ⇔ does not halt ✗ contradiction</text>
+</svg>
+<p><b>Consequence.</b> HALT = {⟨M, w⟩ : M halts on w} is Turing-acceptable (a universal TM simulates M on w) but not Turing-decidable; its complement is not even acceptable.</p>
+<p class="small">Marks: statement 1, why simulation fails 1, proof 2, consequence/figure 1.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q15.</span>Write a short note on undecidable problems. (PYQ June 2023, Dec 2024) <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Decision problem.</b> A class of questions with “yes” or “no” answers, e.g. “does TM M halt on w?”.</p>
+<p><b>Decidable / undecidable.</b> A decision problem is <b>decidable</b> (solvable) if there is an algorithm, i.e. a TM that always terminates, giving the correct yes/no for <b>every</b> instance. Otherwise it is <b>undecidable</b> (unsolvable). Related idea: a function g is <b>computable</b> if some TM started in q<sub>0</sub>w halts with exactly g(w) on the tape for every w in the domain, and uncomputable otherwise.</p>
+<p><b>What undecidable means.</b> Not “not yet solved”: it is <b>proved</b> that no algorithm can exist, on any computer. Individual instances may still be answerable; no single method answers them all. An undecidable problem may still be Turing-acceptable (a TM may confirm every yes-instance), e.g. the halting problem.</p>
+<p><b>Examples.</b> (1) The halting problem (Turing, 1936), proved by the self-reference contradiction. (2) Does a given TM accept the empty string? (3) Do two TMs accept the same language? (4) Post’s correspondence problem. (5) Do two context-free grammars generate the same language?</p>
+<p><b>Why it matters.</b> Before trying to write a program for a problem, we should check whether it is solvable at all; for undecidable problems we must settle for heuristics or restricted versions.</p>
+<p class="small">Marks: definitions 2, meaning 1, examples 1, significance 1.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q16.</span>Define a non-deterministic Turing machine. How does it differ from a deterministic TM? Are they equal in power? <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Definition.</b> An NDTM is M = (Q, Σ, Γ, δ, q<sub>0</sub>, h) where Q, Σ, Γ, q<sub>0</sub>, h are as for a TM and δ : Q × Γ → ℘(Q × Γ × {L, R, N}). For each (q, s), δ(q, s) is a finite set {(q<sub>i</sub>, s<sub>i</sub>, m<sub>i</sub>)} of possible next moves; it may be empty or have several elements. A string w is accepted if <b>at least one</b> sequence of moves leads from (q<sub>0</sub>, w) to h.</p>
+<table>
+  <tr><th></th><th>DTM</th><th>NDTM</th></tr>
+  <tr><td>Moves for (q, s)</td><td>at most one (unique)</td><td>a set, possibly several</td></tr>
+  <tr><td>Computation</td><td>single path</td><td>tree of paths (parallel branches)</td></tr>
+  <tr><td>Acceptance</td><td>the path reaches h</td><td>some path reaches h</td></tr>
+  <tr><td>Design</td><td>harder</td><td>easier (“guess”)</td></tr>
+</table>
+<p><b>Power.</b> Equal. A DTM is a special NDTM (each set has at most one element). Conversely, a DTM can simulate an NDTM by exploring its tree of configurations level by level (breadth first); if some branch reaches h, the DTM finds it after finitely many steps. So both accept exactly the same languages. The simulation may take exponentially more time, which is the root of the P vs NP question.</p>
+<p class="small">Marks: definition 2, differences 1, equivalence with reason 2.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q17.</span>Design a Turing machine that computes the 1’s complement of a binary string (changes every 0 to 1 and every 1 to 0). Give δ and trace it on 1011. <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p>M = ({q<sub>0</sub>, h}, {0, 1}, {0, 1, #}, δ, q<sub>0</sub>, h). Idea: walk right, flipping each bit; halt at the first blank.</p>
+<table>
+  <tr><th>δ</th><th>0</th><th>1</th><th>#</th></tr>
+  <tr><td>q<sub>0</sub></td><td>(q<sub>0</sub>, 1, R)</td><td>(q<sub>0</sub>, 0, R)</td><td>(h, #, N)</td></tr>
+</table>
+<div class="formula">  q0 1 0 1 1      δ(q0, 1) = (q0, 0, R)
+⊢ 0 q0 0 1 1      δ(q0, 0) = (q0, 1, R)
+⊢ 0 1 q0 1 1      δ(q0, 1) = (q0, 0, R)
+⊢ 0 1 0 q0 1      δ(q0, 1) = (q0, 0, R)
+⊢ 0 1 0 0 q0 #    δ(q0, #) = (h, #, N)
+⊢ 0 1 0 0 h #     halted: output 0100 ✓</div>
+<p>Diagram: one state q<sub>0</sub> with two self-loops labelled 0/1, R and 1/0, R, and an arrow #/#, N to the halt state h. The machine takes n + 1 moves on an input of length n, so its time complexity is linear.</p>
+<p class="small">Marks: tuple 1, δ table 2, trace 2.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q18.</span>What is the time complexity of an algorithm? Two algorithms for a problem take f<sub>1</sub>(n) = 1000n² and f<sub>2</sub>(n) = 5n⁴ steps. Which is better, and why? What is an intractable problem? <span class="marks">5 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>Time complexity</b> is the number of basic steps (one TM move, or one elementary operation) an algorithm needs, written as a function of the problem size n (usually the input size). Algorithms are compared by the <b>growth rate</b> of these functions.</p>
+<div class="formula">f1(n) ≥ f2(n)  ⇔  1000n² ≥ 5n⁴  ⇔  n² ≤ 200  ⇔  n ≤ 14
+n = 14: f1 = 196000,  f2 = 192080   (f2 smaller)
+n = 15: f1 = 225000,  f2 = 253125   (f1 smaller)
+f2(n)/f1(n) = n²/200 → grows without limit</div>
+<p>For n ≤ 14 the second is faster, but for every n ≥ 15 the first is faster and the gap keeps widening. Since growth rate matters for large inputs, the algorithm with <b>f<sub>1</sub>(n) = 1000n² is better</b>.</p>
+<p><b>Intractable.</b> A solution whose time is a polynomial in n is efficient. A problem with no known polynomial-time algorithm (only exponential ones, like 2<sup>n</sup>) is called <b>intractable</b>, e.g. TSP, SAT. Note that non-polynomial need not mean exponential: n<sup>log n</sup> is in between.</p>
+<p class="small">Marks: definition 1, comparison 2, conclusion 1, intractable 1.</p></details></div>
+
+<div class="sec-head">Section C – 10-mark questions (Q19–Q23)</div>
+
+<div class="dq"><div class="stem"><span class="num">Q19.</span>Design a Turing machine that accepts L = {0<sup>n</sup>1<sup>n</sup> : n ≥ 1}. (a) Explain the idea, (b) give the formal tuple and the transition table, (c) draw the transition diagram, (d) trace it on 0011 (accepted) and on 001 (rejected). <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>(a) Idea.</b> Repeatedly replace the left-most 0 by X, move right to the left-most 1 and replace it by Y, move back left to the X, and step right. When no 0 is left (the head sees Y), move right over the Y’s; if a blank follows, every 0 had a matching 1, so accept. Any other situation has no move, so the input is rejected.</p>
+<p><b>(b)</b> M = (Q, Σ, Γ, δ, q<sub>0</sub>, h), Q = {q<sub>0</sub>, q<sub>1</sub>, q<sub>2</sub>, q<sub>3</sub>, h}, Σ = {0, 1}, Γ = {0, 1, X, Y, #}.</p>
+<table>
+  <tr><th>δ</th><th>0</th><th>1</th><th>X</th><th>Y</th><th>#</th></tr>
+  <tr><td>q<sub>0</sub></td><td>(q<sub>1</sub>, X, R)</td><td>–</td><td>–</td><td>(q<sub>3</sub>, Y, R)</td><td>–</td></tr>
+  <tr><td>q<sub>1</sub></td><td>(q<sub>1</sub>, 0, R)</td><td>(q<sub>2</sub>, Y, L)</td><td>–</td><td>(q<sub>1</sub>, Y, R)</td><td>–</td></tr>
+  <tr><td>q<sub>2</sub></td><td>(q<sub>2</sub>, 0, L)</td><td>–</td><td>(q<sub>0</sub>, X, R)</td><td>(q<sub>2</sub>, Y, L)</td><td>–</td></tr>
+  <tr><td>q<sub>3</sub></td><td>–</td><td>–</td><td>–</td><td>(q<sub>3</sub>, Y, R)</td><td>(h, #, N)</td></tr>
+</table>
+<p><b>(c)</b></p>
+<svg width="680" height="280" viewBox="0 0 680 280">
+  <defs><marker id="c4m12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker></defs>
+  <g stroke="#1f5fbf" stroke-width="2" fill="none">
+    <line x1="40" y1="150" x2="97" y2="150" marker-end="url(#c4m12)"/>
+    <line x1="142" y1="150" x2="327" y2="150" marker-end="url(#c4m12)"/>
+    <line x1="372" y1="150" x2="557" y2="150" marker-end="url(#c4m12)"/>
+    <line x1="120" y1="128" x2="120" y2="63" marker-end="url(#c4m12)"/>
+    <line x1="142" y1="40" x2="327" y2="40" marker-end="url(#c4m12)"/>
+    <path d="M580,172 Q350,290 120,172" marker-end="url(#c4m12)"/>
+    <path d="M340,130.4 C320,90 380,90 360,130.4" marker-end="url(#c4m12)"/>
+    <path d="M570,130.4 C550,90 610,90 590,130.4" marker-end="url(#c4m12)"/>
+    <path d="M100.4,30 C60,10 60,70 100.4,50" marker-end="url(#c4m12)"/>
+  </g>
+  <g fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2">
+    <circle cx="120" cy="150" r="22"/><circle cx="350" cy="150" r="22"/><circle cx="580" cy="150" r="22"/><circle cx="120" cy="40" r="22"/>
+    <circle cx="350" cy="40" r="22" fill="#e6f4ec" stroke="#1b7f4b"/>
+  </g>
+  <circle cx="350" cy="40" r="17" fill="none" stroke="#1b7f4b" stroke-width="1.5"/>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <text x="120" y="155">q0</text><text x="350" y="155">q1</text><text x="580" y="155">q2</text><text x="120" y="45">q3</text><text x="350" y="45">h</text>
+  </g>
+  <g font-size="11.5" fill="#13306b" text-anchor="middle">
+    <text x="40" y="142" text-anchor="start" fill="#5b6575">start</text>
+    <text x="235" y="142">0/X, R</text>
+    <text x="465" y="142">1/Y, L</text>
+    <text x="128" y="100" text-anchor="start">Y/Y, R</text>
+    <text x="235" y="32">#/#, N</text>
+    <text x="350" y="94">0/0, R · Y/Y, R</text>
+    <text x="580" y="94">0/0, L · Y/Y, L</text>
+    <text x="64" y="44" text-anchor="end">Y/Y, R</text>
+    <text x="350" y="252">X/X, R</text>
+  </g>
+</svg>
+<p><b>(d)</b> Traces (state written just left of the scanned symbol):</p>
+<div class="formula">0011:
+  q0 0 0 1 1     δ(q0, 0) = (q1, X, R)
+⊢ X q1 0 1 1     δ(q1, 0) = (q1, 0, R)
+⊢ X 0 q1 1 1     δ(q1, 1) = (q2, Y, L)
+⊢ X q2 0 Y 1     δ(q2, 0) = (q2, 0, L)
+⊢ q2 X 0 Y 1     δ(q2, X) = (q0, X, R)
+⊢ X q0 0 Y 1     δ(q0, 0) = (q1, X, R)
+⊢ X X q1 Y 1     δ(q1, Y) = (q1, Y, R)
+⊢ X X Y q1 1     δ(q1, 1) = (q2, Y, L)
+⊢ X X q2 Y Y     δ(q2, Y) = (q2, Y, L)
+⊢ X q2 X Y Y     δ(q2, X) = (q0, X, R)
+⊢ X X q0 Y Y     δ(q0, Y) = (q3, Y, R)
+⊢ X X Y q3 Y     δ(q3, Y) = (q3, Y, R)
+⊢ X X Y Y q3 #   δ(q3, #) = (h, #, N)
+⊢ X X Y Y h #    halt state: 0011 accepted ✓
+
+001:
+  q0 0 0 1 ⊢ X q1 0 1 ⊢ X 0 q1 1 ⊢ X q2 0 Y
+⊢ q2 X 0 Y ⊢ X q0 0 Y ⊢ X X q1 Y ⊢ X X Y q1 #
+δ(q1, #) undefined: no move in q1 ≠ h → 001 rejected ✗</div>
+<p class="small">Marks: idea 2, tuple and table 3, diagram 2, traces 3.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q20.</span>Write short notes on (a) undecidable problems and (b) the halting problem, proving that the halting problem is undecidable. (c) Show that the halting problem is nevertheless Turing-acceptable. (PYQ June 2023, Dec 2024) <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>(a) Undecidable problems.</b> A decision problem (yes/no for each instance) is <b>decidable</b> if some algorithm, i.e. a TM that halts on every input, gives the correct answer for every instance; otherwise it is <b>undecidable</b>. Undecidable means it is proved that <b>no</b> algorithm can exist, not merely that none is known; some instances may be easy, but no single method handles all. Examples: the halting problem; whether a TM accepts the empty string; whether two TMs accept the same language; Post’s correspondence problem; equivalence of two context-free grammars.</p>
+<p><b>(b) Halting problem.</b> Given a TM M and input w, decide whether M eventually halts on w. Running M on w only confirms “yes”; if M has not halted yet we cannot conclude “no”.</p>
+<p><b>Theorem.</b> The halting problem is undecidable.</p>
+<p><b>Proof.</b> Encode every TM M as a string ⟨M⟩. Suppose, for contradiction, that a TM H decides halting: for all M, w, H(⟨M⟩, w) halts with YES if M halts on w and NO otherwise.</p>
+<ol>
+  <li>Build TM D: on input ⟨M⟩, run H(⟨M⟩, ⟨M⟩). If H answers YES, loop for ever. If H answers NO, halt.</li>
+  <li>Run D on its own code ⟨D⟩.</li>
+  <li>If D halts on ⟨D⟩, then H(⟨D⟩, ⟨D⟩) = NO, which means D does not halt on ⟨D⟩: contradiction.</li>
+  <li>If D does not halt on ⟨D⟩, then H(⟨D⟩, ⟨D⟩) = YES, which means D halts on ⟨D⟩: contradiction.</li>
+  <li>So H cannot exist; the halting problem is undecidable. ∎</li>
+</ol>
+<p>(Draw Figure 9.1 or the flow in Q14.)</p>
+<p><b>(c) Turing-acceptable.</b> Let HALT = {⟨M, w⟩ : M halts on w}. A universal TM U, on input ⟨M, w⟩, simulates M on w move by move. If M halts, U enters its halt state and accepts. So U accepts exactly HALT: every yes-instance is confirmed in finitely many steps. If M never halts, U also never halts, which is allowed for an acceptor. Hence HALT is Turing-acceptable (recursively enumerable) but not Turing-decidable, showing that acceptable ⊋ decidable. Its complement is not Turing-acceptable, since otherwise HALT would be decidable.</p>
+<p class="small">Marks: (a) 3, (b) statement 1 + proof 4, (c) 2.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q21.</span>(a) Define the classes P and NP, and show that P ⊆ NP. (b) Define polynomial-time reduction, NP-hard and NP-complete. (c) Draw a diagram showing the relationship between P, NP, NP-complete and NP-hard, and give two examples of each. (d) Explain the P vs NP question. <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>(a)</b> Decision problems are treated as languages (the set of encodings of yes-instances). <b>P</b> = {L : L is decided by a deterministic TM in polynomial time}. <b>NP</b> = {L : L is decided by a non-deterministic TM in polynomial time}; equivalently, every yes-instance has a certificate that a deterministic TM checks in polynomial time. Since a DTM is a special case of an NDTM (every choice set has at most one element), a polynomial-time DTM is also a polynomial-time NDTM, so <b>P ⊆ NP</b>.</p>
+<p><b>(b)</b> A <b>polynomial-time reduction</b> from A to B is a polynomial-time computable map f with x ∈ A ⇔ f(x) ∈ B; then a fast algorithm for B gives one for A. B is <b>NP-hard</b> if every problem in NP reduces to B in polynomial time (B need not be in NP). B is <b>NP-complete</b> if B ∈ NP and B is NP-hard. (Cook–Levin: SAT is NP-complete.)</p>
+<p><b>(c)</b> Assuming P ≠ NP:</p>
+<svg width="600" height="230" viewBox="0 0 600 230">
+  <ellipse cx="220" cy="120" rx="180" ry="100" fill="#e8f0fc" stroke="#1f5fbf" stroke-width="2"/>
+  <ellipse cx="445" cy="120" rx="150" ry="108" fill="#fdecea" fill-opacity="0.7" stroke="#b3261e" stroke-width="2"/>
+  <ellipse cx="150" cy="120" rx="80" ry="62" fill="#e6f4ec" stroke="#1b7f4b" stroke-width="2"/>
+  <g font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="220" y="40" fill="#1f5fbf">NP</text><text x="150" y="92" fill="#1b7f4b">P</text>
+    <text x="347" y="108" fill="#b3261e" font-size="10.5">NP-complete</text><text x="510" y="92" fill="#b3261e">NP-hard</text>
+  </g>
+  <g font-size="10" text-anchor="middle">
+    <text x="150" y="114">sorting</text><text x="150" y="130">binary search</text>
+    <text x="347" y="126">SAT, Ham.</text><text x="347" y="141">cycle, TSP</text>
+    <text x="515" y="115">halting problem</text><text x="515" y="131">TSP optimisation</text>
+  </g>
+</svg>
+<p>Examples: <b>P</b>: sorting, binary search, shortest path, testing connectivity. <b>NP</b>: all of P, plus SAT, Hamiltonian cycle. <b>NP-complete</b>: SAT (3-SAT), Hamiltonian cycle, TSP decision version, vertex cover, clique. <b>NP-hard</b>: every NP-complete problem, plus TSP optimisation and the halting problem (not in NP).</p>
+<p><b>(d)</b> P vs NP asks whether every problem whose solutions can be checked in polynomial time (solved in polynomial time by an NDTM) can also be solved in polynomial time by a deterministic TM. Equivalently: does any NP-complete problem have a polynomial-time algorithm? If one does, P = NP; if any is shown not to, P ≠ NP. The question is open; it is widely believed that P ≠ NP.</p>
+<p class="small">Marks: (a) 3, (b) 3, (c) 2, (d) 2.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q22.</span>(a) Give the formal definition of a non-deterministic Turing machine and state when it accepts a string. (b) Construct an NDTM that accepts {a<sup>n</sup>b<sup>m</sup> : n ≥ 1, m ≥ 1} and show its computation tree on aab. Show that aba is rejected. (c) Is an NDTM more powerful than a deterministic TM? Justify. <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>(a)</b> An NDTM is a sextuple (Q, Σ, Γ, δ, q<sub>0</sub>, h): Q finite set of states, Σ input symbols, Γ tape symbols including the blank #, q<sub>0</sub> initial state, h halt state, and δ : Q × Γ → ℘(Q × Γ × {L, R, N}), so each (q, x) has a (possibly empty) finite set of possible moves. w is accepted if <b>at least one</b> sequence of moves leads from the initial configuration to h.</p>
+<p><b>(b)</b></p>
+<div class="formula">M = ({q0, q1, q2, h}, {a, b}, {a, b, #}, δ, q0, h)
+δ(q0, a) = {(q0, a, R), (q1, a, R)}
+δ(q1, b) = {(q2, b, R)}
+δ(q2, b) = {(q2, b, R)}
+δ(q2, #) = {(h, #, N)}
+every other δ(q, x) = ∅ (branch dies)</div>
+<p>In q<sub>0</sub> on a, the machine guesses whether this a is the last one. q<sub>1</sub> demands at least one b, q<sub>2</sub> skips the remaining b’s and accepts only at the blank.</p>
+<div class="formula">Tree on aab:
+q0aab ─┬─ aq1ab : δ(q1, a) = ∅ → dies ✗
+       └─ aq0ab ─┬─ aaq0b : δ(q0, b) = ∅ → dies ✗
+                 └─ aaq1b ⊢ aabq2# ⊢ aabh# ✓
+One branch reaches h → aab accepted.
+On aba:
+q0aba ─┬─ aq0ba : δ(q0, b) = ∅ → dies ✗
+       └─ aq1ba ⊢ abq2a : δ(q2, a) = ∅ → dies ✗
+No branch reaches h → aba rejected.</div>
+<p>(Draw the tree as in Figure 8.2 for full marks.) Note: the block’s own version uses δ(q<sub>1</sub>, b) = {(q<sub>1</sub>, b, R), (h, b, N)}, which halts on the first b and so wrongly accepts aba as well; the machine above fixes this.</p>
+<p><b>(c)</b> No. Every DTM is an NDTM whose choice sets have at most one element, so NDTMs accept every language DTMs accept. Conversely, a DTM can simulate an NDTM by breadth-first search of its computation tree: it generates all configurations reachable in 1 move, then 2 moves, and so on. If any branch reaches h after k moves, the DTM finds it at level k and halts; if none does, the DTM does not accept. So both models accept exactly the same languages. The NDTM can be faster: the simulation may need exponentially many steps (about c<sup>k</sup> configurations for c choices per move), which is why P vs NP is open.</p>
+<p class="small">Marks: (a) 2, (b) machine 2 + tree and rejection 3, (c) 3.</p></details></div>
+
+<div class="dq"><div class="stem"><span class="num">Q23.</span>(a) State the three roles a Turing machine can play. (b) Design a TM that adds two numbers in unary (input 1<sup>m</sup>+1<sup>n</sup>, output 1<sup>m+n</sup>) and trace it for 2 + 2. (c) List the ways in which a TM may fail to accept a string, with an example of an infinite loop. (d) State the Turing thesis. Why is it called a thesis and not a theorem? <span class="marks">10 marks</span></div>
+<details><summary>Model answer</summary>
+<p><b>(a)</b> (i) <b>Language acceptor</b>: decides whether a string belongs to a language. (ii) <b>Computer of functions</b>: the initial tape is the argument, the tape at halting is the value (e.g. SQUARE). (iii) <b>Enumerator</b>: lists the strings of a language one at a time in a systematic order.</p>
+<p><b>(b)</b> M = ({q<sub>0</sub>, q<sub>1</sub>, q<sub>2</sub>, h}, {1, +}, {1, +, #}, δ, q<sub>0</sub>, h). Idea: replace + by 1, go to the right end, erase one 1.</p>
+<table>
+  <tr><th>δ</th><th>1</th><th>+</th><th>#</th></tr>
+  <tr><td>q<sub>0</sub></td><td>(q<sub>0</sub>, 1, R)</td><td>(q<sub>1</sub>, 1, R)</td><td>–</td></tr>
+  <tr><td>q<sub>1</sub></td><td>(q<sub>1</sub>, 1, R)</td><td>–</td><td>(q<sub>2</sub>, #, L)</td></tr>
+  <tr><td>q<sub>2</sub></td><td>(h, #, N)</td><td>–</td><td>–</td></tr>
+</table>
+<div class="formula">2 + 2, input 11+11:
+  q0 1 1 + 1 1      δ(q0, 1) = (q0, 1, R)
+⊢ 1 q0 1 + 1 1      δ(q0, 1) = (q0, 1, R)
+⊢ 1 1 q0 + 1 1      δ(q0, +) = (q1, 1, R)
+⊢ 1 1 1 q1 1 1      δ(q1, 1) = (q1, 1, R)
+⊢ 1 1 1 1 q1 1      δ(q1, 1) = (q1, 1, R)
+⊢ 1 1 1 1 1 q1 #    δ(q1, #) = (q2, #, L)
+⊢ 1 1 1 1 q2 1      δ(q2, 1) = (h, #, N)
+⊢ 1 1 1 1 h #       tape 1111 = 4 ✓</div>
+<p><b>(c)</b> w is not accepted if (i) M reaches a configuration with no next move (δ undefined for the current state and symbol, state ≠ h); (ii) M hangs: the head is on the left-most cell and must move L; (iii) M runs into an infinite loop and never reaches h. Example of (iii): tape xy, head on x, state q<sub>0</sub>, δ(q<sub>0</sub>, x) = (q<sub>1</sub>, x, R), δ(q<sub>1</sub>, y) = (q<sub>0</sub>, y, L). Then q<sub>0</sub>xy ⊢ xq<sub>1</sub>y ⊢ q<sub>0</sub>xy ⊢ … for ever.</p>
+<p><b>(d)</b> Turing thesis: the power of any computational process is captured by Turing machines; whatever can be computed by an algorithm can be computed by a TM. It is a <b>thesis</b> because “algorithm” or “computational process” is an informal notion, so the statement cannot be deduced from more basic facts. It could be refuted only by a more powerful model accepting some language no TM accepts; none has been found since 1936.</p>
+<p class="small">Marks: (a) 2, (b) 4, (c) 2, (d) 2.</p></details></div>
+</section>
+
+<!-- The build script expects an answer-key table; this chapter's answers are inline above,
+     so the table is empty and the section it produces is hidden by the style at the top. -->
+<section>
+<table class="key"><tr><th>Q</th><th>Ans</th><th>Why</th></tr></table>
+</section>

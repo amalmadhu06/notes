@@ -4,6 +4,21 @@
   "tag": "IGNOU · MCA (New) · Semester 1 · MCS-212",
   "blurb": "Plain-English study notes with diagrams, exam tips, and 1, 5 and 10 mark practice questions with model answers in every chapter.",
   "chapters": [
-    {"id": "ch01", "title": "Graphs: Degree, Isomorphism and Subgraphs"}
+    {
+      "id": "ch01",
+      "title": "Graphs: Degree, Isomorphism and Subgraphs"
+    },
+    {
+      "id": "ch02",
+      "title": "Sets, Relations and Functions"
+    },
+    {
+      "id": "ch03",
+      "title": "Regular Expressions and Finite Automata"
+    },
+    {
+      "id": "ch04",
+      "title": "Turing Machines, Computability and Complexity"
+    }
   ]
 }

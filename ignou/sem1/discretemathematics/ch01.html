@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DM Ch1 – Graphs: Degree, Isomorphism and Subgraphs</title>
 <link rel="stylesheet" href="../../../assets/notes.css"><link rel="stylesheet" href="../../../assets/web.css">
-</head><body data-quiz="ignou/sem1/discretemathematics/ch01"><nav class="topnav"><a href="../../../index.html">Home</a><a href="index.html">DM chapters</a><a href="#workbook">Jump to workbook</a><span class="sp"></span></nav><style>
+</head><body data-quiz="ignou/sem1/discretemathematics/ch01"><nav class="topnav"><a href="../../../index.html">Home</a><a href="index.html">DM chapters</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch02.html">Chapter 2 →</a></nav><style>
   /* Descriptive workbook (1, 5 and 10 mark questions) instead of MCQs:
      hide the MCQ score bar and result panel the build adds, style the model answers. */
   .quizbar, #results { display: none !important; }
@@ -31,21 +31,21 @@
 <h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
 <svg height="125" viewbox="0 0 680 125" width="680">
 <g font-size="9.5" text-anchor="middle">
-<text fill="#1f5fbf" font-size="11" font-weight="bold" x="128" y="13">GRAPH THEORY (Block 4)</text>
-<text fill="#a05e00" font-size="11" font-weight="bold" x="368" y="13">LOGIC</text>
-<text fill="#1b7f4b" font-size="11" font-weight="bold" x="576" y="13">SETS AND COUNTING</text>
-<rect fill="#1f5fbf" height="56" rx="6" width="58" x="5" y="22"></rect><text fill="#fff" font-weight="bold" x="34" y="38">Ch 1</text><text fill="#fff" font-weight="bold" x="34" y="54">Graph</text><text fill="#fff" font-weight="bold" x="34" y="67">basics</text>
-<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="58" x="68" y="22"></rect><text x="97" y="38">Ch 2</text><text x="97" y="54">Paths &amp;</text><text x="97" y="67">trees</text>
-<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="58" x="131" y="22"></rect><text x="160" y="38">Ch 3</text><text x="160" y="54">Euler &amp;</text><text x="160" y="67">Hamilton</text>
-<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="58" x="194" y="22"></rect><text x="223" y="38">Ch 4</text><text x="223" y="54">Colouring</text><text x="223" y="67">&amp; planar</text>
-<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="58" x="276" y="22"></rect><text x="305" y="38">Ch 5</text><text x="305" y="54">Prop.</text><text x="305" y="67">logic</text>
-<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="58" x="339" y="22"></rect><text x="368" y="38">Ch 6</text><text x="368" y="54">Methods</text><text x="368" y="67">of proof</text>
-<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="58" x="402" y="22"></rect><text x="431" y="38">Ch 7</text><text x="431" y="54">Boolean</text><text x="431" y="67">algebra</text>
-<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="58" x="484" y="22"></rect><text x="513" y="38">Ch 8</text><text x="513" y="54">Sets &amp;</text><text x="513" y="67">counting</text>
-<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="58" x="547" y="22"></rect><text x="576" y="38">Ch 9</text><text x="576" y="54">Pigeonhole</text><text x="576" y="67">&amp; incl-excl</text>
-<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="58" x="610" y="22"></rect><text x="639" y="38">Ch 10</text><text x="639" y="54">Recurrence</text><text x="639" y="67">relations</text>
-<line stroke="#c9d2df" stroke-dasharray="3 3" x1="264" x2="264" y1="20" y2="82"></line>
-<line stroke="#c9d2df" stroke-dasharray="3 3" x1="472" x2="472" y1="20" y2="82"></line>
+<text fill="#1f5fbf" font-size="10.5" font-weight="bold" x="53" y="13">BLOCK 4</text>
+<text fill="#a05e00" font-size="10.5" font-weight="bold" x="217" y="13">BLOCK 2: SETS &amp; COMPUTATION</text>
+<text fill="#1f5fbf" font-size="10.5" font-weight="bold" x="463" y="13">BLOCK 4: GRAPH THEORY</text>
+<text fill="#1b7f4b" font-size="10.5" font-weight="bold" x="627" y="13">BLOCKS 1, 3</text>
+<rect fill="#1f5fbf" height="56" rx="6" width="76" x="15" y="22"></rect><text fill="#fff" font-weight="bold" x="53" y="38">Ch 1</text><text fill="#fff" font-weight="bold" x="53" y="54">Graph</text><text fill="#fff" font-weight="bold" x="53" y="67">basics</text>
+<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="76" x="97" y="22"></rect><text x="135" y="38">Ch 2</text><text x="135" y="54">Sets, rel.</text><text x="135" y="67">&amp; functions</text>
+<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="76" x="179" y="22"></rect><text x="217" y="38">Ch 3</text><text x="217" y="54">Regular exp.</text><text x="217" y="67">&amp; automata</text>
+<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="76" x="261" y="22"></rect><text x="299" y="38">Ch 4</text><text x="299" y="54">Turing</text><text x="299" y="67">machines</text>
+<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="76" x="343" y="22"></rect><text x="381" y="38">Ch 5</text><text x="381" y="54">Paths &amp;</text><text x="381" y="67">trees</text>
+<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="76" x="425" y="22"></rect><text x="463" y="38">Ch 6</text><text x="463" y="54">Euler &amp;</text><text x="463" y="67">Hamilton</text>
+<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" width="76" x="507" y="22"></rect><text x="545" y="38">Ch 7</text><text x="545" y="54">Colouring</text><text x="545" y="67">&amp; planar</text>
+<rect fill="#f1f3f7" height="56" rx="6" stroke="#c9d2df" stroke-dasharray="4 3" width="76" x="589" y="22"></rect><text x="627" y="38">Ch 8+</text><text x="627" y="54">Logic &amp;</text><text x="627" y="67">counting</text>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="94" x2="94" y1="20" y2="82"></line>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="340" x2="340" y1="20" y2="82"></line>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="586" x2="586" y1="20" y2="82"></line>
 <text fill="#5b6575" font-size="10.5" x="340" y="102">Syllabus: Block 4, Unit 1 – Basic Properties of Graphs (graphs, degree, regularity,</text>
 <text fill="#5b6575" font-size="10.5" x="340" y="117">isomorphism, complement, subgraphs)</text>
 </g>
@@ -569,7 +569,7 @@ Seating guests round a dhaba table so that each person can pass dishes to exactl
 <tr><td>2</td><td>Degree sequence (since d<sub>G</sub>(x) = d<sub>H</sub>(f(x)))</td><td>Sort the degrees of both and compare.</td></tr>
 <tr><td>3</td><td>Number of cycles of each length, e.g. triangles (C<sub>3</sub>)</td><td>Count triangles, then 4-cycles.</td></tr>
 <tr><td>4</td><td>How special vertices sit, e.g. “the two degree-3 vertices are adjacent”</td><td>An adjacent pair must map to an adjacent pair.</td></tr>
-<tr><td>5</td><td>Being in one piece or several (connectedness, next chapter)</td><td>One graph splits, the other does not.</td></tr>
+<tr><td>5</td><td>Being in one piece or several (connectedness, Chapter 5)</td><td>One graph splits, the other does not.</td></tr>
 </table>
 <p>Also, from Theorem 3 of the block: if f is an isomorphism, then f<sup>−1</sup> is an isomorphism from H to G, and the composition of two isomorphisms is an isomorphism.</p>
 <figure>
@@ -937,4 +937,4 @@ labelled graphs: 2^(p(p−1)/2)</div>
 <!-- The build script expects an answer-key table; this chapter's answers are inline above,
      so the table is empty and the section it produces is hidden by the style at the top. -->
 <section id="results"><div class="result" id="quiz-result"><h1>Your result</h1><p>You scored <span class="scorebig" id="quiz-score"></span>. Each question above now shows the right answer and a short explanation. Press <b>Reset</b> to try again.</p></div><details class="keywrap"><summary>Show the full answer key (spoiler)</summary><table class="key"><tr><th>Q</th><th>Ans</th><th>Why</th></tr></table></details></section>
-<nav class="topnav bottom"><a href="../../../index.html">Home</a><a href="index.html">DM chapters</a><a href="#workbook">Jump to workbook</a><span class="sp"></span></nav><script src="../../../assets/quiz.js"></script></body></html>
+<nav class="topnav bottom"><a href="../../../index.html">Home</a><a href="index.html">DM chapters</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch02.html">Chapter 2 →</a></nav><script src="../../../assets/quiz.js"></script></body></html>
