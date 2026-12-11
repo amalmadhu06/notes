@@ -1,0 +1,17 @@
+{
+  "title": "Probability and Statistics",
+  "short": "P&S",
+  "tag": "IIT Patna · M.S. Computer Science & Data Analytics · Semester 1 · EMC 5103",
+  "blurb": "Plain-English study notes with diagrams, exam tips and a 36-question practice workbook in every chapter.",
+  "chapters": [
+    {"id": "ch01", "title": "Probability Basics, Conditional Probability and Bayes"},
+    {"id": "ch02", "title": "Random Variables, Expectation and Variance"},
+    {"id": "ch03", "title": "Standard Discrete and Continuous Distributions"},
+    {"id": "ch04", "title": "Functions of Random Variables and Joint Distributions"},
+    {"id": "ch05", "title": "Inequalities, Convergence, LLN and CLT"},
+    {"id": "ch06", "title": "Descriptive Statistics and Sampling Distributions"},
+    {"id": "ch07", "title": "Point Estimation: Unbiasedness, MSE, Cramér–Rao and MLE"},
+    {"id": "ch08", "title": "Confidence Intervals and Sample Size"},
+    {"id": "ch09", "title": "Hypothesis Testing and the Neyman–Pearson Lemma"}
+  ]
+}

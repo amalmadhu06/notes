@@ -1,0 +1,568 @@
+<!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+  <div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · EMC 5103</div>
+  <h1>Probability and Statistics</h1>
+  <div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 7: Point Estimation: Unbiasedness, MSE, Cramér–Rao and MLE</b></div>
+  <div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">How to judge an estimator (bias, variance, MSE, consistency, efficiency) and how to build one (method of moments, maximum likelihood)</div>
+  <div>
+    <span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+    <span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+  </div>
+
+  <h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+<svg width="680" height="120" viewBox="0 0 680 120">
+<g font-size="10.5" text-anchor="middle">
+<text x="78" y="14" font-size="11" font-weight="bold" fill="#a05e00">PROBABILITY</text>
+<text x="266" y="14" font-size="11" font-weight="bold" fill="#1b7f4b">DISTRIBUTIONS AND LIMITS</text>
+<text x="416" y="14" font-size="11" font-weight="bold" fill="#5b6575">DATA</text>
+<text x="566" y="14" font-size="11" font-weight="bold" fill="#b3261e">INFERENCE</text>
+<rect x="5" y="24" width="72" height="48" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="41" y="44">Ch 1 ✓</text><text x="41" y="60">Basics</text>
+<rect x="80" y="24" width="72" height="48" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="116" y="44">Ch 2 ✓</text><text x="116" y="60">Rand. var.</text>
+<rect x="155" y="24" width="72" height="48" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="191" y="44">Ch 3 ✓</text><text x="191" y="60">Distrib.</text>
+<rect x="230" y="24" width="72" height="48" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="266" y="44">Ch 4 ✓</text><text x="266" y="60">Joint</text>
+<rect x="305" y="24" width="72" height="48" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="341" y="44">Ch 5 ✓</text><text x="341" y="60">LLN · CLT</text>
+<rect x="380" y="24" width="72" height="48" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="416" y="44">Ch 6 ✓</text><text x="416" y="60">Sampling</text>
+<rect x="455" y="24" width="72" height="48" rx="6" fill="#1f5fbf"/><text x="491" y="44" fill="#fff" font-weight="bold">Ch 7</text><text x="491" y="60" fill="#fff" font-weight="bold">Estimation</text>
+<rect x="530" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="566" y="44">Ch 8</text><text x="566" y="60">Conf. int.</text>
+<rect x="605" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="641" y="44">Ch 9</text><text x="641" y="60">Testing</text>
+<line x1="152.5" y1="22" x2="152.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+<line x1="377.5" y1="22" x2="377.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+<line x1="452.5" y1="22" x2="452.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+<text x="340" y="100" font-size="10.5" fill="#5b6575">Syllabus: estimators, unbiasedness, MVUE, Rao–Cramér inequality, MLE, efficiency, MSE</text>
+</g></svg>
+
+  <div class="box oneline" style="margin-top:14px;">
+    <b class="lbl">What you will be able to answer after this chapter</b>
+    <ul>
+      <li>Check whether an estimator is <b>unbiased</b>, and compute its bias and <b>MSE</b>.</li>
+      <li>Explain <b>consistency</b>, <b>efficiency</b> and the <b>MVUE</b>.</li>
+      <li>Compute <b>Fisher information</b> and the <b>Rao–Cramér lower bound</b>, and say when it applies.</li>
+      <li>Build estimators by the <b>method of moments</b>.</li>
+      <li>Find <b>maximum likelihood estimators</b> for Bernoulli, Poisson, exponential, normal and uniform models.</li>
+      <li>Use the invariance and large-sample properties of the MLE.</li>
+    </ul>
+  </div>
+  <h3>What is inside</h3>
+  <ol class="toc" style="columns:2;">
+    <li>Estimators and estimates</li>
+    <li>Bias and unbiasedness</li>
+    <li>Mean square error</li>
+    <li>Consistency</li>
+    <li>Efficiency</li>
+    <li>Fisher information and Rao–Cramér</li>
+    <li>MVUE and sufficiency</li>
+    <li>Method of moments</li>
+    <li>Maximum likelihood</li>
+    <li>Standard MLEs</li>
+    <li>Revision sheet</li>
+    <li>Workbook and answer key</li>
+  </ol>
+</section>
+
+<!-- ============================ 1. ESTIMATORS ============================ -->
+<section class="page-break">
+<h2>1. Estimators and estimates</h2>
+<p>A model has an unknown parameter θ (a mean μ, a rate λ, a proportion p). An <b>estimator</b> θ̂ = T(X₁, …, X_n) is a rule (a statistic) for guessing θ from data. Plugging in the observed data gives a number, the <b>estimate</b>.</p>
+<table>
+  <tr><th style="width:24%">Parameter θ</th><th style="width:34%">Natural estimator θ̂</th><th>Estimate from data</th></tr>
+  <tr><td>population mean μ</td><td>sample mean X̄</td><td>x̄ = 48.6</td></tr>
+  <tr><td>proportion p</td><td>p̂ = X/n</td><td>132/400 = 0.33</td></tr>
+  <tr><td>variance σ²</td><td>S² = Σ(Xᵢ − X̄)²/(n − 1)</td><td>s² = 12.4</td></tr>
+</table>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A cricket selector’s method for judging batting skill (“take the average of the last 10 innings”) is the <b>estimator</b>. The number it gives for Rohit this season (say 52.3) is the <b>estimate</b>. We judge the <b>method</b>, because any single number can be lucky or unlucky.</div>
+
+<figure>
+<svg width="680" height="190" viewBox="0 0 680 190">
+  <g font-size="11" text-anchor="middle">
+    <g transform="translate(20,20)"><circle cx="65" cy="65" r="60" fill="#fff" stroke="#c9d2df"/><circle cx="65" cy="65" r="38" fill="#fff" stroke="#c9d2df"/><circle cx="65" cy="65" r="16" fill="#fdecea" stroke="#b3261e"/>
+      <g fill="#1f5fbf"><circle cx="62" cy="61" r="4"/><circle cx="70" cy="68" r="4"/><circle cx="60" cy="70" r="4"/><circle cx="68" cy="59" r="4"/><circle cx="65" cy="66" r="4"/></g>
+      <text x="65" y="146" font-weight="bold">low bias, low variance</text></g>
+    <g transform="translate(185,20)"><circle cx="65" cy="65" r="60" fill="#fff" stroke="#c9d2df"/><circle cx="65" cy="65" r="38" fill="#fff" stroke="#c9d2df"/><circle cx="65" cy="65" r="16" fill="#fdecea" stroke="#b3261e"/>
+      <g fill="#1f5fbf"><circle cx="30" cy="40" r="4"/><circle cx="100" cy="75" r="4"/><circle cx="55" cy="105" r="4"/><circle cx="90" cy="30" r="4"/><circle cx="40" cy="80" r="4"/></g>
+      <text x="65" y="146" font-weight="bold">low bias, high variance</text></g>
+    <g transform="translate(350,20)"><circle cx="65" cy="65" r="60" fill="#fff" stroke="#c9d2df"/><circle cx="65" cy="65" r="38" fill="#fff" stroke="#c9d2df"/><circle cx="65" cy="65" r="16" fill="#fdecea" stroke="#b3261e"/>
+      <g fill="#1f5fbf"><circle cx="92" cy="34" r="4"/><circle cx="98" cy="40" r="4"/><circle cx="90" cy="42" r="4"/><circle cx="96" cy="31" r="4"/><circle cx="101" cy="36" r="4"/></g>
+      <text x="65" y="146" font-weight="bold">high bias, low variance</text></g>
+    <g transform="translate(515,20)"><circle cx="65" cy="65" r="60" fill="#fff" stroke="#c9d2df"/><circle cx="65" cy="65" r="38" fill="#fff" stroke="#c9d2df"/><circle cx="65" cy="65" r="16" fill="#fdecea" stroke="#b3261e"/>
+      <g fill="#1f5fbf"><circle cx="95" cy="20" r="4"/><circle cx="110" cy="55" r="4"/><circle cx="80" cy="15" r="4"/><circle cx="105" cy="85" r="4"/><circle cx="75" cy="40" r="4"/></g>
+      <text x="65" y="146" font-weight="bold">high bias, high variance</text></g>
+    <text x="340" y="185" fill="#5b6575" font-size="10.5">bull’s-eye = true θ; each dot = the estimate from one sample</text>
+  </g>
+</svg>
+<figcaption>Figure 7.1 – Bias is where the shots centre; variance is how scattered they are.</figcaption>
+</figure>
+</section>
+
+<!-- ============================ 2. BIAS ============================ -->
+<section>
+<h2>2. Bias and unbiasedness</h2>
+<div class="formula">Bias(θ̂) = E[θ̂] − θ
+θ̂ is unbiased if E[θ̂] = θ for EVERY value of θ</div>
+<table>
+  <tr><th style="width:38%">Estimator</th><th style="width:22%">E[estimator]</th><th>Verdict</th></tr>
+  <tr><td>X̄ for μ</td><td>μ</td><td>unbiased</td></tr>
+  <tr><td>p̂ = X/n for p</td><td>p</td><td>unbiased</td></tr>
+  <tr><td>S² = Σ(Xᵢ − X̄)²/(n − 1) for σ²</td><td>σ²</td><td>unbiased</td></tr>
+  <tr><td>σ̂² = Σ(Xᵢ − X̄)²/n for σ²</td><td>(n − 1)σ²/n</td><td>biased, bias −σ²/n</td></tr>
+  <tr><td>S for σ</td><td>&lt; σ</td><td>biased (Jensen: √ is concave)</td></tr>
+  <tr><td>max Xᵢ for θ in U(0, θ)</td><td>nθ/(n + 1)</td><td>biased low; (n + 1)/n · max is unbiased</td></tr>
+</table>
+<div class="box trap"><b class="lbl">Common trap</b>
+Unbiasedness does not survive non-linear functions: S² is unbiased for σ², but S is not unbiased for σ; X̄ is unbiased for μ, but X̄² is not unbiased for μ² (E[X̄²] = μ² + σ²/n).</div>
+</section>
+
+<!-- ============================ 3. MSE ============================ -->
+<section class="page-break">
+<h2>3. Mean square error and the bias–variance trade-off</h2>
+<div class="formula">MSE(θ̂) = E[(θ̂ − θ)²] = Var(θ̂) + [Bias(θ̂)]²
+For an unbiased estimator, MSE = variance.</div>
+
+<figure>
+<svg width="680" height="210" viewBox="0 0 680 210">
+  <line x1="30" y1="170" x2="650" y2="170" stroke="#5b6575"/>
+  <polyline fill="none" stroke="#a05e00" stroke-width="2.5" points="30.0,169.0 33.9,168.9 37.7,168.7 41.6,168.6 45.5,168.4 49.4,168.3 53.3,168.1 57.1,167.9 61.0,167.6 64.9,167.4 68.8,167.1 72.6,166.8 76.5,166.5 80.4,166.1 84.2,165.8 88.1,165.4 92.0,164.9 95.9,164.4 99.8,163.9 103.6,163.4 107.5,162.8 111.4,162.2 115.2,161.5 119.1,160.8 123.0,160.0 126.9,159.2 130.8,158.3 134.6,157.4 138.5,156.5 142.4,155.4 146.2,154.4 150.1,153.2 154.0,152.1 157.9,150.8 161.8,149.5 165.6,148.2 169.5,146.8 173.4,145.3 177.2,143.8 181.1,142.2 185.0,140.6 188.9,138.9 192.7,137.2 196.6,135.4 200.5,133.5 204.4,131.7 208.2,129.8 212.1,127.8 216.0,125.9 219.9,123.9 223.8,121.8 227.6,119.8 231.5,117.8 235.4,115.7 239.2,113.6 243.1,111.6 247.0,109.5 250.9,107.5 254.8,105.5 258.6,103.5 262.5,101.6 266.4,99.7 270.2,97.8 274.1,96.0 278.0,94.3 281.9,92.6 285.8,91.0 289.6,89.5 293.5,88.1 297.4,86.7 301.2,85.5 305.1,84.4 309.0,83.3 312.9,82.4 316.8,81.6 320.6,80.9 324.5,80.3 328.4,79.9 332.2,79.6 336.1,79.4 340.0,79.3 343.9,79.4 347.8,79.6 351.6,79.9 355.5,80.3 359.4,80.9 363.3,81.6 367.1,82.4 371.0,83.3 374.9,84.4 378.8,85.5 382.6,86.7 386.5,88.1 390.4,89.5 394.2,91.0 398.1,92.6 402.0,94.3 405.9,96.0 409.8,97.8 413.6,99.7 417.5,101.6 421.4,103.5 425.2,105.5 429.1,107.5 433.0,109.5 436.9,111.6 440.8,113.6 444.6,115.7 448.5,117.8 452.4,119.8 456.2,121.8 460.1,123.9 464.0,125.9 467.9,127.8 471.7,129.8 475.6,131.7 479.5,133.5 483.4,135.4 487.2,137.2 491.1,138.9 495.0,140.6 498.9,142.2 502.8,143.8 506.6,145.3 510.5,146.8 514.4,148.2 518.2,149.5 522.1,150.8 526.0,152.1 529.9,153.2 533.8,154.4 537.6,155.4 541.5,156.5 545.4,157.4 549.2,158.3 553.1,159.2 557.0,160.0 560.9,160.8 564.8,161.5 568.6,162.2 572.5,162.8 576.4,163.4 580.2,163.9 584.1,164.4 588.0,164.9 591.9,165.4 595.8,165.8 599.6,166.1 603.5,166.5 607.4,166.8 611.2,167.1 615.1,167.4 619.0,167.6 622.9,167.9 626.8,168.1 630.6,168.3 634.5,168.4 638.4,168.6 642.2,168.7 646.1,168.9 650.0,169.0"/>
+  <polyline fill="none" stroke="#1f5fbf" stroke-width="2.5" points="30.0,170.0 33.9,170.0 37.7,170.0 41.6,170.0 45.5,170.0 49.4,170.0 53.3,170.0 57.1,170.0 61.0,170.0 64.9,170.0 68.8,170.0 72.6,170.0 76.5,170.0 80.4,170.0 84.2,170.0 88.1,170.0 92.0,170.0 95.9,170.0 99.8,170.0 103.6,169.9 107.5,169.9 111.4,169.9 115.2,169.9 119.1,169.9 123.0,169.8 126.9,169.8 130.8,169.7 134.6,169.7 138.5,169.6 142.4,169.5 146.2,169.4 150.1,169.3 154.0,169.2 157.9,169.0 161.8,168.8 165.6,168.6 169.5,168.4 173.4,168.1 177.2,167.7 181.1,167.3 185.0,166.9 188.9,166.4 192.7,165.8 196.6,165.1 200.5,164.4 204.4,163.5 208.2,162.6 212.1,161.5 216.0,160.3 219.9,159.0 223.8,157.6 227.6,156.0 231.5,154.2 235.4,152.3 239.2,150.2 243.1,147.9 247.0,145.4 250.9,142.8 254.8,139.9 258.6,136.9 262.5,133.7 266.4,130.3 270.2,126.7 274.1,122.9 278.0,119.0 281.9,114.9 285.8,110.6 289.6,106.3 293.5,101.8 297.4,97.3 301.2,92.7 305.1,88.0 309.0,83.4 312.9,78.8 316.8,74.2 320.6,69.8 324.5,65.4 328.4,61.2 332.2,57.3 336.1,53.5 340.0,50.0 343.9,46.7 347.8,43.8 351.6,41.3 355.5,39.0 359.4,37.2 363.3,35.8 367.1,34.8 371.0,34.2 374.9,34.0 378.8,34.3 382.6,35.0 386.5,36.1 390.4,37.6 394.2,39.5 398.1,41.8 402.0,44.5 405.9,47.4 409.8,50.7 413.6,54.3 417.5,58.1 421.4,62.2 425.2,66.4 429.1,70.7 433.0,75.2 436.9,79.8 440.8,84.4 444.6,89.1 448.5,93.7 452.4,98.3 456.2,102.8 460.1,107.2 464.0,111.6 467.9,115.8 471.7,119.8 475.6,123.7 479.5,127.5 483.4,131.0 487.2,134.4 491.1,137.6 495.0,140.6 498.9,143.4 502.8,146.0 506.6,148.4 510.5,150.7 514.4,152.7 518.2,154.6 522.1,156.3 526.0,157.9 529.9,159.3 533.8,160.6 537.6,161.8 541.5,162.8 545.4,163.7 549.2,164.6 553.1,165.3 557.0,165.9 560.9,166.5 564.8,167.0 568.6,167.4 572.5,167.8 576.4,168.1 580.2,168.4 584.1,168.7 588.0,168.9 591.9,169.1 595.8,169.2 599.6,169.3 603.5,169.5 607.4,169.6 611.2,169.6 615.1,169.7 619.0,169.8 622.9,169.8 626.8,169.8 630.6,169.9 634.5,169.9 638.4,169.9 642.2,169.9 646.1,169.9 650.0,170.0"/>
+  <line x1="340" y1="20" x2="340" y2="172" stroke="#b3261e" stroke-width="2"/><text x="340" y="188" font-size="11" text-anchor="middle" fill="#b3261e">true θ</text>
+  <line x1="374.4" y1="40" x2="374.4" y2="172" stroke="#1f5fbf" stroke-dasharray="4 3"/>
+  <g font-size="11.5">
+    <text x="440" y="56" fill="#1f5fbf" font-weight="bold">B: bias 1, variance 4</text>
+    <text x="440" y="74" fill="#1f5fbf">MSE = 4 + 1² = 5</text>
+    <text x="440" y="110" fill="#a05e00" font-weight="bold">A: unbiased, variance 9</text>
+    <text x="440" y="128" fill="#a05e00">MSE = 9</text>
+    <text x="80" y="60" font-size="11">B is a little off-centre,</text>
+    <text x="80" y="78" font-size="11">but much tighter:</text>
+    <text x="80" y="96" font-size="11" font-weight="bold">lower MSE wins.</text>
+  </g>
+</svg>
+<figcaption>Figure 7.2 – A slightly biased estimator can beat an unbiased one on MSE.</figcaption>
+</figure>
+<div class="formula">Example: θ̂ has bias 1 and variance 4.  MSE = 4 + 1 = 5.
+Example: the divisor-n variance estimator with σ² = 10, n = 5:
+  Bias = −σ²/n = −2</div>
+<div class="box tip"><b class="lbl">Exam tip</b>
+When asked “which estimator is better?” and both bias and variance are given, compute the MSE of each. Lower MSE is better unless the question insists on unbiasedness.</div>
+</section>
+
+<!-- ============================ 4. CONSISTENCY ============================ -->
+<section>
+<h2>4. Consistency</h2>
+<p>θ̂_n is <b>consistent</b> if it converges to θ in probability as n → ∞: P(|θ̂_n − θ| &gt; ε) → 0 for every ε &gt; 0.</p>
+<div class="formula">Sufficient condition:  Bias(θ̂_n) → 0  and  Var(θ̂_n) → 0   (i.e. MSE → 0)</div>
+<figure>
+<svg width="680" height="180" viewBox="0 0 680 180">
+  <line x1="40" y1="150" x2="640" y2="150" stroke="#5b6575"/>
+  <polyline fill="none" stroke="#a05e00" stroke-width="2.5" points="40.0,150.0 43.7,150.0 47.5,150.0 51.2,150.0 55.0,150.0 58.8,150.0 62.5,149.9 66.2,149.9 70.0,149.9 73.8,149.9 77.5,149.9 81.2,149.9 85.0,149.9 88.8,149.8 92.5,149.8 96.2,149.8 100.0,149.8 103.8,149.7 107.5,149.7 111.3,149.7 115.0,149.6 118.7,149.6 122.5,149.5 126.2,149.4 130.0,149.4 133.8,149.3 137.5,149.2 141.2,149.1 145.0,149.0 148.8,148.9 152.5,148.8 156.2,148.6 160.0,148.5 163.8,148.3 167.5,148.1 171.2,147.9 175.0,147.7 178.8,147.5 182.5,147.2 186.2,147.0 190.0,146.7 193.8,146.4 197.5,146.1 201.2,145.7 205.0,145.3 208.8,144.9 212.5,144.5 216.2,144.0 220.0,143.6 223.8,143.1 227.5,142.5 231.2,142.0 235.0,141.4 238.8,140.8 242.5,140.1 246.2,139.5 250.0,138.8 253.8,138.1 257.5,137.3 261.2,136.6 265.0,135.8 268.8,135.0 272.5,134.2 276.2,133.3 280.0,132.5 283.8,131.6 287.5,130.8 291.2,129.9 295.0,129.0 298.8,128.2 302.5,127.3 306.2,126.4 310.0,125.6 313.8,124.7 317.5,123.9 321.2,123.1 325.0,122.3 328.8,121.6 332.5,120.8 336.2,120.1 340.0,119.5 343.8,118.9 347.5,118.3 351.2,117.8 355.0,117.3 358.8,116.9 362.5,116.5 366.2,116.2 370.0,115.9 373.8,115.7 377.5,115.5 381.2,115.5 385.0,115.4 388.8,115.5 392.5,115.5 396.2,115.7 400.0,115.9 403.8,116.2 407.5,116.5 411.2,116.9 415.0,117.3 418.8,117.8 422.5,118.3 426.2,118.9 430.0,119.5 433.8,120.1 437.5,120.8 441.2,121.6 445.0,122.3 448.8,123.1 452.5,123.9 456.2,124.7 460.0,125.6 463.8,126.4 467.5,127.3 471.2,128.2 475.0,129.0 478.8,129.9 482.5,130.8 486.2,131.6 490.0,132.5 493.8,133.3 497.5,134.2 501.2,135.0 505.0,135.8 508.8,136.6 512.5,137.3 516.2,138.1 520.0,138.8 523.8,139.5 527.5,140.1 531.2,140.8 535.0,141.4 538.8,142.0 542.5,142.5 546.2,143.1 550.0,143.6 553.8,144.0 557.5,144.5 561.2,144.9 565.0,145.3 568.8,145.7 572.5,146.1 576.2,146.4 580.0,146.7 583.8,147.0 587.5,147.2 591.2,147.5 595.0,147.7 598.8,147.9 602.5,148.1 606.2,148.3 610.0,148.5 613.8,148.6 617.5,148.8 621.2,148.9 625.0,149.0 628.8,149.1 632.5,149.2 636.2,149.3 640.0,149.4"/>
+  <polyline fill="none" stroke="#1b7f4b" stroke-width="2.5" points="40.0,150.0 43.7,150.0 47.5,150.0 51.2,150.0 55.0,150.0 58.8,150.0 62.5,150.0 66.2,150.0 70.0,150.0 73.8,150.0 77.5,150.0 81.2,150.0 85.0,150.0 88.8,150.0 92.5,150.0 96.2,150.0 100.0,150.0 103.8,150.0 107.5,150.0 111.3,150.0 115.0,150.0 118.7,150.0 122.5,150.0 126.2,150.0 130.0,150.0 133.8,150.0 137.5,150.0 141.2,150.0 145.0,150.0 148.8,150.0 152.5,150.0 156.2,150.0 160.0,150.0 163.8,150.0 167.5,150.0 171.2,150.0 175.0,150.0 178.8,150.0 182.5,150.0 186.2,150.0 190.0,149.9 193.8,149.9 197.5,149.9 201.2,149.8 205.0,149.8 208.8,149.7 212.5,149.6 216.2,149.5 220.0,149.4 223.8,149.2 227.5,149.0 231.2,148.8 235.0,148.4 238.8,148.0 242.5,147.5 246.2,147.0 250.0,146.3 253.8,145.5 257.5,144.5 261.2,143.4 265.0,142.1 268.8,140.6 272.5,139.0 276.2,137.1 280.0,135.0 283.8,132.8 287.5,130.3 291.2,127.6 295.0,124.6 298.8,121.6 302.5,118.3 306.2,115.0 310.0,111.5 313.8,108.1 317.5,104.6 321.2,101.1 325.0,97.8 328.8,94.6 332.5,91.7 336.2,89.0 340.0,86.6 343.8,84.6 347.5,83.0 351.2,81.8 355.0,81.1 358.8,80.9 362.5,81.1 366.2,81.8 370.0,83.0 373.8,84.6 377.5,86.6 381.2,89.0 385.0,91.7 388.8,94.6 392.5,97.8 396.2,101.1 400.0,104.6 403.8,108.1 407.5,111.5 411.2,115.0 415.0,118.3 418.8,121.6 422.5,124.6 426.2,127.6 430.0,130.3 433.8,132.8 437.5,135.0 441.2,137.1 445.0,139.0 448.8,140.6 452.5,142.1 456.2,143.4 460.0,144.5 463.8,145.5 467.5,146.3 471.2,147.0 475.0,147.5 478.8,148.0 482.5,148.4 486.2,148.8 490.0,149.0 493.8,149.2 497.5,149.4 501.2,149.5 505.0,149.6 508.8,149.7 512.5,149.8 516.2,149.8 520.0,149.9 523.8,149.9 527.5,149.9 531.2,150.0 535.0,150.0 538.8,150.0 542.5,150.0 546.2,150.0 550.0,150.0 553.8,150.0 557.5,150.0 561.2,150.0 565.0,150.0 568.8,150.0 572.5,150.0 576.2,150.0 580.0,150.0 583.8,150.0 587.5,150.0 591.2,150.0 595.0,150.0 598.8,150.0 602.5,150.0 606.2,150.0 610.0,150.0 613.8,150.0 617.5,150.0 621.2,150.0 625.0,150.0 628.8,150.0 632.5,150.0 636.2,150.0 640.0,150.0"/>
+  <polyline fill="none" stroke="#1f5fbf" stroke-width="2.5" points="40.0,150.0 43.7,150.0 47.5,150.0 51.2,150.0 55.0,150.0 58.8,150.0 62.5,150.0 66.2,150.0 70.0,150.0 73.8,150.0 77.5,150.0 81.2,150.0 85.0,150.0 88.8,150.0 92.5,150.0 96.2,150.0 100.0,150.0 103.8,150.0 107.5,150.0 111.3,150.0 115.0,150.0 118.7,150.0 122.5,150.0 126.2,150.0 130.0,150.0 133.8,150.0 137.5,150.0 141.2,150.0 145.0,150.0 148.8,150.0 152.5,150.0 156.2,150.0 160.0,150.0 163.8,150.0 167.5,150.0 171.2,150.0 175.0,150.0 178.8,150.0 182.5,150.0 186.2,150.0 190.0,150.0 193.8,150.0 197.5,150.0 201.2,150.0 205.0,150.0 208.8,150.0 212.5,150.0 216.2,150.0 220.0,150.0 223.8,150.0 227.5,150.0 231.2,150.0 235.0,150.0 238.8,150.0 242.5,150.0 246.2,149.9 250.0,149.9 253.8,149.8 257.5,149.7 261.2,149.5 265.0,149.2 268.8,148.7 272.5,148.0 276.2,147.0 280.0,145.4 283.8,143.3 287.5,140.5 291.2,136.7 295.0,131.9 298.8,125.9 302.5,118.6 306.2,110.1 310.0,100.4 313.8,89.7 317.5,78.4 321.2,66.8 325.0,55.6 328.8,45.4 332.5,36.6 336.2,29.9 340.0,25.7 343.8,24.3 347.5,25.7 351.2,29.9 355.0,36.6 358.8,45.4 362.5,55.6 366.2,66.8 370.0,78.4 373.8,89.7 377.5,100.4 381.2,110.1 385.0,118.6 388.8,125.9 392.5,131.9 396.2,136.7 400.0,140.5 403.8,143.3 407.5,145.4 411.2,147.0 415.0,148.0 418.8,148.7 422.5,149.2 426.2,149.5 430.0,149.7 433.8,149.8 437.5,149.9 441.2,149.9 445.0,150.0 448.8,150.0 452.5,150.0 456.2,150.0 460.0,150.0 463.8,150.0 467.5,150.0 471.2,150.0 475.0,150.0 478.8,150.0 482.5,150.0 486.2,150.0 490.0,150.0 493.8,150.0 497.5,150.0 501.2,150.0 505.0,150.0 508.8,150.0 512.5,150.0 516.2,150.0 520.0,150.0 523.8,150.0 527.5,150.0 531.2,150.0 535.0,150.0 538.8,150.0 542.5,150.0 546.2,150.0 550.0,150.0 553.8,150.0 557.5,150.0 561.2,150.0 565.0,150.0 568.8,150.0 572.5,150.0 576.2,150.0 580.0,150.0 583.8,150.0 587.5,150.0 591.2,150.0 595.0,150.0 598.8,150.0 602.5,150.0 606.2,150.0 610.0,150.0 613.8,150.0 617.5,150.0 621.2,150.0 625.0,150.0 628.8,150.0 632.5,150.0 636.2,150.0 640.0,150.0"/>
+  <line x1="340" y1="20" x2="340" y2="152" stroke="#b3261e" stroke-dasharray="4 3"/><text x="340" y="168" font-size="11" text-anchor="middle" fill="#b3261e">θ</text>
+  <g font-size="11"><text x="470" y="125" fill="#a05e00">n = 10</text><text x="420" y="80" fill="#1b7f4b">n = 100</text><text x="385" y="38" fill="#1f5fbf">n = 1000</text></g>
+</svg>
+<figcaption>Figure 7.3 – A consistent estimator: bias and spread both shrink, and the distribution piles up at θ.</figcaption>
+</figure>
+<p>X̄ is consistent for μ (the law of large numbers). Both S² and the divisor-n version are consistent for σ²: the bias −σ²/n vanishes as n grows.</p>
+<div class="box trap"><b class="lbl">Common trap</b>
+Consistent ≠ unbiased. A consistent estimator may be biased for every finite n (the divisor-n variance), and an unbiased one need not be consistent (using only X₁ to estimate μ is unbiased but never improves).</div>
+</section>
+
+<!-- ============================ 5. EFFICIENCY ============================ -->
+<section class="page-break">
+<h2>5. Efficiency</h2>
+<p>Among <b>unbiased</b> estimators, the one with the smaller variance is more efficient.</p>
+<div class="formula">Relative efficiency of T₁ with respect to T₂ = Var(T₂) / Var(T₁)
+(&gt; 1 means T₁ is better)</div>
+<div class="formula">Example: normal data, estimating μ.
+  Var(X̄) = σ²/n,   Var(sample median) ≈ πσ²/(2n) ≈ 1.571 σ²/n
+  Efficiency of the median relative to X̄ ≈ 2/π ≈ 0.64
+  → for normal data the median wastes about a third of the information.</div>
+<figure>
+<svg width="680" height="180" viewBox="0 0 680 180">
+  <line x1="40" y1="150" x2="640" y2="150" stroke="#5b6575"/>
+  <polyline fill="none" stroke="#1f5fbf" stroke-width="2.5" points="40.0,150.0 43.7,149.9 47.5,149.9 51.2,149.9 55.0,149.9 58.8,149.9 62.5,149.9 66.2,149.8 70.0,149.8 73.8,149.8 77.5,149.7 81.2,149.7 85.0,149.6 88.8,149.5 92.5,149.5 96.2,149.4 100.0,149.3 103.8,149.1 107.5,149.0 111.3,148.8 115.0,148.6 118.7,148.4 122.5,148.2 126.2,147.9 130.0,147.5 133.8,147.2 137.5,146.8 141.2,146.3 145.0,145.8 148.8,145.2 152.5,144.6 156.2,143.9 160.0,143.1 163.8,142.2 167.5,141.2 171.2,140.2 175.0,139.0 178.8,137.8 182.5,136.4 186.2,134.9 190.0,133.3 193.8,131.6 197.5,129.7 201.2,127.7 205.0,125.6 208.8,123.3 212.5,120.9 216.2,118.3 220.0,115.7 223.8,112.9 227.5,109.9 231.2,106.8 235.0,103.7 238.8,100.4 242.5,97.0 246.2,93.5 250.0,89.9 253.8,86.3 257.5,82.6 261.2,78.8 265.0,75.1 268.8,71.4 272.5,67.6 276.2,64.0 280.0,60.3 283.8,56.8 287.5,53.3 291.2,50.0 295.0,46.9 298.8,43.9 302.5,41.0 306.2,38.4 310.0,36.0 313.8,33.9 317.5,32.0 321.2,30.3 325.0,29.0 328.8,27.9 332.5,27.1 336.2,26.7 340.0,26.5 343.8,26.7 347.5,27.1 351.2,27.9 355.0,29.0 358.8,30.3 362.5,32.0 366.2,33.9 370.0,36.0 373.8,38.4 377.5,41.0 381.2,43.9 385.0,46.9 388.8,50.0 392.5,53.3 396.2,56.8 400.0,60.3 403.8,64.0 407.5,67.6 411.2,71.4 415.0,75.1 418.8,78.8 422.5,82.6 426.2,86.3 430.0,89.9 433.8,93.5 437.5,97.0 441.2,100.4 445.0,103.7 448.8,106.8 452.5,109.9 456.2,112.9 460.0,115.7 463.8,118.3 467.5,120.9 471.2,123.3 475.0,125.6 478.8,127.7 482.5,129.7 486.2,131.6 490.0,133.3 493.8,134.9 497.5,136.4 501.2,137.8 505.0,139.0 508.8,140.2 512.5,141.2 516.2,142.2 520.0,143.1 523.8,143.9 527.5,144.6 531.2,145.2 535.0,145.8 538.8,146.3 542.5,146.8 546.2,147.2 550.0,147.5 553.8,147.9 557.5,148.2 561.2,148.4 565.0,148.6 568.8,148.8 572.5,149.0 576.2,149.1 580.0,149.3 583.8,149.4 587.5,149.5 591.2,149.5 595.0,149.6 598.8,149.7 602.5,149.7 606.2,149.8 610.0,149.8 613.8,149.8 617.5,149.9 621.2,149.9 625.0,149.9 628.8,149.9 632.5,149.9 636.2,149.9 640.0,150.0"/>
+  <polyline fill="none" stroke="#a05e00" stroke-width="2.5" points="40.0,149.4 43.7,149.3 47.5,149.2 51.2,149.1 55.0,149.0 58.8,148.9 62.5,148.7 66.2,148.6 70.0,148.4 73.8,148.2 77.5,148.0 81.2,147.8 85.0,147.5 88.8,147.2 92.5,146.9 96.2,146.6 100.0,146.2 103.8,145.8 107.5,145.4 111.3,144.9 115.0,144.4 118.7,143.8 122.5,143.2 126.2,142.6 130.0,141.9 133.8,141.1 137.5,140.3 141.2,139.5 145.0,138.5 148.8,137.6 152.5,136.5 156.2,135.4 160.0,134.3 163.8,133.0 167.5,131.7 171.2,130.3 175.0,128.9 178.8,127.4 182.5,125.8 186.2,124.1 190.0,122.4 193.8,120.6 197.5,118.8 201.2,116.9 205.0,114.9 208.8,112.8 212.5,110.7 216.2,108.6 220.0,106.4 223.8,104.1 227.5,101.9 231.2,99.5 235.0,97.2 238.8,94.8 242.5,92.5 246.2,90.1 250.0,87.7 253.8,85.3 257.5,83.0 261.2,80.6 265.0,78.3 268.8,76.1 272.5,73.9 276.2,71.7 280.0,69.6 283.8,67.6 287.5,65.7 291.2,63.9 295.0,62.1 298.8,60.5 302.5,59.0 306.2,57.6 310.0,56.4 313.8,55.2 317.5,54.3 321.2,53.4 325.0,52.7 328.8,52.2 332.5,51.8 336.2,51.6 340.0,51.5 343.8,51.6 347.5,51.8 351.2,52.2 355.0,52.7 358.8,53.4 362.5,54.3 366.2,55.2 370.0,56.4 373.8,57.6 377.5,59.0 381.2,60.5 385.0,62.1 388.8,63.9 392.5,65.7 396.2,67.6 400.0,69.6 403.8,71.7 407.5,73.9 411.2,76.1 415.0,78.3 418.8,80.6 422.5,83.0 426.2,85.3 430.0,87.7 433.8,90.1 437.5,92.5 441.2,94.8 445.0,97.2 448.8,99.5 452.5,101.9 456.2,104.1 460.0,106.4 463.8,108.6 467.5,110.7 471.2,112.8 475.0,114.9 478.8,116.9 482.5,118.8 486.2,120.6 490.0,122.4 493.8,124.1 497.5,125.8 501.2,127.4 505.0,128.9 508.8,130.3 512.5,131.7 516.2,133.0 520.0,134.3 523.8,135.4 527.5,136.5 531.2,137.6 535.0,138.5 538.8,139.5 542.5,140.3 546.2,141.1 550.0,141.9 553.8,142.6 557.5,143.2 561.2,143.8 565.0,144.4 568.8,144.9 572.5,145.4 576.2,145.8 580.0,146.2 583.8,146.6 587.5,146.9 591.2,147.2 595.0,147.5 598.8,147.8 602.5,148.0 606.2,148.2 610.0,148.4 613.8,148.6 617.5,148.7 621.2,148.9 625.0,149.0 628.8,149.1 632.5,149.2 636.2,149.3 640.0,149.4"/>
+  <line x1="340" y1="20" x2="340" y2="152" stroke="#5b6575" stroke-dasharray="4 3"/><text x="340" y="168" font-size="11" text-anchor="middle">μ</text>
+  <g font-size="11.5"><text x="420" y="50" fill="#1f5fbf" font-weight="bold">X̄: SD σ/√n</text><text x="470" y="75" fill="#a05e00" font-weight="bold">median: SD ≈ 1.25σ/√n</text>
+  <text x="60" y="50">both centred at μ (unbiased);</text><text x="60" y="68">the narrower one is more efficient</text></g>
+</svg>
+<figcaption>Figure 7.4 – Sampling distributions of X̄ and the sample median for normal data.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Two weighing scales at a kirana shop, both correct on average. One wobbles ±5 g, the other ±20 g. The steadier scale is more <b>efficient</b>: you need fewer weighings with it to be equally sure.</div>
+</section>
+
+<!-- ============================ 6. FISHER / CRLB ============================ -->
+<section>
+<h2>6. Fisher information and the Rao–Cramér lower bound</h2>
+<p>How much does one observation tell you about θ? The <b>Fisher information</b> measures how sharply the log-likelihood bends at the true θ:</p>
+<div class="formula">I(θ) = E[ (∂/∂θ log f(X; θ))² ] = −E[ ∂²/∂θ² log f(X; θ) ]
+For n iid observations: I_n(θ) = n · I(θ)
+
+Rao–Cramér inequality: for any UNBIASED estimator T of θ,
+       Var(T) ≥ 1 / (n I(θ))
+(and for an unbiased estimator of g(θ): Var(T) ≥ [g′(θ)]² / (n I(θ)))</div>
+
+<figure>
+<svg width="680" height="190" viewBox="0 0 680 190">
+  <line x1="40" y1="160" x2="640" y2="160" stroke="#5b6575"/>
+  <polyline fill="none" stroke="#1f5fbf" stroke-width="2.5" points="40.0,160.0 43.8,160.0 47.5,160.0 51.2,160.0 55.0,160.0 58.8,160.0 62.5,160.0 66.3,160.0 70.0,160.0 73.8,160.0 77.5,160.0 81.3,160.0 85.0,160.0 88.7,160.0 92.5,160.0 96.2,160.0 100.0,160.0 103.8,160.0 107.5,160.0 111.2,160.0 115.0,160.0 118.8,160.0 122.5,160.0 126.2,160.0 130.0,160.0 133.8,160.0 137.5,160.0 141.2,159.9 145.0,159.9 148.8,159.9 152.5,159.9 156.2,159.8 160.0,159.8 163.8,159.7 167.5,159.6 171.2,159.5 175.0,159.4 178.8,159.2 182.5,159.0 186.2,158.8 190.0,158.4 193.8,158.1 197.5,157.6 201.2,157.0 205.0,156.4 208.8,155.5 212.5,154.6 216.2,153.5 220.0,152.2 223.7,150.6 227.5,148.9 231.3,146.9 235.0,144.6 238.8,142.0 242.5,139.1 246.2,135.9 250.0,132.4 253.8,128.5 257.5,124.2 261.2,119.6 265.0,114.7 268.8,109.4 272.5,103.9 276.2,98.1 280.0,92.0 283.8,85.8 287.5,79.5 291.2,73.2 295.0,66.9 298.8,60.6 302.5,54.6 306.2,48.8 310.0,43.4 313.8,38.3 317.5,33.8 321.2,29.9 325.0,26.5 328.8,23.9 332.5,21.9 336.2,20.8 340.0,20.4 343.8,20.8 347.5,21.9 351.2,23.9 355.0,26.5 358.8,29.9 362.5,33.8 366.3,38.3 370.0,43.4 373.8,48.8 377.5,54.6 381.2,60.6 385.0,66.9 388.7,73.2 392.5,79.5 396.2,85.8 400.0,92.0 403.8,98.1 407.5,103.9 411.2,109.4 415.0,114.7 418.8,119.6 422.5,124.2 426.2,128.5 430.0,132.4 433.8,135.9 437.5,139.1 441.3,142.0 445.0,144.6 448.8,146.9 452.5,148.9 456.2,150.6 460.0,152.2 463.7,153.5 467.5,154.6 471.2,155.5 475.0,156.4 478.8,157.0 482.5,157.6 486.2,158.1 490.0,158.4 493.8,158.8 497.5,159.0 501.2,159.2 505.0,159.4 508.8,159.5 512.5,159.6 516.2,159.7 520.0,159.8 523.8,159.8 527.5,159.9 531.2,159.9 535.0,159.9 538.8,159.9 542.5,160.0 546.2,160.0 550.0,160.0 553.8,160.0 557.5,160.0 561.2,160.0 565.0,160.0 568.8,160.0 572.5,160.0 576.2,160.0 580.0,160.0 583.8,160.0 587.5,160.0 591.2,160.0 595.0,160.0 598.8,160.0 602.5,160.0 606.2,160.0 610.0,160.0 613.8,160.0 617.5,160.0 621.2,160.0 625.0,160.0 628.8,160.0 632.5,160.0 636.2,160.0 640.0,160.0"/>
+  <polyline fill="none" stroke="#a05e00" stroke-width="2.5" points="40.0,155.0 43.8,154.7 47.5,154.4 51.2,154.1 55.0,153.7 58.8,153.4 62.5,153.0 66.3,152.6 70.0,152.2 73.8,151.8 77.5,151.4 81.3,151.0 85.0,150.5 88.7,150.0 92.5,149.5 96.2,149.0 100.0,148.5 103.8,148.0 107.5,147.4 111.2,146.9 115.0,146.3 118.8,145.7 122.5,145.1 126.2,144.5 130.0,143.8 133.8,143.2 137.5,142.5 141.2,141.8 145.0,141.1 148.8,140.4 152.5,139.7 156.2,138.9 160.0,138.2 163.8,137.4 167.5,136.7 171.2,135.9 175.0,135.1 178.8,134.3 182.5,133.5 186.2,132.7 190.0,131.9 193.8,131.1 197.5,130.3 201.2,129.5 205.0,128.7 208.8,127.9 212.5,127.1 216.2,126.3 220.0,125.5 223.7,124.7 227.5,123.9 231.3,123.1 235.0,122.4 238.8,121.6 242.5,120.9 246.2,120.1 250.0,119.4 253.8,118.8 257.5,118.1 261.2,117.4 265.0,116.8 268.8,116.2 272.5,115.6 276.2,115.0 280.0,114.5 283.8,114.0 287.5,113.5 291.2,113.1 295.0,112.6 298.8,112.3 302.5,111.9 306.2,111.6 310.0,111.3 313.8,111.0 317.5,110.8 321.2,110.6 325.0,110.4 328.8,110.3 332.5,110.2 336.2,110.2 340.0,110.1 343.8,110.2 347.5,110.2 351.2,110.3 355.0,110.4 358.8,110.6 362.5,110.8 366.3,111.0 370.0,111.3 373.8,111.6 377.5,111.9 381.2,112.3 385.0,112.6 388.7,113.1 392.5,113.5 396.2,114.0 400.0,114.5 403.8,115.0 407.5,115.6 411.2,116.2 415.0,116.8 418.8,117.4 422.5,118.1 426.2,118.8 430.0,119.4 433.8,120.1 437.5,120.9 441.3,121.6 445.0,122.4 448.8,123.1 452.5,123.9 456.2,124.7 460.0,125.5 463.7,126.3 467.5,127.1 471.2,127.9 475.0,128.7 478.8,129.5 482.5,130.3 486.2,131.1 490.0,131.9 493.8,132.7 497.5,133.5 501.2,134.3 505.0,135.1 508.8,135.9 512.5,136.7 516.2,137.4 520.0,138.2 523.8,138.9 527.5,139.7 531.2,140.4 535.0,141.1 538.8,141.8 542.5,142.5 546.2,143.2 550.0,143.8 553.8,144.5 557.5,145.1 561.2,145.7 565.0,146.3 568.8,146.9 572.5,147.4 576.2,148.0 580.0,148.5 583.8,149.0 587.5,149.5 591.2,150.0 595.0,150.5 598.8,151.0 602.5,151.4 606.2,151.8 610.0,152.2 613.8,152.6 617.5,153.0 621.2,153.4 625.0,153.7 628.8,154.1 632.5,154.4 636.2,154.7 640.0,155.0"/>
+  <line x1="340" y1="20" x2="340" y2="162" stroke="#5b6575" stroke-dasharray="4 3"/><text x="340" y="178" font-size="11" text-anchor="middle">θ</text>
+  <g font-size="11.5"><text x="430" y="40" fill="#1f5fbf" font-weight="bold">sharp peak: high information</text><text x="430" y="58" fill="#1f5fbf">θ is pinned down; small variance possible</text>
+  <text x="500" y="98" fill="#a05e00" font-weight="bold">flat: low information</text></g>
+</svg>
+<figcaption>Figure 7.5 – Likelihood shapes. More curvature at the peak means more Fisher information and a smaller lowest-possible variance.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:24%">Model</th><th style="width:22%">I(θ) per observation</th><th style="width:22%">CRLB</th><th>Estimator that attains it</th></tr>
+  <tr><td>Bernoulli(p)</td><td>1/(p(1 − p))</td><td>p(1 − p)/n</td><td>p̂ = X̄</td></tr>
+  <tr><td>Poisson(λ)</td><td>1/λ</td><td>λ/n</td><td>X̄</td></tr>
+  <tr><td>N(μ, σ²), σ known</td><td>1/σ²</td><td>σ²/n</td><td>X̄</td></tr>
+  <tr><td>Exponential, mean θ</td><td>1/θ²</td><td>θ²/n</td><td>X̄</td></tr>
+</table>
+<div class="formula">Example: Poisson, λ = 4, n = 20.  CRLB = λ/n = 4/20 = 0.2 = Var(X̄)
+Example: one Bernoulli with p = 0.2.  I(p) = 1/(0.2 × 0.8) = 6.25</div>
+<p>An unbiased estimator whose variance <b>equals</b> the bound is called <b>efficient</b>.</p>
+<div class="box trap"><b class="lbl">Common trap</b>
+The bound needs <b>regularity conditions</b>: in particular, the support of f must not depend on θ. For U(0, θ) the bound does not apply, and the unbiased estimator (n + 1)/n · max has variance θ²/(n(n + 2)), which shrinks like 1/n², faster than any “CRLB”.</div>
+</section>
+
+<!-- ============================ 7. MVUE ============================ -->
+<section class="page-break">
+<h2>7. MVUE and sufficiency</h2>
+<p>The <b>minimum variance unbiased estimator</b> (MVUE, or UMVUE) is unbiased and has the smallest variance among all unbiased estimators, for every θ.</p>
+<ul>
+  <li>If an unbiased estimator reaches the Rao–Cramér bound, it is the MVUE.</li>
+  <li>The MVUE can exist even when no estimator reaches the bound; then it is found through <b>sufficient statistics</b>.</li>
+</ul>
+<p>A statistic T is <b>sufficient</b> for θ if the data carry no more information about θ once T is known. <b>Factorisation theorem:</b> T is sufficient iff f(x₁, …, x_n; θ) = g(T(x); θ) · h(x). Examples: ΣXᵢ for Bernoulli and Poisson; (ΣXᵢ, ΣXᵢ²) for the normal; max Xᵢ for U(0, θ). <b>Rao–Blackwell</b>: conditioning an unbiased estimator on a sufficient statistic never increases its variance.</p>
+
+<figure>
+<svg width="680" height="200" viewBox="0 0 680 200">
+  <line x1="60" y1="160" x2="640" y2="160" stroke="#5b6575"/><line x1="60" y1="20" x2="60" y2="162" stroke="#5b6575"/>
+  <g font-size="11" text-anchor="middle">
+    <rect x="110" y="40" width="90" height="120" fill="#c9daf5"/><text x="155" y="34">X₁ alone</text><text x="155" y="178">σ²</text>
+    <rect x="260" y="97" width="90" height="63" fill="#9fbfee"/><text x="305" y="91">sample median</text><text x="305" y="178">≈ 1.57σ²/n</text>
+    <rect x="410" y="120" width="90" height="40" fill="#1f5fbf"/><text x="455" y="178">X̄: σ²/n</text>
+  </g>
+  <line x1="60" y1="120" x2="640" y2="120" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="635" y="112" font-size="11" text-anchor="end" fill="#b3261e">Rao–Cramér bound σ²/n</text>
+  <text x="510" y="140" font-size="10.5" fill="#1f5fbf">X̄ touches the bound:</text><text x="510" y="154" font-size="10.5" fill="#1f5fbf">efficient, MVUE</text>
+  <text x="30" y="90" font-size="10.5" transform="rotate(-90 30 90)" text-anchor="middle">variance</text>
+</svg>
+<figcaption>Figure 7.6 – Variances of three unbiased estimators of a normal mean (heights illustrative). None can go below the dashed line; X̄ touches it.</figcaption>
+</figure>
+</section>
+
+<!-- ============================ 8. MOM ============================ -->
+<section>
+<h2>8. Method of moments (MoM)</h2>
+<p>Set the first k population moments equal to the first k sample moments and solve for the k unknown parameters:</p>
+<div class="formula">E[X] = (1/n) Σ Xᵢ,      E[X²] = (1/n) Σ Xᵢ²,   …</div>
+<table>
+  <tr><th style="width:26%">Model</th><th style="width:34%">Moment equation</th><th>MoM estimator</th></tr>
+  <tr><td>Poisson(λ)</td><td>λ = X̄</td><td>λ̂ = X̄</td></tr>
+  <tr><td>Exponential(λ)</td><td>1/λ = X̄</td><td>λ̂ = 1/X̄</td></tr>
+  <tr><td>U(0, θ)</td><td>θ/2 = X̄</td><td>θ̂ = 2X̄</td></tr>
+  <tr><td>N(μ, σ²)</td><td>μ = X̄, σ² + μ² = ΣXᵢ²/n</td><td>μ̂ = X̄, σ̂² = Σ(Xᵢ − X̄)²/n</td></tr>
+</table>
+<div class="formula">Example: U(0, θ) data 3, 7, 5, 9.  x̄ = 6  →  θ̂_MoM = 12</div>
+<figure>
+<svg width="680" height="170" viewBox="0 0 680 170">
+  <defs><marker id="p7a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <g font-size="11.5" text-anchor="middle">
+    <rect x="250" y="10" width="180" height="32" rx="6" fill="#1f5fbf"/><text x="340" y="31" fill="#fff" font-weight="bold">Model f(x; θ) + data</text>
+    <line x1="300" y1="42" x2="170" y2="68" stroke="#5b6575" marker-end="url(#p7a1)"/><line x1="380" y1="42" x2="510" y2="68" stroke="#5b6575" marker-end="url(#p7a1)"/>
+    <rect x="40" y="70" width="260" height="80" rx="8" fill="#fff3dc" stroke="#a05e00"/>
+    <text x="170" y="92" font-weight="bold" fill="#a05e00">Method of moments</text><text x="170" y="112">E[X^k] = sample k-th moment</text><text x="170" y="132">quick, but can be inefficient or invalid</text>
+    <rect x="380" y="70" width="260" height="80" rx="8" fill="#e6f4ec" stroke="#1b7f4b"/>
+    <text x="510" y="92" font-weight="bold" fill="#1b7f4b">Maximum likelihood</text><text x="510" y="112">maximise ℓ(θ) = Σ log f(xᵢ; θ)</text><text x="510" y="132">invariant, asymptotically efficient</text>
+  </g>
+</svg>
+<figcaption>Figure 7.7 – Two ways to build an estimator. They often agree (Poisson, normal mean) but not always (uniform).</figcaption>
+</figure>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+MoM can give impossible answers: for U(0, θ) data 1, 1, 10, the MoM estimate 2 × 4 = 8 is smaller than the observed 10, which cannot happen if θ were really 8.</div>
+</section>
+
+<!-- ============================ 9. MLE ============================ -->
+<section class="page-break">
+<h2>9. Maximum likelihood estimation (MLE)</h2>
+<p>Pick the θ that makes the observed data <b>most probable</b>.</p>
+<div class="formula">Likelihood:      L(θ) = Π f(xᵢ; θ)            (a function of θ, data fixed)
+Log-likelihood:  ℓ(θ) = Σ log f(xᵢ; θ)        (same maximiser, easier)
+Recipe: 1. write ℓ(θ)   2. solve ℓ′(θ) = 0   3. check it is a maximum
+        (ℓ″ &lt; 0) and check the boundaries</div>
+
+<figure>
+<svg width="680" height="210" viewBox="0 0 680 210">
+  <line x1="40" y1="170" x2="400" y2="170" stroke="#5b6575"/><line x1="40" y1="20" x2="40" y2="172" stroke="#5b6575"/>
+  <polyline fill="none" stroke="#1f5fbf" stroke-width="2.5" points="40.0,170.0 42.2,170.0 44.5,170.0 46.8,170.0 49.0,170.0 51.2,170.0 53.5,170.0 55.8,170.0 58.0,170.0 60.2,169.9 62.5,169.9 64.8,169.8 67.0,169.7 69.2,169.5 71.5,169.2 73.8,168.9 76.0,168.4 78.2,167.7 80.5,166.9 82.8,165.9 85.0,164.7 87.2,163.2 89.5,161.5 91.8,159.5 94.0,157.1 96.2,154.4 98.5,151.4 100.8,148.1 103.0,144.4 105.2,140.4 107.5,136.1 109.8,131.5 112.0,126.6 114.2,121.4 116.5,116.0 118.8,110.4 121.0,104.6 123.2,98.8 125.5,92.9 127.8,86.9 130.0,81.0 132.2,75.2 134.5,69.5 136.8,63.9 139.0,58.6 141.2,53.6 143.5,48.8 145.8,44.4 148.0,40.4 150.2,36.8 152.5,33.6 154.8,30.9 157.0,28.7 159.2,27.0 161.5,25.7 163.8,25.0 166.0,24.8 168.2,25.1 170.5,25.8 172.8,27.0 175.0,28.7 177.2,30.8 179.5,33.3 181.8,36.2 184.0,39.5 186.2,43.0 188.5,46.9 190.8,51.0 193.0,55.3 195.2,59.8 197.5,64.4 199.8,69.1 202.0,73.9 204.2,78.8 206.5,83.7 208.7,88.6 211.0,93.4 213.2,98.1 215.5,102.8 217.8,107.4 220.0,111.8 222.2,116.1 224.5,120.2 226.8,124.1 229.0,127.9 231.2,131.5 233.5,134.9 235.7,138.1 238.0,141.1 240.2,143.9 242.5,146.5 244.8,149.0 247.0,151.2 249.2,153.3 251.5,155.2 253.8,156.9 256.0,158.5 258.2,159.9 260.5,161.2 262.8,162.3 265.0,163.4 267.2,164.3 269.5,165.1 271.8,165.8 274.0,166.4 276.2,167.0 278.5,167.5 280.8,167.9 283.0,168.2 285.2,168.5 287.5,168.8 289.8,169.0 292.0,169.2 294.2,169.3 296.5,169.5 298.8,169.6 301.0,169.7 303.2,169.7 305.5,169.8 307.8,169.8 310.0,169.9 312.2,169.9 314.5,169.9 316.8,169.9 319.0,170.0 321.2,170.0 323.5,170.0 325.8,170.0 328.0,170.0 330.2,170.0 332.5,170.0 334.8,170.0 337.0,170.0 339.2,170.0 341.5,170.0 343.7,170.0 346.0,170.0 348.2,170.0 350.5,170.0 352.8,170.0 355.0,170.0 357.2,170.0 359.5,170.0 361.8,170.0 364.0,170.0 366.2,170.0 368.5,170.0 370.8,170.0 373.0,170.0 375.2,170.0 377.5,170.0 379.8,170.0 382.0,170.0 384.2,170.0 386.5,170.0 388.8,170.0 391.0,170.0 393.2,170.0 395.5,170.0 397.7,170.0 400.0,170.0"/>
+  <line x1="166" y1="34" x2="166" y2="172" stroke="#b3261e" stroke-dasharray="4 3"/>
+  <g font-size="10.5" fill="#5b6575" text-anchor="middle"><text x="40" y="185">0</text><text x="166" y="185" fill="#b3261e">p̂ = 0.35</text><text x="220" y="185">0.5</text><text x="400" y="185">1</text><text x="220" y="202">p</text></g>
+  <text x="250" y="60" font-size="11.5" fill="#1f5fbf">L(p) ∝ p⁷(1 − p)¹³</text>
+  <g font-size="11.5">
+    <text x="420" y="44" font-weight="bold">7 heads in 20 tosses</text>
+    <text x="420" y="68">ℓ(p) = 7 log p + 13 log(1 − p)</text>
+    <text x="420" y="92">ℓ′(p) = 7/p − 13/(1 − p) = 0</text>
+    <text x="420" y="116">⇒ 7(1 − p) = 13p ⇒ p̂ = 7/20</text>
+    <text x="420" y="140" fill="#1b7f4b">The MLE is just the sample</text>
+    <text x="420" y="158" fill="#1b7f4b">proportion 0.35.</text>
+  </g>
+</svg>
+<figcaption>Figure 7.8 – The likelihood of p after seeing 7 heads in 20 tosses peaks at the sample proportion.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A detective with several suspects. For each suspect (each value of θ) he asks, “if this person did it, how likely is the evidence we found?” He names the suspect under whom the evidence is most likely. That is maximum likelihood.</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+The likelihood is <b>not</b> a probability distribution over θ: it need not integrate to 1, and L(θ) is not P(θ | data). It only ranks values of θ.</div>
+</section>
+
+<!-- ============================ 10. STANDARD MLES ============================ -->
+<section>
+<h2>10. Standard MLEs and their properties</h2>
+<table>
+  <tr><th style="width:24%">Model</th><th style="width:30%">MLE</th><th>Notes</th></tr>
+  <tr><td>Bernoulli(p)</td><td>p̂ = X̄</td><td>unbiased, efficient</td></tr>
+  <tr><td>Poisson(λ)</td><td>λ̂ = X̄</td><td>unbiased, efficient</td></tr>
+  <tr><td>Exponential(λ), rate</td><td>λ̂ = 1/X̄</td><td>biased (slightly); mean θ = 1/λ has MLE X̄</td></tr>
+  <tr><td>N(μ, σ²)</td><td>μ̂ = X̄,  σ̂² = Σ(Xᵢ − X̄)²/n</td><td>σ̂² is biased (divisor n)</td></tr>
+  <tr><td>U(0, θ)</td><td>θ̂ = max Xᵢ</td><td>not from calculus; biased low</td></tr>
+</table>
+
+<figure>
+<svg width="680" height="190" viewBox="0 0 680 190">
+  <line x1="40" y1="160" x2="400" y2="160" stroke="#5b6575"/><line x1="40" y1="20" x2="40" y2="162" stroke="#5b6575"/>
+  <line x1="40" y1="160" x2="202" y2="160" stroke="#1f5fbf" stroke-width="3"/>
+  <polyline fill="none" stroke="#1f5fbf" stroke-width="2.5" points="202.0,30.0 203.2,33.9 204.5,37.7 205.7,41.3 206.9,44.7 208.2,48.1 209.4,51.3 210.7,54.5 211.9,57.5 213.1,60.4 214.4,63.2 215.6,65.9 216.8,68.5 218.1,71.0 219.3,73.4 220.6,75.8 221.8,78.0 223.0,80.2 224.3,82.4 225.5,84.4 226.8,86.4 228.0,88.3 229.2,90.2 230.5,92.0 231.7,93.7 232.9,95.4 234.2,97.0 235.4,98.6 236.7,100.1 237.9,101.6 239.1,103.0 240.4,104.4 241.6,105.8 242.8,107.1 244.1,108.4 245.3,109.6 246.5,110.8 247.8,112.0 249.0,113.1 250.3,114.2 251.5,115.3 252.7,116.3 254.0,117.3 255.2,118.3 256.5,119.2 257.7,120.1 258.9,121.0 260.2,121.9 261.4,122.7 262.6,123.6 263.9,124.4 265.1,125.1 266.3,125.9 267.6,126.6 268.8,127.3 270.1,128.0 271.3,128.7 272.5,129.4 273.8,130.0 275.0,130.6 276.2,131.3 277.5,131.9 278.7,132.4 280.0,133.0 281.2,133.5 282.4,134.1 283.7,134.6 284.9,135.1 286.2,135.6 287.4,136.1 288.6,136.6 289.9,137.0 291.1,137.5 292.3,137.9 293.6,138.3 294.8,138.8 296.0,139.2 297.3,139.6 298.5,140.0 299.8,140.3 301.0,140.7 302.2,141.1 303.5,141.4 304.7,141.8 305.9,142.1 307.2,142.4 308.4,142.8 309.7,143.1 310.9,143.4 312.1,143.7 313.4,144.0 314.6,144.3 315.9,144.5 317.1,144.8 318.3,145.1 319.6,145.3 320.8,145.6 322.0,145.8 323.3,146.1 324.5,146.3 325.8,146.6 327.0,146.8 328.2,147.0 329.5,147.2 330.7,147.5 331.9,147.7 333.2,147.9 334.4,148.1 335.7,148.3 336.9,148.5 338.1,148.7 339.4,148.9 340.6,149.0 341.8,149.2 343.1,149.4 344.3,149.6 345.6,149.7 346.8,149.9 348.0,150.1 349.3,150.2 350.5,150.4 351.7,150.5 353.0,150.7 354.2,150.8 355.4,151.0 356.7,151.1 357.9,151.2 359.2,151.4 360.4,151.5 361.6,151.6 362.9,151.8 364.1,151.9 365.3,152.0 366.6,152.1 367.8,152.2 369.1,152.4 370.3,152.5 371.5,152.6 372.8,152.7 374.0,152.8 375.2,152.9 376.5,153.0 377.7,153.1 379.0,153.2 380.2,153.3 381.4,153.4 382.7,153.5 383.9,153.6 385.1,153.7 386.4,153.8 387.6,153.9 388.9,154.0 390.1,154.0 391.3,154.1 392.6,154.2 393.8,154.3 395.1,154.4 396.3,154.4 397.5,154.5 398.8,154.6 400.0,154.7"/>
+  <line x1="202" y1="30" x2="202" y2="160" stroke="#1f5fbf" stroke-dasharray="3 3"/>
+  <circle cx="202" cy="30" r="5" fill="#b3261e"/>
+  <g font-size="10.5" fill="#5b6575" text-anchor="middle"><text x="40" y="175">0</text><text x="202" y="175" fill="#b3261e">9 = max</text><text x="400" y="175">20</text><text x="220" y="188">θ</text></g>
+  <g font-size="11.5">
+    <text x="420" y="44" font-weight="bold">U(0, θ), data 3, 7, 5, 9</text>
+    <text x="420" y="68">L(θ) = 1/θ⁴ if θ ≥ 9, else 0</text>
+    <text x="420" y="92">L decreases in θ, so take the</text>
+    <text x="420" y="110">smallest allowed θ: θ̂ = 9.</text>
+    <text x="420" y="134">Unbiased fix: (5/4) × 9 = 11.25</text>
+    <text x="420" y="156">MoM: 2 × 6 = 12</text>
+  </g>
+</svg>
+<figcaption>Figure 7.9 – For U(0, θ) the likelihood jumps up at the largest observation and then falls. Setting a derivative to zero would fail here.</figcaption>
+</figure>
+
+<div class="formula">Poisson counts 2, 0, 3, 1, 4:          λ̂ = 10/5 = 2
+Exponential times 2, 3, 5 (rate λ):   λ̂ = 1/x̄ = 3/10 = 0.3
+Normal data 2, 4, 6:                  μ̂ = 4,  σ̂² = (4 + 0 + 4)/3 ≈ 2.67   (S² = 4)</div>
+
+<h3>Properties of the MLE</h3>
+<ul>
+  <li><b>Invariance:</b> the MLE of g(θ) is g(θ̂). E.g. the MLE of σ is √σ̂²; the MLE of P(X = 0) = e^(−λ) is e^(−X̄).</li>
+  <li><b>Consistent</b> (under regularity conditions).</li>
+  <li><b>Asymptotically normal and efficient:</b> θ̂ ≈ N(θ, 1/(nI(θ))) for large n, i.e. it reaches the Rao–Cramér bound in the limit.</li>
+  <li>It can be <b>biased</b> for small n (σ̂², max for U(0, θ)).</li>
+</ul>
+<div class="box tip"><b class="lbl">Exam tip</b>
+For “find the MLE” questions with an exponential-family model (Bernoulli, Poisson, normal, exponential), the answer is almost always a simple function of X̄. If the parameter sits in the <b>range</b> of the data (uniform), the answer is an order statistic (min or max).</div>
+</section>
+
+<!-- ============================ 11. REVISION ============================ -->
+<section class="page-break">
+<h2>11. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+  <li>Estimator = rule (random); estimate = number.</li>
+  <li>Bias = E[θ̂] − θ; unbiased for every θ.</li>
+  <li>MSE = Var + Bias²; biased can beat unbiased.</li>
+  <li>Consistent: θ̂_n → θ in probability (MSE → 0 is enough).</li>
+  <li>Efficiency: compare variances of unbiased estimators.</li>
+  <li>CRLB: Var(T) ≥ 1/(nI(θ)) for unbiased T, regular models only.</li>
+  <li>Attains CRLB ⇒ efficient ⇒ MVUE.</li>
+  <li>MoM: match moments; MLE: maximise ℓ(θ).</li>
+  <li>MLE invariance: g(θ̂). Large n: θ̂ ≈ N(θ, 1/(nI)).</li>
+  <li>Uniform(0, θ): MLE = max, MoM = 2X̄, CRLB does not apply.</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">Bias = E[θ̂] − θ
+MSE = Var + Bias²
+I(θ) = −E[ℓ″] per obs
+CRLB = 1/(n I(θ))
+Bern: I = 1/(p(1−p))
+Pois: I = 1/λ
+Normal μ: I = 1/σ²
+E[Σ(X−X̄)²/n] = (n−1)σ²/n
+E[max] = nθ/(n+1) (U(0,θ))
+MLE: p̂, λ̂ = X̄;  1/X̄ (rate)</div>
+</div>
+</div>
+
+<h3>Symptom → answer map</h3>
+<table>
+  <tr><th>If the question says …</th><th>The answer is about …</th></tr>
+  <tr><td>“E[θ̂] = θ”</td><td>unbiased</td></tr>
+  <tr><td>bias and variance given, “which is better?”</td><td>compare MSE = Var + Bias²</td></tr>
+  <tr><td>“converges to θ as n → ∞”</td><td>consistency</td></tr>
+  <tr><td>“lowest possible variance of an unbiased estimator”</td><td>Rao–Cramér bound</td></tr>
+  <tr><td>variance equals the CRLB</td><td>efficient, MVUE</td></tr>
+  <tr><td>parameter is in the support (U(0, θ))</td><td>MLE = max; CRLB invalid</td></tr>
+  <tr><td>“MLE of a function of θ”</td><td>invariance: plug in θ̂</td></tr>
+  <tr><td>σ̂² with divisor n</td><td>MLE, biased; S² unbiased</td></tr>
+</table>
+</section>
+
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1>Workbook – Chapter 7: Point Estimation</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 40 minutes · Don’t look back at the notes.</p>
+
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+
+<div class="q"><div class="stem"><span class="num">Q1.</span>An estimator θ̂ of θ is unbiased if:</div>
+<div class="opts one"><div>(a) Var(θ̂) = 0</div><div>(b) θ̂ = θ for every sample</div><div>(c) E[θ̂] = θ for one particular value of θ</div><div>(d) E[θ̂] = θ for every value of θ</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q2.</span>The mean square error of θ̂ equals:</div>
+<div class="opts"><div>(a) Var(θ̂) − Bias²</div><div>(b) Var(θ̂) + Bias²</div><div>(c) Var(θ̂) × Bias</div><div>(d) Bias only</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q3.</span>An estimator θ̂_n is consistent if:</div>
+<div class="opts one"><div>(a) it is unbiased for every n</div><div>(b) its variance is constant</div><div>(c) θ̂_n → θ in probability as n → ∞</div><div>(d) it equals the MLE</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q4.</span>Under regularity conditions, for any unbiased estimator T of θ based on n iid observations:</div>
+<div class="opts"><div>(a) Var(T) ≥ 1/(nI(θ))</div><div>(b) Var(T) ≤ 1/(nI(θ))</div><div>(c) Var(T) = nI(θ)</div><div>(d) Var(T) ≥ nI(θ)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q5.</span>The Fisher information in one observation can be written as:</div>
+<div class="opts one"><div>(a) E[log f(X; θ)]</div><div>(b) Var(X)</div><div>(c) −E[∂²/∂θ² log f(X; θ)]</div><div>(d) 1/Var(X)² always</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q6.</span>The maximum likelihood estimator is the value of θ that maximises:</div>
+<div class="opts one"><div>(a) the prior probability of θ</div><div>(b) L(θ) = Π f(xᵢ; θ)</div><div>(c) the variance of the data</div><div>(d) the bias</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q7.</span>The method of moments estimates parameters by:</div>
+<div class="opts one"><div>(a) maximising the likelihood</div><div>(b) minimising the bias</div><div>(c) using the median of the data</div><div>(d) equating sample moments to population moments and solving</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q8.</span>If θ̂ is the MLE of θ, the MLE of g(θ) is:</div>
+<div class="opts"><div>(a) g(θ̂)</div><div>(b) θ̂</div><div>(c) E[g(θ̂)]</div><div>(d) g′(θ̂)</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q9.</span>An MVUE is:</div>
+<div class="opts one"><div>(a) the estimator with the smallest bias</div><div>(b) the unbiased estimator with the smallest variance</div><div>(c) any estimator with variance below 1</div><div>(d) always the method-of-moments estimator</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q10.</span>An unbiased estimator is called efficient when:</div>
+<div class="opts one"><div>(a) its bias is negative</div><div>(b) it is the MLE</div><div>(c) its variance equals the Rao–Cramér lower bound</div><div>(d) it uses only one observation</div></div></div>
+
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+
+<div class="q"><div class="stem"><span class="num">Q11.</span>For mean delivery time, estimator A is unbiased with variance 9; estimator B has bias 1 and variance 4. Judged by MSE, which is better?</div>
+<div class="opts one"><div>(a) A, because unbiased always wins</div><div>(b) B, since its MSE is 5 against A’s 9</div><div>(c) They are equal</div><div>(d) Cannot be compared</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q12.</span>A payment gateway sees 7 failures in 20 independent attempts. What is the MLE of the failure probability?</div>
+<div class="opts"><div>(a) 0.70</div><div>(b) 0.50</div><div>(c) 0.65</div><div>(d) 0.35</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q13.</span>Auto-rickshaw permit numbers run from 1 to an unknown θ. You see numbers 3, 7, 5, 9 (modelled as U(0, θ)). What does maximum likelihood give, and what is its flaw?</div>
+<div class="opts one"><div>(a) 9, the largest observed value; it tends to underestimate θ</div><div>(b) 6, the mean; it is unbiased</div><div>(c) 12; it is the MLE and unbiased</div><div>(d) 9; it tends to overestimate θ</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q14.</span>A data scientist uses σ̂² = Σ(xᵢ − x̄)²/n on samples of size 5 and reports it as unbiased. What is correct?</div>
+<div class="opts one"><div>(a) It is unbiased; it is the MLE</div><div>(b) It overestimates σ² on average</div><div>(c) It underestimates σ² on average; multiply by n/(n − 1)</div><div>(d) It is unbiased only if μ = 0</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q15.</span>Why do we usually maximise the log-likelihood instead of the likelihood?</div>
+<div class="opts one"><div>(a) It gives a different, better estimate</div><div>(b) It removes the bias</div><div>(c) It is required by the CRLB</div><div>(d) Products become sums, which are easier to differentiate, and the maximiser is the same</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q16.</span>An estimator’s bias and variance both go to 0 as the sample grows. What can you conclude?</div>
+<div class="opts"><div>(a) It is consistent</div><div>(b) It is unbiased</div><div>(c) It is the MLE</div><div>(d) It attains the CRLB</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q17.</span>An analyst finds an unbiased estimator whose variance equals the Rao–Cramér bound in a regular model. What follows?</div>
+<div class="opts one"><div>(a) A better unbiased estimator surely exists</div><div>(b) It is efficient; no unbiased estimator has smaller variance (it is the MVUE)</div><div>(c) It must be biased</div><div>(d) It is not consistent</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q18.</span>A student applies the Rao–Cramér bound to estimators of θ in U(0, θ) and is puzzled that an unbiased estimator beats the bound. Why?</div>
+<div class="opts one"><div>(a) He used the wrong n</div><div>(b) The bound applies only to biased estimators</div><div>(c) The support depends on θ, so the regularity conditions fail and the bound does not apply</div><div>(d) Uniform data have zero Fisher information</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q19.</span>Machine failures follow an exponential distribution with rate λ. The mean of observed times between failures is 2.5 hours. What is the MLE of λ?</div>
+<div class="opts"><div>(a) 0.4 per hour</div><div>(b) 2.5 per hour</div><div>(c) 6.25 per hour</div><div>(d) 0.16 per hour</div></div></div>
+
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q"><div class="stem"><span class="num">Q20.</span>An unbiased estimator always has a smaller MSE than any biased estimator.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q21.</span>The sample mean X̄ is an unbiased estimator of the population mean μ.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q22.</span>In the normal model, the MLE of σ² (divisor n) is biased.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q23.</span>The Rao–Cramér bound holds for every estimator, biased or unbiased, with no conditions on the model.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q24.</span>If θ̂ is the MLE of θ, then θ̂² is the MLE of θ².</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q25.</span>A consistent estimator must be unbiased for every sample size.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q26.</span>Under regularity conditions, the MLE is approximately normal for large n.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q27.</span>The method of moments always gives the same estimator as maximum likelihood.</div><div class="tf">True / False</div></div>
+
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+
+<div class="q"><div class="stem"><span class="num">Q28.</span>Poisson counts: 2, 0, 3, 1, 4. What is the MLE of λ?</div>
+<div class="opts"><div>(a) 2</div><div>(b) 2.5</div><div>(c) 10</div><div>(d) 1.58</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q29.</span>Exponential waiting times (rate λ): 2, 3, 5. What is the MLE of λ?</div>
+<div class="opts"><div>(a) 3.33</div><div>(b) 10</div><div>(c) 0.3</div><div>(d) 0.1</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q30.</span>Normal data: 2, 4, 6. What is the MLE of σ² (to two decimals)?</div>
+<div class="opts"><div>(a) 4.00</div><div>(b) 2.67</div><div>(c) 1.63</div><div>(d) 8.00</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q31.</span>U(0, θ) data: 3, 7, 5, 9. What is the MLE of θ?</div>
+<div class="opts"><div>(a) 12</div><div>(b) 6</div><div>(c) 11.25</div><div>(d) 9</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q32.</span>For the same data as Q31, what is the method-of-moments estimate of θ?</div>
+<div class="opts"><div>(a) 9</div><div>(b) 12</div><div>(c) 6</div><div>(d) 18</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q33.</span>An estimator has bias 1 and variance 4. What is its MSE?</div>
+<div class="opts"><div>(a) 5</div><div>(b) 4</div><div>(c) 3</div><div>(d) 1</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q34.</span>Poisson model, λ = 4, n = 20. What is the Rao–Cramér lower bound for an unbiased estimator of λ?</div>
+<div class="opts"><div>(a) 4</div><div>(b) 0.05</div><div>(c) 0.8</div><div>(d) 0.2</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q35.</span>What is the Fisher information about p in a single Bernoulli observation when p = 0.2?</div>
+<div class="opts"><div>(a) 0.16</div><div>(b) 0.2</div><div>(c) 6.25</div><div>(d) 5</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q36.</span>σ² = 10 and n = 5. What is the bias of the estimator Σ(Xᵢ − X̄)²/n?</div>
+<div class="opts"><div>(a) 0</div><div>(b) 2</div><div>(c) −10</div><div>(d) −2</div></div></div>
+</section>
+
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break">
+<h1>Answer key with short explanations</h1>
+<table class="key" style="break-inside:auto;">
+  <tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+  <tr><td>1</td><td>d</td><td>It must hold whatever the true θ is.</td></tr>
+  <tr><td>2</td><td>b</td><td>MSE = Var + Bias².</td></tr>
+  <tr><td>3</td><td>c</td><td>Definition of (weak) consistency.</td></tr>
+  <tr><td>4</td><td>a</td><td>Rao–Cramér is a lower bound on the variance.</td></tr>
+  <tr><td>5</td><td>c</td><td>Equivalent to E[(∂ log f/∂θ)²] under regularity.</td></tr>
+  <tr><td>6</td><td>b</td><td>MLE maximises the likelihood of the observed data.</td></tr>
+  <tr><td>7</td><td>d</td><td>Match moments, then solve.</td></tr>
+  <tr><td>8</td><td>a</td><td>Invariance property of the MLE.</td></tr>
+  <tr><td>9</td><td>b</td><td>Minimum variance among unbiased estimators.</td></tr>
+  <tr><td>10</td><td>c</td><td>Efficient = reaches the bound.</td></tr>
+  <tr><td>11</td><td>b</td><td>MSE(B) = 4 + 1 = 5 &lt; 9 = MSE(A).</td></tr>
+  <tr><td>12</td><td>d</td><td>Bernoulli MLE is the sample proportion 7/20.</td></tr>
+  <tr><td>13</td><td>a</td><td>θ̂ = max = 9; E[max] = nθ/(n + 1) &lt; θ.</td></tr>
+  <tr><td>14</td><td>c</td><td>E = (n − 1)σ²/n; the correction gives S².</td></tr>
+  <tr><td>15</td><td>d</td><td>log is increasing, so the argmax is unchanged.</td></tr>
+  <tr><td>16</td><td>a</td><td>MSE → 0 implies convergence in probability.</td></tr>
+  <tr><td>17</td><td>b</td><td>Nothing unbiased can go below the bound.</td></tr>
+  <tr><td>18</td><td>c</td><td>Support depending on θ breaks the regularity conditions.</td></tr>
+  <tr><td>19</td><td>a</td><td>λ̂ = 1/x̄ = 1/2.5 = 0.4.</td></tr>
+  <tr><td>20</td><td>F</td><td>A biased estimator with small variance can have lower MSE (Q11).</td></tr>
+  <tr><td>21</td><td>T</td><td>E[X̄] = μ.</td></tr>
+  <tr><td>22</td><td>T</td><td>Its mean is (n − 1)σ²/n.</td></tr>
+  <tr><td>23</td><td>F</td><td>It is for unbiased estimators (or a modified form) and needs regularity.</td></tr>
+  <tr><td>24</td><td>T</td><td>Invariance.</td></tr>
+  <tr><td>25</td><td>F</td><td>Divisor-n variance is consistent but biased for every n.</td></tr>
+  <tr><td>26</td><td>T</td><td>θ̂ ≈ N(θ, 1/(nI(θ))).</td></tr>
+  <tr><td>27</td><td>F</td><td>U(0, θ): MoM 2X̄ vs MLE max.</td></tr>
+  <tr><td>28</td><td>a</td><td>λ̂ = x̄ = 10/5 = 2.</td></tr>
+  <tr><td>29</td><td>c</td><td>1/x̄ = 1/(10/3) = 0.3. (a) is x̄.</td></tr>
+  <tr><td>30</td><td>b</td><td>8/3 ≈ 2.67. (a) is S².</td></tr>
+  <tr><td>31</td><td>d</td><td>Largest observation.</td></tr>
+  <tr><td>32</td><td>b</td><td>2 × x̄ = 2 × 6 = 12.</td></tr>
+  <tr><td>33</td><td>a</td><td>4 + 1² = 5.</td></tr>
+  <tr><td>34</td><td>d</td><td>λ/n = 4/20 = 0.2.</td></tr>
+  <tr><td>35</td><td>c</td><td>1/(0.2 × 0.8) = 6.25.</td></tr>
+  <tr><td>36</td><td>d</td><td>−σ²/n = −10/5 = −2.</td></tr>
+</table>
+
+<div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready for Chapter 8 (Confidence Intervals). <b>26–31:</b> redo the MLE examples in Sections 9 and 10. <b>Below 26:</b> reread Sections 2, 3, 6 and 9; bias, MSE, the CRLB and MLE carry most of the marks.</div>
+</section>

@@ -1,0 +1,36 @@
+{
+  "title": "Technical Writing and Soft Skill",
+  "short": "TWSS",
+  "tag": "IIT Patna · M.S. Computer Science & Data Analytics · Semester 1 · EHS 5104",
+  "blurb": "Plain-English study notes with diagrams, exam tips and a 36-question practice workbook in every chapter.",
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": "Communication Basics: Process, Barriers and Listening"
+    },
+    {
+      "id": "ch02",
+      "title": "Technical Writing: Principles, Style and Language"
+    },
+    {
+      "id": "ch03",
+      "title": "Reports, Proposals and Technical Descriptions"
+    },
+    {
+      "id": "ch04",
+      "title": "Research Papers, Citation and Academic Integrity"
+    },
+    {
+      "id": "ch05",
+      "title": "Business Correspondence: Emails, Letters, Memos and Minutes"
+    },
+    {
+      "id": "ch06",
+      "title": "Presentations, Group Discussions and Interviews"
+    },
+    {
+      "id": "ch07",
+      "title": "Soft Skills at Work: EI, Teams, Leadership, Conflict and Time"
+    }
+  ]
+}

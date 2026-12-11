@@ -1,0 +1,685 @@
+<!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+  <div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · EMC 5103</div>
+  <h1>Probability and Statistics</h1>
+  <div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 2: Random Variables, Expectation and Variance</b></div>
+  <div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">Discrete and continuous random variables, PMF, PDF and CDF, expectation, variance, moments and the MGF</div>
+  <div>
+    <span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+    <span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+  </div>
+
+  <h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+<svg width="680" height="120" viewBox="0 0 680 120">
+<g font-size="10.5" text-anchor="middle">
+<text x="78" y="14" font-size="11" font-weight="bold" fill="#a05e00">PROBABILITY</text>
+<text x="266" y="14" font-size="11" font-weight="bold" fill="#1b7f4b">DISTRIBUTIONS AND LIMITS</text>
+<text x="416" y="14" font-size="11" font-weight="bold" fill="#5b6575">DATA</text>
+<text x="566" y="14" font-size="11" font-weight="bold" fill="#b3261e">INFERENCE</text>
+<rect x="5" y="24" width="72" height="48" rx="6" fill="#e6f4ec" stroke="#1b7f4b"/><text x="41" y="44">Ch 1 ✓</text><text x="41" y="60">Basics</text>
+<rect x="80" y="24" width="72" height="48" rx="6" fill="#1f5fbf"/><text x="116" y="44" fill="#fff" font-weight="bold">Ch 2</text><text x="116" y="60" fill="#fff" font-weight="bold">Rand. var.</text>
+<rect x="155" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="191" y="44">Ch 3</text><text x="191" y="60">Distrib.</text>
+<rect x="230" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="266" y="44">Ch 4</text><text x="266" y="60">Joint</text>
+<rect x="305" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="341" y="44">Ch 5</text><text x="341" y="60">LLN · CLT</text>
+<rect x="380" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="416" y="44">Ch 6</text><text x="416" y="60">Sampling</text>
+<rect x="455" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="491" y="44">Ch 7</text><text x="491" y="60">Estimation</text>
+<rect x="530" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="566" y="44">Ch 8</text><text x="566" y="60">Conf. int.</text>
+<rect x="605" y="24" width="72" height="48" rx="6" fill="#f1f3f7" stroke="#c9d2df"/><text x="641" y="44">Ch 9</text><text x="641" y="60">Testing</text>
+<line x1="152.5" y1="22" x2="152.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+<line x1="377.5" y1="22" x2="377.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+<line x1="452.5" y1="22" x2="452.5" y2="76" stroke="#c9d2df" stroke-dasharray="3 3"/>
+<text x="340" y="100" font-size="10.5" fill="#5b6575">Syllabus: discrete and continuous random variables, PMF, PDF, CDF, expectation, variance, moments</text>
+</g></svg>
+
+  <div class="box oneline" style="margin-top:14px;">
+    <b class="lbl">What you will be able to answer after this chapter</b>
+    <ul>
+      <li>What a <b>random variable</b> is, and whether it is discrete or continuous.</li>
+      <li>How to check a <b>PMF</b> or a <b>PDF</b> is valid, and find a missing constant.</li>
+      <li>How to read probabilities off a <b>CDF</b>, and switch between CDF and PDF.</li>
+      <li>How to compute <b>E[X]</b>, <b>E[g(X)]</b>, <b>Var(X)</b> and the standard deviation.</li>
+      <li>The rules E[aX + b] = aE[X] + b and Var(aX + b) = a²Var(X).</li>
+      <li>What <b>moments</b>, skewness and the <b>MGF</b> are, and how the MGF gives moments.</li>
+    </ul>
+  </div>
+  <h3>What is inside</h3>
+  <ol class="toc" style="columns:2;">
+    <li>What a random variable is</li>
+    <li>Discrete random variables and the PMF</li>
+    <li>The cumulative distribution function</li>
+    <li>Continuous random variables and the PDF</li>
+    <li>Expectation</li>
+    <li>Expectation of a function (LOTUS)</li>
+    <li>Variance and standard deviation</li>
+    <li>Moments, skewness and kurtosis</li>
+    <li>Moment generating functions</li>
+    <li>Median, mode and quantiles</li>
+    <li>Revision sheet</li>
+    <li>Workbook and answer key</li>
+  </ol>
+</section>
+
+<!-- ============================ 1. RV ============================ -->
+<section class="page-break">
+<h2>1. What a random variable is</h2>
+<p>A <b>random variable</b> (RV) X is a <b>function</b> that gives a real number to every outcome in the sample space: X : S → ℝ. It is not really a “variable”, and it is not random by itself; the randomness comes from which outcome happens.</p>
+
+<figure>
+<svg width="680" height="200" viewBox="0 0 680 200">
+  <defs><marker id="p2a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker></defs>
+  <rect x="20" y="20" width="200" height="160" rx="10" fill="#f6f8fb" stroke="#5b6575"/>
+  <text x="34" y="40" font-size="12" font-weight="bold">S (3 coin tosses)</text>
+  <g font-size="11.5" font-family="Menlo, monospace">
+    <text x="40" y="66">HHH</text><text x="40" y="88">HHT</text><text x="40" y="110">HTH</text><text x="40" y="132">THH</text>
+    <text x="130" y="66">HTT</text><text x="130" y="88">THT</text><text x="130" y="110">TTH</text><text x="130" y="132">TTT</text>
+  </g>
+  <line x1="390" y1="160" x2="660" y2="160" stroke="#5b6575" stroke-width="1.5"/>
+  <g font-size="12" text-anchor="middle"><text x="420" y="180">0</text><text x="500" y="180">1</text><text x="580" y="180">2</text><text x="650" y="180">3</text></g>
+  <g fill="#1f5fbf"><circle cx="420" cy="160" r="4"/><circle cx="500" cy="160" r="4"/><circle cx="580" cy="160" r="4"/><circle cx="650" cy="160" r="4"/></g>
+  <g stroke="#1f5fbf" stroke-width="1" fill="none" marker-end="url(#p2a1)" opacity="0.8">
+    <path d="M75,62 C300,40 600,60 648,152"/>
+    <path d="M75,84 C300,80 560,90 578,152"/>
+    <path d="M165,106 C300,110 470,110 500,152"/>
+    <path d="M165,128 C300,150 400,140 421,152"/>
+  </g>
+  <text x="525" y="40" font-size="12" font-weight="bold" fill="#1f5fbf" text-anchor="middle">X = number of heads</text>
+  <text x="525" y="58" font-size="10.5" fill="#5b6575" text-anchor="middle">(only 4 arrows drawn; every outcome gets one)</text>
+</svg>
+<figcaption>Figure 2.1 – A random variable turns outcomes into numbers. Here HHT ↦ 2, TTT ↦ 0.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:18%">Type</th><th style="width:38%">Possible values</th><th>Examples</th></tr>
+  <tr><td><b>Discrete</b></td><td>finite or countable list: 0, 1, 2, …</td><td>number of heads, failed payments per day, customers in a queue</td></tr>
+  <tr><td><b>Continuous</b></td><td>a whole interval of real numbers</td><td>height, waiting time for a bus, response time of an API</td></tr>
+</table>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A scorer at a cricket match. The match itself (every ball, every shot) is the outcome. The scorer writes one number for it: the total runs. That number is a random variable: a rule that turns a whole match into a number.</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+“A random variable is the probability of an event.” No. X gives numbers to <b>outcomes</b>; probabilities like P(X = 2) are then computed for events such as {X = 2}.</div>
+</section>
+
+<!-- ============================ 2. PMF ============================ -->
+<section>
+<h2>2. Discrete random variables and the PMF</h2>
+<p>For a discrete X, the <b>probability mass function</b> (PMF) gives the probability of each value:</p>
+<div class="formula">p(x) = P(X = x)
+Valid PMF:  p(x) ≥ 0 for all x,    and    Σ p(x) = 1  (over all possible x)</div>
+
+<figure>
+<svg width="680" height="200" viewBox="0 0 680 200">
+  <line x1="60" y1="160" x2="360" y2="160" stroke="#5b6575"/><line x1="60" y1="20" x2="60" y2="160" stroke="#5b6575"/>
+  <g fill="#1f5fbf">
+    <rect x="90" y="127.5" width="36" height="32.5"/><rect x="160" y="62.5" width="36" height="97.5"/>
+    <rect x="230" y="62.5" width="36" height="97.5"/><rect x="300" y="127.5" width="36" height="32.5"/>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <text x="108" y="176">0</text><text x="178" y="176">1</text><text x="248" y="176">2</text><text x="318" y="176">3</text>
+    <text x="108" y="121">1/8</text><text x="178" y="56">3/8</text><text x="248" y="56">3/8</text><text x="318" y="121">1/8</text>
+    <text x="210" y="194" fill="#5b6575">x = number of heads</text>
+  </g>
+  <g font-size="12">
+    <text x="400" y="50" font-weight="bold">X = heads in 3 fair tosses</text>
+    <text x="400" y="76">P(X = 0) = 1/8   (TTT)</text>
+    <text x="400" y="98">P(X = 1) = 3/8   (HTT, THT, TTH)</text>
+    <text x="400" y="120">P(X = 2) = 3/8</text>
+    <text x="400" y="142">P(X = 3) = 1/8</text>
+    <text x="400" y="168" fill="#1b7f4b">Sum = 8/8 = 1 ✓</text>
+  </g>
+</svg>
+<figcaption>Figure 2.2 – A PMF is a set of spikes (bars). The heights add up to 1.</figcaption>
+</figure>
+
+<div class="formula">Finding a constant: P(X = k) = c·k for k = 1, 2, 3, 4.
+  c(1 + 2 + 3 + 4) = 1  →  10c = 1  →  c = 1/10
+  P(X ≥ 3) = (3 + 4)/10 = 0.7</div>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+“Find c” questions: set the total to 1 and solve. Then double-check that every p(x) is ≥ 0 with that c.</div>
+</section>
+
+<!-- ============================ 3. CDF ============================ -->
+<section class="page-break">
+<h2>3. The cumulative distribution function (CDF)</h2>
+<p>Every random variable, discrete or continuous, has a <b>CDF</b>:</p>
+<div class="formula">F(x) = P(X ≤ x),      for every real x</div>
+<p>Four properties every CDF has:</p>
+<ol>
+  <li><b>Non-decreasing:</b> if a &lt; b then F(a) ≤ F(b).</li>
+  <li><b>Limits:</b> F(x) → 0 as x → −∞ and F(x) → 1 as x → +∞.</li>
+  <li><b>Right-continuous:</b> F(x) = lim F(x + h) as h ↓ 0.</li>
+  <li><b>Intervals:</b> P(a &lt; X ≤ b) = F(b) − F(a).</li>
+</ol>
+
+<figure>
+<svg width="680" height="210" viewBox="0 0 680 210">
+  <line x1="50" y1="170" x2="420" y2="170" stroke="#5b6575"/><line x1="70" y1="20" x2="70" y2="180" stroke="#5b6575"/>
+  <g font-size="10.5" fill="#5b6575" text-anchor="end"><text x="64" y="174">0</text><text x="64" y="104">0.5</text><text x="64" y="34">1</text></g>
+  <line x1="70" y1="30" x2="420" y2="30" stroke="#c9d2df" stroke-dasharray="3 3"/>
+  <g stroke="#1f5fbf" stroke-width="3">
+    <line x1="50" y1="170" x2="110" y2="170"/>
+    <line x1="110" y1="152.5" x2="190" y2="152.5"/>
+    <line x1="190" y1="100" x2="270" y2="100"/>
+    <line x1="270" y1="47.5" x2="350" y2="47.5"/>
+    <line x1="350" y1="30" x2="420" y2="30"/>
+  </g>
+  <g fill="#1f5fbf"><circle cx="110" cy="152.5" r="4"/><circle cx="190" cy="100" r="4"/><circle cx="270" cy="47.5" r="4"/><circle cx="350" cy="30" r="4"/></g>
+  <g fill="#fff" stroke="#1f5fbf" stroke-width="1.5"><circle cx="110" cy="170" r="4"/><circle cx="190" cy="152.5" r="4"/><circle cx="270" cy="100" r="4"/><circle cx="350" cy="47.5" r="4"/></g>
+  <g font-size="11" text-anchor="middle"><text x="110" y="190">0</text><text x="190" y="190">1</text><text x="270" y="190">2</text><text x="350" y="190">3</text></g>
+  <g font-size="11.5">
+    <text x="440" y="50" font-weight="bold">CDF of X = heads in 3 tosses</text>
+    <text x="440" y="74">F(x) = 0 for x &lt; 0</text>
+    <text x="440" y="94">F(x) = 1/8 for 0 ≤ x &lt; 1</text>
+    <text x="440" y="114">F(x) = 4/8 for 1 ≤ x &lt; 2</text>
+    <text x="440" y="134">F(x) = 7/8 for 2 ≤ x &lt; 3</text>
+    <text x="440" y="154">F(x) = 1 for x ≥ 3</text>
+    <text x="440" y="180" fill="#5b6575" font-size="10.5">jump size at x = P(X = x)</text>
+  </g>
+</svg>
+<figcaption>Figure 2.3 – A discrete CDF is a staircase. Filled dots show it is right-continuous.</figcaption>
+</figure>
+
+<div class="formula">Read off the CDF:
+P(X ≤ 1)     = F(1) = 4/8 = 0.5
+P(X &gt; 1)     = 1 − F(1) = 0.5
+P(1 &lt; X ≤ 3) = F(3) − F(1) = 1 − 0.5 = 0.5
+P(X = 2)     = F(2) − F(2⁻) = 7/8 − 4/8 = 3/8     (jump height)</div>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+For a <b>discrete</b> X, P(X &lt; b) and P(X ≤ b) can differ (the jump at b). For a <b>continuous</b> X they are equal, because P(X = b) = 0.</div>
+</section>
+
+<!-- ============================ 4. PDF ============================ -->
+<section>
+<h2>4. Continuous random variables and the PDF</h2>
+<p>A continuous X has a <b>probability density function</b> (PDF) f(x). Probability is the <b>area</b> under f:</p>
+<div class="formula">P(a ≤ X ≤ b) = ∫ₐᵇ f(x) dx
+Valid PDF:  f(x) ≥ 0  and  ∫ f(x) dx = 1  (over the whole line)
+Links:      F(x) = ∫₋∞ˣ f(t) dt,      f(x) = F′(x)</div>
+
+<figure>
+<svg width="680" height="200" viewBox="0 0 680 200">
+  <line x1="50" y1="160" x2="330" y2="160" stroke="#5b6575"/><line x1="70" y1="20" x2="70" y2="170" stroke="#5b6575"/>
+  <polygon points="70,160 170,110 170,160" fill="#9fbfee"/>
+  <polyline points="50,160 70,160 270,60 270,160 320,160" fill="none" stroke="#1f5fbf" stroke-width="2.5"/>
+  <line x1="70" y1="60" x2="270" y2="60" stroke="#c9d2df" stroke-dasharray="3 3"/>
+  <g font-size="10.5" fill="#5b6575"><text x="62" y="64" text-anchor="end">2</text><text x="62" y="114" text-anchor="end">1</text>
+    <text x="70" y="176" text-anchor="middle">0</text><text x="170" y="176" text-anchor="middle">0.5</text><text x="270" y="176" text-anchor="middle">1</text></g>
+  <text x="125" y="150" font-size="11" text-anchor="middle" fill="#13306b">area 0.25</text>
+  <text x="200" y="80" font-size="12" fill="#1f5fbf" font-weight="bold">f(x) = 2x</text>
+  <g font-size="11.5">
+    <text x="360" y="44" font-weight="bold">f(x) = 2x on [0, 1], 0 elsewhere</text>
+    <text x="360" y="68">Total area = ½ · 1 · 2 = 1 ✓</text>
+    <text x="360" y="90">P(X ≤ 0.5) = ½ · 0.5 · 1 = 0.25</text>
+    <text x="360" y="112">CDF: F(x) = x² for 0 ≤ x ≤ 1</text>
+    <text x="360" y="134">P(0.5 &lt; X ≤ 1) = 1 − 0.25 = 0.75</text>
+    <text x="360" y="158" fill="#b3261e">f(1) = 2 &gt; 1 is allowed!</text>
+  </g>
+</svg>
+<figcaption>Figure 2.4 – For a continuous X, probability is area under the density, not the height.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:26%"></th><th>Discrete (PMF)</th><th>Continuous (PDF)</th></tr>
+  <tr><td>p(x) or f(x) means</td><td>P(X = x)</td><td>density, <b>not</b> a probability</td></tr>
+  <tr><td>Can it exceed 1?</td><td>No</td><td><b>Yes</b> (only the area must be 1)</td></tr>
+  <tr><td>P(X = a)</td><td>p(a)</td><td>0 for every a</td></tr>
+  <tr><td>Total</td><td>Σ p(x) = 1</td><td>∫ f(x) dx = 1</td></tr>
+  <tr><td>CDF looks like</td><td>a staircase</td><td>a smooth (continuous) curve</td></tr>
+</table>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Rain falling on a long road. The density f(x) is how heavy the rain is at each point (millimetres per metre). The water on one exact point is zero; only a stretch of road collects water. The amount on stretch [a, b] is the area, the probability.</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+“f(x) = 1.6 at some point, so this is not a valid PDF.” Wrong: a PDF can be above 1 on a short interval. Check f ≥ 0 and total area 1 instead.</div>
+</section>
+
+<!-- ============================ 5. EXPECTATION ============================ -->
+<section class="page-break">
+<h2>5. Expectation (the mean)</h2>
+<p>The <b>expected value</b> E[X] (also μ) is the long-run average of X over many repetitions: a probability-weighted average of its values.</p>
+<div class="formula">Discrete:    E[X] = Σ x · p(x)
+Continuous:  E[X] = ∫ x · f(x) dx       (exists if Σ|x|p(x) or ∫|x|f(x)dx is finite)</div>
+
+<figure>
+<svg width="680" height="170" viewBox="0 0 680 170">
+  <line x1="60" y1="110" x2="620" y2="110" stroke="#5b6575" stroke-width="4"/>
+  <polygon points="340,114 322,150 358,150" fill="#a05e00"/>
+  <g fill="#1f5fbf">
+    <rect x="80" y="90" width="40" height="20"/><rect x="200" y="50" width="40" height="60"/>
+    <rect x="440" y="50" width="40" height="60"/><rect x="560" y="90" width="40" height="20"/>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <text x="100" y="84">1/8</text><text x="220" y="44">3/8</text><text x="460" y="44">3/8</text><text x="580" y="84">1/8</text>
+    <text x="100" y="128">0</text><text x="220" y="128">1</text><text x="460" y="128">2</text><text x="580" y="128">3</text>
+    <text x="340" y="166" font-weight="bold" fill="#a05e00">balance point E[X] = 1.5</text>
+  </g>
+</svg>
+<figcaption>Figure 2.5 – E[X] is the point where the PMF would balance like a seesaw.</figcaption>
+</figure>
+
+<div class="formula">Heads in 3 tosses: E[X] = 0(1/8) + 1(3/8) + 2(3/8) + 3(1/8) = 12/8 = 1.5
+Fair die:          E[X] = (1 + 2 + … + 6)/6 = 21/6 = 3.5
+f(x) = 2x on [0,1]: E[X] = ∫₀¹ x · 2x dx = 2/3</div>
+
+<h3>Rules of expectation</h3>
+<table>
+  <tr><th style="width:42%">Rule</th><th>Note</th></tr>
+  <tr><td>E[c] = c</td><td>a constant is its own average</td></tr>
+  <tr><td>E[aX + b] = aE[X] + b</td><td>linear change in units</td></tr>
+  <tr><td>E[X + Y] = E[X] + E[Y]</td><td><b>always</b>, even if X and Y are dependent</td></tr>
+  <tr><td>E[XY] = E[X]E[Y]</td><td>only if X, Y are independent (or uncorrelated)</td></tr>
+  <tr><td>E[g(X)] ≠ g(E[X]) in general</td><td>e.g. E[X²] ≥ (E[X])², E[1/X] ≠ 1/E[X]</td></tr>
+</table>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A tea stall that earns ₹0 on a rainy day (prob 0.2), ₹500 on a normal day (0.7) and ₹1,200 on a festival day (0.1). Expected earnings = 0 + 350 + 120 = ₹470 a day. No single day earns exactly ₹470; it is the long-run daily average.</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+E[X] need not be a value X can take (a die never shows 3.5). And E[X] need not exist at all: the Cauchy distribution has no mean.</div>
+</section>
+
+<!-- ============================ 6. LOTUS ============================ -->
+<section>
+<h2>6. Expectation of a function: LOTUS</h2>
+<p>To find E[g(X)], you do <b>not</b> need the distribution of g(X). Use the <b>law of the unconscious statistician</b> (LOTUS):</p>
+<div class="formula">E[g(X)] = Σ g(x) p(x)        or        E[g(X)] = ∫ g(x) f(x) dx</div>
+
+<figure>
+<svg width="680" height="160" viewBox="0 0 680 160">
+  <defs><marker id="p2a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <g font-size="11.5" text-anchor="middle">
+    <rect x="20" y="30" width="140" height="90" rx="8" fill="#e8f0fc" stroke="#1f5fbf"/>
+    <text x="90" y="54" font-weight="bold">X</text><text x="90" y="76">values x</text><text x="90" y="96">weights p(x)</text>
+    <line x1="160" y1="75" x2="250" y2="75" stroke="#5b6575" stroke-width="2" marker-end="url(#p2a2)"/>
+    <text x="205" y="66">apply g</text>
+    <rect x="255" y="30" width="160" height="90" rx="8" fill="#e6f4ec" stroke="#1b7f4b"/>
+    <text x="335" y="54" font-weight="bold">g(x)</text><text x="335" y="76">same weights p(x)</text><text x="335" y="96">(no new PMF needed)</text>
+    <line x1="415" y1="75" x2="505" y2="75" stroke="#5b6575" stroke-width="2" marker-end="url(#p2a2)"/>
+    <text x="460" y="66">average</text>
+    <rect x="510" y="45" width="150" height="60" rx="8" fill="#1f5fbf"/>
+    <text x="585" y="72" fill="#fff" font-weight="bold">E[g(X)]</text><text x="585" y="92" fill="#fff">= Σ g(x)p(x)</text>
+  </g>
+</svg>
+<figcaption>Figure 2.6 – LOTUS: keep the original probabilities, just replace x by g(x).</figcaption>
+</figure>
+
+<div class="formula">Fair die: E[X²] = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6 ≈ 15.17
+Compare: (E[X])² = 3.5² = 12.25   →   E[X²] ≠ (E[X])²</div>
+</section>
+
+<!-- ============================ 7. VARIANCE ============================ -->
+<section class="page-break">
+<h2>7. Variance and standard deviation</h2>
+<p>The mean tells you the centre. The <b>variance</b> tells you the spread: the average squared distance from the mean.</p>
+<div class="formula">Var(X) = E[(X − μ)²]  =  E[X²] − (E[X])²        (shortcut form)
+SD(X)  = σ = √Var(X)                              (same units as X)</div>
+
+<figure>
+<svg width="680" height="200" viewBox="0 0 680 200">
+  <line x1="40" y1="170" x2="640" y2="170" stroke="#5b6575"/>
+  <polyline fill="none" stroke="#1f5fbf" stroke-width="2.5" points="40.0,170.0 43.7,170.0 47.5,170.0 51.2,170.0 55.0,170.0 58.8,170.0 62.5,170.0 66.2,170.0 70.0,170.0 73.8,170.0 77.5,170.0 81.2,170.0 85.0,170.0 88.8,170.0 92.5,170.0 96.2,170.0 100.0,170.0 103.8,170.0 107.5,170.0 111.3,170.0 115.0,170.0 118.7,170.0 122.5,170.0 126.2,170.0 130.0,170.0 133.8,170.0 137.5,170.0 141.2,170.0 145.0,170.0 148.8,170.0 152.5,170.0 156.2,170.0 160.0,170.0 163.8,169.9 167.5,169.9 171.2,169.9 175.0,169.8 178.8,169.8 182.5,169.7 186.2,169.6 190.0,169.4 193.8,169.3 197.5,169.1 201.2,168.8 205.0,168.4 208.8,168.0 212.5,167.4 216.2,166.8 220.0,165.9 223.8,164.9 227.5,163.7 231.2,162.3 235.0,160.6 238.8,158.7 242.5,156.4 246.2,153.7 250.0,150.7 253.8,147.3 257.5,143.5 261.2,139.2 265.0,134.5 268.8,129.3 272.5,123.7 276.2,117.8 280.0,111.4 283.8,104.8 287.5,97.9 291.2,90.8 295.0,83.6 298.8,76.4 302.5,69.3 306.2,62.5 310.0,55.9 313.8,49.8 317.5,44.3 321.2,39.4 325.0,35.2 328.8,31.9 332.5,29.5 336.2,28.0 340.0,27.5 343.8,28.0 347.5,29.5 351.2,31.9 355.0,35.2 358.8,39.4 362.5,44.3 366.2,49.8 370.0,55.9 373.8,62.5 377.5,69.3 381.2,76.4 385.0,83.6 388.8,90.8 392.5,97.9 396.2,104.8 400.0,111.4 403.8,117.8 407.5,123.7 411.2,129.3 415.0,134.5 418.8,139.2 422.5,143.5 426.2,147.3 430.0,150.7 433.8,153.7 437.5,156.4 441.2,158.7 445.0,160.6 448.8,162.3 452.5,163.7 456.2,164.9 460.0,165.9 463.8,166.8 467.5,167.4 471.2,168.0 475.0,168.4 478.8,168.8 482.5,169.1 486.2,169.3 490.0,169.4 493.8,169.6 497.5,169.7 501.2,169.8 505.0,169.8 508.8,169.9 512.5,169.9 516.2,169.9 520.0,170.0 523.8,170.0 527.5,170.0 531.2,170.0 535.0,170.0 538.8,170.0 542.5,170.0 546.2,170.0 550.0,170.0 553.8,170.0 557.5,170.0 561.2,170.0 565.0,170.0 568.8,170.0 572.5,170.0 576.2,170.0 580.0,170.0 583.8,170.0 587.5,170.0 591.2,170.0 595.0,170.0 598.8,170.0 602.5,170.0 606.2,170.0 610.0,170.0 613.8,170.0 617.5,170.0 621.2,170.0 625.0,170.0 628.8,170.0 632.5,170.0 636.2,170.0 640.0,170.0"/>
+  <polyline fill="none" stroke="#a05e00" stroke-width="2.5" points="40.0,168.4 43.7,168.2 47.5,168.1 51.2,167.9 55.0,167.7 58.8,167.5 62.5,167.3 66.2,167.0 70.0,166.8 73.8,166.5 77.5,166.3 81.2,166.0 85.0,165.6 88.8,165.3 92.5,164.9 96.2,164.5 100.0,164.1 103.8,163.7 107.5,163.3 111.3,162.8 115.0,162.3 118.7,161.8 122.5,161.2 126.2,160.6 130.0,160.0 133.8,159.4 137.5,158.7 141.2,158.0 145.0,157.3 148.8,156.6 152.5,155.8 156.2,155.0 160.0,154.2 163.8,153.3 167.5,152.4 171.2,151.5 175.0,150.6 178.8,149.6 182.5,148.6 186.2,147.6 190.0,146.6 193.8,145.5 197.5,144.4 201.2,143.4 205.0,142.3 208.8,141.1 212.5,140.0 216.2,138.9 220.0,137.7 223.8,136.6 227.5,135.4 231.2,134.3 235.0,133.1 238.8,132.0 242.5,130.9 246.2,129.7 250.0,128.6 253.8,127.5 257.5,126.4 261.2,125.4 265.0,124.4 268.8,123.4 272.5,122.4 276.2,121.5 280.0,120.6 283.8,119.7 287.5,118.9 291.2,118.1 295.0,117.4 298.8,116.7 302.5,116.1 306.2,115.5 310.0,115.0 313.8,114.5 317.5,114.1 321.2,113.8 325.0,113.5 328.8,113.3 332.5,113.1 336.2,113.0 340.0,113.0 343.8,113.0 347.5,113.1 351.2,113.3 355.0,113.5 358.8,113.8 362.5,114.1 366.2,114.5 370.0,115.0 373.8,115.5 377.5,116.1 381.2,116.7 385.0,117.4 388.8,118.1 392.5,118.9 396.2,119.7 400.0,120.6 403.8,121.5 407.5,122.4 411.2,123.4 415.0,124.4 418.8,125.4 422.5,126.4 426.2,127.5 430.0,128.6 433.8,129.7 437.5,130.9 441.2,132.0 445.0,133.1 448.8,134.3 452.5,135.4 456.2,136.6 460.0,137.7 463.8,138.9 467.5,140.0 471.2,141.1 475.0,142.3 478.8,143.4 482.5,144.4 486.2,145.5 490.0,146.6 493.8,147.6 497.5,148.6 501.2,149.6 505.0,150.6 508.8,151.5 512.5,152.4 516.2,153.3 520.0,154.2 523.8,155.0 527.5,155.8 531.2,156.6 535.0,157.3 538.8,158.0 542.5,158.7 546.2,159.4 550.0,160.0 553.8,160.6 557.5,161.2 561.2,161.8 565.0,162.3 568.8,162.8 572.5,163.3 576.2,163.7 580.0,164.1 583.8,164.5 587.5,164.9 591.2,165.3 595.0,165.6 598.8,166.0 602.5,166.3 606.2,166.5 610.0,166.8 613.8,167.0 617.5,167.3 621.2,167.5 625.0,167.7 628.8,167.9 632.5,168.1 636.2,168.2 640.0,168.4"/>
+  <line x1="340" y1="20" x2="340" y2="172" stroke="#5b6575" stroke-dasharray="4 3"/>
+  <text x="340" y="188" font-size="11" text-anchor="middle">same mean μ</text>
+  <text x="400" y="50" font-size="12" fill="#1f5fbf" font-weight="bold">small variance: tightly packed</text>
+  <text x="500" y="115" font-size="12" fill="#a05e00" font-weight="bold">large variance: spread out</text>
+</svg>
+<figcaption>Figure 2.7 – Two distributions with the same mean but different variances.</figcaption>
+</figure>
+
+<div class="formula">Heads in 3 tosses: E[X²] = 0 + 3/8 + 4(3/8) + 9/8 = 24/8 = 3
+                   Var(X) = 3 − 1.5² = 0.75,   SD ≈ 0.866
+Fair die:          Var(X) = 91/6 − 3.5² = 35/12 ≈ 2.917,  SD ≈ 1.708
+f(x) = 2x on [0,1]: E[X²] = ∫ x²·2x dx = 1/2
+                   Var(X) = 1/2 − (2/3)² = 1/18 ≈ 0.056</div>
+
+<h3>Rules of variance</h3>
+<table>
+  <tr><th style="width:42%">Rule</th><th>Note</th></tr>
+  <tr><td>Var(X) ≥ 0</td><td>= 0 only if X is constant (with probability 1)</td></tr>
+  <tr><td>Var(X + b) = Var(X)</td><td>shifting does not change spread</td></tr>
+  <tr><td>Var(aX) = a²Var(X)</td><td>so SD(aX) = |a|·SD(X)</td></tr>
+  <tr><td>Var(aX + b) = a²Var(X)</td><td>combine the two</td></tr>
+  <tr><td>Var(X ± Y) = Var(X) + Var(Y)</td><td>only if X, Y independent; <b>plus</b> in both cases</td></tr>
+</table>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Two dabbawalas both deliver at 1 pm on average. One is never more than 2 minutes off; the other is sometimes 20 minutes early or late. Same mean, very different variance. Your office cares about the variance too.</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+Var(X − Y) = Var(X) − Var(Y) is <b>wrong</b>. For independent X and Y it is Var(X) + Var(Y): subtracting a random amount adds uncertainty.</div>
+</section>
+
+<!-- ============================ 8. MOMENTS ============================ -->
+<section>
+<h2>8. Moments, skewness and kurtosis</h2>
+<table>
+  <tr><th style="width:32%">Name</th><th style="width:30%">Formula</th><th>What it tells you</th></tr>
+  <tr><td>k-th (raw) moment</td><td>μ′_k = E[X^k]</td><td>1st raw moment = mean</td></tr>
+  <tr><td>k-th central moment</td><td>μ_k = E[(X − μ)^k]</td><td>2nd central moment = variance; 1st central moment = 0</td></tr>
+  <tr><td>Skewness</td><td>μ₃ / σ³</td><td>lack of symmetry: + long right tail, − long left tail</td></tr>
+  <tr><td>Kurtosis</td><td>μ₄ / σ⁴</td><td>heaviness of tails; equals 3 for a normal (excess kurtosis = kurtosis − 3)</td></tr>
+</table>
+
+<figure>
+<svg width="680" height="190" viewBox="0 0 680 190">
+  <g>
+    <polyline fill="none" stroke="#1f5fbf" stroke-width="2.5" points="20.0,150.0 21.2,135.7 22.5,122.9 23.8,111.3 25.0,100.9 26.2,91.6 27.5,83.3 28.8,76.0 30.0,69.6 31.2,63.9 32.5,59.0 33.8,54.8 35.0,51.2 36.2,48.2 37.5,45.7 38.8,43.7 40.0,42.2 41.2,41.0 42.5,40.2 43.8,39.8 45.0,39.6 46.2,39.8 47.5,40.2 48.8,40.8 50.0,41.6 51.2,42.6 52.5,43.7 53.8,45.0 55.0,46.4 56.2,48.0 57.5,49.6 58.8,51.3 60.0,53.1 61.2,54.9 62.5,56.8 63.8,58.8 65.0,60.7 66.2,62.7 67.5,64.7 68.8,66.8 70.0,68.8 71.2,70.8 72.5,72.9 73.8,74.9 75.0,76.9 76.2,78.9 77.5,80.8 78.8,82.8 80.0,84.7 81.2,86.6 82.5,88.4 83.8,90.3 85.0,92.1 86.2,93.8 87.5,95.6 88.8,97.3 90.0,98.9 91.2,100.5 92.5,102.1 93.8,103.7 95.0,105.2 96.2,106.7 97.5,108.1 98.8,109.5 100.0,110.9 101.2,112.2 102.5,113.5 103.8,114.7 105.0,116.0 106.2,117.1 107.5,118.3 108.8,119.4 110.0,120.5 111.2,121.5 112.5,122.6 113.8,123.5 115.0,124.5 116.2,125.4 117.5,126.3 118.8,127.2 120.0,128.0 121.2,128.8 122.5,129.6 123.8,130.4 125.0,131.1 126.2,131.8 127.5,132.5 128.8,133.2 130.0,133.8 131.2,134.4 132.5,135.0 133.8,135.6 135.0,136.1 136.2,136.7 137.5,137.2 138.8,137.7 140.0,138.1 141.2,138.6 142.5,139.1 143.8,139.5 145.0,139.9 146.2,140.3 147.5,140.7 148.8,141.0 150.0,141.4 151.2,141.7 152.5,142.1 153.8,142.4 155.0,142.7 156.2,143.0 157.5,143.3 158.8,143.5 160.0,143.8 161.2,144.0 162.5,144.3 163.8,144.5 165.0,144.7 166.2,144.9 167.5,145.2 168.8,145.3 170.0,145.5 171.2,145.7 172.5,145.9 173.8,146.1 175.0,146.2 176.2,146.4 177.5,146.5 178.8,146.7 180.0,146.8 181.2,146.9 182.5,147.1 183.8,147.2 185.0,147.3 186.2,147.4 187.5,147.5 188.8,147.6 190.0,147.7 191.2,147.8 192.5,147.9 193.8,148.0 195.0,148.1 196.2,148.2 197.5,148.2 198.8,148.3 200.0,148.4 201.2,148.5 202.5,148.5 203.8,148.6 205.0,148.6 206.2,148.7 207.5,148.8 208.8,148.8 210.0,148.9 211.2,148.9 212.5,149.0 213.8,149.0 215.0,149.0 216.2,149.1 217.5,149.1 218.8,149.2 220.0,149.2"/>
+    <line x1="20" y1="150" x2="220" y2="150" stroke="#5b6575"/>
+    <text x="120" y="172" font-size="11.5" text-anchor="middle" font-weight="bold">Positive skew</text>
+    <text x="120" y="186" font-size="10" text-anchor="middle" fill="#5b6575">mode &lt; median &lt; mean</text>
+  </g>
+  <g>
+    <polyline fill="none" stroke="#1b7f4b" stroke-width="2.5" points="240.0,149.8 241.2,149.7 242.5,149.7 243.8,149.6 245.0,149.5 246.2,149.5 247.5,149.4 248.8,149.3 250.0,149.2 251.2,149.1 252.5,149.0 253.8,148.8 255.0,148.6 256.2,148.4 257.5,148.2 258.8,148.0 260.0,147.7 261.2,147.4 262.5,147.1 263.8,146.8 265.0,146.4 266.2,145.9 267.5,145.4 268.8,144.9 270.0,144.3 271.2,143.7 272.5,143.0 273.8,142.2 275.0,141.4 276.2,140.5 277.5,139.6 278.8,138.5 280.0,137.4 281.2,136.2 282.5,135.0 283.8,133.6 285.0,132.1 286.2,130.6 287.5,128.9 288.8,127.2 290.0,125.3 291.2,123.4 292.5,121.4 293.8,119.3 295.0,117.0 296.2,114.7 297.5,112.3 298.8,109.8 300.0,107.2 301.2,104.6 302.5,101.8 303.8,99.0 305.0,96.2 306.2,93.3 307.5,90.3 308.8,87.3 310.0,84.3 311.2,81.3 312.5,78.3 313.8,75.3 315.0,72.3 316.2,69.3 317.5,66.4 318.8,63.6 320.0,60.8 321.2,58.1 322.5,55.5 323.8,53.0 325.0,50.7 326.2,48.5 327.5,46.4 328.8,44.5 330.0,42.8 331.2,41.2 332.5,39.9 333.8,38.7 335.0,37.7 336.2,37.0 337.5,36.5 338.8,36.1 340.0,36.0 341.2,36.1 342.5,36.5 343.8,37.0 345.0,37.7 346.2,38.7 347.5,39.9 348.8,41.2 350.0,42.8 351.2,44.5 352.5,46.4 353.8,48.5 355.0,50.7 356.2,53.0 357.5,55.5 358.8,58.1 360.0,60.8 361.2,63.6 362.5,66.4 363.8,69.3 365.0,72.3 366.2,75.3 367.5,78.3 368.8,81.3 370.0,84.3 371.2,87.3 372.5,90.3 373.8,93.3 375.0,96.2 376.2,99.0 377.5,101.8 378.8,104.6 380.0,107.2 381.2,109.8 382.5,112.3 383.8,114.7 385.0,117.0 386.2,119.3 387.5,121.4 388.8,123.4 390.0,125.3 391.2,127.2 392.5,128.9 393.8,130.6 395.0,132.1 396.2,133.6 397.5,135.0 398.8,136.2 400.0,137.4 401.2,138.5 402.5,139.6 403.8,140.5 405.0,141.4 406.2,142.2 407.5,143.0 408.8,143.7 410.0,144.3 411.2,144.9 412.5,145.4 413.8,145.9 415.0,146.4 416.2,146.8 417.5,147.1 418.8,147.4 420.0,147.7 421.2,148.0 422.5,148.2 423.8,148.4 425.0,148.6 426.2,148.8 427.5,149.0 428.8,149.1 430.0,149.2 431.2,149.3 432.5,149.4 433.8,149.5 435.0,149.5 436.2,149.6 437.5,149.7 438.8,149.7 440.0,149.8"/>
+    <line x1="240" y1="150" x2="440" y2="150" stroke="#5b6575"/>
+    <text x="340" y="172" font-size="11.5" text-anchor="middle" font-weight="bold">Symmetric (skew 0)</text>
+    <text x="340" y="186" font-size="10" text-anchor="middle" fill="#5b6575">mean = median = mode</text>
+  </g>
+  <g transform="translate(680,0) scale(-1,1)">
+    <polyline fill="none" stroke="#a05e00" stroke-width="2.5" points="20.0,150.0 21.2,135.7 22.5,122.9 23.8,111.3 25.0,100.9 26.2,91.6 27.5,83.3 28.8,76.0 30.0,69.6 31.2,63.9 32.5,59.0 33.8,54.8 35.0,51.2 36.2,48.2 37.5,45.7 38.8,43.7 40.0,42.2 41.2,41.0 42.5,40.2 43.8,39.8 45.0,39.6 46.2,39.8 47.5,40.2 48.8,40.8 50.0,41.6 51.2,42.6 52.5,43.7 53.8,45.0 55.0,46.4 56.2,48.0 57.5,49.6 58.8,51.3 60.0,53.1 61.2,54.9 62.5,56.8 63.8,58.8 65.0,60.7 66.2,62.7 67.5,64.7 68.8,66.8 70.0,68.8 71.2,70.8 72.5,72.9 73.8,74.9 75.0,76.9 76.2,78.9 77.5,80.8 78.8,82.8 80.0,84.7 81.2,86.6 82.5,88.4 83.8,90.3 85.0,92.1 86.2,93.8 87.5,95.6 88.8,97.3 90.0,98.9 91.2,100.5 92.5,102.1 93.8,103.7 95.0,105.2 96.2,106.7 97.5,108.1 98.8,109.5 100.0,110.9 101.2,112.2 102.5,113.5 103.8,114.7 105.0,116.0 106.2,117.1 107.5,118.3 108.8,119.4 110.0,120.5 111.2,121.5 112.5,122.6 113.8,123.5 115.0,124.5 116.2,125.4 117.5,126.3 118.8,127.2 120.0,128.0 121.2,128.8 122.5,129.6 123.8,130.4 125.0,131.1 126.2,131.8 127.5,132.5 128.8,133.2 130.0,133.8 131.2,134.4 132.5,135.0 133.8,135.6 135.0,136.1 136.2,136.7 137.5,137.2 138.8,137.7 140.0,138.1 141.2,138.6 142.5,139.1 143.8,139.5 145.0,139.9 146.2,140.3 147.5,140.7 148.8,141.0 150.0,141.4 151.2,141.7 152.5,142.1 153.8,142.4 155.0,142.7 156.2,143.0 157.5,143.3 158.8,143.5 160.0,143.8 161.2,144.0 162.5,144.3 163.8,144.5 165.0,144.7 166.2,144.9 167.5,145.2 168.8,145.3 170.0,145.5 171.2,145.7 172.5,145.9 173.8,146.1 175.0,146.2 176.2,146.4 177.5,146.5 178.8,146.7 180.0,146.8 181.2,146.9 182.5,147.1 183.8,147.2 185.0,147.3 186.2,147.4 187.5,147.5 188.8,147.6 190.0,147.7 191.2,147.8 192.5,147.9 193.8,148.0 195.0,148.1 196.2,148.2 197.5,148.2 198.8,148.3 200.0,148.4 201.2,148.5 202.5,148.5 203.8,148.6 205.0,148.6 206.2,148.7 207.5,148.8 208.8,148.8 210.0,148.9 211.2,148.9 212.5,149.0 213.8,149.0 215.0,149.0 216.2,149.1 217.5,149.1 218.8,149.2 220.0,149.2"/>
+    <line x1="20" y1="150" x2="220" y2="150" stroke="#5b6575"/>
+  </g>
+  <text x="560" y="172" font-size="11.5" text-anchor="middle" font-weight="bold">Negative skew</text>
+  <text x="560" y="186" font-size="10" text-anchor="middle" fill="#5b6575">mean &lt; median &lt; mode</text>
+</svg>
+<figcaption>Figure 2.8 – The sign of the skewness tells you which side has the long tail.</figcaption>
+</figure>
+
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Salaries in a company: most people earn a modest amount, a few top managers earn crores. The long tail is on the right, so the skew is <b>positive</b>, and the mean salary is pulled above the median.</div>
+<div class="box tip"><b class="lbl">Exam tip</b>
+Right (positive) skew: mean &gt; median. Left (negative) skew: mean &lt; median. The mean always moves toward the long tail.</div>
+</section>
+
+<!-- ============================ 9. MGF ============================ -->
+<section class="page-break">
+<h2>9. Moment generating functions (MGF)</h2>
+<p>The <b>MGF</b> packs every moment of X into one function:</p>
+<div class="formula">M_X(t) = E[e^{tX}]     (for t in an interval around 0 where it is finite)
+M_X(0) = 1
+M′_X(0) = E[X],   M″_X(0) = E[X²],   M_X⁽ᵏ⁾(0) = E[X^k]</div>
+<p>Why it is useful:</p>
+<ul>
+  <li><b>Moments:</b> differentiate and put t = 0.</li>
+  <li><b>Uniqueness:</b> if two RVs have the same MGF on an interval around 0, they have the same distribution.</li>
+  <li><b>Sums:</b> if X and Y are independent, M_{X+Y}(t) = M_X(t) · M_Y(t). This is the easiest way to find the distribution of a sum.</li>
+  <li><b>Linear change:</b> M_{aX+b}(t) = e^{bt} M_X(at).</li>
+</ul>
+
+<figure>
+<svg width="680" height="150" viewBox="0 0 680 150">
+  <defs><marker id="p2a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"/></marker></defs>
+  <g font-size="11.5" text-anchor="middle">
+    <rect x="20" y="45" width="150" height="56" rx="8" fill="#1f5fbf"/><text x="95" y="70" fill="#fff" font-weight="bold">M(t) = E[e^{tX}]</text><text x="95" y="88" fill="#fff">one function</text>
+    <line x1="170" y1="73" x2="250" y2="30" stroke="#5b6575" marker-end="url(#p2a3)"/>
+    <line x1="170" y1="73" x2="250" y2="73" stroke="#5b6575" marker-end="url(#p2a3)"/>
+    <line x1="170" y1="73" x2="250" y2="118" stroke="#5b6575" marker-end="url(#p2a3)"/>
+    <rect x="255" y="12" width="180" height="34" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="345" y="34">M′(0) = E[X]</text>
+    <rect x="255" y="56" width="180" height="34" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="345" y="78">M″(0) = E[X²]</text>
+    <rect x="255" y="100" width="180" height="34" rx="6" fill="#e8f0fc" stroke="#1f5fbf"/><text x="345" y="122">M⁽ᵏ⁾(0) = E[Xᵏ]</text>
+    <text x="555" y="60">Var = M″(0) − (M′(0))²</text>
+    <text x="555" y="90" fill="#5b6575" font-size="10.5">independent sum ⇒ multiply MGFs</text>
+  </g>
+</svg>
+<figcaption>Figure 2.9 – Each derivative of the MGF at 0 gives the next raw moment.</figcaption>
+</figure>
+
+<div class="formula">Example: M(t) = (1/3) + (2/3)e^t      (a Bernoulli with p = 2/3)
+  M′(t) = (2/3)e^t       → E[X]  = M′(0) = 2/3
+  M″(t) = (2/3)e^t       → E[X²] = 2/3
+  Var(X) = 2/3 − 4/9 = 2/9
+
+Example: M(t) = exp(3t + 2t²) is the MGF of N(μ, σ²) with
+  μt + σ²t²/2 = 3t + 2t²  →  μ = 3, σ² = 4</div>
+
+<table>
+  <tr><th style="width:30%">Distribution</th><th>MGF M(t)</th></tr>
+  <tr><td>Bernoulli(p)</td><td>1 − p + pe^t</td></tr>
+  <tr><td>Binomial(n, p)</td><td>(1 − p + pe^t)ⁿ</td></tr>
+  <tr><td>Poisson(λ)</td><td>exp(λ(e^t − 1))</td></tr>
+  <tr><td>Exponential(λ)</td><td>λ/(λ − t), for t &lt; λ</td></tr>
+  <tr><td>Normal(μ, σ²)</td><td>exp(μt + σ²t²/2)</td></tr>
+</table>
+
+<div class="box trap"><b class="lbl">Common trap</b>
+The <b>first</b> derivative at 0 is the mean, but the <b>second</b> derivative at 0 is E[X²], not the variance. Subtract the square of the mean.</div>
+</section>
+
+<!-- ============================ 10. MEDIAN, QUANTILES ============================ -->
+<section>
+<h2>10. Median, mode and quantiles</h2>
+<ul>
+  <li>The <b>median</b> m is a point with P(X ≤ m) ≥ ½ and P(X ≥ m) ≥ ½. For a continuous X, solve F(m) = 0.5.</li>
+  <li>The <b>mode</b> is the most likely value: the largest p(x), or the peak of f(x).</li>
+  <li>The <b>p-th quantile</b> x_p solves F(x_p) = p. Quartiles are p = 0.25, 0.5, 0.75; the 95th percentile is p = 0.95.</li>
+</ul>
+
+<figure>
+<svg width="680" height="190" viewBox="0 0 680 190">
+  <line x1="60" y1="160" x2="380" y2="160" stroke="#5b6575"/><line x1="80" y1="20" x2="80" y2="170" stroke="#5b6575"/>
+  <polyline fill="none" stroke="#1f5fbf" stroke-width="2.5" points="80,160 100,159.4 120,157.6 140,154.6 160,150.4 180,145 200,138.4 220,130.6 240,121.6 260,111.4 280,100 300,87.4 320,73.6 340,58.6 360,42.4 380,25"/>
+  <line x1="80" y1="92.5" x2="292.8" y2="92.5" stroke="#b3261e" stroke-dasharray="4 3"/>
+  <line x1="292.8" y1="92.5" x2="292.8" y2="160" stroke="#b3261e" stroke-dasharray="4 3"/>
+  <circle cx="292.8" cy="92.5" r="4" fill="#b3261e"/>
+  <g font-size="10.5" fill="#5b6575"><text x="74" y="96" text-anchor="end">0.5</text><text x="74" y="29" text-anchor="end">1</text>
+  <text x="80" y="176" text-anchor="middle">0</text><text x="380" y="176" text-anchor="middle">1</text><text x="292.8" y="176" text-anchor="middle" fill="#b3261e">0.707</text></g>
+  <g font-size="11.5">
+    <text x="410" y="48" font-weight="bold">f(x) = 2x on [0, 1]</text>
+    <text x="410" y="72">CDF F(x) = x²</text>
+    <text x="410" y="94">Median: m² = 0.5 → m = 1/√2 ≈ 0.707</text>
+    <text x="410" y="116">Mean = 2/3 ≈ 0.667</text>
+    <text x="410" y="138">Mode = 1 (where f peaks)</text>
+    <text x="410" y="162" fill="#5b6575" font-size="10.5">left-skewed: mean &lt; median &lt; mode</text>
+  </g>
+</svg>
+<figcaption>Figure 2.10 – To find a quantile, go across from p on the CDF and drop down to x.</figcaption>
+</figure>
+
+<div class="box tip"><b class="lbl">Exam tip</b>
+A service-level target such as “95% of requests finish within 200 ms” is a statement about the <b>95th percentile</b>: F(200) ≥ 0.95. It says nothing about the mean.</div>
+</section>
+
+<!-- ============================ 11. REVISION ============================ -->
+<section class="page-break">
+<h2>11. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+  <li>A random variable is a <b>function</b> S → ℝ.</li>
+  <li>PMF: p(x) = P(X = x), each ≥ 0, sum 1.</li>
+  <li>PDF: f ≥ 0, area 1, can exceed 1; P(X = a) = 0.</li>
+  <li>CDF F(x) = P(X ≤ x): non-decreasing, 0 to 1, right-continuous.</li>
+  <li>E[X] is the balance point; it need not be a possible value.</li>
+  <li><b>Linearity</b>: E[X + Y] = E[X] + E[Y] always.</li>
+  <li>E[g(X)] by LOTUS; E[g(X)] ≠ g(E[X]) in general.</li>
+  <li>Var(aX + b) = a²Var(X); shift does nothing.</li>
+  <li>Var(X ± Y) = Var X + Var Y for independent X, Y.</li>
+  <li>MGF: k-th derivative at 0 = E[X^k]; product for independent sums.</li>
+  <li>Positive skew: mean &gt; median.</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">E[X] = Σ x p(x)  /  ∫ x f(x) dx
+E[g(X)] = Σ g(x)p(x)
+Var X = E[X²] − (E[X])²
+SD = √Var
+P(a&lt;X≤b) = F(b) − F(a)
+f(x) = F′(x)
+M(t) = E[e^{tX}]
+E[X^k] = M⁽ᵏ⁾(0)
+die: E = 3.5, Var = 35/12
+3 tosses: E = 1.5, Var = 0.75
+f=2x on [0,1]: E = 2/3, Var = 1/18</div>
+</div>
+</div>
+
+<h3>Symptom → answer map</h3>
+<table>
+  <tr><th>If the question says …</th><th>The answer is about …</th></tr>
+  <tr><td>“find c so that … is a PMF/PDF”</td><td>set the total (sum or integral) to 1</td></tr>
+  <tr><td>P(X = a) for a continuous X</td><td>0</td></tr>
+  <tr><td>given F(x), find f(x)</td><td>differentiate</td></tr>
+  <tr><td>given f(x), find P(X ≤ a)</td><td>integrate up to a (or use F(a))</td></tr>
+  <tr><td>Var(aX + b), SD after a unit change</td><td>a²Var(X); SD multiplies by |a|</td></tr>
+  <tr><td>E[X²] from mean and variance</td><td>Var + mean²</td></tr>
+  <tr><td>MGF given, find mean/variance</td><td>M′(0); then M″(0) − M′(0)²</td></tr>
+  <tr><td>MGF of the form exp(at + bt²)</td><td>normal with μ = a, σ² = 2b</td></tr>
+  <tr><td>“fair price”, “break-even premium”</td><td>expected value</td></tr>
+  <tr><td>“95% within …”</td><td>95th percentile, F(x) = 0.95</td></tr>
+</table>
+</section>
+
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1>Workbook – Chapter 2: Random Variables, Expectation and Variance</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 40 minutes · Don’t look back at the notes.</p>
+
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+
+<div class="q"><div class="stem"><span class="num">Q1.</span>A random variable is best described as:</div>
+<div class="opts one"><div>(a) a variable whose value the experimenter chooses</div><div>(b) a function that assigns a real number to each outcome of the sample space</div><div>(c) the probability of an event</div><div>(d) an event with probability between 0 and 1</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q2.</span>For a continuous random variable X with PDF f, P(X = a) equals:</div>
+<div class="opts"><div>(a) f(a)</div><div>(b) F(a)</div><div>(c) 1 − F(a)</div><div>(d) 0</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q3.</span>Which of these is NOT a property of every CDF F?</div>
+<div class="opts one"><div>(a) F is continuous everywhere</div><div>(b) F is non-decreasing</div><div>(c) F(x) → 0 as x → −∞</div><div>(d) F is right-continuous</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q4.</span>Var(X) is equal to:</div>
+<div class="opts"><div>(a) (E[X])² − E[X²]</div><div>(b) E[X²]</div><div>(c) E[X²] − (E[X])²</div><div>(d) E[(X − 1)²]</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q5.</span>For constants a and b, E[aX + b] equals:</div>
+<div class="opts"><div>(a) aE[X] + b</div><div>(b) a²E[X] + b</div><div>(c) aE[X]</div><div>(d) E[X] + b</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q6.</span>A function f is a valid PDF if and only if:</div>
+<div class="opts one"><div>(a) 0 ≤ f(x) ≤ 1 for all x</div><div>(b) f(x) ≥ 0 for all x and ∫ f(x) dx = 1</div><div>(c) f is increasing</div><div>(d) f(x) = P(X = x) for all x</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q7.</span>The k-th derivative of the MGF M_X(t), evaluated at t = 0, gives:</div>
+<div class="opts"><div>(a) the k-th central moment</div><div>(b) P(X = k)</div><div>(c) the variance</div><div>(d) E[X^k]</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q8.</span>For a continuous random variable, the derivative of the CDF, F′(x), is:</div>
+<div class="opts"><div>(a) P(X = x)</div><div>(b) 1 − F(x)</div><div>(c) the PDF f(x)</div><div>(d) E[X]</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q9.</span>A distribution with a long tail to the right has skewness that is:</div>
+<div class="opts"><div>(a) positive</div><div>(b) negative</div><div>(c) zero</div><div>(d) always undefined</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q10.</span>Var(X + 5) equals:</div>
+<div class="opts"><div>(a) Var(X) + 5</div><div>(b) Var(X) + 25</div><div>(c) 5·Var(X)</div><div>(d) Var(X)</div></div></div>
+
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+
+<div class="q"><div class="stem"><span class="num">Q11.</span>A call centre models (i) the number of calls in an hour and (ii) the length of each call. How should they be modelled?</div>
+<div class="opts one"><div>(a) Both continuous, with PDFs</div><div>(b) Both discrete, with PMFs</div><div>(c) Number of calls is discrete (PMF); call length is continuous (PDF)</div><div>(d) Number of calls is continuous; call length is discrete</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q12.</span>A travel-insurance policy pays ₹1,00,000 if a trip is cancelled (probability 0.002) and nothing otherwise. Ignoring costs and profit, what is the break-even premium?</div>
+<div class="opts"><div>(a) ₹200</div><div>(b) ₹2,000</div><div>(c) ₹20</div><div>(d) ₹1,00,000</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q13.</span>A data scientist fits a density and finds f(2) = 1.6. She says the model is invalid because a probability cannot exceed 1. Which explanation is correct?</div>
+<div class="opts one"><div>(a) She is right; every density must stay below 1</div><div>(b) A density value is not a probability; it can exceed 1 as long as f ≥ 0 and the total area is 1</div><div>(c) The model is valid only if f(2) is below 1/2</div><div>(d) She should divide f by 1.6 at every point</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q14.</span>Two mutual-fund schemes both have an expected yearly return of 8%. Scheme P has SD 2%, scheme Q has SD 9%. A retired investor wants a steady income. What should be done?</div>
+<div class="opts one"><div>(a) Pick Q, because a higher SD means higher return</div><div>(b) Either; equal means make them identical</div><div>(c) Pick Q, because its variance is lower</div><div>(d) Pick P, because the same mean with a smaller SD means less risk</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q15.</span>Delivery times have SD 12 minutes. A report must give the spread in hours. What are the new SD and variance?</div>
+<div class="opts one"><div>(a) SD 12, variance 144</div><div>(b) SD 0.2 hour, variance 0.04 hour²</div><div>(c) SD 0.2 hour, variance 0.2 hour²</div><div>(d) SD 720 hours, variance 0.04</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q16.</span>At a fair, you pay ₹10 to roll a fair die and receive ₹3 × (face value). What is your expected gain per game?</div>
+<div class="opts"><div>(a) −₹0.50</div><div>(b) ₹0</div><div>(c) +₹0.50</div><div>(d) +₹10.50</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q17.</span>An HR report gives the mean salary as the “typical salary” in a firm where a few directors earn very large amounts. What is the better choice?</div>
+<div class="opts one"><div>(a) Report the median: the distribution is right-skewed and the mean is pulled up by the few large salaries</div><div>(b) Report the mean: it is always the typical value</div><div>(c) Report the mode, which equals the mean here</div><div>(d) Report the variance</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q18.</span>A developer needs the average of 1/X (requests per second, where X is the response time). He uses 1/E[X]. What is the issue?</div>
+<div class="opts one"><div>(a) None; E[1/X] = 1/E[X] always</div><div>(b) He should use E[X]²</div><div>(c) 1/X has no expectation</div><div>(d) Expectation is linear only for linear functions; in general E[1/X] ≠ 1/E[X], so use LOTUS</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q19.</span>An API contract promises “95% of requests complete within 200 ms”. In terms of the response-time CDF F, this means:</div>
+<div class="opts one"><div>(a) E[X] ≤ 200 ms</div><div>(b) F(200) ≥ 0.95, i.e. the 95th percentile is at most 200 ms</div><div>(c) f(200) = 0.95</div><div>(d) P(X = 200) = 0.95</div></div></div>
+
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q"><div class="stem"><span class="num">Q20.</span>E[X + Y] = E[X] + E[Y] holds even when X and Y are dependent.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q21.</span>The variance of a random variable can be negative when its values are negative.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q22.</span>Every CDF is a non-decreasing function.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q23.</span>For a continuous X, P(X ≤ a) is always strictly larger than P(X &lt; a).</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q24.</span>If X and Y are independent, Var(X − Y) = Var(X) − Var(Y).</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q25.</span>If Var(X) = 0, then X equals a constant with probability 1.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q26.</span>If an MGF exists in an interval around 0, it determines the distribution uniquely.</div><div class="tf">True / False</div></div>
+<div class="q"><div class="stem"><span class="num">Q27.</span>The expected value of a discrete random variable must be one of its possible values.</div><div class="tf">True / False</div></div>
+
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+
+<div class="q"><div class="stem"><span class="num">Q28.</span>P(X = k) = c·k for k = 1, 2, 3, 4 (and 0 otherwise). What is c?</div>
+<div class="opts"><div>(a) 1/10</div><div>(b) 1/4</div><div>(c) 1/24</div><div>(d) 1/16</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q29.</span>For the PMF in Q28, what is E[X]?</div>
+<div class="opts"><div>(a) 2.5</div><div>(b) 2</div><div>(c) 3</div><div>(d) 3.5</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q30.</span>X has PDF f(x) = 3x² on [0, 1]. What is P(X ≤ 0.5)?</div>
+<div class="opts"><div>(a) 0.5</div><div>(b) 0.25</div><div>(c) 0.375</div><div>(d) 0.125</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q31.</span>E[X] = 4 and Var(X) = 9. What is E[X²]?</div>
+<div class="opts"><div>(a) 13</div><div>(b) 25</div><div>(c) 16</div><div>(d) 7</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q32.</span>Var(X) = 2. What is Var(3X − 5)?</div>
+<div class="opts"><div>(a) 6</div><div>(b) 1</div><div>(c) 18</div><div>(d) 13</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q33.</span>X has PDF f(x) = 2x on [0, 1]. What is E[X]?</div>
+<div class="opts"><div>(a) 2/3</div><div>(b) 1/2</div><div>(c) 1/3</div><div>(d) 3/4</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q34.</span>X has CDF F(x) = 1 − e^{−2x} for x ≥ 0. What is P(X &gt; 1), to three decimals?</div>
+<div class="opts"><div>(a) 0.865</div><div>(b) 0.500</div><div>(c) 0.368</div><div>(d) 0.135</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q35.</span>X has MGF M(t) = exp(3t + 2t²). What is Var(X)?</div>
+<div class="opts"><div>(a) 2</div><div>(b) 4</div><div>(c) 3</div><div>(d) 13</div></div></div>
+
+<div class="q"><div class="stem"><span class="num">Q36.</span>X is the face of a fair die. What is Var(X), to two decimals?</div>
+<div class="opts"><div>(a) 3.50</div><div>(b) 1.71</div><div>(c) 2.92</div><div>(d) 15.17</div></div></div>
+</section>
+
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break">
+<h1>Answer key with short explanations</h1>
+<table class="key" style="break-inside:auto;">
+  <tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+  <tr><td>1</td><td>b</td><td>X : S → ℝ. The randomness comes from the outcome.</td></tr>
+  <tr><td>2</td><td>d</td><td>A single point has zero area under the density.</td></tr>
+  <tr><td>3</td><td>a</td><td>Discrete CDFs jump, so they are not continuous; they are only right-continuous.</td></tr>
+  <tr><td>4</td><td>c</td><td>The shortcut formula. (a) has the sign reversed.</td></tr>
+  <tr><td>5</td><td>a</td><td>Expectation is linear.</td></tr>
+  <tr><td>6</td><td>b</td><td>Non-negative and total area 1. A density can exceed 1.</td></tr>
+  <tr><td>7</td><td>d</td><td>Raw moments: M⁽ᵏ⁾(0) = E[X^k].</td></tr>
+  <tr><td>8</td><td>c</td><td>f = F′ wherever F is differentiable.</td></tr>
+  <tr><td>9</td><td>a</td><td>Long right tail = positive skew; mean &gt; median.</td></tr>
+  <tr><td>10</td><td>d</td><td>Shifting by a constant does not change spread.</td></tr>
+  <tr><td>11</td><td>c</td><td>Counts take values 0, 1, 2, …; time takes any value in an interval.</td></tr>
+  <tr><td>12</td><td>a</td><td>E[payout] = 1,00,000 × 0.002 = ₹200.</td></tr>
+  <tr><td>13</td><td>b</td><td>Density ≠ probability; only areas are probabilities.</td></tr>
+  <tr><td>14</td><td>d</td><td>SD measures risk. Same mean, lower SD → steadier returns.</td></tr>
+  <tr><td>15</td><td>b</td><td>X/60: SD = 12/60 = 0.2 h, variance = 0.2² = 0.04 h².</td></tr>
+  <tr><td>16</td><td>c</td><td>E[3X] − 10 = 3(3.5) − 10 = +0.50.</td></tr>
+  <tr><td>17</td><td>a</td><td>Right skew drags the mean up; the median is robust.</td></tr>
+  <tr><td>18</td><td>d</td><td>1/x is not linear (it is convex for x &gt; 0), so E[1/X] ≥ 1/E[X] by Jensen. Use E[1/X] = ∫(1/x)f(x)dx.</td></tr>
+  <tr><td>19</td><td>b</td><td>A percentile statement: P(X ≤ 200) ≥ 0.95.</td></tr>
+  <tr><td>20</td><td>T</td><td>Linearity needs no independence.</td></tr>
+  <tr><td>21</td><td>F</td><td>Variance is an average of squares, so it is always ≥ 0.</td></tr>
+  <tr><td>22</td><td>T</td><td>A larger x includes more outcomes.</td></tr>
+  <tr><td>23</td><td>F</td><td>They are equal, since P(X = a) = 0.</td></tr>
+  <tr><td>24</td><td>F</td><td>Var(X − Y) = Var(X) + Var(Y) for independent X, Y.</td></tr>
+  <tr><td>25</td><td>T</td><td>Zero spread means no randomness (almost surely).</td></tr>
+  <tr><td>26</td><td>T</td><td>The uniqueness theorem for MGFs.</td></tr>
+  <tr><td>27</td><td>F</td><td>A fair die has mean 3.5.</td></tr>
+  <tr><td>28</td><td>a</td><td>c(1 + 2 + 3 + 4) = 10c = 1.</td></tr>
+  <tr><td>29</td><td>c</td><td>Σ k·k/10 = (1 + 4 + 9 + 16)/10 = 3.</td></tr>
+  <tr><td>30</td><td>d</td><td>F(x) = x³, so F(0.5) = 0.125.</td></tr>
+  <tr><td>31</td><td>b</td><td>E[X²] = Var + mean² = 9 + 16 = 25.</td></tr>
+  <tr><td>32</td><td>c</td><td>3² × 2 = 18; the −5 does nothing.</td></tr>
+  <tr><td>33</td><td>a</td><td>∫₀¹ 2x² dx = 2/3.</td></tr>
+  <tr><td>34</td><td>d</td><td>1 − F(1) = e^{−2} ≈ 0.135.</td></tr>
+  <tr><td>35</td><td>b</td><td>Normal MGF exp(μt + σ²t²/2): σ²/2 = 2, so σ² = 4.</td></tr>
+  <tr><td>36</td><td>c</td><td>91/6 − 3.5² = 35/12 ≈ 2.92. (b) is the SD, (d) is E[X²].</td></tr>
+</table>
+
+<div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready for Chapter 3 (Standard Distributions). <b>26–31:</b> redo the worked examples in Sections 5 and 7. <b>Below 26:</b> reread Sections 3, 4 and 7; the PDF/CDF link and the variance rules carry most of the marks.</div>
+</section>
