@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR Ch9 – Image Analysis and Synthesis; Text and Healthcare Applications</title>
+<link rel="stylesheet" href="../../../assets/notes.css"><link rel="stylesheet" href="../../../assets/web.css">
+</head><body data-quiz="csda-iitp/sem1/pr/ch09"><nav class="topnav"><a href="../../../index.html">Home</a><a href="index.html">PR chapters</a><a href="ch08.html">← Chapter 8</a><a href="#workbook">Jump to workbook</a><span class="sp"></span></nav><!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+<div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ESD 6102 (Elective I)</div>
+<h1>Pattern Recognition</h1>
+<div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 9: Image Analysis and Synthesis; Text and Healthcare Applications</b></div>
+<div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">Image features, CNNs, generative models, bag-of-words and TF-IDF, text classifiers, and pattern recognition in medicine</div>
+<div>
+<span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+<span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+</div>
+<h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+<svg height="120" viewbox="0 0 680 120" width="680">
+<g font-size="10.5" text-anchor="middle">
+<text fill="#a05e00" font-size="11" font-weight="bold" x="116" y="14">FOUNDATIONS</text>
+<text fill="#1b7f4b" font-size="11" font-weight="bold" x="341" y="14">CLASSIFIERS</text>
+<text fill="#5b6575" font-size="11" font-weight="bold" x="528" y="14">CLUSTER · FEATURES</text>
+<text fill="#b3261e" font-size="11" font-weight="bold" x="641" y="14">APPS</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="5" y="24"></rect><text x="41" y="44">Ch 1 ✓</text><text x="41" y="60">Intro</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="80" y="24"></rect><text x="116" y="44">Ch 2 ✓</text><text x="116" y="60">Bayes</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="155" y="24"></rect><text x="191" y="44">Ch 3 ✓</text><text x="191" y="60">Estimation</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="230" y="24"></rect><text x="266" y="44">Ch 4 ✓</text><text x="266" y="60">Linear · kNN</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="305" y="24"></rect><text x="341" y="44">Ch 5 ✓</text><text x="341" y="60">SVM · NN</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="380" y="24"></rect><text x="416" y="44">Ch 6 ✓</text><text x="416" y="60">HMM · MRF</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="455" y="24"></rect><text x="491" y="44">Ch 7 ✓</text><text x="491" y="60">Clustering</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="530" y="24"></rect><text x="566" y="44">Ch 8 ✓</text><text x="566" y="60">Features</text>
+<rect fill="#1f5fbf" height="48" rx="6" width="72" x="605" y="24"></rect><text fill="#fff" font-weight="bold" x="641" y="44">Ch 9</text><text fill="#fff" font-weight="bold" x="641" y="60">Image · Text</text>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="227.5" x2="227.5" y1="22" y2="76"></line>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="452.5" x2="452.5" y1="22" y2="76"></line>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="602.5" x2="602.5" y1="22" y2="76"></line>
+<text fill="#5b6575" font-size="10.5" x="340" y="100">Syllabus: analysis and synthesis of image information; applications in text and healthcare</text>
+</g></svg>
+<div class="box oneline" style="margin-top:14px;">
+<b class="lbl">What you will be able to answer after this chapter</b>
+<ul>
+<li>Describe classic <b>image features</b>: histograms, edges, HOG, SIFT, texture.</li>
+<li>Compute <b>convolution output sizes</b> and parameter counts for a CNN layer.</li>
+<li>Explain <b>image synthesis</b> with autoencoders, VAEs, GANs and diffusion models.</li>
+<li>Represent text with <b>bag-of-words, TF-IDF</b> and embeddings; classify with naive Bayes.</li>
+<li>Use <b>sensitivity, specificity and predictive values</b> in medical tests.</li>
+<li>Handle <b>class imbalance, data leakage and fairness</b> in real applications.</li>
+</ul>
+</div>
+<h3>What is inside</h3>
+<ol class="toc" style="columns:2;">
+<li>The image analysis pipeline</li>
+<li>Classic image features</li>
+<li>Convolutional neural networks</li>
+<li>Image synthesis</li>
+<li>Representing text</li>
+<li>Text classification</li>
+<li>Sequences in text</li>
+<li>Healthcare: measuring a test</li>
+<li>Healthcare applications and pitfalls</li>
+<li>Course wrap-up</li>
+<li>Revision sheet</li>
+<li>From your past quizzes</li>
+<li>Workbook and answer key</li>
+</ol>
+</section>
+<!-- ============================ 1. PIPELINE ============================ -->
+<section class="page-break">
+<h2>1. The image analysis pipeline</h2>
+<p>The syllabus asks for the <b>analysis</b> (recognising what is in an image) and <b>synthesis</b> (generating images) of image information. Analysis follows the general pattern recognition pipeline of Chapter 1, adapted to pixels.</p>
+<figure>
+<svg height="150" viewbox="0 0 680 150" width="680">
+<defs><marker id="r9a1" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g font-size="11" text-anchor="middle">
+<rect fill="#e8f0fc" height="56" rx="8" stroke="#1f5fbf" width="110" x="10" y="40"></rect><text font-weight="bold" x="65" y="64">Acquire</text><text font-size="9.5" x="65" y="82">camera, scanner, MRI</text>
+<rect fill="#e8f0fc" height="56" rx="8" stroke="#1f5fbf" width="110" x="145" y="40"></rect><text font-weight="bold" x="200" y="64">Pre-process</text><text font-size="9.5" x="200" y="82">denoise, normalise</text>
+<rect fill="#fff3dc" height="56" rx="8" stroke="#a05e00" width="110" x="280" y="40"></rect><text font-weight="bold" x="335" y="64">Segment</text><text x="335" y="82">find regions (MRF!)</text>
+<rect fill="#fff3dc" height="56" rx="8" stroke="#a05e00" width="110" x="415" y="40"></rect><text font-weight="bold" x="470" y="64">Features</text><text font-size="9.5" x="470" y="82">shape, texture, colour</text>
+<rect fill="#e8f7ee" height="56" rx="8" stroke="#1b7f4b" width="120" x="550" y="40"></rect><text font-weight="bold" x="610" y="64">Classify</text><text x="610" y="82">SVM, kNN, CNN</text>
+</g>
+<g marker-end="url(#r9a1)" stroke="#5b6575" stroke-width="1.8"><line x1="120" x2="143" y1="68" y2="68"></line><line x1="255" x2="278" y1="68" y2="68"></line><line x1="390" x2="413" y1="68" y2="68"></line><line x1="525" x2="548" y1="68" y2="68"></line></g>
+<text fill="#5b6575" font-size="11" text-anchor="middle" x="340" y="130">A CNN learns the middle three stages together from data (“end-to-end”).</text>
+</svg>
+<figcaption>Figure 9.1 – Classic image analysis: each stage is designed by hand; deep learning merges them.</figcaption>
+</figure>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A traffic police camera reading number plates on the Outer Ring Road: capture the frame, clean up glare, find the plate rectangle, cut out each character, then recognise each character. Every stage can fail, and an error early on spoils everything after it.</div>
+</section>
+<!-- ============================ 2. CLASSIC FEATURES ============================ -->
+<section>
+<h2>2. Classic image features</h2>
+<table>
+<tr><th style="width:22%">Feature</th><th style="width:38%">What it captures</th><th>Invariant to</th></tr>
+<tr><td>Colour / grey histogram</td><td>how often each intensity occurs (256 bins for 8-bit grey)</td><td>translation, rotation; not lighting</td></tr>
+<tr><td>Edges (Sobel, Canny)</td><td>strong intensity changes: object outlines</td><td>constant brightness shift</td></tr>
+<tr><td>Texture (GLCM, LBP)</td><td>repeating local patterns: contrast, coarseness</td><td>LBP: monotonic lighting changes</td></tr>
+<tr><td>Shape (moments, Fourier descriptors)</td><td>region outline (Chapter 8)</td><td>translation, scale, rotation</td></tr>
+<tr><td>HOG</td><td>histograms of gradient directions in small cells; classic pedestrian detector with a linear SVM (Dalal and Triggs, 2005)</td><td>small shifts, lighting (block normalisation)</td></tr>
+<tr><td>SIFT (Lowe, 2004)</td><td>keypoints with 128-D gradient descriptors</td><td>scale, rotation, partly lighting and viewpoint</td></tr>
+</table>
+<figure>
+<svg height="190" viewbox="0 0 680 190" width="680">
+<g transform="translate(30,20)">
+<rect fill="#e8f0fc" height="120" stroke="#c9d2df" width="120"></rect><rect fill="#13306b" height="120" width="60" x="60"></rect>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="60" y="140">image: light | dark</text>
+</g>
+<g transform="translate(190,20)">
+<g font-family="monospace" font-size="12" text-anchor="middle">
+<rect fill="#f6f8fb" height="90" stroke="#c9d2df" width="90"></rect>
+<text x="15" y="22">−1</text><text x="45" y="22">0</text><text x="75" y="22">+1</text>
+<text x="15" y="52">−2</text><text x="45" y="52">0</text><text x="75" y="52">+2</text>
+<text x="15" y="82">−1</text><text x="45" y="82">0</text><text x="75" y="82">+1</text>
+</g>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="45" y="110">Sobel Gx</text>
+</g>
+<g transform="translate(320,20)">
+<rect fill="#13306b" height="120" width="120"></rect><rect fill="#fff" height="120" width="10" x="55"></rect>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="60" y="140">response: the edge</text>
+</g>
+<g font-size="11.5">
+<text x="470" y="40">Gradient magnitude</text>
+<text x="470" y="58">|∇I| = √(Gx² + Gy²)</text>
+<text x="470" y="80">Example: Gx = 3, Gy = 4 → 5</text>
+<text x="470" y="102">Direction θ = atan2(Gy, Gx)</text>
+<text fill="#5b6575" x="470" y="132">HOG bins these directions,</text>
+<text fill="#5b6575" x="470" y="150">weighted by magnitude.</text>
+</g>
+</svg>
+<figcaption>Figure 9.2 – A Sobel filter responds strongly where intensity changes across the image.</figcaption>
+</figure>
+<h3>Transforms, texture and shape descriptors</h3>
+<table>
+<tr><th style="width:22%">Descriptor</th><th>Idea</th><th style="width:30%">Key facts</th></tr>
+<tr><td>Fourier descriptors</td><td>write the boundary points as complex numbers z(k) = x(k) + j·y(k) and take the DFT</td><td>low frequencies = coarse, global shape; high frequencies = fine boundary detail; normalised magnitudes are invariant to translation, scale and rotation</td></tr>
+<tr><td>GLCM (Haralick, 1973)</td><td>counts how often grey level i occurs at offset (d, θ) from grey level j; then contrast, energy, homogeneity, correlation</td><td>depends on distance d and direction θ, so it is <b>not</b> rotation-invariant unless averaged over several θ</td></tr>
+<tr><td>Gabor filters</td><td>a sinusoid under a Gaussian window; a <b>bank</b> at several frequencies and orientations</td><td>frequency- and orientation-selective; classic for texture, fingerprints and iris</td></tr>
+<tr><td>DCT</td><td>fixed cosine basis</td><td>packs most energy into few coefficients (JPEG)</td></tr>
+<tr><td>DWT (wavelets)</td><td>repeated low-pass and high-pass filtering with down-sampling</td><td>gives both <b>location</b> and <b>frequency</b> information; one 2-D level gives LL, LH, HL, HH</td></tr>
+</table>
+<figure>
+<svg height="200" viewbox="0 0 680 200" width="680">
+<g font-size="12" text-anchor="middle">
+<rect fill="#e8f0fc" height="80" stroke="#1f5fbf" width="80" x="40" y="20"></rect><text font-weight="bold" x="80" y="58">LL</text><text font-size="10" x="80" y="76">approx.</text>
+<rect fill="#fff3dc" height="80" stroke="#a05e00" width="80" x="120" y="20"></rect><text font-weight="bold" x="160" y="58">HL</text><text font-size="10" x="160" y="76">vertical</text>
+<rect fill="#fff3dc" height="80" stroke="#a05e00" width="80" x="40" y="100"></rect><text font-weight="bold" x="80" y="138">LH</text><text font-size="10" x="80" y="156">horizontal</text>
+<rect fill="#fbe9ec" height="80" stroke="#b3261e" width="80" x="120" y="100"></rect><text font-weight="bold" x="160" y="138">HH</text><text font-size="10" x="160" y="156">diagonal</text>
+</g>
+<g font-size="11.5">
+<text font-weight="bold" x="240" y="40">One level of a 2-D DWT</text>
+<text x="240" y="62">LL: low-pass in both directions; a half-size copy of the image</text>
+<text x="240" y="82">LH, HL: high-pass in one direction; horizontal / vertical detail</text>
+<text x="240" y="102">HH: high-pass in both directions; diagonal (high-frequency) detail</text>
+<text fill="#5b6575" x="240" y="130">Apply the DWT again to LL for the next level. The naming of LH and HL</text>
+<text fill="#5b6575" x="240" y="148">(which is “horizontal”) differs between books; HH is always diagonal,</text>
+<text fill="#5b6575" x="240" y="166">never low-frequency.</text>
+</g>
+</svg>
+<figcaption>Figure 9.2a – The four subbands of one wavelet level.</figcaption>
+</figure>
+<p><b>Bag of visual words</b>: extract SIFT-like descriptors, cluster them with k-means (Chapter 7) into a “visual vocabulary”, and describe each image by a histogram of visual words, exactly like bag-of-words for text (Section 5).</p>
+</section>
+<!-- ============================ 3. CNN ============================ -->
+<section class="page-break">
+<h2>3. Convolutional neural networks</h2>
+<p>A CNN replaces hand-made filters with <b>learned</b> ones. Three ideas make it work on images: <b>local connections</b> (each unit sees a small patch), <b>weight sharing</b> (the same filter slides over the whole image, so far fewer parameters) and <b>pooling</b> (summarise neighbourhoods, giving some shift invariance).</p>
+<figure>
+<svg height="200" viewbox="0 0 680 200" width="680">
+<g>
+<rect fill="#e8f0fc" height="90" stroke="#1f5fbf" width="90" x="20" y="40"></rect><rect fill="none" height="90" stroke="#1f5fbf" width="90" x="26" y="34"></rect><rect fill="none" height="90" stroke="#1f5fbf" width="90" x="32" y="28"></rect>
+<rect fill="#b3261e" fill-opacity="0.4" height="22" stroke="#b3261e" width="22" x="40" y="56"></rect>
+<text font-size="10.5" text-anchor="middle" x="70" y="150">input 32×32×3</text>
+</g>
+<g fill="#fff3dc" stroke="#a05e00">
+<rect height="70" width="70" x="160" y="45"></rect><rect height="70" width="70" x="166" y="40"></rect><rect height="70" width="70" x="172" y="35"></rect><rect height="70" width="70" x="178" y="30"></rect>
+</g>
+<text font-size="10.5" text-anchor="middle" x="210" y="150">conv: 16 maps 28×28</text>
+<g fill="#fff3dc" stroke="#a05e00">
+<rect height="40" width="40" x="290" y="62"></rect><rect height="40" width="40" x="295" y="58"></rect><rect height="40" width="40" x="300" y="54"></rect><rect height="40" width="40" x="305" y="50"></rect>
+</g>
+<text font-size="10.5" text-anchor="middle" x="320" y="150">pool 2×2: 14×14</text>
+<g fill="#e8f7ee" stroke="#1b7f4b"><rect height="100" width="16" x="390" y="30"></rect></g>
+<text font-size="10.5" text-anchor="middle" x="398" y="150">dense</text>
+<g fill="#13306b"><circle cx="450" cy="50" r="7"></circle><circle cx="450" cy="80" r="7"></circle><circle cx="450" cy="110" r="7"></circle></g>
+<text font-size="10.5" text-anchor="middle" x="450" y="150">softmax</text>
+<g stroke="#5b6575"><line x1="62" x2="178" y1="56" y2="30"></line><line x1="62" x2="178" y1="78" y2="100"></line><line x1="248" x2="290" y1="65" y2="75"></line><line x1="345" x2="390" y1="70" y2="80"></line><line x1="406" x2="443" y1="80" y2="80"></line></g>
+<g font-size="11.5">
+<text font-weight="bold" x="490" y="40">Output size</text>
+<text x="490" y="60">(W − F + 2P)/S + 1</text>
+<text x="490" y="80">32, F = 5, P = 0, S = 1 → 28</text>
+<text font-weight="bold" x="490" y="108">Parameters per conv layer</text>
+<text x="490" y="128">(F × F × C_in + 1) × filters</text>
+<text x="490" y="148">3×3×3 kernels, 16 filters:</text>
+<text x="490" y="166">(27 + 1) × 16 = 448</text>
+</g>
+</svg>
+<figcaption>Figure 9.3 – A small CNN: convolution, pooling, then a dense softmax classifier.</figcaption>
+</figure>
+<div class="box tip"><b class="lbl">Exam tip</b>
+Early layers learn edges and colour blobs (like Gabor filters), middle layers textures and parts, deep layers whole objects. <b>Transfer learning</b>: take a network pretrained on ImageNet, keep its feature layers, and retrain only the last layers on your small data set, such as a few hundred X-rays.</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+Convolution is shift-<b>equivariant</b> (shift the input, the feature map shifts the same way). Pooling adds only limited shift <b>invariance</b>. CNNs are <b>not</b> naturally rotation- or scale-invariant; that comes from data augmentation.</div>
+</section>
+<!-- ============================ 4. SYNTHESIS ============================ -->
+<section>
+<h2>4. Image synthesis</h2>
+<p><b>Synthesis</b> runs pattern recognition backwards: from a description (or random noise) to a realistic image. Modern methods are all <b>generative models</b> that learn p(x) for images.</p>
+<table>
+<tr><th style="width:24%">Model</th><th>Idea</th><th style="width:26%">Notes</th></tr>
+<tr><td>Autoencoder</td><td>encoder compresses x to a small code z; decoder rebuilds x̂; train on ‖x − x̂‖²</td><td>denoising, compression; not a good sampler</td></tr>
+<tr><td>Variational AE (VAE)</td><td>code z is a distribution pushed toward N(0, I); sample z, decode</td><td>smooth latent space; slightly blurry images</td></tr>
+<tr><td>GAN</td><td>generator G makes fakes from noise; discriminator D tells real from fake; they compete</td><td>sharp images; unstable training, mode collapse</td></tr>
+<tr><td>Diffusion model</td><td>learn to remove noise step by step; generate by denoising pure noise</td><td>today’s best quality; slow sampling</td></tr>
+</table>
+<figure>
+<svg height="180" viewbox="0 0 680 180" width="680">
+<defs><marker id="r9a2" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g font-size="11" text-anchor="middle">
+<rect fill="#f6f8fb" height="40" rx="6" stroke="#5b6575" width="80" x="20" y="20"></rect><text x="60" y="44">noise z</text>
+<rect fill="#fff3dc" height="40" rx="6" stroke="#a05e00" width="110" x="140" y="20"></rect><text font-weight="bold" x="195" y="44">Generator G</text>
+<rect fill="#fdecea" height="40" rx="6" stroke="#b3261e" width="90" x="290" y="20"></rect><text x="335" y="44">fake image</text>
+<rect fill="#e8f0fc" height="40" rx="6" stroke="#1f5fbf" width="90" x="290" y="100"></rect><text x="335" y="124">real image</text>
+<rect fill="#e8f7ee" height="40" rx="6" stroke="#1b7f4b" width="120" x="430" y="60"></rect><text font-weight="bold" x="490" y="84">Discriminator D</text>
+<text x="610" y="78">real or</text><text x="610" y="94">fake?</text>
+</g>
+<g marker-end="url(#r9a2)" stroke="#5b6575" stroke-width="1.8"><line x1="100" x2="138" y1="40" y2="40"></line><line x1="250" x2="288" y1="40" y2="40"></line><line x1="380" x2="428" y1="45" y2="72"></line><line x1="380" x2="428" y1="115" y2="88"></line><line x1="550" x2="585" y1="80" y2="80"></line></g>
+<path d="M490,60 Q490,0 195,18" fill="none" marker-end="url(#r9a2)" stroke="#b3261e" stroke-dasharray="5 3"></path>
+<text fill="#b3261e" font-size="10.5" x="380" y="12">G is updated to fool D</text>
+<text fill="#5b6575" font-size="11" text-anchor="middle" x="340" y="168">min over G, max over D of  E[ln D(x)] + E[ln(1 − D(G(z)))]   (Goodfellow et al., 2014)</text>
+</svg>
+<figcaption>Figure 9.4 – A GAN is a two-player game between a forger and a detective.</figcaption>
+</figure>
+<div class="box tip"><b class="lbl">Exam tip</b>
+Synthetic images help pattern recognition too: <b>data augmentation</b> (flips, crops, colour jitter) and GAN- or diffusion-made samples can enlarge small medical data sets. But always test on <b>real</b> data only.</div>
+</section>
+<!-- ============================ 5. TEXT REPRESENTATION ============================ -->
+<section class="page-break">
+<h2>5. Representing text</h2>
+<p>Classifiers need numbers. The simplest text representation is the <b>bag of words</b>: count each vocabulary word in the document and ignore word order.</p>
+<div class="formula">TF-IDF weight of term t in document d:
+tf-idf(t, d) = tf(t, d) × log(N / df(t))
+  tf = count of t in d;  N = number of documents;  df = documents containing t
+Example: tf = 3, N = 1000, df = 10  →  3 × log₁₀(100) = 3 × 2 = 6
+A word in every document (“the”) gets idf = log 1 = 0.
+Cosine similarity: cos(a, b) = aᵀb / (‖a‖ ‖b‖)</div>
+<figure>
+<svg height="200" viewbox="0 0 680 200" width="680">
+<g font-size="11">
+<rect fill="#f6f8fb" height="56" rx="6" stroke="#c9d2df" width="260" x="20" y="20"></rect>
+<text x="30" y="42">d₁: “free recharge offer, free data”</text><text x="30" y="62">d₂: “meeting at office, data review”</text>
+</g>
+<g font-size="11" text-anchor="middle">
+<g transform="translate(20,96)">
+<rect fill="#13306b" height="22" width="260"></rect>
+<g fill="#fff"><text x="26" y="15">free</text><text x="78" y="15">recharge</text><text x="130" y="15">offer</text><text x="182" y="15">data</text><text x="234" y="15">meeting</text></g>
+<rect fill="#e8f0fc" height="22" width="260" y="22"></rect><g><text x="26" y="37">2</text><text x="78" y="37">1</text><text x="130" y="37">1</text><text x="182" y="37">1</text><text x="234" y="37">0</text></g>
+<rect fill="#fff3dc" height="22" width="260" y="44"></rect><g><text x="26" y="59">0</text><text x="78" y="59">0</text><text x="130" y="59">0</text><text x="182" y="59">1</text><text x="234" y="59">1</text></g>
+</g>
+</g>
+<g fill="#5b6575" font-size="10.5"><text x="290" y="132">d₁</text><text x="290" y="154">d₂</text></g>
+<g font-size="11.5">
+<text font-weight="bold" x="330" y="40">Strengths and limits</text>
+<text x="330" y="62">+ simple, works well with linear SVMs</text>
+<text x="330" y="80">  and naive Bayes; very sparse vectors</text>
+<text x="330" y="102">− loses order: “not good” ≈ “good not”</text>
+<text x="330" y="120">− synonyms are unrelated dimensions</text>
+<text x="330" y="148">n-grams keep short word order.</text>
+<text x="330" y="166">Word embeddings (word2vec, GloVe) and</text>
+<text x="330" y="184">transformers give dense, meaning-aware vectors.</text>
+</g>
+</svg>
+<figcaption>Figure 9.5 – Two short messages as bag-of-words count vectors (only five columns shown).</figcaption>
+</figure>
+<div class="formula">Cosine example: a = (1, 1, 0), b = (1, 0, 1)
+aᵀb = 1,  ‖a‖ = ‖b‖ = √2  →  cos = 1/2 = 0.5</div>
+</section>
+<!-- ============================ 6. TEXT CLASSIFICATION ============================ -->
+<section>
+<h2>6. Text classification</h2>
+<p>Spam filtering, sentiment analysis, news topic labelling and complaint routing are all text classification. Classic strong baselines: <b>multinomial naive Bayes</b> (Chapter 2) and <b>linear SVM / logistic regression</b> on TF-IDF features.</p>
+<div class="formula">Multinomial naive Bayes:   P(c | d) ∝ P(c) Π_words P(w | c)^(count of w in d)
+Laplace (add-one) smoothing:  P(w | c) = (count(w, c) + 1) / (words in c + |V|)
+Example: “offer” appears 2 times in 100 spam words, vocabulary |V| = 100
+P(offer | spam) = (2 + 1)/(100 + 100) = 3/200 = 0.015   (unsmoothed: 2/100 = 0.02)
+Without smoothing an unseen word gives P = 0 and wipes out the whole product.</div>
+<figure>
+<svg height="180" viewbox="0 0 680 180" width="680">
+<g>
+<rect fill="#fdecea" height="120" rx="8" stroke="#b3261e" width="200" x="20" y="20"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="120" y="44">Spam</text>
+<g font-size="11" text-anchor="middle"><text x="120" y="68">P(free | spam) = 0.05</text><text x="120" y="88">P(offer | spam) = 0.02</text><text x="120" y="108">P(meeting | spam) = 0.001</text><text x="120" y="128">prior 0.3</text></g>
+</g>
+<g>
+<rect fill="#e8f7ee" height="120" rx="8" stroke="#1b7f4b" width="200" x="240" y="20"></rect>
+<text font-size="12" font-weight="bold" text-anchor="middle" x="340" y="44">Ham (not spam)</text>
+<g font-size="11" text-anchor="middle"><text x="340" y="68">P(free | ham) = 0.005</text><text x="340" y="88">P(offer | ham) = 0.004</text><text x="340" y="108">P(meeting | ham) = 0.02</text><text x="340" y="128">prior 0.7</text></g>
+</g>
+<g font-size="11.5">
+<text font-weight="bold" x="460" y="40">Message: “free offer”</text>
+<text x="460" y="62">spam: 0.3 × 0.05 × 0.02 = 3.0 × 10⁻⁴</text>
+<text x="460" y="82">ham: 0.7 × 0.005 × 0.004 = 1.4 × 10⁻⁵</text>
+<text fill="#b3261e" x="460" y="106">→ spam (about 21 times more likely)</text>
+<text fill="#5b6575" x="460" y="136">In practice add log probabilities</text>
+<text fill="#5b6575" x="460" y="154">to avoid underflow.</text>
+</g>
+</svg>
+<figcaption>Figure 9.6 – Naive Bayes multiplies the prior by one factor per word.</figcaption>
+</figure>
+</section>
+<!-- ============================ 7. SEQUENCES ============================ -->
+<section class="page-break">
+<h2>7. Sequences in text</h2>
+<p>Some text tasks label every word, so the context models of Chapter 6 return:</p>
+<table>
+<tr><th style="width:30%">Task</th><th>Model</th></tr>
+<tr><td>Part-of-speech tagging</td><td>HMM (tags = hidden states, words = observations; Viterbi to decode) or CRF</td></tr>
+<tr><td>Named-entity recognition (“Patna”, “IIT Patna”)</td><td>CRF with word, shape and context features; BiLSTM-CRF; transformers</td></tr>
+<tr><td>Handwriting / OCR of a line</td><td>HMM or CTC-trained recurrent network</td></tr>
+<tr><td>Speech recognition</td><td>classic: HMM with GMM emissions; modern: end-to-end neural</td></tr>
+</table>
+<figure>
+<svg height="150" viewbox="0 0 680 150" width="680">
+<defs><marker id="r9a3" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#13306b"></path></marker></defs>
+<g font-size="11" text-anchor="middle">
+<rect fill="#fff" height="30" rx="6" stroke="#13306b" width="80" x="40" y="20"></rect><text x="80" y="40">DET</text>
+<rect fill="#fff" height="30" rx="6" stroke="#13306b" width="80" x="170" y="20"></rect><text x="210" y="40">NOUN</text>
+<rect fill="#fff" height="30" rx="6" stroke="#13306b" width="80" x="300" y="20"></rect><text x="340" y="40">VERB</text>
+<rect fill="#fff" height="30" rx="6" stroke="#13306b" width="80" x="430" y="20"></rect><text x="470" y="40">ADV</text>
+<rect fill="#c9d2df" height="30" rx="6" stroke="#13306b" width="80" x="40" y="95"></rect><text x="80" y="115">the</text>
+<rect fill="#c9d2df" height="30" rx="6" stroke="#13306b" width="80" x="170" y="95"></rect><text x="210" y="115">train</text>
+<rect fill="#c9d2df" height="30" rx="6" stroke="#13306b" width="80" x="300" y="95"></rect><text x="340" y="115">runs</text>
+<rect fill="#c9d2df" height="30" rx="6" stroke="#13306b" width="80" x="430" y="95"></rect><text x="470" y="115">late</text>
+</g>
+<g marker-end="url(#r9a3)" stroke="#13306b" stroke-width="1.6"><line x1="120" x2="168" y1="35" y2="35"></line><line x1="250" x2="298" y1="35" y2="35"></line><line x1="380" x2="428" y1="35" y2="35"></line><line x1="80" x2="80" y1="50" y2="93"></line><line x1="210" x2="210" y1="50" y2="93"></line><line x1="340" x2="340" y1="50" y2="93"></line><line x1="470" x2="470" y1="50" y2="93"></line></g>
+<g font-size="11"><text x="530" y="40">“train” can be a</text><text x="530" y="56">noun or a verb;</text><text x="530" y="72">after DET, the</text><text x="530" y="88">HMM transition</text><text x="530" y="104">makes NOUN likely.</text></g>
+</svg>
+<figcaption>Figure 9.7 – POS tagging as an HMM: the tag chain supplies the context that one word alone lacks.</figcaption>
+</figure>
+</section>
+<!-- ============================ 8. HEALTHCARE TEST ============================ -->
+<section>
+<h2>8. Healthcare: measuring a test</h2>
+<p>In medicine, a classifier is a <b>diagnostic test</b>, and the measures of Chapter 8 get clinical names. The key extra idea is that <b>predictive values depend on how common the disease is</b> (prevalence).</p>
+<div class="formula">Sensitivity = P(test + | disease)        Specificity = P(test − | healthy)
+PPV = P(disease | test +)                NPV = P(healthy | test −)
+PPV = sens × prev / [sens × prev + (1 − spec)(1 − prev)]          (Bayes’ rule)
+Example: prev = 1%, sens = 90%, spec = 95%
+PPV = 0.009 / (0.009 + 0.0495) ≈ 0.154    → only about 15% of positives are ill!
+NPV ≈ 0.999</div>
+<figure>
+<svg height="200" viewbox="0 0 680 200" width="680">
+<g>
+<rect fill="#f6f8fb" height="140" stroke="#c9d2df" width="300" x="20" y="20"></rect>
+<g fill="#b3261e">
+<circle cx="40" cy="40" r="5"></circle><circle cx="56" cy="40" r="5"></circle><circle cx="72" cy="40" r="5"></circle><circle cx="88" cy="40" r="5"></circle><circle cx="104" cy="40" r="5"></circle><circle cx="120" cy="40" r="5"></circle><circle cx="136" cy="40" r="5"></circle><circle cx="152" cy="40" r="5"></circle><circle cx="168" cy="40" r="5"></circle>
+</g>
+<g fill="#a05e00">
+<circle cx="40" cy="60" r="5"></circle><circle cx="56" cy="60" r="5"></circle><circle cx="72" cy="60" r="5"></circle><circle cx="88" cy="60" r="5"></circle><circle cx="104" cy="60" r="5"></circle><circle cx="120" cy="60" r="5"></circle><circle cx="136" cy="60" r="5"></circle><circle cx="152" cy="60" r="5"></circle><circle cx="168" cy="60" r="5"></circle><circle cx="184" cy="60" r="5"></circle>
+<circle cx="200" cy="60" r="5"></circle><circle cx="216" cy="60" r="5"></circle><circle cx="232" cy="60" r="5"></circle><circle cx="248" cy="60" r="5"></circle><circle cx="264" cy="60" r="5"></circle><circle cx="280" cy="60" r="5"></circle><circle cx="296" cy="60" r="5"></circle>
+<circle cx="40" cy="80" r="5"></circle><circle cx="56" cy="80" r="5"></circle><circle cx="72" cy="80" r="5"></circle><circle cx="88" cy="80" r="5"></circle><circle cx="104" cy="80" r="5"></circle><circle cx="120" cy="80" r="5"></circle><circle cx="136" cy="80" r="5"></circle><circle cx="152" cy="80" r="5"></circle><circle cx="168" cy="80" r="5"></circle><circle cx="184" cy="80" r="5"></circle>
+<circle cx="200" cy="80" r="5"></circle><circle cx="216" cy="80" r="5"></circle><circle cx="232" cy="80" r="5"></circle><circle cx="248" cy="80" r="5"></circle><circle cx="264" cy="80" r="5"></circle><circle cx="280" cy="80" r="5"></circle><circle cx="296" cy="80" r="5"></circle>
+<circle cx="40" cy="100" r="5"></circle><circle cx="56" cy="100" r="5"></circle><circle cx="72" cy="100" r="5"></circle><circle cx="88" cy="100" r="5"></circle><circle cx="104" cy="100" r="5"></circle><circle cx="120" cy="100" r="5"></circle><circle cx="136" cy="100" r="5"></circle><circle cx="152" cy="100" r="5"></circle><circle cx="168" cy="100" r="5"></circle><circle cx="184" cy="100" r="5"></circle>
+<circle cx="200" cy="100" r="5"></circle><circle cx="216" cy="100" r="5"></circle><circle cx="232" cy="100" r="5"></circle><circle cx="248" cy="100" r="5"></circle><circle cx="264" cy="100" r="5"></circle>
+</g>
+<text font-size="11" text-anchor="middle" x="170" y="134">per 1,000 tested: 9 true positives (red)</text>
+<text font-size="11" text-anchor="middle" x="170" y="150">and about 50 false positives (orange)</text>
+</g>
+<g font-size="11.5">
+<text font-weight="bold" x="350" y="40">Why PPV is so low</text>
+<text x="350" y="62">1,000 people, 10 ill, 990 healthy</text>
+<text x="350" y="82">ill caught: 90% × 10 = 9</text>
+<text x="350" y="102">false alarms: 5% × 990 ≈ 50</text>
+<text x="350" y="122">PPV = 9/(9 + 50) ≈ 15%</text>
+<text fill="#5b6575" x="350" y="150">The same test in a specialist clinic</text>
+<text fill="#5b6575" x="350" y="168">(prevalence 30%) has PPV ≈ 89%.</text>
+</g>
+</svg>
+<figcaption>Figure 9.8 – With a rare disease, even a good test produces mostly false alarms.</figcaption>
+</figure>
+</section>
+<!-- ============================ 9. HEALTHCARE APPS ============================ -->
+<section class="page-break">
+<h2>9. Healthcare applications and pitfalls</h2>
+<table>
+<tr><th style="width:28%">Application</th><th>Pattern recognition used</th></tr>
+<tr><td>Medical imaging (X-ray, CT, MRI, retina scans)</td><td>CNNs for detection and segmentation; MRFs and U-Nets for organ boundaries; transfer learning from ImageNet</td></tr>
+<tr><td>ECG / EEG signals</td><td>filtering, wavelet features, HMMs for beat sequences, 1-D CNNs for arrhythmia detection</td></tr>
+<tr><td>Electronic health records</td><td>logistic regression, gradient boosting and risk scores; missing-data handling</td></tr>
+<tr><td>Clinical text</td><td>NER for drugs and symptoms (CRFs, transformers); code assignment (ICD)</td></tr>
+<tr><td>Genomics</td><td>HMMs for gene finding; clustering of expression profiles (Chapter 7); very high d, small n</td></tr>
+</table>
+<figure>
+<svg height="160" viewbox="0 0 680 160" width="680">
+<polyline fill="none" points="20,90 60,90 70,85 80,90 100,90 108,100 116,30 124,115 132,90 160,90 175,78 195,90 240,90 250,85 260,90 280,90 288,100 296,30 304,115 312,90 340,90 355,78 375,90 420,90 430,85 440,90 460,90 468,100 476,30 484,115 492,90 520,90 535,78 555,90 600,90" stroke="#b3261e" stroke-width="2"></polyline>
+<g fill="#5b6575" font-size="10.5"><text x="70" y="78">P</text><text x="114" y="24">QRS</text><text x="178" y="72">T</text></g>
+<line stroke="#1f5fbf" x1="116" x2="296" y1="140" y2="140"></line><line stroke="#1f5fbf" x1="116" x2="116" y1="134" y2="146"></line><line stroke="#1f5fbf" x1="296" x2="296" y1="134" y2="146"></line>
+<text fill="#1f5fbf" font-size="11" text-anchor="middle" x="206" y="134">R–R interval (heart rate feature)</text>
+<text fill="#5b6575" font-size="11" text-anchor="end" x="640" y="136">Each beat: P wave, QRS complex, T wave.</text>
+<text fill="#5b6575" font-size="11" text-anchor="end" x="640" y="152">Features: intervals, amplitudes, shape.</text>
+</svg>
+<figcaption>Figure 9.9 – An ECG: a repeating pattern whose timing and shape carry the diagnosis.</figcaption>
+</figure>
+<div class="box trap"><b class="lbl">Common traps in medical pattern recognition</b>
+<ul>
+<li><b>Patient-level leakage</b>: several scans of the same patient split across train and test inflate accuracy. Split by patient.</li>
+<li><b>Imbalance</b>: rare diseases need class weights, resampling (SMOTE) and threshold tuning; report sensitivity, specificity, AUC and PPV at real prevalence.</li>
+<li><b>Shortcut learning</b>: a model may learn the hospital’s scanner marks instead of the disease. Test on data from other hospitals (external validation).</li>
+<li><b>Unequal costs</b>: missing a cancer costs far more than a false alarm; set the threshold using the loss matrix (Chapter 2).</li>
+<li><b>Fairness and privacy</b>: check performance across age, sex and other groups; protect patient data.</li>
+</ul></div>
+</section>
+<!-- ============================ 10. WRAP UP ============================ -->
+<section>
+<h2>10. Course wrap-up: one picture of the whole subject</h2>
+<figure>
+<svg height="210" viewbox="0 0 680 210" width="680">
+<defs><marker id="r9a4" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g font-size="11" text-anchor="middle">
+<rect fill="#e8f0fc" height="50" rx="8" stroke="#1f5fbf" width="150" x="20" y="20"></rect><text font-weight="bold" x="95" y="42">Data + features</text><text x="95" y="58">Ch 1, 8, 9</text>
+<rect fill="#fff3dc" height="50" rx="8" stroke="#a05e00" width="150" x="265" y="20"></rect><text font-weight="bold" x="340" y="42">Probability models</text><text x="340" y="58">Bayes, MLE, EM: Ch 2, 3</text>
+<rect fill="#e8f7ee" height="50" rx="8" stroke="#1b7f4b" width="175" x="500" y="20"></rect><text font-weight="bold" x="587" y="42">Direct classifiers</text><text x="587" y="58">linear, kNN, SVM, NN: Ch 4, 5</text>
+<rect fill="#f6f8fb" height="50" rx="8" stroke="#13306b" width="160" x="140" y="130"></rect><text font-weight="bold" x="220" y="152">Context</text><text x="220" y="168">HMM, MRF, CRF: Ch 6</text>
+<rect fill="#f6f8fb" height="50" rx="8" stroke="#13306b" width="160" x="380" y="130"></rect><text font-weight="bold" x="460" y="152">No labels</text><text x="460" y="168">clustering: Ch 7</text>
+</g>
+<g marker-end="url(#r9a4)" stroke="#5b6575" stroke-width="1.6"><line x1="170" x2="263" y1="45" y2="45"></line><line x1="415" x2="498" y1="45" y2="45"></line><line x1="320" x2="240" y1="70" y2="128"></line><line x1="360" x2="440" y1="70" y2="128"></line></g>
+<text fill="#5b6575" font-size="11" text-anchor="middle" x="340" y="204">Benchmarking (Ch 8) checks every box; applications (Ch 9) use all of them together.</text>
+</svg>
+<figcaption>Figure 9.10 – How the nine chapters fit together.</figcaption>
+</figure>
+</section>
+<!-- ============================ 11. REVISION ============================ -->
+<section class="page-break">
+<h2>11. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+<li>Image pipeline: acquire → pre-process → segment → features → classify.</li>
+<li>HOG + linear SVM; SIFT keypoints; bag of visual words.</li>
+<li>CNN: local connections, weight sharing, pooling.</li>
+<li>Conv is shift-equivariant; rotation invariance needs augmentation.</li>
+<li>Synthesis: autoencoder, VAE, GAN (G vs D), diffusion.</li>
+<li>Bag of words ignores order; TF-IDF down-weights common words.</li>
+<li>Naive Bayes + Laplace smoothing; work in logs.</li>
+<li>POS tagging / NER: HMM, CRF (Chapter 6).</li>
+<li>PPV depends on prevalence; rare disease → low PPV.</li>
+<li>Split medical data by patient; validate externally.</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">|∇I| = √(Gx² + Gy²)
+out = (W − F + 2P)/S + 1
+params = (F·F·C_in + 1)·filters
+tf-idf = tf × log(N/df)
+cos = aᵀb/(‖a‖‖b‖)
+P(w|c) = (n_wc + 1)/(n_c + |V|)
+PPV = se·p/[se·p + (1−sp)(1−p)]
+min_G max_D E ln D(x) + E ln(1 − D(G(z)))</div>
+</div>
+</div>
+<h3>Symptom → answer map</h3>
+<table>
+<tr><th>If the question says …</th><th>The answer is about …</th></tr>
+<tr><td>few hundred labelled X-rays, deep model needed</td><td>transfer learning + augmentation</td></tr>
+<tr><td>CNN fails on rotated images</td><td>no built-in rotation invariance; augment</td></tr>
+<tr><td>generated faces all look the same</td><td>GAN mode collapse</td></tr>
+<tr><td>“the” has a high weight in every document</td><td>use TF-IDF (idf = 0 for it)</td></tr>
+<tr><td>naive Bayes gives 0 for a new word</td><td>Laplace smoothing</td></tr>
+<tr><td>positive screening result, disease rare</td><td>low PPV; Bayes’ rule with prevalence</td></tr>
+<tr><td>great test accuracy, same patients in train and test</td><td>patient-level leakage</td></tr>
+<tr><td>model learned the hospital logo</td><td>shortcut learning; external validation</td></tr>
+</table>
+</section>
+<!-- ============================ PAST QUIZZES ============================ -->
+<section class="page-break">
+<h2>12. From your past quizzes (answers checked)</h2>
+<p class="small">Questions recovered from your earlier Pattern Recognition quizzes and assignments, with the answer checked here against the notes and the standard texts (Duda–Hart–Stork, Bishop). Statement letters A–D are the recovered labels; where the exam screen used a different order, the matching exam buttons are shown. Numbers were recomputed. Text in red flags a question whose recovered wording is incomplete or ambiguous.</p>
+<table>
+<tr><th style="width:56%">Question (as recovered)</th><th>Correct answer and why</th></tr>
+<tr><td><span class="small" style="color:#5b6575">27 Sep set</span><br/>Fourier descriptors, z(k) = x(k) + jy(k). Which statements are correct?<br/><b>A.</b> Fourier descriptors can represent the shape of an object.<br/><b>B.</b> Low-frequency descriptors generally represent coarse/global shape information.<br/><b>C.</b> High-frequency descriptors generally represent fine boundary details.<br/><b>D.</b> Fourier descriptors cannot be used for shape recognition.</td><td><b>A, B, C</b><br/>They are a standard shape feature (Section 2).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">27 Sep set</span><br/>GLCM. Which statements are correct?<br/><b>A.</b> GLCM depends on selected distance d.<br/><b>B.</b> depends on direction θ.<br/><b>C.</b> can measure texture properties.<br/><b>D.</b> independent of image rotation.</td><td><b>A, B, C</b><br/>A GLCM is built for one offset (d, θ), so rotating the image changes it. Averaging over several θ gives approximate rotation invariance.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">27 Sep set</span><br/>Gabor filter.<br/><b>A.</b> Gabor filters contain no frequency-selective behavior.<br/><b>B.</b> A bank of Gabor filters with different orientations can detect differently oriented structures.<br/><b>C.</b> Gabor filters are useful for texture analysis.<br/><b>D.</b> Gabor filters can provide information about both spatial frequency and orientation.</td><td><b>B, C, D</b><br/>A Gabor filter is a sinusoid under a Gaussian window, so it is tuned to a frequency and an orientation.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">27 Sep set</span><br/>DWT. Which statements are correct?<br/><b>A.</b> DWT provides both spatial/location and frequency information.<br/><b>B.</b> A 2-D DWT typically produces LL, LH, HL, and HH subbands.<br/><b>C.</b> LL contains mainly low-frequency information.<br/><b>D.</b> HH primarily represents horizontal low-frequency information.</td><td><b>A, B, C</b><br/>HH is high-pass in both directions: diagonal detail.</td></tr>
+</table>
+</section>
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1 id="workbook">Workbook – Chapter 9: Image Analysis and Synthesis; Text and Healthcare Applications</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 40 minutes · Don’t look back at the notes.</p>
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="1"><div class="stem"><span class="num">Q1.</span>The Sobel operator is mainly used to detect:</div>
+<div class="opts"><label><input name="q1" type="radio" value="a"/><span>(a) colours</span></label><label><input name="q1" type="radio" value="b"/><span>(b) edges</span></label><label><input name="q1" type="radio" value="c"/><span>(c) words</span></label><label><input name="q1" type="radio" value="d"/><span>(d) clusters</span></label></div><div class="verdict"><b class="tag"></b> It approximates the intensity gradient.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="2"><div class="stem"><span class="num">Q2.</span>Weight sharing in a CNN means:</div>
+<div class="opts one"><label><input name="q2" type="radio" value="a"/><span>(a) the same filter weights are applied at every image position</span></label><label><input name="q2" type="radio" value="b"/><span>(b) all layers have the same weights</span></label><label><input name="q2" type="radio" value="c"/><span>(c) weights are shared between training and test sets</span></label><label><input name="q2" type="radio" value="d"/><span>(d) every pixel has its own weight</span></label></div><div class="verdict"><b class="tag"></b> One filter slides over all positions.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="3"><div class="stem"><span class="num">Q3.</span>In a GAN, the discriminator’s job is to:</div>
+<div class="opts one"><label><input name="q3" type="radio" value="a"/><span>(a) generate new images from noise</span></label><label><input name="q3" type="radio" value="b"/><span>(b) compress the image to a code</span></label><label><input name="q3" type="radio" value="c"/><span>(c) tell real images from generated ones</span></label><label><input name="q3" type="radio" value="d"/><span>(d) remove noise step by step</span></label></div><div class="verdict"><b class="tag"></b> The detective in the game.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="4"><div class="stem"><span class="num">Q4.</span>The bag-of-words representation of a document:</div>
+<div class="opts one"><label><input name="q4" type="radio" value="a"/><span>(a) keeps the full word order</span></label><label><input name="q4" type="radio" value="b"/><span>(b) uses only the first word</span></label><label><input name="q4" type="radio" value="c"/><span>(c) is always dense</span></label><label><input name="q4" type="radio" value="d"/><span>(d) counts words and ignores their order</span></label></div><div class="verdict"><b class="tag"></b> A multiset of words.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="5"><div class="stem"><span class="num">Q5.</span>The inverse document frequency (idf) of a word that appears in every document is:</div>
+<div class="opts"><label><input name="q5" type="radio" value="a"/><span>(a) 0</span></label><label><input name="q5" type="radio" value="b"/><span>(b) 1</span></label><label><input name="q5" type="radio" value="c"/><span>(c) infinite</span></label><label><input name="q5" type="radio" value="d"/><span>(d) equal to N</span></label></div><div class="verdict"><b class="tag"></b> log(N/N) = 0.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="6"><div class="stem"><span class="num">Q6.</span>Laplace (add-one) smoothing in naive Bayes text classifiers prevents:</div>
+<div class="opts one"><label><input name="q6" type="radio" value="a"/><span>(a) overfitting to long documents</span></label><label><input name="q6" type="radio" value="b"/><span>(b) the need for a vocabulary</span></label><label><input name="q6" type="radio" value="c"/><span>(c) zero probabilities for words not seen with a class in training</span></label><label><input name="q6" type="radio" value="d"/><span>(d) class imbalance</span></label></div><div class="verdict"><b class="tag"></b> One unseen word would zero the product.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="7"><div class="stem"><span class="num">Q7.</span>Sensitivity of a diagnostic test is:</div>
+<div class="opts one"><label><input name="q7" type="radio" value="a"/><span>(a) P(disease | test +)</span></label><label><input name="q7" type="radio" value="b"/><span>(b) P(test + | disease)</span></label><label><input name="q7" type="radio" value="c"/><span>(c) P(test − | healthy)</span></label><label><input name="q7" type="radio" value="d"/><span>(d) P(healthy | test −)</span></label></div><div class="verdict"><b class="tag"></b> (a) is PPV, (c) specificity, (d) NPV.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="8"><div class="stem"><span class="num">Q8.</span>Which measure of a test changes the most with disease prevalence?</div>
+<div class="opts"><label><input name="q8" type="radio" value="a"/><span>(a) Sensitivity</span></label><label><input name="q8" type="radio" value="b"/><span>(b) Specificity</span></label><label><input name="q8" type="radio" value="c"/><span>(c) AUC</span></label><label><input name="q8" type="radio" value="d"/><span>(d) Positive predictive value</span></label></div><div class="verdict"><b class="tag"></b> Bayes’ rule brings in the prior.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="9"><div class="stem"><span class="num">Q9.</span>HOG features describe an image region using:</div>
+<div class="opts one"><label><input name="q9" type="radio" value="a"/><span>(a) histograms of gradient orientations in small cells</span></label><label><input name="q9" type="radio" value="b"/><span>(b) the average colour only</span></label><label><input name="q9" type="radio" value="c"/><span>(c) word counts</span></label><label><input name="q9" type="radio" value="d"/><span>(d) a GAN code</span></label></div><div class="verdict"><b class="tag"></b> Dalal and Triggs.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="10"><div class="stem"><span class="num">Q10.</span>An autoencoder is trained to:</div>
+<div class="opts one"><label><input name="q10" type="radio" value="a"/><span>(a) classify images into 1,000 classes</span></label><label><input name="q10" type="radio" value="b"/><span>(b) fool a discriminator</span></label><label><input name="q10" type="radio" value="c"/><span>(c) reconstruct its input through a smaller bottleneck code</span></label><label><input name="q10" type="radio" value="d"/><span>(d) count words</span></label></div><div class="verdict"><b class="tag"></b> Encoder–decoder with a bottleneck.</div></div>
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="11"><div class="stem"><span class="num">Q11.</span>A clinic has only 400 labelled chest X-rays and wants a deep model. What is the best starting point?</div>
+<div class="opts one"><label><input name="q11" type="radio" value="a"/><span>(a) Train a large CNN from random weights</span></label><label><input name="q11" type="radio" value="b"/><span>(b) Use bag-of-words</span></label><label><input name="q11" type="radio" value="c"/><span>(c) Use only the image histogram</span></label><label><input name="q11" type="radio" value="d"/><span>(d) Transfer learning from a pretrained CNN, plus data augmentation</span></label></div><div class="verdict"><b class="tag"></b> Too little data to train from scratch.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="12"><div class="stem"><span class="num">Q12.</span>A CNN for leaf disease works on upright photos but fails when photos are rotated. What should be done?</div>
+<div class="opts one"><label><input name="q12" type="radio" value="a"/><span>(a) Remove pooling layers</span></label><label><input name="q12" type="radio" value="b"/><span>(b) Train with rotated copies (augmentation), since CNNs are not rotation-invariant by design</span></label><label><input name="q12" type="radio" value="c"/><span>(c) Use fewer filters</span></label><label><input name="q12" type="radio" value="d"/><span>(d) Train on upright photos for longer</span></label></div><div class="verdict"><b class="tag"></b> Learn the invariance from examples.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="13"><div class="stem"><span class="num">Q13.</span>A GAN trained on faces produces nearly the same face for every noise input. What is this called?</div>
+<div class="opts"><label><input name="q13" type="radio" value="a"/><span>(a) Mode collapse</span></label><label><input name="q13" type="radio" value="b"/><span>(b) Overfitting the test set</span></label><label><input name="q13" type="radio" value="c"/><span>(c) Vanishing idf</span></label><label><input name="q13" type="radio" value="d"/><span>(d) Underflow</span></label></div><div class="verdict"><b class="tag"></b> The generator covers one mode.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="14"><div class="stem"><span class="num">Q14.</span>A spam filter weights the word “the” as highly as “lottery”. Which change fixes this?</div>
+<div class="opts one"><label><input name="q14" type="radio" value="a"/><span>(a) Use raw counts only</span></label><label><input name="q14" type="radio" value="b"/><span>(b) Remove all short messages</span></label><label><input name="q14" type="radio" value="c"/><span>(c) Use TF-IDF weighting</span></label><label><input name="q14" type="radio" value="d"/><span>(d) Increase the number of classes</span></label></div><div class="verdict"><b class="tag"></b> idf of very common words is near 0.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="15"><div class="stem"><span class="num">Q15.</span>A screening test has 90% sensitivity and 95% specificity, and the disease affects 1% of people. A patient tests positive. What is the honest message?</div>
+<div class="opts one"><label><input name="q15" type="radio" value="a"/><span>(a) “You have the disease with 95% certainty”</span></label><label><input name="q15" type="radio" value="b"/><span>(b) “Only about 15% of positives at this prevalence are ill; a confirmatory test is needed”</span></label><label><input name="q15" type="radio" value="c"/><span>(c) “The test is useless”</span></label><label><input name="q15" type="radio" value="d"/><span>(d) “90% chance you are ill”</span></label></div><div class="verdict"><b class="tag"></b> PPV ≈ 15% at 1% prevalence.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="16"><div class="stem"><span class="num">Q16.</span>A skin-lesion model scores 98% when images are split randomly, but several images per patient exist. What is the risk?</div>
+<div class="opts one"><label><input name="q16" type="radio" value="a"/><span>(a) The model is too simple</span></label><label><input name="q16" type="radio" value="b"/><span>(b) The test set is too large</span></label><label><input name="q16" type="radio" value="c"/><span>(c) The images are too small</span></label><label><input name="q16" type="radio" value="d"/><span>(d) Patient-level leakage; split by patient instead of by image</span></label></div><div class="verdict"><b class="tag"></b> Same patient on both sides of the split.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="17"><div class="stem"><span class="num">Q17.</span>A pneumonia detector turns out to rely on a text marker that one hospital’s scanner prints on its images. What does this show?</div>
+<div class="opts one"><label><input name="q17" type="radio" value="a"/><span>(a) Shortcut learning; test on data from other hospitals (external validation)</span></label><label><input name="q17" type="radio" value="b"/><span>(b) The model is fair</span></label><label><input name="q17" type="radio" value="c"/><span>(c) Better accuracy always means better medicine</span></label><label><input name="q17" type="radio" value="d"/><span>(d) The scanner should be removed from the hospital</span></label></div><div class="verdict"><b class="tag"></b> The marker predicts the hospital, not the disease.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="18"><div class="stem"><span class="num">Q18.</span>A tagger must label each word in Hindi–English code-mixed tweets with its part of speech, using the neighbouring words. What kind of model fits?</div>
+<div class="opts one"><label><input name="q18" type="radio" value="a"/><span>(a) k-means</span></label><label><input name="q18" type="radio" value="b"/><span>(b) A single image histogram</span></label><label><input name="q18" type="radio" value="c"/><span>(c) A sequence model such as an HMM or a CRF</span></label><label><input name="q18" type="radio" value="d"/><span>(d) PCA</span></label></div><div class="verdict"><b class="tag"></b> Context between neighbouring tags.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="19"><div class="stem"><span class="num">Q19.</span>Missing a cancer costs far more than a false alarm. How should the classifier’s threshold be set?</div>
+<div class="opts one"><label><input name="q19" type="radio" value="a"/><span>(a) Always at 0.5</span></label><label><input name="q19" type="radio" value="b"/><span>(b) Lower, using the loss matrix, to raise sensitivity at some cost in specificity</span></label><label><input name="q19" type="radio" value="c"/><span>(c) Higher, to raise specificity</span></label><label><input name="q19" type="radio" value="d"/><span>(d) Randomly</span></label></div><div class="verdict"><b class="tag"></b> Minimum-risk decision (Chapter 2).</div></div>
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="20"><div class="stem"><span class="num">Q20.</span>Weight sharing greatly reduces the number of parameters in a CNN compared with a fully connected layer on the same image.</div><div class="tfopts"><label><input name="q20" type="radio" value="T"/><span>True</span></label><label><input name="q20" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> A 3×3 filter has 9 weights wherever it goes.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="21"><div class="stem"><span class="num">Q21.</span>CNNs are rotation-invariant by design.</div><div class="tfopts"><label><input name="q21" type="radio" value="T"/><span>True</span></label><label><input name="q21" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Only (partly) shift-invariant.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="22"><div class="stem"><span class="num">Q22.</span>The bag-of-words model treats “dog bites man” and “man bites dog” as identical.</div><div class="tfopts"><label><input name="q22" type="radio" value="T"/><span>True</span></label><label><input name="q22" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Same counts, order lost.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="23"><div class="stem"><span class="num">Q23.</span>Positive predictive value does not depend on prevalence.</div><div class="tfopts"><label><input name="q23" type="radio" value="T"/><span>True</span></label><label><input name="q23" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> It depends strongly on prevalence.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="24"><div class="stem"><span class="num">Q24.</span>A GAN trains a generator and a discriminator against each other.</div><div class="tfopts"><label><input name="q24" type="radio" value="T"/><span>True</span></label><label><input name="q24" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Minimax game.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="25"><div class="stem"><span class="num">Q25.</span>Synthetic (generated) images should be used to report the final test accuracy of a medical model.</div><div class="tfopts"><label><input name="q25" type="radio" value="T"/><span>True</span></label><label><input name="q25" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Test on real data only.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="26"><div class="stem"><span class="num">Q26.</span>SIFT descriptors change completely when the image is rotated.</div><div class="tfopts"><label><input name="q26" type="radio" value="T"/><span>True</span></label><label><input name="q26" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> SIFT is rotation-invariant (aligned to the dominant orientation).</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="27"><div class="stem"><span class="num">Q27.</span>In an HMM for POS tagging, the tags are the hidden states and the words are the observations.</div><div class="tfopts"><label><input name="q27" type="radio" value="T"/><span>True</span></label><label><input name="q27" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Tags emit words.</div></div>
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="28"><div class="stem"><span class="num">Q28.</span>Input 32 × 32, filter 5 × 5, padding 0, stride 1. What is the output width?</div>
+<div class="opts"><label><input name="q28" type="radio" value="a"/><span>(a) 32</span></label><label><input name="q28" type="radio" value="b"/><span>(b) 27</span></label><label><input name="q28" type="radio" value="c"/><span>(c) 28</span></label><label><input name="q28" type="radio" value="d"/><span>(d) 30</span></label></div><div class="verdict"><b class="tag"></b> (32 − 5)/1 + 1.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="29"><div class="stem"><span class="num">Q29.</span>A conv layer has 16 filters of size 3 × 3 on a 3-channel input, each with a bias. How many parameters?</div>
+<div class="opts"><label><input name="q29" type="radio" value="a"/><span>(a) 144</span></label><label><input name="q29" type="radio" value="b"/><span>(b) 432</span></label><label><input name="q29" type="radio" value="c"/><span>(c) 160</span></label><label><input name="q29" type="radio" value="d"/><span>(d) 448</span></label></div><div class="verdict"><b class="tag"></b> (3·3·3 + 1) × 16. (b) forgets biases.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="30"><div class="stem"><span class="num">Q30.</span>Gx = 3 and Gy = 4 at a pixel. What is the gradient magnitude?</div>
+<div class="opts"><label><input name="q30" type="radio" value="a"/><span>(a) 5</span></label><label><input name="q30" type="radio" value="b"/><span>(b) 7</span></label><label><input name="q30" type="radio" value="c"/><span>(c) 12</span></label><label><input name="q30" type="radio" value="d"/><span>(d) 1</span></label></div><div class="verdict"><b class="tag"></b> √(9 + 16).</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="31"><div class="stem"><span class="num">Q31.</span>tf = 3, N = 1,000 documents, df = 10. Using log base 10, what is the TF-IDF weight?</div>
+<div class="opts"><label><input name="q31" type="radio" value="a"/><span>(a) 300</span></label><label><input name="q31" type="radio" value="b"/><span>(b) 6</span></label><label><input name="q31" type="radio" value="c"/><span>(c) 2</span></label><label><input name="q31" type="radio" value="d"/><span>(d) 0.03</span></label></div><div class="verdict"><b class="tag"></b> 3 × log₁₀(100) = 3 × 2.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="32"><div class="stem"><span class="num">Q32.</span>What is the cosine similarity of (1, 1, 0) and (1, 0, 1)?</div>
+<div class="opts"><label><input name="q32" type="radio" value="a"/><span>(a) 1</span></label><label><input name="q32" type="radio" value="b"/><span>(b) 0</span></label><label><input name="q32" type="radio" value="c"/><span>(c) 0.71</span></label><label><input name="q32" type="radio" value="d"/><span>(d) 0.5</span></label></div><div class="verdict"><b class="tag"></b> 1/(√2 × √2).</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="33"><div class="stem"><span class="num">Q33.</span>“offer” appears 2 times among 100 spam words; vocabulary size 100. With Laplace smoothing, what is P(offer | spam)?</div>
+<div class="opts"><label><input name="q33" type="radio" value="a"/><span>(a) 0.020</span></label><label><input name="q33" type="radio" value="b"/><span>(b) 0.030</span></label><label><input name="q33" type="radio" value="c"/><span>(c) 0.015</span></label><label><input name="q33" type="radio" value="d"/><span>(d) 0.010</span></label></div><div class="verdict"><b class="tag"></b> (2 + 1)/(100 + 100) = 3/200. (a) forgets smoothing.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="34"><div class="stem"><span class="num">Q34.</span>Prevalence 1%, sensitivity 90%, specificity 95%. What is the PPV, approximately?</div>
+<div class="opts"><label><input name="q34" type="radio" value="a"/><span>(a) 15%</span></label><label><input name="q34" type="radio" value="b"/><span>(b) 90%</span></label><label><input name="q34" type="radio" value="c"/><span>(c) 95%</span></label><label><input name="q34" type="radio" value="d"/><span>(d) 50%</span></label></div><div class="verdict"><b class="tag"></b> 0.009/(0.009 + 0.0495).</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="35"><div class="stem"><span class="num">Q35.</span>An 8-bit grey-scale image histogram has how many bins (one per intensity level)?</div>
+<div class="opts"><label><input name="q35" type="radio" value="a"/><span>(a) 8</span></label><label><input name="q35" type="radio" value="b"/><span>(b) 128</span></label><label><input name="q35" type="radio" value="c"/><span>(c) 255</span></label><label><input name="q35" type="radio" value="d"/><span>(d) 256</span></label></div><div class="verdict"><b class="tag"></b> Levels 0 to 255.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="36"><div class="stem"><span class="num">Q36.</span>Naive Bayes for “free offer”: spam score 0.3 × 0.05 × 0.02, ham score 0.7 × 0.005 × 0.004. Which class wins, and by about what factor?</div>
+<div class="opts"><label><input name="q36" type="radio" value="a"/><span>(a) Ham, by about 2</span></label><label><input name="q36" type="radio" value="b"/><span>(b) Spam, by about 21</span></label><label><input name="q36" type="radio" value="c"/><span>(c) Spam, by about 2</span></label><label><input name="q36" type="radio" value="d"/><span>(d) A tie</span></label></div><div class="verdict"><b class="tag"></b> 3 × 10⁻⁴ vs 1.4 × 10⁻⁵: ratio ≈ 21.</div></div>
+<div class="quizbar"><span class="status" id="quiz-status"></span><button id="quiz-reset" type="button">Reset</button><button class="primary" id="quiz-submit" type="button">Submit and show answers</button></div></section>
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break" id="results"><div class="result" id="quiz-result"><h1>Your result</h1><p>You scored <span class="scorebig" id="quiz-score"></span>. Each question above now shows the right answer and a short explanation. Press <b>Reset</b> to try again.</p><div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> you have finished the course; go back to any chapter whose workbook was weakest. <b>26–31:</b> redo Sections 3, 5 and 8. <b>Below 26:</b> reread the chapter; CNN arithmetic, TF-IDF and PPV carry most of the marks.</div></div><details class="keywrap"><summary>Show the full answer key (spoiler)</summary><table class="key" style="break-inside:auto;">
+<tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+<tr><td>1</td><td>b</td><td>It approximates the intensity gradient.</td></tr>
+<tr><td>2</td><td>a</td><td>One filter slides over all positions.</td></tr>
+<tr><td>3</td><td>c</td><td>The detective in the game.</td></tr>
+<tr><td>4</td><td>d</td><td>A multiset of words.</td></tr>
+<tr><td>5</td><td>a</td><td>log(N/N) = 0.</td></tr>
+<tr><td>6</td><td>c</td><td>One unseen word would zero the product.</td></tr>
+<tr><td>7</td><td>b</td><td>(a) is PPV, (c) specificity, (d) NPV.</td></tr>
+<tr><td>8</td><td>d</td><td>Bayes’ rule brings in the prior.</td></tr>
+<tr><td>9</td><td>a</td><td>Dalal and Triggs.</td></tr>
+<tr><td>10</td><td>c</td><td>Encoder–decoder with a bottleneck.</td></tr>
+<tr><td>11</td><td>d</td><td>Too little data to train from scratch.</td></tr>
+<tr><td>12</td><td>b</td><td>Learn the invariance from examples.</td></tr>
+<tr><td>13</td><td>a</td><td>The generator covers one mode.</td></tr>
+<tr><td>14</td><td>c</td><td>idf of very common words is near 0.</td></tr>
+<tr><td>15</td><td>b</td><td>PPV ≈ 15% at 1% prevalence.</td></tr>
+<tr><td>16</td><td>d</td><td>Same patient on both sides of the split.</td></tr>
+<tr><td>17</td><td>a</td><td>The marker predicts the hospital, not the disease.</td></tr>
+<tr><td>18</td><td>c</td><td>Context between neighbouring tags.</td></tr>
+<tr><td>19</td><td>b</td><td>Minimum-risk decision (Chapter 2).</td></tr>
+<tr><td>20</td><td>T</td><td>A 3×3 filter has 9 weights wherever it goes.</td></tr>
+<tr><td>21</td><td>F</td><td>Only (partly) shift-invariant.</td></tr>
+<tr><td>22</td><td>T</td><td>Same counts, order lost.</td></tr>
+<tr><td>23</td><td>F</td><td>It depends strongly on prevalence.</td></tr>
+<tr><td>24</td><td>T</td><td>Minimax game.</td></tr>
+<tr><td>25</td><td>F</td><td>Test on real data only.</td></tr>
+<tr><td>26</td><td>F</td><td>SIFT is rotation-invariant (aligned to the dominant orientation).</td></tr>
+<tr><td>27</td><td>T</td><td>Tags emit words.</td></tr>
+<tr><td>28</td><td>c</td><td>(32 − 5)/1 + 1.</td></tr>
+<tr><td>29</td><td>d</td><td>(3·3·3 + 1) × 16. (b) forgets biases.</td></tr>
+<tr><td>30</td><td>a</td><td>√(9 + 16).</td></tr>
+<tr><td>31</td><td>b</td><td>3 × log₁₀(100) = 3 × 2.</td></tr>
+<tr><td>32</td><td>d</td><td>1/(√2 × √2).</td></tr>
+<tr><td>33</td><td>c</td><td>(2 + 1)/(100 + 100) = 3/200. (a) forgets smoothing.</td></tr>
+<tr><td>34</td><td>a</td><td>0.009/(0.009 + 0.0495).</td></tr>
+<tr><td>35</td><td>d</td><td>Levels 0 to 255.</td></tr>
+<tr><td>36</td><td>b</td><td>3 × 10⁻⁴ vs 1.4 × 10⁻⁵: ratio ≈ 21.</td></tr>
+</table></details></section>
+<nav class="topnav bottom"><a href="../../../index.html">Home</a><a href="index.html">PR chapters</a><a href="ch08.html">← Chapter 8</a><a href="#workbook">Jump to workbook</a><span class="sp"></span></nav><script src="../../../assets/quiz.js"></script></body></html>

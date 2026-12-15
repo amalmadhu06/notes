@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR Ch5 – SVMs, Neural Networks and Multi-classifier Systems</title>
+<link rel="stylesheet" href="../../../assets/notes.css"><link rel="stylesheet" href="../../../assets/web.css">
+</head><body data-quiz="csda-iitp/sem1/pr/ch05"><nav class="topnav"><a href="../../../index.html">Home</a><a href="index.html">PR chapters</a><a href="ch04.html">← Chapter 4</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch06.html">Chapter 6 →</a></nav><!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+<div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ESD 6102 (Elective I)</div>
+<h1>Pattern Recognition</h1>
+<div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 5: SVMs, Neural Networks and Multi-classifier Systems</b></div>
+<div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">Maximum-margin classifiers, kernels, multilayer perceptrons, backpropagation, bagging, boosting and combining classifiers</div>
+<div>
+<span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+<span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+</div>
+<h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+<svg height="120" viewbox="0 0 680 120" width="680">
+<g font-size="10.5" text-anchor="middle">
+<text fill="#a05e00" font-size="11" font-weight="bold" x="116" y="14">FOUNDATIONS</text>
+<text fill="#1b7f4b" font-size="11" font-weight="bold" x="341" y="14">CLASSIFIERS</text>
+<text fill="#5b6575" font-size="11" font-weight="bold" x="528" y="14">CLUSTER · FEATURES</text>
+<text fill="#b3261e" font-size="11" font-weight="bold" x="641" y="14">APPS</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="5" y="24"></rect><text x="41" y="44">Ch 1 ✓</text><text x="41" y="60">Intro</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="80" y="24"></rect><text x="116" y="44">Ch 2 ✓</text><text x="116" y="60">Bayes</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="155" y="24"></rect><text x="191" y="44">Ch 3 ✓</text><text x="191" y="60">Estimation</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="230" y="24"></rect><text x="266" y="44">Ch 4 ✓</text><text x="266" y="60">Linear · kNN</text>
+<rect fill="#1f5fbf" height="48" rx="6" width="72" x="305" y="24"></rect><text fill="#fff" font-weight="bold" x="341" y="44">Ch 5</text><text fill="#fff" font-weight="bold" x="341" y="60">SVM · NN</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="380" y="24"></rect><text x="416" y="44">Ch 6</text><text x="416" y="60">HMM · MRF</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="455" y="24"></rect><text x="491" y="44">Ch 7</text><text x="491" y="60">Clustering</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="530" y="24"></rect><text x="566" y="44">Ch 8</text><text x="566" y="60">Features</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="605" y="24"></rect><text x="641" y="44">Ch 9</text><text x="641" y="60">Image · Text</text>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="227.5" x2="227.5" y1="22" y2="76"></line>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="452.5" x2="452.5" y1="22" y2="76"></line>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="602.5" x2="602.5" y1="22" y2="76"></line>
+<text fill="#5b6575" font-size="10.5" x="340" y="100">Syllabus: modern classification methods and multi-classifier systems – SVM, neural nets, ensembles</text>
+</g></svg>
+<div class="box oneline" style="margin-top:14px;">
+<b class="lbl">What you will be able to answer after this chapter</b>
+<ul>
+<li>Explain the <b>maximum-margin</b> idea and what <b>support vectors</b> are.</li>
+<li>Use the <b>soft margin</b> parameter C and the <b>hinge loss</b>.</li>
+<li>Apply the <b>kernel trick</b> with polynomial and RBF kernels.</li>
+<li>Describe a <b>multilayer perceptron</b>, its activations and <b>backpropagation</b>.</li>
+<li>Explain <b>bagging, random forests and boosting</b> (AdaBoost).</li>
+<li>Say when and why <b>combining classifiers</b> helps.</li>
+</ul>
+</div>
+<h3>What is inside</h3>
+<ol class="toc" style="columns:2;">
+<li>The maximum-margin classifier</li>
+<li>Soft margin and hinge loss</li>
+<li>Kernels and the kernel trick</li>
+<li>From neuron to multilayer perceptron</li>
+<li>Activation functions</li>
+<li>Backpropagation and gradient descent</li>
+<li>Training deep networks well</li>
+<li>Why combine classifiers?</li>
+<li>Bagging and random forests</li>
+<li>Boosting and stacking</li>
+<li>Revision sheet</li>
+<li>From your past quizzes</li>
+<li>Workbook and answer key</li>
+</ol>
+</section>
+<!-- ============================ 1. MAX MARGIN ============================ -->
+<section class="page-break">
+<h2>1. The maximum-margin classifier (SVM)</h2>
+<p>Many hyperplanes can separate linearly separable data. The <b>support vector machine</b> picks the one with the widest gap (margin) to the nearest points of either class. A wide margin is less sensitive to small changes in the data and generalises better.</p>
+<div class="formula">Scale w, b so the closest points satisfy  tᵢ(wᵀxᵢ + b) = 1
+Margin width = 2/‖w‖
+Hard-margin SVM:  minimise ½‖w‖²   subject to  tᵢ(wᵀxᵢ + b) ≥ 1 for all i
+Solution:  w = Σ αᵢ tᵢ xᵢ,  with αᵢ &gt; 0 only for the SUPPORT VECTORS</div>
+<figure>
+<svg height="230" viewbox="0 0 680 230" width="680">
+<rect fill="#f6f8fb" height="210" stroke="#c9d2df" width="360" x="20" y="10"></rect>
+<line stroke="#13306b" stroke-width="2.5" x1="60" x2="300" y1="215" y2="15"></line>
+<line stroke="#13306b" stroke-dasharray="5 4" x1="20" x2="226" y1="185" y2="13"></line>
+<line stroke="#13306b" stroke-dasharray="5 4" x1="134" x2="376" y1="218" y2="16"></line>
+<g fill="#1f5fbf"><circle cx="70" cy="60" r="6"></circle><circle cx="110" cy="40" r="6"></circle><circle cx="60" cy="110" r="6"></circle><circle cx="150" cy="40" r="6"></circle></g>
+<circle cx="110" cy="105" fill="none" r="9" stroke="#b3261e" stroke-width="2"></circle><circle cx="110" cy="105" fill="#1f5fbf" r="6"></circle>
+<circle cx="170" cy="56" fill="none" r="9" stroke="#b3261e" stroke-width="2"></circle><circle cx="170" cy="56" fill="#1f5fbf" r="6"></circle>
+<g fill="#a05e00"><rect height="12" width="12" x="294" y="150"></rect><rect height="12" width="12" x="320" y="110"></rect><rect height="12" width="12" x="250" y="190"></rect><rect height="12" width="12" x="340" y="170"></rect></g>
+<rect fill="#a05e00" height="12" width="12" x="244" y="117"></rect><rect fill="none" height="20" stroke="#b3261e" stroke-width="2" width="20" x="240" y="113"></rect>
+<line stroke="#1b7f4b" stroke-width="2" x1="180" x2="212" y1="115" y2="153"></line>
+<text fill="#1b7f4b" font-size="11" x="200" y="168">2/‖w‖</text>
+<g font-size="11.5">
+<text font-weight="bold" x="400" y="40">Reading the picture</text>
+<text x="400" y="64">Solid line: wᵀx + b = 0 (decision boundary)</text>
+<text x="400" y="86">Dashed lines: wᵀx + b = ±1 (margin edges)</text>
+<text fill="#b3261e" x="400" y="108">Ringed points: support vectors</text>
+<text x="400" y="138">Move or delete any other point:</text>
+<text x="400" y="156">the boundary does not change.</text>
+<text x="400" y="186">Example: w = (3, 4)</text>
+<text x="400" y="204">margin = 2/5 = 0.4</text>
+</g>
+</svg>
+<figcaption>Figure 5.1 – The SVM boundary sits in the middle of the widest empty strip; only the support vectors decide it.</figcaption>
+</figure>
+<div class="box tip"><b class="lbl">Exam tip: the dual form</b>
+The SVM is solved through its dual: maximise Σαᵢ − ½ΣΣ αᵢαⱼ tᵢtⱼ xᵢᵀxⱼ with αᵢ ≥ 0 and Σαᵢtᵢ = 0. The data appear <b>only as dot products xᵢᵀxⱼ</b>. That single fact is what makes kernels possible (Section 3). By the KKT conditions, αᵢ &gt; 0 only for points exactly on the margin.</div>
+</section>
+<!-- ============================ 2. SOFT MARGIN ============================ -->
+<section>
+<h2>2. Soft margin and the hinge loss</h2>
+<p>Real data overlap. The soft-margin SVM lets some points enter the margin or cross the boundary, paying a penalty through <b>slack variables</b> ξᵢ ≥ 0.</p>
+<div class="formula">minimise  ½‖w‖² + C Σ ξᵢ     subject to  tᵢ(wᵀxᵢ + b) ≥ 1 − ξᵢ,  ξᵢ ≥ 0
+ξᵢ = 0: outside the margin;  0 &lt; ξᵢ ≤ 1: inside the margin;  ξᵢ &gt; 1: misclassified
+Same as:  minimise  Σ max(0, 1 − tᵢ f(xᵢ)) + λ‖w‖²      (hinge loss + L2)</div>
+<figure>
+<svg height="200" viewbox="0 0 680 200" width="680">
+<g>
+<rect fill="#f6f8fb" height="160" stroke="#c9d2df" width="300" x="20" y="10"></rect>
+<line stroke="#13306b" stroke-width="2.5" x1="60" x2="280" y1="170" y2="10"></line>
+<line stroke="#13306b" stroke-dasharray="5 4" transform="translate(10,0)" x1="10" x2="200" y1="150" y2="12"></line>
+<line stroke="#13306b" stroke-dasharray="5 4" transform="translate(-10,0)" x1="130" x2="330" y1="170" y2="25"></line>
+<g fill="#1f5fbf"><circle cx="60" cy="50" r="5"></circle><circle cx="90" cy="35" r="5"></circle><circle cx="50" cy="100" r="5"></circle><circle cx="150" cy="100" r="5"></circle></g>
+<g fill="#a05e00"><rect height="10" width="10" x="250" y="120"></rect><rect height="10" width="10" x="280" y="90"></rect><rect height="10" width="10" x="220" y="150"></rect><rect height="10" width="10" x="120" y="60"></rect></g>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="170" y="190">Small C: wide margin, some errors allowed</text>
+</g>
+<g>
+<rect fill="#f6f8fb" height="160" stroke="#c9d2df" width="300" x="360" y="10"></rect>
+<polyline fill="none" points="400,170 450,120 470,80 455,60 520,30 600,10" stroke="#13306b" stroke-width="2.5"></polyline>
+<g fill="#1f5fbf"><circle cx="400" cy="50" r="5"></circle><circle cx="430" cy="35" r="5"></circle><circle cx="390" cy="100" r="5"></circle><circle cx="490" cy="100" r="5"></circle></g>
+<g fill="#a05e00"><rect height="10" width="10" x="590" y="120"></rect><rect height="10" width="10" x="620" y="90"></rect><rect height="10" width="10" x="560" y="150"></rect><rect height="10" width="10" x="460" y="60"></rect></g>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="510" y="190">Large C (or RBF with large γ): bends to fit every point</text>
+</g>
+</svg>
+<figcaption>Figure 5.2 – C trades margin width against training errors: small C means more regularisation, large C risks overfitting.</figcaption>
+</figure>
+<figure>
+<svg height="206" viewbox="0 0 680 206" width="680">
+<line stroke="#5b6575" x1="60" x2="380" y1="170" y2="170"></line><line stroke="#c9d2df" x1="188" x2="188" y1="15" y2="172"></line>
+<polyline fill="none" points="60,120 188,120 188,170 380,170" stroke="#5b6575" stroke-width="2.2"></polyline>
+<polyline fill="none" points="60.0,20.0 62.7,22.1 65.3,24.2 68.0,26.2 70.7,28.3 73.3,30.4 76.0,32.5 78.7,34.6 81.3,36.7 84.0,38.8 86.7,40.8 89.3,42.9 92.0,45.0 94.7,47.1 97.3,49.2 100.0,51.2 102.7,53.3 105.3,55.4 108.0,57.5 110.7,59.6 113.3,61.7 116.0,63.8 118.7,65.8 121.3,67.9 124.0,70.0 126.7,72.1 129.3,74.2 132.0,76.2 134.7,78.3 137.3,80.4 140.0,82.5 142.7,84.6 145.3,86.7 148.0,88.8 150.7,90.8 153.3,92.9 156.0,95.0 158.7,97.1 161.3,99.2 164.0,101.2 166.7,103.3 169.3,105.4 172.0,107.5 174.7,109.6 177.3,111.7 180.0,113.8 182.7,115.8 185.3,117.9 188.0,120.0 190.7,122.1 193.3,124.2 196.0,126.2 198.7,128.3 201.3,130.4 204.0,132.5 206.7,134.6 209.3,136.7 212.0,138.8 214.7,140.8 217.3,142.9 220.0,145.0 222.7,147.1 225.3,149.2 228.0,151.2 230.7,153.3 233.3,155.4 236.0,157.5 238.7,159.6 241.3,161.7 244.0,163.8 246.7,165.8 249.3,167.9 252.0,170.0 254.7,170.0 257.3,170.0 260.0,170.0 262.7,170.0 265.3,170.0 268.0,170.0 270.7,170.0 273.3,170.0 276.0,170.0 278.7,170.0 281.3,170.0 284.0,170.0 286.7,170.0 289.3,170.0 292.0,170.0 294.7,170.0 297.3,170.0 300.0,170.0 302.7,170.0 305.3,170.0 308.0,170.0 310.7,170.0 313.3,170.0 316.0,170.0 318.7,170.0 321.3,170.0 324.0,170.0 326.7,170.0 329.3,170.0 332.0,170.0 334.7,170.0 337.3,170.0 340.0,170.0 342.7,170.0 345.3,170.0 348.0,170.0 350.7,170.0 353.3,170.0 356.0,170.0 358.7,170.0 361.3,170.0 364.0,170.0 366.7,170.0 369.3,170.0 372.0,170.0 374.7,170.0 377.3,170.0 380.0,170.0" stroke="#b3261e" stroke-width="2.8"></polyline>
+<polyline fill="none" points="60.0,20.0 62.7,20.0 65.3,21.8 68.0,24.5 70.7,27.1 73.3,29.6 76.0,32.2 78.7,34.8 81.3,37.3 84.0,39.8 86.7,42.3 89.3,44.8 92.0,47.3 94.7,49.7 97.3,52.1 100.0,54.6 102.7,56.9 105.3,59.3 108.0,61.7 110.7,64.0 113.3,66.3 116.0,68.6 118.7,70.8 121.3,73.1 124.0,75.3 126.7,77.5 129.3,79.6 132.0,81.7 134.7,83.9 137.3,85.9 140.0,88.0 142.7,90.0 145.3,92.0 148.0,94.0 150.7,95.9 153.3,97.8 156.0,99.7 158.7,101.6 161.3,103.4 164.0,105.2 166.7,107.0 169.3,108.7 172.0,110.4 174.7,112.1 177.3,113.7 180.0,115.4 182.7,116.9 185.3,118.5 188.0,120.0 190.7,121.5 193.3,122.9 196.0,124.4 198.7,125.8 201.3,127.1 204.0,128.5 206.7,129.8 209.3,131.0 212.0,132.3 214.7,133.5 217.3,134.7 220.0,135.8 222.7,136.9 225.3,138.0 228.0,139.1 230.7,140.1 233.3,141.1 236.0,142.1 238.7,143.0 241.3,144.0 244.0,144.9 246.7,145.7 249.3,146.6 252.0,147.4 254.7,148.2 257.3,149.0 260.0,149.7 262.7,150.4 265.3,151.1 268.0,151.8 270.7,152.5 273.3,153.1 276.0,153.7 278.7,154.3 281.3,154.9 284.0,155.5 286.7,156.0 289.3,156.5 292.0,157.0 294.7,157.5 297.3,158.0 300.0,158.4 302.7,158.9 305.3,159.3 308.0,159.7 310.7,160.1 313.3,160.5 316.0,160.8 318.7,161.2 321.3,161.5 324.0,161.9 326.7,162.2 329.3,162.5 332.0,162.8 334.7,163.1 337.3,163.3 340.0,163.6 342.7,163.8 345.3,164.1 348.0,164.3 350.7,164.5 353.3,164.7 356.0,165.0 358.7,165.2 361.3,165.3 364.0,165.5 366.7,165.7 369.3,165.9 372.0,166.0 374.7,166.2 377.3,166.3 380.0,166.5" stroke="#1f5fbf" stroke-dasharray="6 3" stroke-width="2.2"></polyline>
+<g fill="#5b6575" font-size="10.5"><text text-anchor="middle" x="60" y="186">−2</text><text text-anchor="middle" x="188" y="186">0</text><text text-anchor="middle" x="252" y="186">1</text><text text-anchor="middle" x="380" y="186">3</text><text text-anchor="middle" x="220" y="198">t · f(x)  (positive = correct side)</text></g>
+<g font-size="11.5">
+<text font-weight="bold" x="410" y="40">Three losses</text>
+<text fill="#5b6575" x="410" y="64">grey: 0–1 loss (what we really count)</text>
+<text fill="#b3261e" x="410" y="86">red: hinge max(0, 1 − t f): SVM</text>
+<text fill="#1f5fbf" x="410" y="108">blue: logistic loss: logistic regression</text>
+<text x="410" y="138">Hinge is exactly 0 once t f ≥ 1, so points</text>
+<text x="410" y="156">far on the right side do not matter:</text>
+<text x="410" y="174">that is why the solution is sparse.</text>
+</g>
+</svg>
+<figcaption>Figure 5.3 – The hinge and logistic losses are convex stand-ins for the 0–1 loss.</figcaption>
+</figure>
+<div class="formula">Hinge example: t = +1, f(x) = 0.3  →  loss = max(0, 1 − 0.3) = 0.7
+(correct side, but inside the margin, so it still pays)</div>
+</section>
+<!-- ============================ 3. KERNELS ============================ -->
+<section class="page-break">
+<h2>3. Kernels and the kernel trick</h2>
+<p>If the classes are not linearly separable in the input space, map x to a higher-dimensional space φ(x) where they are. Because the dual uses only dot products, we never need φ itself, only the <b>kernel</b> k(x, z) = φ(x)ᵀφ(z).</p>
+<figure>
+<svg height="210" viewbox="0 0 680 210" width="680">
+<defs><marker id="r5a1" markerheight="8" markerwidth="8" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<line stroke="#5b6575" x1="20" x2="260" y1="110" y2="110"></line>
+<g fill="#a05e00"><rect height="12" width="12" x="35" y="104"></rect><rect height="12" width="12" x="65" y="104"></rect><rect height="12" width="12" x="203" y="104"></rect><rect height="12" width="12" x="233" y="104"></rect></g>
+<g fill="#1f5fbf"><circle cx="110" cy="110" r="6"></circle><circle cx="140" cy="110" r="6"></circle><circle cx="170" cy="110" r="6"></circle></g>
+<g fill="#5b6575" font-size="10"><text text-anchor="middle" x="41" y="134">−2</text><text text-anchor="middle" x="140" y="134">0</text><text text-anchor="middle" x="239" y="134">2</text></g>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="140" y="160">1-D: no single threshold works</text>
+<line marker-end="url(#r5a1)" stroke="#5b6575" stroke-width="2" x1="275" x2="345" y1="110" y2="110"></line>
+<text font-size="11" text-anchor="middle" x="310" y="100">φ(x) = (x, x²)</text>
+<g transform="translate(360,0)">
+<line stroke="#5b6575" x1="20" x2="300" y1="180" y2="180"></line><line stroke="#c9d2df" x1="160" x2="160" y1="20" y2="182"></line>
+<polyline fill="none" points="20.0,20.0 22.3,25.3 24.7,30.5 27.0,35.6 29.3,40.6 31.7,45.6 34.0,50.4 36.3,55.2 38.7,59.8 41.0,64.4 43.3,68.9 45.7,73.3 48.0,77.6 50.3,81.8 52.7,86.0 55.0,90.0 57.3,94.0 59.7,97.8 62.0,101.6 64.3,105.3 66.7,108.9 69.0,112.4 71.3,115.8 73.7,119.2 76.0,122.4 78.3,125.6 80.7,128.6 83.0,131.6 85.3,134.5 87.7,137.3 90.0,140.0 92.3,142.6 94.7,145.2 97.0,147.6 99.3,150.0 101.7,152.2 104.0,154.4 106.3,156.5 108.7,158.5 111.0,160.4 113.3,162.2 115.7,164.0 118.0,165.6 120.3,167.2 122.7,168.6 125.0,170.0 127.3,171.3 129.7,172.5 132.0,173.6 134.3,174.6 136.7,175.6 139.0,176.4 141.3,177.2 143.7,177.8 146.0,178.4 148.3,178.9 150.7,179.3 153.0,179.6 155.3,179.8 157.7,180.0 160.0,180.0 162.3,180.0 164.7,179.8 167.0,179.6 169.3,179.3 171.7,178.9 174.0,178.4 176.3,177.8 178.7,177.2 181.0,176.4 183.3,175.6 185.7,174.6 188.0,173.6 190.3,172.5 192.7,171.3 195.0,170.0 197.3,168.6 199.7,167.2 202.0,165.6 204.3,164.0 206.7,162.2 209.0,160.4 211.3,158.5 213.7,156.5 216.0,154.4 218.3,152.2 220.7,150.0 223.0,147.6 225.3,145.2 227.7,142.6 230.0,140.0 232.3,137.3 234.7,134.5 237.0,131.6 239.3,128.6 241.7,125.6 244.0,122.4 246.3,119.2 248.7,115.8 251.0,112.4 253.3,108.9 255.7,105.3 258.0,101.6 260.3,97.8 262.7,94.0 265.0,90.0 267.3,86.0 269.7,81.8 272.0,77.6 274.3,73.3 276.7,68.9 279.0,64.4 281.3,59.8 283.7,55.2 286.0,50.4 288.3,45.6 290.7,40.6 293.0,35.6 295.3,30.5 297.7,25.3 300.0,20.0" stroke="#c9d2df"></polyline>
+<g fill="#a05e00"><rect height="12" width="12" x="26" y="41"></rect><rect height="12" width="12" x="58" y="99"></rect><rect height="12" width="12" x="250" y="99"></rect><rect height="12" width="12" x="282" y="41"></rect></g>
+<g fill="#1f5fbf"><circle cx="128" cy="172" r="6"></circle><circle cx="160" cy="180" r="6"></circle><circle cx="192" cy="172" r="6"></circle></g>
+<line stroke="#1b7f4b" stroke-width="2.5" x1="20" x2="300" y1="147" y2="147"></line>
+<text fill="#1b7f4b" font-size="11" text-anchor="end" x="296" y="141">x² = 1: a straight line here</text>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="160" y="202">2-D: linearly separable</text>
+</g>
+</svg>
+<figcaption>Figure 5.4 – A non-linear map turns a “middle versus outside” problem into a linear one. In the original space the boundary is |x| = 1.</figcaption>
+</figure>
+<table>
+<tr><th style="width:24%">Kernel</th><th style="width:38%">k(x, z)</th><th>Notes</th></tr>
+<tr><td>Linear</td><td>xᵀz</td><td>plain linear SVM; good for text (very high d)</td></tr>
+<tr><td>Polynomial</td><td>(xᵀz + c)^p</td><td>all monomials up to degree p</td></tr>
+<tr><td>RBF (Gaussian)</td><td>exp(−γ‖x − z‖²)</td><td>infinite-dimensional φ; large γ = very local, wiggly boundary</td></tr>
+<tr><td>Sigmoid</td><td>tanh(κ xᵀz + c)</td><td>not positive semi-definite for all settings</td></tr>
+</table>
+<div class="formula">Polynomial example: x = (1, 2), z = (3, 1), k = (xᵀz + 1)²
+xᵀz = 3 + 2 = 5   →   k = 6² = 36
+RBF example: ‖x − z‖² = 2, γ = 0.5   →   k = e^(−1) ≈ 0.368
+(xᵀz + 1)² in d = 2 equals φ(x)ᵀφ(z) with 6 features: 1, √2x₁, √2x₂, x₁², x₂², √2x₁x₂</div>
+<div class="box trap"><b class="lbl">Common trap</b>
+A function is a valid kernel only if every Gram matrix it builds is <b>symmetric positive semi-definite</b> (Mercer’s condition). Also, the kernel trick is not only for SVMs: kernel PCA, kernel ridge regression and Gaussian processes use it too.</div>
+</section>
+<!-- ============================ 4. MLP ============================ -->
+<section class="page-break">
+<h2>4. From neuron to multilayer perceptron</h2>
+<figure>
+<svg height="180" viewbox="0 0 680 180" width="680">
+<defs><marker id="r5a2" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g font-size="12">
+<circle cx="60" cy="40" fill="#e8f0fc" r="16" stroke="#1f5fbf"></circle><text text-anchor="middle" x="60" y="44">x₁</text>
+<circle cx="60" cy="90" fill="#e8f0fc" r="16" stroke="#1f5fbf"></circle><text text-anchor="middle" x="60" y="94">x₂</text>
+<circle cx="60" cy="140" fill="#e8f0fc" r="16" stroke="#1f5fbf"></circle><text text-anchor="middle" x="60" y="144">x₃</text>
+<line marker-end="url(#r5a2)" stroke="#5b6575" x1="76" x2="196" y1="44" y2="84"></line><line marker-end="url(#r5a2)" stroke="#5b6575" x1="76" x2="194" y1="90" y2="90"></line><line marker-end="url(#r5a2)" stroke="#5b6575" x1="76" x2="196" y1="136" y2="96"></line>
+<text fill="#a05e00" x="130" y="55">w₁</text><text fill="#a05e00" x="130" y="84">w₂</text><text fill="#a05e00" x="130" y="130">w₃</text>
+<circle cx="220" cy="90" fill="#fff3dc" r="24" stroke="#a05e00"></circle><text font-size="16" text-anchor="middle" x="220" y="96">Σ</text>
+<text font-size="11" text-anchor="middle" x="220" y="135">+ b</text>
+<line marker-end="url(#r5a2)" stroke="#5b6575" x1="244" x2="300" y1="90" y2="90"></line><text font-size="11" text-anchor="middle" x="272" y="82">a</text>
+<rect fill="#e8f7ee" height="40" rx="6" stroke="#1b7f4b" width="60" x="302" y="70"></rect><text text-anchor="middle" x="332" y="95">h(a)</text>
+<line marker-end="url(#r5a2)" stroke="#5b6575" x1="362" x2="410" y1="90" y2="90"></line><text x="420" y="94">z</text>
+</g>
+<g font-size="11.5"><text x="450" y="60">a = wᵀx + b   (weighted sum)</text><text x="450" y="84">z = h(a)       (activation)</text><text fill="#5b6575" x="450" y="114">With h = step, this is the</text><text fill="#5b6575" x="450" y="132">perceptron of Chapter 4.</text></g>
+</svg>
+<figcaption>Figure 5.5 – One artificial neuron: weighted sum, then a non-linear activation.</figcaption>
+</figure>
+<p>A <b>multilayer perceptron</b> (MLP) stacks layers of neurons. Each hidden layer computes z = h(Wx + b) and passes z on. With at least one hidden layer and a non-linear h, an MLP can approximate any continuous function on a bounded region to any accuracy, given enough hidden units (<b>universal approximation theorem</b>). It solves XOR easily.</p>
+<figure>
+<svg height="230" viewbox="0 0 680 230" width="680">
+<defs><marker id="r5a3" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"></path></marker>
+<marker id="r5a4" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#1b7f4b"></path></marker></defs>
+<g stroke="#c9d2df" stroke-width="0.8">
+<line x1="80" x2="230" y1="50" y2="30"></line><line x1="80" x2="230" y1="50" y2="70"></line><line x1="80" x2="230" y1="50" y2="110"></line><line x1="80" x2="230" y1="50" y2="150"></line><line x1="80" x2="230" y1="50" y2="190"></line>
+<line x1="80" x2="230" y1="90" y2="30"></line><line x1="80" x2="230" y1="90" y2="70"></line><line x1="80" x2="230" y1="90" y2="110"></line><line x1="80" x2="230" y1="90" y2="150"></line><line x1="80" x2="230" y1="90" y2="190"></line>
+<line x1="80" x2="230" y1="130" y2="30"></line><line x1="80" x2="230" y1="130" y2="70"></line><line x1="80" x2="230" y1="130" y2="110"></line><line x1="80" x2="230" y1="130" y2="150"></line><line x1="80" x2="230" y1="130" y2="190"></line>
+<line x1="80" x2="230" y1="170" y2="30"></line><line x1="80" x2="230" y1="170" y2="70"></line><line x1="80" x2="230" y1="170" y2="110"></line><line x1="80" x2="230" y1="170" y2="150"></line><line x1="80" x2="230" y1="170" y2="190"></line>
+<line x1="230" x2="380" y1="30" y2="70"></line><line x1="230" x2="380" y1="30" y2="110"></line><line x1="230" x2="380" y1="30" y2="150"></line>
+<line x1="230" x2="380" y1="70" y2="70"></line><line x1="230" x2="380" y1="70" y2="110"></line><line x1="230" x2="380" y1="70" y2="150"></line>
+<line x1="230" x2="380" y1="110" y2="70"></line><line x1="230" x2="380" y1="110" y2="110"></line><line x1="230" x2="380" y1="110" y2="150"></line>
+<line x1="230" x2="380" y1="150" y2="70"></line><line x1="230" x2="380" y1="150" y2="110"></line><line x1="230" x2="380" y1="150" y2="150"></line>
+<line x1="230" x2="380" y1="190" y2="70"></line><line x1="230" x2="380" y1="190" y2="110"></line><line x1="230" x2="380" y1="190" y2="150"></line>
+</g>
+<g fill="#e8f0fc" stroke="#1f5fbf"><circle cx="80" cy="50" r="12"></circle><circle cx="80" cy="90" r="12"></circle><circle cx="80" cy="130" r="12"></circle><circle cx="80" cy="170" r="12"></circle></g>
+<g fill="#fff3dc" stroke="#a05e00"><circle cx="230" cy="30" r="12"></circle><circle cx="230" cy="70" r="12"></circle><circle cx="230" cy="110" r="12"></circle><circle cx="230" cy="150" r="12"></circle><circle cx="230" cy="190" r="12"></circle></g>
+<g fill="#e8f7ee" stroke="#1b7f4b"><circle cx="380" cy="70" r="12"></circle><circle cx="380" cy="110" r="12"></circle><circle cx="380" cy="150" r="12"></circle></g>
+<g font-size="11" font-weight="bold" text-anchor="middle"><text x="80" y="216">input (4)</text><text x="230" y="222">hidden (5)</text><text x="380" y="190">output (3, softmax)</text></g>
+<line marker-end="url(#r5a4)" stroke="#1b7f4b" stroke-width="2" x1="420" x2="500" y1="40" y2="40"></line><text fill="#1b7f4b" font-size="11" x="508" y="44">forward: outputs</text>
+<line marker-end="url(#r5a3)" stroke="#b3261e" stroke-width="2" x1="500" x2="420" y1="70" y2="70"></line><text fill="#b3261e" font-size="11" x="508" y="74">backward: errors δ</text>
+<g font-size="11.5"><text font-weight="bold" x="420" y="116">Count the parameters (4-5-3)</text><text x="420" y="138">layer 1: 4 × 5 weights + 5 biases = 25</text><text x="420" y="158">layer 2: 5 × 3 weights + 3 biases = 18</text><text x="420" y="180">total = 43</text></g>
+</svg>
+<figcaption>Figure 5.6 – A 4-5-3 MLP: every unit connects to every unit in the next layer.</figcaption>
+</figure>
+</section>
+<section>
+<h3>Radial basis function (RBF) networks</h3>
+<p>An <b>RBF network</b> has one hidden layer whose units respond to <b>distance</b> from a centre instead of a weighted sum:</p>
+<div class="formula">φⱼ(x) = exp(−‖x − cⱼ‖² / (2σⱼ²))        output yₖ = Σⱼ wₖⱼ φⱼ(x) + bₖ
+φ = 1 at x = cⱼ (its maximum), falls towards 0 with distance; larger σ = broader
+Example: x = (3, 4), c = (0, 0), σ = 5  →  ‖x − c‖² = 25
+φ = exp(−25/50) = e^(−0.5) ≈ 0.607</div>
+<table>
+<tr><th style="width:22%"></th><th>MLP hidden unit</th><th>RBF hidden unit</th></tr>
+<tr><td>Computes</td><td>h(wᵀx + b): weighted sum, then activation</td><td>Gaussian of the distance ‖x − c‖</td></tr>
+<tr><td>Response</td><td>global (a half-space)</td><td>local (a bump around c)</td></tr>
+<tr><td>Training</td><td>all layers together by backprop</td><td><b>two stages</b>: (1) centres by <b>k-means</b> (Chapter 7), σ from cluster spread; (2) output weights by least squares</td></tr>
+</table>
+<p>RBF networks are universal approximators too and are used for both regression and classification.</p>
+</section>
+<!-- ============================ 5. ACTIVATIONS ============================ -->
+<section>
+<h2>5. Activation functions</h2>
+<figure>
+<svg height="200" viewbox="0 0 680 200" width="680">
+<line stroke="#5b6575" x1="40" x2="340" y1="134" y2="134"></line><line stroke="#c9d2df" x1="190" x2="190" y1="10" y2="182"></line>
+<polyline fill="none" points="40.0,132.5 42.5,132.4 45.0,132.3 47.5,132.2 50.0,132.1 52.5,132.0 55.0,131.9 57.5,131.8 60.0,131.7 62.5,131.5 65.0,131.4 67.5,131.3 70.0,131.1 72.5,131.0 75.0,130.8 77.5,130.7 80.0,130.5 82.5,130.3 85.0,130.1 87.5,129.9 90.0,129.7 92.5,129.5 95.0,129.3 97.5,129.1 100.0,128.9 102.5,128.6 105.0,128.4 107.5,128.1 110.0,127.9 112.5,127.6 115.0,127.3 117.5,127.0 120.0,126.7 122.5,126.4 125.0,126.1 127.5,125.8 130.0,125.5 132.5,125.1 135.0,124.8 137.5,124.4 140.0,124.0 142.5,123.7 145.0,123.3 147.5,122.9 150.0,122.5 152.5,122.1 155.0,121.6 157.5,121.2 160.0,120.8 162.5,120.3 165.0,119.9 167.5,119.5 170.0,119.0 172.5,118.5 175.0,118.1 177.5,117.6 180.0,117.1 182.5,116.7 185.0,116.2 187.5,115.7 190.0,115.2 192.5,114.8 195.0,114.3 197.5,113.8 200.0,113.3 202.5,112.9 205.0,112.4 207.5,111.9 210.0,111.5 212.5,111.0 215.0,110.6 217.5,110.1 220.0,109.7 222.5,109.3 225.0,108.8 227.5,108.4 230.0,108.0 232.5,107.6 235.0,107.2 237.5,106.8 240.0,106.4 242.5,106.1 245.0,105.7 247.5,105.4 250.0,105.0 252.5,104.7 255.0,104.3 257.5,104.0 260.0,103.7 262.5,103.4 265.0,103.1 267.5,102.9 270.0,102.6 272.5,102.3 275.0,102.1 277.5,101.8 280.0,101.6 282.5,101.4 285.0,101.1 287.5,100.9 290.0,100.7 292.5,100.5 295.0,100.3 297.5,100.2 300.0,100.0 302.5,99.8 305.0,99.7 307.5,99.5 310.0,99.4 312.5,99.2 315.0,99.1 317.5,98.9 320.0,98.8 322.5,98.7 325.0,98.6 327.5,98.5 330.0,98.4 332.5,98.3 335.0,98.2 337.5,98.1 340.0,98.0" stroke="#1f5fbf" stroke-width="2.6"></polyline>
+<polyline fill="none" points="40.0,172.2 42.5,172.2 45.0,172.2 47.5,172.1 50.0,172.1 52.5,172.1 55.0,172.0 57.5,172.0 60.0,172.0 62.5,171.9 65.0,171.9 67.5,171.8 70.0,171.8 72.5,171.7 75.0,171.6 77.5,171.5 80.0,171.5 82.5,171.4 85.0,171.3 87.5,171.1 90.0,171.0 92.5,170.9 95.0,170.7 97.5,170.5 100.0,170.4 102.5,170.1 105.0,169.9 107.5,169.7 110.0,169.4 112.5,169.1 115.0,168.8 117.5,168.4 120.0,168.0 122.5,167.6 125.0,167.1 127.5,166.6 130.0,166.0 132.5,165.4 135.0,164.8 137.5,164.1 140.0,163.3 142.5,162.5 145.0,161.6 147.5,160.6 150.0,159.6 152.5,158.5 155.0,157.3 157.5,156.1 160.0,154.7 162.5,153.4 165.0,151.9 167.5,150.4 170.0,148.8 172.5,147.1 175.0,145.4 177.5,143.6 180.0,141.8 182.5,140.0 185.0,138.1 187.5,136.2 190.0,134.3 192.5,132.4 195.0,130.5 197.5,128.6 200.0,126.8 202.5,125.0 205.0,123.2 207.5,121.5 210.0,119.8 212.5,118.2 215.0,116.7 217.5,115.2 220.0,113.8 222.5,112.5 225.0,111.3 227.5,110.1 230.0,109.0 232.5,108.0 235.0,107.0 237.5,106.1 240.0,105.3 242.5,104.5 245.0,103.8 247.5,103.1 250.0,102.5 252.5,102.0 255.0,101.5 257.5,101.0 260.0,100.6 262.5,100.2 265.0,99.8 267.5,99.5 270.0,99.2 272.5,98.9 275.0,98.7 277.5,98.4 280.0,98.2 282.5,98.0 285.0,97.9 287.5,97.7 290.0,97.6 292.5,97.4 295.0,97.3 297.5,97.2 300.0,97.1 302.5,97.0 305.0,96.9 307.5,96.9 310.0,96.8 312.5,96.8 315.0,96.7 317.5,96.7 320.0,96.6 322.5,96.6 325.0,96.5 327.5,96.5 330.0,96.5 332.5,96.4 335.0,96.4 337.5,96.4 340.0,96.4" stroke="#a05e00" stroke-width="2.6"></polyline>
+<polyline fill="none" points="40.0,134.3 42.5,134.3 45.0,134.3 47.5,134.3 50.0,134.3 52.5,134.3 55.0,134.3 57.5,134.3 60.0,134.3 62.5,134.3 65.0,134.3 67.5,134.3 70.0,134.3 72.5,134.3 75.0,134.3 77.5,134.3 80.0,134.3 82.5,134.3 85.0,134.3 87.5,134.3 90.0,134.3 92.5,134.3 95.0,134.3 97.5,134.3 100.0,134.3 102.5,134.3 105.0,134.3 107.5,134.3 110.0,134.3 112.5,134.3 115.0,134.3 117.5,134.3 120.0,134.3 122.5,134.3 125.0,134.3 127.5,134.3 130.0,134.3 132.5,134.3 135.0,134.3 137.5,134.3 140.0,134.3 142.5,134.3 145.0,134.3 147.5,134.3 150.0,134.3 152.5,134.3 155.0,134.3 157.5,134.3 160.0,134.3 162.5,134.3 165.0,134.3 167.5,134.3 170.0,134.3 172.5,134.3 175.0,134.3 177.5,134.3 180.0,134.3 182.5,134.3 185.0,134.3 187.5,134.3 190.0,134.3 192.5,132.4 195.0,130.5 197.5,128.6 200.0,126.7 202.5,124.8 205.0,122.9 207.5,121.0 210.0,119.0 212.5,117.1 215.0,115.2 217.5,113.3 220.0,111.4 222.5,109.5 225.0,107.6 227.5,105.7 230.0,103.8 232.5,101.9 235.0,100.0 237.5,98.1 240.0,96.2 242.5,94.3 245.0,92.4 247.5,90.5 250.0,88.6 252.5,86.7 255.0,84.8 257.5,82.9 260.0,81.0 262.5,79.0 265.0,77.1 267.5,75.2 270.0,73.3 272.5,71.4 275.0,69.5 277.5,67.6 280.0,65.7 282.5,63.8 285.0,61.9 287.5,60.0 290.0,58.1 292.5,56.2 295.0,54.3 297.5,52.4 300.0,50.5 302.5,48.6 305.0,46.7 307.5,44.8 310.0,42.9 312.5,41.0 315.0,39.0 317.5,37.1 320.0,35.2 322.5,33.3 325.0,31.4 327.5,29.5 330.0,27.6 332.5,25.7 335.0,23.8 337.5,21.9 340.0,20.0" stroke="#1b7f4b" stroke-width="2.6"></polyline>
+<g fill="#5b6575" font-size="10.5"><text text-anchor="middle" x="40" y="196">−3</text><text text-anchor="middle" x="190" y="196">0</text><text text-anchor="middle" x="340" y="196">3</text></g>
+<g font-size="11.5">
+<text fill="#1f5fbf" x="370" y="34"><tspan font-weight="bold">sigmoid</tspan> σ(a): range (0, 1); σ′ ≤ 0.25</text>
+<text fill="#a05e00" x="370" y="58"><tspan font-weight="bold">tanh</tspan>: range (−1, 1); zero-centred</text>
+<text fill="#1b7f4b" x="370" y="82"><tspan font-weight="bold">ReLU</tspan> max(0, a): gradient 1 for a &gt; 0</text>
+<text x="370" y="114">Sigmoid and tanh saturate: for large |a|</text>
+<text x="370" y="132">the gradient is almost 0. ReLU does not</text>
+<text x="370" y="150">saturate for positive a, so deep networks</text>
+<text x="370" y="168">train faster. Output layer: softmax for</text>
+<text x="370" y="186">classes, linear for regression.</text>
+</g>
+</svg>
+<figcaption>Figure 5.7 – The three activations you must know.</figcaption>
+</figure>
+<div class="box trap"><b class="lbl">Common trap</b>
+Without a non-linear activation, stacking layers is pointless: W₂(W₁x) = (W₂W₁)x is still one linear map. A 10-layer network with linear activations is just a linear classifier.</div>
+</section>
+<!-- ============================ 6. BACKPROP ============================ -->
+<section class="page-break">
+<h2>6. Backpropagation and gradient descent</h2>
+<p>Training minimises a loss E (cross-entropy for classification, squared error for regression) by <b>gradient descent</b>: w ← w − η ∂E/∂w. <b>Backpropagation</b> is the chain rule applied layer by layer, from the output back to the input, so every gradient costs about as much as one forward pass.</p>
+<div class="formula">Output unit k (softmax + cross-entropy, or linear + squared error):  δₖ = yₖ − tₖ
+Hidden unit j:   δⱼ = h′(aⱼ) Σₖ wₖⱼ δₖ    (errors flow backward)
+Gradient:        ∂E/∂wⱼᵢ = δⱼ zᵢ          (error at end × input at start)
+Update:          w ← w − η ∂E/∂w</div>
+<figure>
+<svg height="200" viewbox="0 0 680 200" width="680">
+<g>
+<polyline fill="none" points="40.0,20.0 42.2,24.6 44.3,29.2 46.5,33.7 48.7,38.0 50.8,42.4 53.0,46.6 55.2,50.8 57.3,54.8 59.5,58.9 61.7,62.8 63.8,66.6 66.0,70.4 68.2,74.1 70.3,77.7 72.5,81.2 74.7,84.7 76.8,88.1 79.0,91.4 81.2,94.6 83.3,97.8 85.5,100.8 87.7,103.8 89.8,106.8 92.0,109.6 94.2,112.4 96.3,115.0 98.5,117.6 100.7,120.2 102.8,122.6 105.0,125.0 107.2,127.3 109.3,129.5 111.5,131.7 113.7,133.7 115.8,135.7 118.0,137.6 120.2,139.4 122.3,141.2 124.5,142.8 126.7,144.4 128.8,146.0 131.0,147.4 133.2,148.8 135.3,150.0 137.5,151.2 139.7,152.4 141.8,153.4 144.0,154.4 146.2,155.3 148.3,156.1 150.5,156.8 152.7,157.5 154.8,158.1 157.0,158.6 159.2,159.0 161.3,159.4 163.5,159.7 165.7,159.8 167.8,160.0 170.0,160.0 172.2,160.0 174.3,159.8 176.5,159.7 178.7,159.4 180.8,159.0 183.0,158.6 185.2,158.1 187.3,157.5 189.5,156.8 191.7,156.1 193.8,155.3 196.0,154.4 198.2,153.4 200.3,152.4 202.5,151.2 204.7,150.0 206.8,148.8 209.0,147.4 211.2,146.0 213.3,144.4 215.5,142.8 217.7,141.2 219.8,139.4 222.0,137.6 224.2,135.7 226.3,133.7 228.5,131.7 230.7,129.5 232.8,127.3 235.0,125.0 237.2,122.6 239.3,120.2 241.5,117.6 243.7,115.0 245.8,112.4 248.0,109.6 250.2,106.8 252.3,103.8 254.5,100.9 256.7,97.8 258.8,94.6 261.0,91.4 263.2,88.1 265.3,84.7 267.5,81.2 269.7,77.7 271.8,74.1 274.0,70.4 276.2,66.6 278.3,62.8 280.5,58.8 282.7,54.8 284.8,50.8 287.0,46.6 289.2,42.4 291.3,38.0 293.5,33.7 295.7,29.2 297.8,24.6 300.0,20.0" stroke="#5b6575" stroke-width="2"></polyline>
+<polyline fill="none" points="287,46.6 263.6,87.4 244.9,113.5 229.9,130.3" stroke="#1b7f4b" stroke-width="1.5"></polyline>
+<g fill="#1b7f4b"><circle cx="287" cy="46.6" r="4"></circle><circle cx="263.6" cy="87.4" r="4"></circle><circle cx="244.9" cy="113.5" r="4"></circle><circle cx="229.9" cy="130.3" r="4"></circle></g>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="170" y="184">Small η: steady but slow</text>
+</g>
+<g>
+<polyline fill="none" points="380.0,20.0 382.2,24.6 384.3,29.2 386.5,33.7 388.7,38.0 390.8,42.4 393.0,46.6 395.2,50.8 397.3,54.8 399.5,58.9 401.7,62.8 403.8,66.6 406.0,70.4 408.2,74.1 410.3,77.7 412.5,81.2 414.7,84.7 416.8,88.1 419.0,91.4 421.2,94.6 423.3,97.8 425.5,100.8 427.7,103.8 429.8,106.8 432.0,109.6 434.2,112.4 436.3,115.0 438.5,117.6 440.7,120.2 442.8,122.6 445.0,125.0 447.2,127.3 449.3,129.5 451.5,131.7 453.7,133.7 455.8,135.7 458.0,137.6 460.2,139.4 462.3,141.2 464.5,142.8 466.7,144.4 468.8,146.0 471.0,147.4 473.2,148.8 475.3,150.0 477.5,151.2 479.7,152.4 481.8,153.4 484.0,154.4 486.2,155.3 488.3,156.1 490.5,156.8 492.7,157.5 494.8,158.1 497.0,158.6 499.2,159.0 501.3,159.4 503.5,159.7 505.7,159.8 507.8,160.0 510.0,160.0 512.2,160.0 514.3,159.8 516.5,159.7 518.7,159.4 520.8,159.0 523.0,158.6 525.2,158.1 527.3,157.5 529.5,156.8 531.7,156.1 533.8,155.3 536.0,154.4 538.2,153.4 540.3,152.4 542.5,151.2 544.7,150.0 546.8,148.8 549.0,147.4 551.2,146.0 553.3,144.4 555.5,142.8 557.7,141.2 559.8,139.4 562.0,137.6 564.2,135.7 566.3,133.7 568.5,131.7 570.7,129.5 572.8,127.3 575.0,125.0 577.2,122.6 579.3,120.2 581.5,117.6 583.7,115.0 585.8,112.4 588.0,109.6 590.2,106.8 592.3,103.8 594.5,100.9 596.7,97.8 598.8,94.6 601.0,91.4 603.2,88.1 605.3,84.7 607.5,81.2 609.7,77.7 611.8,74.1 614.0,70.4 616.2,66.6 618.3,62.8 620.5,58.8 622.7,54.8 624.8,50.8 627.0,46.6 629.2,42.4 631.3,38.0 633.5,33.7 635.7,29.2 637.8,24.6 640.0,20.0" stroke="#5b6575" stroke-width="2"></polyline>
+<polyline fill="none" points="393,46.6 627.3,68.1 415.2,85.6 595.3,99.7" stroke="#b3261e" stroke-width="1.5"></polyline>
+<g fill="#b3261e"><circle cx="393" cy="46.6" r="4"></circle><circle cx="627.3" cy="68.1" r="4"></circle><circle cx="415.2" cy="85.6" r="4"></circle><circle cx="595.3" cy="99.7" r="4"></circle></g>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="510" y="184">Large η: zig-zag; even larger η diverges</text>
+</g>
+</svg>
+<figcaption>Figure 5.8 – Gradient descent on E(w) = w²: the learning rate decides speed and stability.</figcaption>
+</figure>
+<div class="formula">Step example: w = 1, ∂E/∂w = 0.4, η = 0.5   →   w_new = 1 − 0.5 × 0.4 = 0.8
+Sigmoid at a = 0:  σ′(0) = σ(0)(1 − σ(0)) = 0.5 × 0.5 = 0.25</div>
+<div class="formula">Worked deltas with sigmoid units and E = ½(t − y)²:
+Output: y = 0.6, t = 0.9  →  δ = (y − t)·y(1 − y) = (−0.3)(0.24) = −0.072 = ∂E/∂b
+        weight from input x = 1.5: ∂E/∂w = δ·x = −0.108
+Hidden: h = 0.6, weights 0.4, 0.5 to outputs with δ = 0.2, −0.1
+        δ_h = h(1 − h)Σ wδ = 0.24 × (0.08 − 0.05) = 0.0072</div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+A cricket team losing a match and tracing blame backward: the captain’s final decision, then the bowlers who leaked runs, then the selection. Each person’s share of the blame (δ) depends on how much they influenced the next stage. Backprop hands out blame the same way.</div>
+</section>
+<!-- ============================ 7. DEEP TRAINING ============================ -->
+<section>
+<h2>7. Training deep networks well</h2>
+<table>
+<tr><th style="width:28%">Problem</th><th>Fixes</th></tr>
+<tr><td>Vanishing gradients</td><td>sigmoid derivatives ≤ 0.25 multiply: 0.25¹⁰ ≈ 10⁻⁶ after 10 layers. Use ReLU, good initialisation (Xavier/He), batch normalisation, residual connections</td></tr>
+<tr><td>Overfitting</td><td>L2 weight decay, dropout, early stopping (stop when validation error rises), data augmentation</td></tr>
+<tr><td>Slow training</td><td>mini-batch SGD, momentum, Adam, feature normalisation</td></tr>
+<tr><td>Non-convex loss</td><td>many local minima; random restarts; in practice large networks find good minima</td></tr>
+</table>
+<div class="box tip"><b class="lbl">Exam tip</b>
+<b>SVM vs MLP</b>: the SVM training problem is <b>convex</b> (one global optimum, few hyperparameters: C, kernel, γ). The MLP problem is <b>non-convex</b> (local minima, many hyperparameters), but MLPs scale to huge data and learn their own features.</div>
+</section>
+<!-- ============================ 8. WHY COMBINE ============================ -->
+<section class="page-break">
+<h2>8. Why combine classifiers? (Multi-classifier systems)</h2>
+<p>The syllabus asks for <b>multi-classifier systems</b>: build several classifiers and combine their outputs. If the classifiers make <b>independent</b> errors, a majority vote is right more often than any one of them.</p>
+<div class="formula">m independent classifiers, each correct with probability p, majority vote:
+P(vote correct) = Σ_(k &gt; m/2) C(m, k) pᵏ (1 − p)^(m−k)
+p = 0.7, m = 3:  3(0.7²)(0.3) + 0.7³ = 0.441 + 0.343 = 0.784</div>
+<figure>
+<svg height="200" viewbox="0 0 680 200" width="680">
+<line stroke="#5b6575" x1="50" x2="390" y1="160" y2="160"></line><line stroke="#5b6575" x1="50" x2="50" y1="20" y2="162"></line>
+<line stroke="#b3261e" stroke-dasharray="4 3" x1="50" x2="390" y1="104" y2="104"></line>
+<g fill="#9fbfee" stroke="#1f5fbf">
+<rect height="56" width="30" x="62" y="104"></rect><rect height="79.5" width="30" x="104" y="80.5"></rect><rect height="94.4" width="30" x="146" y="65.6"></rect><rect height="104.7" width="30" x="188" y="55.3"></rect>
+<rect height="112.3" width="30" x="230" y="47.7"></rect><rect height="118.2" width="30" x="272" y="41.8"></rect><rect height="126" width="30" x="314" y="34"></rect><rect height="132.7" width="30" x="356" y="27.3"></rect>
+</g>
+<g fill="#5b6575" font-size="10" text-anchor="middle"><text x="77" y="174">1</text><text x="119" y="174">3</text><text x="161" y="174">5</text><text x="203" y="174">7</text><text x="245" y="174">9</text><text x="287" y="174">11</text><text x="329" y="174">15</text><text x="371" y="174">21</text><text x="220" y="190">number of voters m</text></g>
+<g fill="#5b6575" font-size="10" text-anchor="end"><text x="45" y="164">0.5</text><text x="45" y="108">0.7</text><text x="45" y="24">1.0</text></g>
+<g font-size="9.5" text-anchor="middle"><text x="119" y="76">0.78</text><text x="203" y="51">0.87</text><text x="287" y="38">0.92</text><text x="371" y="23">0.97</text></g>
+<g font-size="11.5">
+<text font-weight="bold" x="420" y="44">The catch: independence</text>
+<text x="420" y="68">If all voters make the same mistakes,</text>
+<text x="420" y="86">voting gains nothing. Ensembles work by</text>
+<text x="420" y="104">making the members DIVERSE: different data</text>
+<text x="420" y="122">(bagging), different features (random</text>
+<text x="420" y="140">subspaces), different weights (boosting) or</text>
+<text x="420" y="158">different algorithms (stacking).</text>
+</g>
+</svg>
+<figcaption>Figure 5.9 – Majority-vote accuracy for independent voters with p = 0.7 (red line: one voter).</figcaption>
+</figure>
+<table>
+<tr><th style="width:28%">Combination rule</th><th>Input needed</th></tr>
+<tr><td>Majority / plurality vote</td><td>labels only</td></tr>
+<tr><td>Weighted vote</td><td>labels and a trust weight per classifier</td></tr>
+<tr><td>Sum, product, max rules</td><td>posterior estimates from each classifier</td></tr>
+<tr><td>Stacking (meta-learner)</td><td>outputs on held-out data, used to train a second-level classifier</td></tr>
+</table>
+</section>
+<!-- ============================ 9. BAGGING ============================ -->
+<section>
+<h2>9. Bagging and random forests</h2>
+<p><b>Bagging</b> (bootstrap aggregating, Breiman 1996): draw B bootstrap samples (n points with replacement), train one model on each, and vote (or average). It mainly reduces <b>variance</b>, so it helps unstable learners such as deep decision trees.</p>
+<figure>
+<svg height="190" viewbox="0 0 680 190" width="680">
+<defs><marker id="r5a5" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<rect fill="#e8f0fc" height="40" rx="6" stroke="#1f5fbf" width="100" x="20" y="75"></rect><text font-size="12" text-anchor="middle" x="70" y="99">Training set</text>
+<g marker-end="url(#r5a5)" stroke="#5b6575"><line x1="120" x2="178" y1="88" y2="40"></line><line x1="120" x2="178" y1="95" y2="95"></line><line x1="120" x2="178" y1="102" y2="150"></line></g>
+<g fill="#fff3dc" stroke="#a05e00"><rect height="34" rx="5" width="110" x="180" y="22"></rect><rect height="34" rx="5" width="110" x="180" y="78"></rect><rect height="34" rx="5" width="110" x="180" y="134"></rect></g>
+<g font-size="11" text-anchor="middle"><text x="235" y="43">bootstrap 1</text><text x="235" y="99">bootstrap 2</text><text x="235" y="155">bootstrap B</text></g>
+<g marker-end="url(#r5a5)" stroke="#5b6575"><line x1="290" x2="328" y1="39" y2="39"></line><line x1="290" x2="328" y1="95" y2="95"></line><line x1="290" x2="328" y1="151" y2="151"></line></g>
+<g fill="#e8f7ee" stroke="#1b7f4b"><rect height="34" rx="5" width="80" x="330" y="22"></rect><rect height="34" rx="5" width="80" x="330" y="78"></rect><rect height="34" rx="5" width="80" x="330" y="134"></rect></g>
+<g font-size="11" text-anchor="middle"><text x="370" y="43">tree 1</text><text x="370" y="99">tree 2</text><text x="370" y="155">tree B</text></g>
+<g marker-end="url(#r5a5)" stroke="#5b6575"><line x1="410" x2="468" y1="39" y2="88"></line><line x1="410" x2="468" y1="95" y2="95"></line><line x1="410" x2="468" y1="151" y2="102"></line></g>
+<rect fill="#13306b" height="40" rx="6" width="80" x="470" y="75"></rect><text fill="#fff" font-size="12" text-anchor="middle" x="510" y="99">vote</text>
+<g fill="#5b6575" font-size="10.5"><text x="565" y="70">Random forest:</text><text x="565" y="86">also pick a random</text><text x="565" y="102">feature subset (√d)</text><text x="565" y="118">at every split</text></g>
+</svg>
+<figcaption>Figure 5.10 – Bagging trains the same learner on different bootstrap samples and votes.</figcaption>
+</figure>
+<div class="formula">P(a given point is NOT in a bootstrap sample) = (1 − 1/n)ⁿ → e⁻¹ ≈ 0.368
+So each bootstrap sample holds about 63.2% of the distinct points.
+The left-out 36.8% (“out-of-bag”) gives a free validation estimate.</div>
+</section>
+<!-- ============================ 10. BOOSTING ============================ -->
+<section class="page-break">
+<h2>10. Boosting and stacking</h2>
+<p><b>Boosting</b> trains weak learners <b>one after another</b>; each new learner focuses on the points the previous ones got wrong. It mainly reduces <b>bias</b>. AdaBoost (Freund and Schapire, 1997) is the classic version:</p>
+<div class="formula">Start with equal weights wᵢ = 1/n. For m = 1 … M:
+  train weak learner hₘ on weighted data; weighted error εₘ
+  αₘ = ½ ln((1 − εₘ)/εₘ)                      (better learner → bigger say)
+  wᵢ ← wᵢ · exp(−αₘ tᵢ hₘ(xᵢ)), then normalise   (mistakes gain weight)
+Final:  H(x) = sign( Σ αₘ hₘ(x) )
+Example: ε = 0.2  →  α = ½ ln 4 ≈ 0.693;   ε = 0.5 (coin toss)  →  α = 0</div>
+<figure>
+<svg height="170" viewbox="0 0 680 170" width="680">
+<defs><marker id="r5a6" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g>
+<rect fill="#f6f8fb" height="120" stroke="#c9d2df" width="190" x="20" y="10"></rect>
+<line stroke="#13306b" stroke-width="2" x1="100" x2="100" y1="10" y2="130"></line>
+<g fill="#1f5fbf"><circle cx="45" cy="40" r="5"></circle><circle cx="60" cy="100" r="5"></circle><circle cx="150" cy="40" r="5"></circle></g>
+<g fill="#a05e00"><rect height="10" width="10" x="130" y="90"></rect><rect height="10" width="10" x="170" y="70"></rect><rect height="10" width="10" x="70" y="60"></rect></g>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="115" y="150">Round 1: two mistakes</text>
+</g>
+<line marker-end="url(#r5a6)" stroke="#5b6575" stroke-width="2" x1="215" x2="245" y1="70" y2="70"></line>
+<g>
+<rect fill="#f6f8fb" height="120" stroke="#c9d2df" width="190" x="250" y="10"></rect>
+<g fill="#1f5fbf"><circle cx="275" cy="40" r="5"></circle><circle cx="290" cy="100" r="5"></circle><circle cx="380" cy="40" r="10"></circle></g>
+<g fill="#a05e00"><rect height="10" width="10" x="360" y="90"></rect><rect height="10" width="10" x="400" y="70"></rect><rect height="20" width="20" x="295" y="55"></rect></g>
+<line stroke="#13306b" stroke-width="2" x1="250" x2="440" y1="50" y2="80"></line>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="345" y="150">Round 2: mistakes made bigger</text>
+</g>
+<g font-size="11.5">
+<text x="465" y="40">Big markers: points that round 1</text>
+<text x="465" y="58">got wrong now carry more weight,</text>
+<text x="465" y="76">so round 2 tries hardest on them.</text>
+<text fill="#b3261e" x="465" y="106">Weakness: label noise and outliers</text>
+<text fill="#b3261e" x="465" y="124">keep gaining weight.</text>
+</g>
+</svg>
+<figcaption>Figure 5.11 – Boosting re-weights the data after every round.</figcaption>
+</figure>
+<table>
+<tr><th style="width:20%"></th><th>Bagging / random forest</th><th>Boosting (AdaBoost, gradient boosting)</th></tr>
+<tr><td>Training</td><td>parallel, independent</td><td>sequential, each depends on the last</td></tr>
+<tr><td>Reduces mainly</td><td>variance</td><td>bias (and some variance)</td></tr>
+<tr><td>Base learner</td><td>strong, unstable (deep trees)</td><td>weak (stumps, shallow trees)</td></tr>
+<tr><td>Noise</td><td>robust</td><td>sensitive to label noise</td></tr>
+</table>
+<p><b>Stacking</b> trains different algorithms (say kNN, SVM and a random forest), then trains a second-level model on their held-out predictions to learn how to combine them.</p>
+</section>
+<!-- ============================ 11. REVISION ============================ -->
+<section class="page-break">
+<h2>11. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+<li>SVM maximises margin 2/‖w‖; only support vectors matter.</li>
+<li>C large: hard margin, overfit risk; C small: wide margin.</li>
+<li>Hinge loss max(0, 1 − tf); zero beyond the margin.</li>
+<li>Dual uses only dot products → kernels.</li>
+<li>Valid kernel: symmetric PSD Gram matrix (Mercer).</li>
+<li>RBF large γ: very local, overfits.</li>
+<li>MLP + non-linear activation = universal approximator.</li>
+<li>Linear activations collapse to one linear map.</li>
+<li>Backprop = chain rule; δⱼ = h′(aⱼ)Σwₖⱼδₖ.</li>
+<li>Sigmoid saturates; ReLU helps deep nets.</li>
+<li>Voting helps only with diverse, independent errors.</li>
+<li>Bagging: variance, parallel; boosting: bias, sequential.</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">margin = 2/‖w‖
+min ½‖w‖² + CΣξᵢ
+hinge = max(0, 1 − t f(x))
+poly: (xᵀz + c)^p
+RBF: exp(−γ‖x − z‖²)
+σ′ = σ(1 − σ) ≤ 0.25
+δₖ = yₖ − tₖ
+∂E/∂wⱼᵢ = δⱼ zᵢ
+w ← w − η ∂E/∂w
+(1 − 1/n)ⁿ → 0.368
+α = ½ ln((1 − ε)/ε)</div>
+</div>
+</div>
+<h3>Symptom → answer map</h3>
+<table>
+<tr><th>If the question says …</th><th>The answer is about …</th></tr>
+<tr><td>“only a few training points define the boundary”</td><td>support vectors</td></tr>
+<tr><td>RBF-SVM: perfect training, poor test</td><td>γ or C too large; reduce, tune by cross-validation</td></tr>
+<tr><td>data separable only after mapping, map is huge</td><td>kernel trick</td></tr>
+<tr><td>deep sigmoid network, early layers do not learn</td><td>vanishing gradients; ReLU, BN, residuals</td></tr>
+<tr><td>loss jumps around or blows up</td><td>learning rate too large</td></tr>
+<tr><td>validation error rises while training error falls</td><td>overfitting; early stopping, dropout, L2</td></tr>
+<tr><td>deep tree too unstable</td><td>bagging / random forest</td></tr>
+<tr><td>many weak stumps, sequential, re-weighting</td><td>AdaBoost</td></tr>
+<tr><td>ensemble of identical models no better</td><td>members not diverse</td></tr>
+</table>
+</section>
+<!-- ============================ PAST QUIZZES ============================ -->
+<section class="page-break">
+<h2>12. From your past quizzes (answers checked)</h2>
+<p class="small">Questions recovered from your earlier Pattern Recognition quizzes and assignments, with the answer checked here against the notes and the standard texts (Duda–Hart–Stork, Bishop). Statement letters A–D are the recovered labels; where the exam screen used a different order, the matching exam buttons are shown. Numbers were recomputed. Text in red flags a question whose recovered wording is incomplete or ambiguous.</p>
+<table>
+<tr><th style="width:56%">Question (as recovered)</th><th>Correct answer and why</th></tr>
+<tr><td><span class="small" style="color:#5b6575">21–24 Oct set</span><br/>SVM has weight vector w = [3,4]ᵀ. Calculate the equation of the hyperplane.<br/><b>A.</b> x1=2<br/><b>B.</b> x1=0<br/><b>C.</b> x1=−1<br/><b>D.</b> x1=1</td><td><b>cannot be verified</b><br/>With w = [3,4]ᵀ the hyperplane is 3x1 + 4x2 + b = 0, which depends on b, and none of the options has this form. The options look copied from the previous question.<br/><span class="small" style="color:#b3261e">The recovered text of this question is incomplete; check the original screenshot.</span></td></tr>
+<tr><td><span class="small" style="color:#5b6575">21–24 Oct set</span><br/>An SVM has decision function f(x) = x1 + 2x2 − 4. Predicted class for x = (2,2)?<br/><b>A.</b> Class +1<br/><b>B.</b> Class −1<br/><b>C.</b> boundary<br/><b>D.</b> cannot determine</td><td><b>A</b> <span class="small">(exam buttons: c)</span><br/>f = 2 + 4 − 4 = 2 &gt; 0.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">21–24 Oct set</span><br/>Which of the following are important concepts in SVM?<br/><b>A.</b> Hyperplane<br/><b>B.</b> Margin<br/><b>C.</b> Support vectors<br/><b>D.</b> Pooling layer</td><td><b>A, B, C</b> <span class="small">(exam buttons: a, c, d)</span><br/>Pooling belongs to CNNs.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">21–24 Oct set</span><br/>Which statements about a linear SVM are correct?<br/><b>A.</b> It uses a linear decision boundary<br/><b>B.</b> It can classify linearly separable data<br/><b>C.</b> It always requires a nonlinear kernel<br/><b>D.</b> It can be used for binary classification</td><td><b>A, B, D</b> <span class="small">(exam buttons: b, c, d)</span><br/>A linear SVM uses the linear kernel xᵀz.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">17 Nov set</span><br/>Which activation function is not differentiable at every point?<br/><b>A.</b> Sigmoid<br/><b>B.</b> Tanh<br/><b>C.</b> ReLU<br/><b>D.</b> Linear</td><td><b>C</b> <span class="small">(exam buttons: d)</span><br/>ReLU has a corner at 0; in practice the derivative there is set to 0 or 1.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">17 Nov set</span><br/>Gaussian RBF activation φ(x) = exp(−‖x−c‖²/(2σ²)), x = (3,4), c = (0,0), σ = 5.<br/><b>A.</b> 0.607<br/><b>B.</b> [not recovered]<br/><b>C.</b> [not recovered]<br/><b>D.</b> [not recovered]</td><td><b>A</b><br/>‖x − c‖² = 25, 2σ² = 50, exp(−0.5) = 0.607.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">17 Nov set</span><br/>Correct formula for neuron output during forward propagation.</td><td><b>options not recovered</b><br/>The correct formula is y = f(Σᵢ wᵢxᵢ + b) = f(wᵀx + b): weighted sum plus bias, then the activation (Section 4).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">17 Nov set</span><br/>Backpropagation uses which mathematical principle to calculate gradients?<br/><b>A.</b> Bayes’ theorem<br/><b>B.</b> Chain rule of differentiation<br/><b>C.</b> Fourier transform<br/><b>D.</b> Principal component analysis</td><td><b>B</b> <span class="small">(exam buttons: b)</span><br/>Section 6.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">17 Nov set</span><br/>Linear-activation neuron: x1=2, x2=3, w1=0.5, w2=0.2, b=0.1. Output?<br/><b>A.</b> 1.5<br/><b>B.</b> 1.6<br/><b>C.</b> 1.7<br/><b>D.</b> 2.0</td><td><b>C</b> <span class="small">(exam buttons: c)</span><br/>1.0 + 0.6 + 0.1 = 1.7.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">17 Nov set</span><br/>4 input, 5 hidden and 2 output neurons, fully connected, with biases. Trainable parameters?<br/><b>A.</b> 30<br/><b>B.</b> 35<br/><b>C.</b> 37<br/><b>D.</b> 40</td><td><b>C</b> <span class="small">(exam buttons: b)</span><br/>(4×5 + 5) + (5×2 + 2) = 25 + 12 = 37. 30 forgets the biases.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">17 Nov set</span><br/>Weight update: initial weight 0.5, gradient 0.8, learning rate 0.1.<br/><b>A.</b> 0.42<br/><b>B.</b> 0.50<br/><b>C.</b> 0.58<br/><b>D.</b> 0.60</td><td><b>A</b><br/>0.5 − 0.1 × 0.8 = 0.42. C adds the step instead of subtracting it.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">17 Nov set</span><br/>Sigmoid neuron with output y = 0.6, target t = 0.9, input x = 1.5. Gradient of the error with respect to the bias?<br/><b>A.</b> −0.0432<br/><b>B.</b> −0.0720<br/><b>C.</b> 0.0432<br/><b>D.</b> 0.0720</td><td><b>B</b> <span class="small">(exam buttons: a)</span><br/>For E = ½(t − y)²: ∂E/∂b = (y − t)·y(1 − y) = (−0.3)(0.24) = −0.072. The input x is used for the weight gradient (−0.108), not for the bias.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">17 Nov set</span><br/>Hidden neuron output 0.6, connected to two output neurons with weights 0.4 and 0.5 and error signals 0.2 and −0.1. Hidden-layer delta (sigmoid)?<br/><b>A.</b> 0.0072<br/><b>B.</b> 0.0240<br/><b>C.</b> 0.0360<br/><b>D.</b> 0.0480</td><td><b>A</b> <span class="small">(exam buttons: c)</span><br/>δ = h(1 − h)Σwδₖ = 0.24 × (0.08 − 0.05) = 0.24 × 0.03 = 0.0072.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">26 Nov set</span><br/>Method commonly used to determine the centres of RBF neurons in an RBF network.<br/><b>A.</b> K-means clustering<br/><b>B.</b> Maximum likelihood classification<br/><b>C.</b> Perceptron Convergence Theorem<br/><b>D.</b> Softmax normalization</td><td><b>A</b> <span class="small">(exam buttons: c)</span><br/>Stage 1 of RBF training clusters the inputs; the cluster means become the centres.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">26 Nov set</span><br/>Network with 3 input, 4 hidden and 2 output neurons, fully connected, with biases. Which statements are correct?<br/><b>A.</b> Input-to-hidden weights = 12.<br/><b>B.</b> Hidden-layer biases = 4.<br/><b>C.</b> Hidden-to-output weights = 8.<br/><b>D.</b> Total trainable parameters = 22.</td><td><b>A, B, C</b> <span class="small">(exam buttons: a, b, d)</span><br/>Total = 12 + 4 + 8 + 2 = 26, so D is false.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">26 Nov set</span><br/>Statements regarding RBF and multilayer perceptron networks.<br/><b>A.</b> RBF networks generally use distance-based hidden-layer activation.<br/><b>B.</b> Standard MLP hidden neurons commonly use weighted sums followed by activation functions.<br/><b>C.</b> RBF networks can be trained using a two-stage approach.<br/><b>D.</b> RBF networks cannot perform classification.</td><td><b>A, B, C</b> <span class="small">(exam buttons: a, b, c)</span><br/>RBF networks classify well; D is false.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">26 Nov set</span><br/>Which statements about Gaussian RBF are correct?<br/><b>A.</b> Its maximum value is 1.<br/><b>B.</b> Activation decreases as distance from centre increases.<br/><b>C.</b> Increasing σ makes response broader.<br/><b>D.</b> At x = c, output is zero.</td><td><b>A, B, C</b> <span class="small">(exam buttons: a, b, d)</span><br/>At x = c the output is exp(0) = 1, the maximum.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">26 Nov set</span><br/>Fully connected network with 4 input, 5 hidden and 3 output neurons, including biases. Total parameters?<br/><b>A.</b> 35<br/><b>B.</b> 40<br/><b>C.</b> 43<br/><b>D.</b> 48</td><td><b>C</b> <span class="small">(exam buttons: c)</span><br/>(20 + 5) + (15 + 3) = 43 (the same example as Section 4).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">26 Nov set</span><br/>Which statements about multilayer perceptrons are correct?<br/><b>A.</b> They can approximate nonlinear functions.<br/><b>B.</b> They require nonlinear activation functions to represent general nonlinear mappings.<br/><b>C.</b> Backpropagation calculates gradients using the chain rule.<br/><b>D.</b> A hidden layer always guarantees perfect classification.</td><td><b>A, B, C</b> <span class="small">(exam buttons: b, c, d)</span><br/>Universal approximation is an existence result; nothing guarantees perfect classification.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">26 Nov set</span><br/>Sigmoid neuron output: x1=2, x2=3; w1=0.5, w2=−1; b=1.<br/><b>A.</b> 0.1192<br/><b>B.</b> 0.1824<br/><b>C.</b> 0.2689<br/><b>D.</b> 0.5000</td><td><b>C</b><br/>z = 1 − 3 + 1 = −1; σ(−1) = 0.2689.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">26 Nov set</span><br/>Gaussian RBF activation with σ = 2 and ‖x − c‖ = 2.<br/><b>A.</b> 0.1353<br/><b>B.</b> 0.3679<br/><b>C.</b> 0.6065<br/><b>D.</b> 0.7788</td><td><b>C</b> <span class="small">(exam buttons: a)</span><br/>exp(−4/(2×4)) = exp(−0.5) = 0.6065.<br/><span class="small" style="color:#b3261e">If a course uses exp(−‖x−c‖²/σ²) instead, the value is e⁻¹ = 0.3679 (B); the standard form has 2σ².</span></td></tr>
+</table>
+</section>
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1 id="workbook">Workbook – Chapter 5: SVMs, Neural Networks and Multi-classifier Systems</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 40 minutes · Don’t look back at the notes.</p>
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="1"><div class="stem"><span class="num">Q1.</span>Support vectors are:</div>
+<div class="opts one"><label><input name="q1" type="radio" value="a"/><span>(a) all the training points</span></label><label><input name="q1" type="radio" value="b"/><span>(b) the training points on or inside the margin, with αᵢ &gt; 0</span></label><label><input name="q1" type="radio" value="c"/><span>(c) the weight vectors of each class</span></label><label><input name="q1" type="radio" value="d"/><span>(d) the points farthest from the boundary</span></label></div><div class="verdict"><b class="tag"></b> Only these have non-zero αᵢ in w = Σαᵢtᵢxᵢ.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="2"><div class="stem"><span class="num">Q2.</span>For a hard-margin SVM scaled so that the closest points have tᵢ(wᵀxᵢ + b) = 1, the margin width is:</div>
+<div class="opts"><label><input name="q2" type="radio" value="a"/><span>(a) ‖w‖</span></label><label><input name="q2" type="radio" value="b"/><span>(b) 1/‖w‖²</span></label><label><input name="q2" type="radio" value="c"/><span>(c) 2/‖w‖</span></label><label><input name="q2" type="radio" value="d"/><span>(d) ‖w‖/2</span></label></div><div class="verdict"><b class="tag"></b> Distance between wᵀx + b = +1 and −1.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="3"><div class="stem"><span class="num">Q3.</span>The kernel trick works because the SVM dual depends on the data only through:</div>
+<div class="opts"><label><input name="q3" type="radio" value="a"/><span>(a) dot products xᵢᵀxⱼ</span></label><label><input name="q3" type="radio" value="b"/><span>(b) the class means</span></label><label><input name="q3" type="radio" value="c"/><span>(c) the labels alone</span></label><label><input name="q3" type="radio" value="d"/><span>(d) the covariance matrix</span></label></div><div class="verdict"><b class="tag"></b> Replace xᵢᵀxⱼ by k(xᵢ, xⱼ).</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="4"><div class="stem"><span class="num">Q4.</span>The hinge loss used by SVMs is:</div>
+<div class="opts"><label><input name="q4" type="radio" value="a"/><span>(a) (t − f)²</span></label><label><input name="q4" type="radio" value="b"/><span>(b) ln(1 + e^(−tf))</span></label><label><input name="q4" type="radio" value="c"/><span>(c) 1 if tf &lt; 0 else 0</span></label><label><input name="q4" type="radio" value="d"/><span>(d) max(0, 1 − tf)</span></label></div><div class="verdict"><b class="tag"></b> (b) is logistic loss, (c) is 0–1 loss.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="5"><div class="stem"><span class="num">Q5.</span>Why must hidden units use a non-linear activation?</div>
+<div class="opts one"><label><input name="q5" type="radio" value="a"/><span>(a) Otherwise all layers together collapse into one linear map</span></label><label><input name="q5" type="radio" value="b"/><span>(b) To make training convex</span></label><label><input name="q5" type="radio" value="c"/><span>(c) To reduce the number of weights</span></label><label><input name="q5" type="radio" value="d"/><span>(d) So that backprop is not needed</span></label></div><div class="verdict"><b class="tag"></b> W₂W₁x is still linear.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="6"><div class="stem"><span class="num">Q6.</span>Backpropagation is:</div>
+<div class="opts one"><label><input name="q6" type="radio" value="a"/><span>(a) a new loss function</span></label><label><input name="q6" type="radio" value="b"/><span>(b) a way to choose the number of hidden units</span></label><label><input name="q6" type="radio" value="c"/><span>(c) the chain rule applied layer by layer to get all gradients efficiently</span></label><label><input name="q6" type="radio" value="d"/><span>(d) random search over weights</span></label></div><div class="verdict"><b class="tag"></b> Gradients for all weights in one backward pass.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="7"><div class="stem"><span class="num">Q7.</span>The universal approximation theorem says an MLP with one hidden layer:</div>
+<div class="opts one"><label><input name="q7" type="radio" value="a"/><span>(a) always trains to the global minimum</span></label><label><input name="q7" type="radio" value="b"/><span>(b) can approximate any continuous function on a bounded region, given enough hidden units</span></label><label><input name="q7" type="radio" value="c"/><span>(c) needs no training data</span></label><label><input name="q7" type="radio" value="d"/><span>(d) is always better than an SVM</span></label></div><div class="verdict"><b class="tag"></b> Existence result; says nothing about training.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="8"><div class="stem"><span class="num">Q8.</span>Bagging mainly reduces:</div>
+<div class="opts"><label><input name="q8" type="radio" value="a"/><span>(a) bias</span></label><label><input name="q8" type="radio" value="b"/><span>(b) training time</span></label><label><input name="q8" type="radio" value="c"/><span>(c) the number of features</span></label><label><input name="q8" type="radio" value="d"/><span>(d) variance</span></label></div><div class="verdict"><b class="tag"></b> Averaging unstable models.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="9"><div class="stem"><span class="num">Q9.</span>In AdaBoost, after each round, the weights of misclassified samples are:</div>
+<div class="opts"><label><input name="q9" type="radio" value="a"/><span>(a) set to zero</span></label><label><input name="q9" type="radio" value="b"/><span>(b) left unchanged</span></label><label><input name="q9" type="radio" value="c"/><span>(c) increased</span></label><label><input name="q9" type="radio" value="d"/><span>(d) decreased</span></label></div><div class="verdict"><b class="tag"></b> Multiplied by e^(α) and renormalised.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="10"><div class="stem"><span class="num">Q10.</span>A random forest adds what to plain bagging of trees?</div>
+<div class="opts one"><label><input name="q10" type="radio" value="a"/><span>(a) A random subset of features considered at each split</span></label><label><input name="q10" type="radio" value="b"/><span>(b) Sequential re-weighting of samples</span></label><label><input name="q10" type="radio" value="c"/><span>(c) A linear kernel</span></label><label><input name="q10" type="radio" value="d"/><span>(d) Pruning every tree to a stump</span></label></div><div class="verdict"><b class="tag"></b> Decorrelates the trees.</div></div>
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="11"><div class="stem"><span class="num">Q11.</span>An RBF-SVM gets 100% training accuracy and 62% test accuracy. What is the most likely fix?</div>
+<div class="opts one"><label><input name="q11" type="radio" value="a"/><span>(a) Increase γ further</span></label><label><input name="q11" type="radio" value="b"/><span>(b) Remove the kernel and add more features</span></label><label><input name="q11" type="radio" value="c"/><span>(c) Use the training set as test set</span></label><label><input name="q11" type="radio" value="d"/><span>(d) Reduce γ and/or C, tuning both by cross-validation</span></label></div><div class="verdict"><b class="tag"></b> Large γ and C overfit.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="12"><div class="stem"><span class="num">Q12.</span>A 15-layer network with sigmoid activations trains, but its first layers barely change. What is happening?</div>
+<div class="opts one"><label><input name="q12" type="radio" value="a"/><span>(a) Exploding learning rate</span></label><label><input name="q12" type="radio" value="b"/><span>(b) Vanishing gradients; switch to ReLU, use better initialisation, batch norm or residual connections</span></label><label><input name="q12" type="radio" value="c"/><span>(c) Too much data</span></label><label><input name="q12" type="radio" value="d"/><span>(d) The loss is convex</span></label></div><div class="verdict"><b class="tag"></b> Products of small sigmoid derivatives.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="13"><div class="stem"><span class="num">Q13.</span>Training loss falls steadily but validation loss starts rising after epoch 20. What should be done?</div>
+<div class="opts one"><label><input name="q13" type="radio" value="a"/><span>(a) Stop early near epoch 20 and/or add regularisation (dropout, L2)</span></label><label><input name="q13" type="radio" value="b"/><span>(b) Train for 200 more epochs</span></label><label><input name="q13" type="radio" value="c"/><span>(c) Remove the validation set</span></label><label><input name="q13" type="radio" value="d"/><span>(d) Increase the model size</span></label></div><div class="verdict"><b class="tag"></b> Classic overfitting signal.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="14"><div class="stem"><span class="num">Q14.</span>The training loss jumps up and down wildly and sometimes becomes NaN. What is the first thing to check?</div>
+<div class="opts one"><label><input name="q14" type="radio" value="a"/><span>(a) The number of classes</span></label><label><input name="q14" type="radio" value="b"/><span>(b) The test set</span></label><label><input name="q14" type="radio" value="c"/><span>(c) The learning rate: it is probably too large</span></label><label><input name="q14" type="radio" value="d"/><span>(d) Whether the data are linearly separable</span></label></div><div class="verdict"><b class="tag"></b> Steps overshoot the minimum.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="15"><div class="stem"><span class="num">Q15.</span>A single deep decision tree changes a lot when a few training rows change. Which method is designed for this?</div>
+<div class="opts one"><label><input name="q15" type="radio" value="a"/><span>(a) Using a deeper tree</span></label><label><input name="q15" type="radio" value="b"/><span>(b) A perceptron</span></label><label><input name="q15" type="radio" value="c"/><span>(c) Removing features</span></label><label><input name="q15" type="radio" value="d"/><span>(d) Bagging / random forest</span></label></div><div class="verdict"><b class="tag"></b> Bagging targets variance.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="16"><div class="stem"><span class="num">Q16.</span>Five copies of the same model, trained the same way on the same data, are combined by voting. Accuracy does not improve. Why?</div>
+<div class="opts one"><label><input name="q16" type="radio" value="a"/><span>(a) Voting never helps</span></label><label><input name="q16" type="radio" value="b"/><span>(b) The members make the same errors; ensembles need diversity</span></label><label><input name="q16" type="radio" value="c"/><span>(c) Five is an odd number</span></label><label><input name="q16" type="radio" value="d"/><span>(d) The models are too accurate</span></label></div><div class="verdict"><b class="tag"></b> Identical errors cannot be outvoted.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="17"><div class="stem"><span class="num">Q17.</span>A spam filter uses 50,000 word-count features and 20,000 emails. Which SVM kernel is the usual first choice?</div>
+<div class="opts one"><label><input name="q17" type="radio" value="a"/><span>(a) Linear: the data are already high-dimensional and often close to linearly separable</span></label><label><input name="q17" type="radio" value="b"/><span>(b) RBF with very large γ</span></label><label><input name="q17" type="radio" value="c"/><span>(c) Polynomial of degree 10</span></label><label><input name="q17" type="radio" value="d"/><span>(d) No SVM can handle text</span></label></div><div class="verdict"><b class="tag"></b> Linear SVMs are the standard text baseline.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="18"><div class="stem"><span class="num">Q18.</span>AdaBoost is applied to data with many wrongly labelled points, and test accuracy drops as rounds increase. Why?</div>
+<div class="opts one"><label><input name="q18" type="radio" value="a"/><span>(a) The weak learners are too strong</span></label><label><input name="q18" type="radio" value="b"/><span>(b) It trains in parallel</span></label><label><input name="q18" type="radio" value="c"/><span>(c) Mislabelled points keep gaining weight, so later learners chase noise</span></label><label><input name="q18" type="radio" value="d"/><span>(d) It reduces variance only</span></label></div><div class="verdict"><b class="tag"></b> Boosting is sensitive to label noise.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="19"><div class="stem"><span class="num">Q19.</span>A team has a kNN, an SVM and a random forest, each about equally good. They want a learned way to combine them. What is this called?</div>
+<div class="opts"><label><input name="q19" type="radio" value="a"/><span>(a) Bagging</span></label><label><input name="q19" type="radio" value="b"/><span>(b) Dropout</span></label><label><input name="q19" type="radio" value="c"/><span>(c) Early stopping</span></label><label><input name="q19" type="radio" value="d"/><span>(d) Stacking</span></label></div><div class="verdict"><b class="tag"></b> A meta-learner on held-out predictions.</div></div>
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="20"><div class="stem"><span class="num">Q20.</span>Removing a training point that is not a support vector leaves the SVM boundary unchanged.</div><div class="tfopts"><label><input name="q20" type="radio" value="T"/><span>True</span></label><label><input name="q20" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Its αᵢ is 0.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="21"><div class="stem"><span class="num">Q21.</span>A larger C in a soft-margin SVM gives a wider margin.</div><div class="tfopts"><label><input name="q21" type="radio" value="T"/><span>True</span></label><label><input name="q21" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Larger C punishes slack more: narrower margin.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="22"><div class="stem"><span class="num">Q22.</span>The RBF kernel corresponds to an infinite-dimensional feature space.</div><div class="tfopts"><label><input name="q22" type="radio" value="T"/><span>True</span></label><label><input name="q22" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Its Taylor series has terms of every degree.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="23"><div class="stem"><span class="num">Q23.</span>Training an MLP is a convex optimisation problem.</div><div class="tfopts"><label><input name="q23" type="radio" value="T"/><span>True</span></label><label><input name="q23" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Non-convex; local minima exist.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="24"><div class="stem"><span class="num">Q24.</span>An MLP with one hidden layer of non-linear units can solve XOR.</div><div class="tfopts"><label><input name="q24" type="radio" value="T"/><span>True</span></label><label><input name="q24" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Two hidden units are enough.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="25"><div class="stem"><span class="num">Q25.</span>In bagging, the models are trained one after another, each correcting the previous one.</div><div class="tfopts"><label><input name="q25" type="radio" value="T"/><span>True</span></label><label><input name="q25" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> That is boosting; bagging is parallel.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="26"><div class="stem"><span class="num">Q26.</span>About 36.8% of the original points are left out of a typical bootstrap sample when n is large.</div><div class="tfopts"><label><input name="q26" type="radio" value="T"/><span>True</span></label><label><input name="q26" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> (1 − 1/n)ⁿ → e⁻¹.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="27"><div class="stem"><span class="num">Q27.</span>Majority voting improves accuracy even when all members make exactly the same errors.</div><div class="tfopts"><label><input name="q27" type="radio" value="T"/><span>True</span></label><label><input name="q27" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> No diversity, no gain.</div></div>
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="28"><div class="stem"><span class="num">Q28.</span>An SVM has w = (3, 4). What is the margin width 2/‖w‖?</div>
+<div class="opts"><label><input name="q28" type="radio" value="a"/><span>(a) 0.2</span></label><label><input name="q28" type="radio" value="b"/><span>(b) 0.4</span></label><label><input name="q28" type="radio" value="c"/><span>(c) 2.5</span></label><label><input name="q28" type="radio" value="d"/><span>(d) 10</span></label></div><div class="verdict"><b class="tag"></b> ‖w‖ = 5, so 2/5.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="29"><div class="stem"><span class="num">Q29.</span>x = (1, 2), z = (3, 1). What is the polynomial kernel (xᵀz + 1)²?</div>
+<div class="opts"><label><input name="q29" type="radio" value="a"/><span>(a) 36</span></label><label><input name="q29" type="radio" value="b"/><span>(b) 25</span></label><label><input name="q29" type="radio" value="c"/><span>(c) 6</span></label><label><input name="q29" type="radio" value="d"/><span>(d) 49</span></label></div><div class="verdict"><b class="tag"></b> xᵀz = 5, (5 + 1)² = 36.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="30"><div class="stem"><span class="num">Q30.</span>RBF kernel with γ = 0.5 and ‖x − z‖² = 2. What is k(x, z)?</div>
+<div class="opts"><label><input name="q30" type="radio" value="a"/><span>(a) 1</span></label><label><input name="q30" type="radio" value="b"/><span>(b) 0.5</span></label><label><input name="q30" type="radio" value="c"/><span>(c) 0.135</span></label><label><input name="q30" type="radio" value="d"/><span>(d) 0.368</span></label></div><div class="verdict"><b class="tag"></b> exp(−0.5 × 2) = e⁻¹.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="31"><div class="stem"><span class="num">Q31.</span>Hinge loss for t = +1 and f(x) = 0.3?</div>
+<div class="opts"><label><input name="q31" type="radio" value="a"/><span>(a) 0</span></label><label><input name="q31" type="radio" value="b"/><span>(b) 1.3</span></label><label><input name="q31" type="radio" value="c"/><span>(c) 0.7</span></label><label><input name="q31" type="radio" value="d"/><span>(d) 0.3</span></label></div><div class="verdict"><b class="tag"></b> 1 − 0.3.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="32"><div class="stem"><span class="num">Q32.</span>How many parameters (weights plus biases) does a fully connected 4-5-3 MLP have?</div>
+<div class="opts"><label><input name="q32" type="radio" value="a"/><span>(a) 35</span></label><label><input name="q32" type="radio" value="b"/><span>(b) 43</span></label><label><input name="q32" type="radio" value="c"/><span>(c) 60</span></label><label><input name="q32" type="radio" value="d"/><span>(d) 12</span></label></div><div class="verdict"><b class="tag"></b> (4×5 + 5) + (5×3 + 3) = 25 + 18. (a) forgets biases.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="33"><div class="stem"><span class="num">Q33.</span>What is the derivative of the sigmoid at a = 0?</div>
+<div class="opts"><label><input name="q33" type="radio" value="a"/><span>(a) 0.25</span></label><label><input name="q33" type="radio" value="b"/><span>(b) 0.5</span></label><label><input name="q33" type="radio" value="c"/><span>(c) 1</span></label><label><input name="q33" type="radio" value="d"/><span>(d) 0</span></label></div><div class="verdict"><b class="tag"></b> 0.5 × 0.5.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="34"><div class="stem"><span class="num">Q34.</span>w = 1, ∂E/∂w = 0.4 and η = 0.5. What is w after one gradient-descent step?</div>
+<div class="opts"><label><input name="q34" type="radio" value="a"/><span>(a) 1.2</span></label><label><input name="q34" type="radio" value="b"/><span>(b) 0.6</span></label><label><input name="q34" type="radio" value="c"/><span>(c) 0.2</span></label><label><input name="q34" type="radio" value="d"/><span>(d) 0.8</span></label></div><div class="verdict"><b class="tag"></b> 1 − 0.5 × 0.4.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="35"><div class="stem"><span class="num">Q35.</span>Three independent classifiers each have accuracy 0.7. What is the accuracy of their majority vote?</div>
+<div class="opts"><label><input name="q35" type="radio" value="a"/><span>(a) 0.700</span></label><label><input name="q35" type="radio" value="b"/><span>(b) 0.343</span></label><label><input name="q35" type="radio" value="c"/><span>(c) 0.784</span></label><label><input name="q35" type="radio" value="d"/><span>(d) 0.973</span></label></div><div class="verdict"><b class="tag"></b> 3(0.49)(0.3) + 0.343 = 0.441 + 0.343.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="36"><div class="stem"><span class="num">Q36.</span>An AdaBoost weak learner has weighted error ε = 0.2. What is its weight α = ½ ln((1 − ε)/ε)?</div>
+<div class="opts"><label><input name="q36" type="radio" value="a"/><span>(a) 0.20</span></label><label><input name="q36" type="radio" value="b"/><span>(b) 0.69</span></label><label><input name="q36" type="radio" value="c"/><span>(c) 1.39</span></label><label><input name="q36" type="radio" value="d"/><span>(d) 0.40</span></label></div><div class="verdict"><b class="tag"></b> ½ ln 4 = ln 2 ≈ 0.693.</div></div>
+<div class="quizbar"><span class="status" id="quiz-status"></span><button id="quiz-reset" type="button">Reset</button><button class="primary" id="quiz-submit" type="button">Submit and show answers</button></div></section>
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break" id="results"><div class="result" id="quiz-result"><h1>Your result</h1><p>You scored <span class="scorebig" id="quiz-score"></span>. Each question above now shows the right answer and a short explanation. Press <b>Reset</b> to try again.</p><div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready for Chapter 6 (Contextual Classification: HMMs and Random Fields). <b>26–31:</b> redo Sections 2, 3 and 10. <b>Below 26:</b> reread the chapter; margins, kernels and bagging versus boosting carry most of the marks.</div></div><details class="keywrap"><summary>Show the full answer key (spoiler)</summary><table class="key" style="break-inside:auto;">
+<tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+<tr><td>1</td><td>b</td><td>Only these have non-zero αᵢ in w = Σαᵢtᵢxᵢ.</td></tr>
+<tr><td>2</td><td>c</td><td>Distance between wᵀx + b = +1 and −1.</td></tr>
+<tr><td>3</td><td>a</td><td>Replace xᵢᵀxⱼ by k(xᵢ, xⱼ).</td></tr>
+<tr><td>4</td><td>d</td><td>(b) is logistic loss, (c) is 0–1 loss.</td></tr>
+<tr><td>5</td><td>a</td><td>W₂W₁x is still linear.</td></tr>
+<tr><td>6</td><td>c</td><td>Gradients for all weights in one backward pass.</td></tr>
+<tr><td>7</td><td>b</td><td>Existence result; says nothing about training.</td></tr>
+<tr><td>8</td><td>d</td><td>Averaging unstable models.</td></tr>
+<tr><td>9</td><td>c</td><td>Multiplied by e^(α) and renormalised.</td></tr>
+<tr><td>10</td><td>a</td><td>Decorrelates the trees.</td></tr>
+<tr><td>11</td><td>d</td><td>Large γ and C overfit.</td></tr>
+<tr><td>12</td><td>b</td><td>Products of small sigmoid derivatives.</td></tr>
+<tr><td>13</td><td>a</td><td>Classic overfitting signal.</td></tr>
+<tr><td>14</td><td>c</td><td>Steps overshoot the minimum.</td></tr>
+<tr><td>15</td><td>d</td><td>Bagging targets variance.</td></tr>
+<tr><td>16</td><td>b</td><td>Identical errors cannot be outvoted.</td></tr>
+<tr><td>17</td><td>a</td><td>Linear SVMs are the standard text baseline.</td></tr>
+<tr><td>18</td><td>c</td><td>Boosting is sensitive to label noise.</td></tr>
+<tr><td>19</td><td>d</td><td>A meta-learner on held-out predictions.</td></tr>
+<tr><td>20</td><td>T</td><td>Its αᵢ is 0.</td></tr>
+<tr><td>21</td><td>F</td><td>Larger C punishes slack more: narrower margin.</td></tr>
+<tr><td>22</td><td>T</td><td>Its Taylor series has terms of every degree.</td></tr>
+<tr><td>23</td><td>F</td><td>Non-convex; local minima exist.</td></tr>
+<tr><td>24</td><td>T</td><td>Two hidden units are enough.</td></tr>
+<tr><td>25</td><td>F</td><td>That is boosting; bagging is parallel.</td></tr>
+<tr><td>26</td><td>T</td><td>(1 − 1/n)ⁿ → e⁻¹.</td></tr>
+<tr><td>27</td><td>F</td><td>No diversity, no gain.</td></tr>
+<tr><td>28</td><td>b</td><td>‖w‖ = 5, so 2/5.</td></tr>
+<tr><td>29</td><td>a</td><td>xᵀz = 5, (5 + 1)² = 36.</td></tr>
+<tr><td>30</td><td>d</td><td>exp(−0.5 × 2) = e⁻¹.</td></tr>
+<tr><td>31</td><td>c</td><td>1 − 0.3.</td></tr>
+<tr><td>32</td><td>b</td><td>(4×5 + 5) + (5×3 + 3) = 25 + 18. (a) forgets biases.</td></tr>
+<tr><td>33</td><td>a</td><td>0.5 × 0.5.</td></tr>
+<tr><td>34</td><td>d</td><td>1 − 0.5 × 0.4.</td></tr>
+<tr><td>35</td><td>c</td><td>3(0.49)(0.3) + 0.343 = 0.441 + 0.343.</td></tr>
+<tr><td>36</td><td>b</td><td>½ ln 4 = ln 2 ≈ 0.693.</td></tr>
+</table></details></section>
+<nav class="topnav bottom"><a href="../../../index.html">Home</a><a href="index.html">PR chapters</a><a href="ch04.html">← Chapter 4</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch06.html">Chapter 6 →</a></nav><script src="../../../assets/quiz.js"></script></body></html>

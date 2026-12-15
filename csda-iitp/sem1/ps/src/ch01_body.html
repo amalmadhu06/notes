@@ -55,6 +55,7 @@
     <li>Independence</li>
     <li>Classic problems</li>
     <li>Revision sheet</li>
+    <li>From your past quizzes</li>
     <li>Workbook and answer key</li>
   </ol>
 </section>
@@ -203,6 +204,15 @@ P(Python only) = 0.60 − 0.25 = 0.35</div>
 
 <div class="box trap"><b class="lbl">Common trap</b>
 P(A ∪ B) = P(A) + P(B) only when A and B are <b>mutually exclusive</b>. If a question gives P(A) = 0.6 and P(B) = 0.7, the events cannot be disjoint (the sum is above 1), so P(A ∩ B) ≥ 0.3.</div>
+<h3>Four approaches to probability</h3>
+<table>
+<tr><th style="width:24%">Approach</th><th style="width:44%">Probability is…</th><th>Limits</th></tr>
+<tr><td>Classical (a priori, mathematical; Laplace)</td><td>a <b>ratio</b>: favourable ÷ total, when all outcomes are <b>equally likely</b></td><td>fails when outcomes are not equally likely (tomorrow’s rain)</td></tr>
+<tr><td>Empirical (statistical, relative frequency; von Mises)</td><td>the <b>limiting relative frequency</b> of A in many repeated trials</td><td>needs repeatable trials and lots of data</td></tr>
+<tr><td>Axiomatic (Kolmogorov, 1933)</td><td>any rule satisfying the three axioms above</td><td>says how probabilities behave, not how to find them</td></tr>
+<tr><td>Subjective (personal)</td><td>a degree of belief, updated by Bayes’ rule</td><td>two people can disagree</td></tr>
+</table>
+<p>A probability can be written as a ratio (1/4), a proportion (0.25) or a percentage (25%). A single outcome of an experiment is a <b>sample point</b> and the event containing only it is a <b>simple (elementary) event</b>; an event with several sample points is a <b>compound event</b>.</p>
 </section>
 
 <!-- ============================ 4. COUNTING ============================ -->
@@ -257,6 +267,11 @@ Choosing the playing XI from a 15-member squad is a <b>combination</b> (just who
 
 <div class="box trap"><b class="lbl">Common trap</b>
 Do not mix ordered and unordered counting in the same fraction. If the denominator counts unordered hands (ⁿC_r), the numerator must also count unordered hands.</div>
+<div class="formula">COMMERCE: 8!/(2! 2! 2!) = 5040 arrangements   (C, M, E twice each)
+Vowels O, E, E together: treat them as one block → 6 units, C and M repeated
+  6!/(2! 2!) = 180 arrangements, times 3!/2! = 3 inside the block → 540
+P(vowels together) = 540/5040 = 3/28
+Bridge: P(exactly 9 cards of one suit in 13) = 4 · C(13,9) · C(39,4) / C(52,13)</div>
 </section>
 
 <!-- ============================ 5. CONDITIONAL ============================ -->
@@ -549,6 +564,36 @@ n=23 birthdays → ≈ 0.507</div>
   <tr><td>order matters / positions / ranks</td><td>permutations</td></tr>
   <tr><td>committees, hands of cards, subsets</td><td>combinations</td></tr>
   <tr><td>2nd draw without replacement, no info on 1st</td><td>same as 1st draw (symmetry)</td></tr>
+</table>
+</section>
+
+<!-- ============================ PAST QUIZZES ============================ -->
+<section class="page-break">
+<h2>12. From your past quizzes (answers checked)</h2>
+<p class="small">Questions recovered from your earlier Probability and Statistics quizzes, with the answer checked here against the notes, standard texts and (for Python) the library documentation. Calculations were redone. Text in red flags a question whose wording is loose or has more than one defensible answer.</p>
+<table>
+<tr><th style="width:56%">Question (as recovered)</th><th>Correct answer and why</th></tr>
+<tr><td><span class="small" style="color:#5b6575">25 Sep set, Q1</span><br>The empirical probability approach is primarily based on:<br><b>a.</b> Observed frequency from repeated trials<br><b>b.</b> Theoretical assumptions of equally likely outcomes<br><b>c.</b> Mathematical axioms only<br><b>d.</b> Personal belief</td><td><b>a</b><br>Empirical (relative-frequency) probability = number of times A occurred / number of trials.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">25 Sep set, Q2</span><br>In the classical probability approach, probability is defined as:<br><b>a.</b> Probability based on personal belief<br><b>b.</b> Ratio of favorable equally likely outcomes to total equally likely outcomes<br><b>c.</b> Probability assigned only through axioms<br><b>d.</b> Number of successful trials divided by total trials</td><td><b>b</b><br>Laplace’s definition; d is the empirical approach.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">25 Sep set, Q3</span><br>A single possible outcome of a random experiment is called:<br><b>a.</b> Experiment<br><b>b.</b> Sample point<br><b>c.</b> Trial<br><b>d.</b> Event</td><td><b>b</b><br>An element of the sample space S.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">25 Sep set, Q4</span><br>Which situation cannot be appropriately handled using the classical approach without additional assumptions?<br><b>a.</b> Predicting rainfall tomorrow based on historical rainfall data<br><b>b.</b> Tossing a fair coin<br><b>c.</b> Drawing a card from a well-shuffled deck<br><b>d.</b> Rolling a fair die</td><td><b>a</b><br>Rain and no rain are not equally likely outcomes; use the empirical approach.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">25 Sep set, Q5</span><br>Which of the following is an example of an event?<br><b>a.</b> The sample space of a die<br><b>b.</b> Rolling a die<br><b>c.</b> Getting an even number when a die is rolled<br><b>d.</b> Tossing a coin</td><td><b>c</b><br>An event is a subset of S, here {2, 4, 6}. b and d are experiments.<br><span class="small" style="color:#b3261e">Strictly, S itself is also an event (the sure event), but c is the intended answer.</span></td></tr>
+<tr><td><span class="small" style="color:#5b6575">25 Sep set, Q6</span><br>According to the axiomatic approach, which is a fundamental property of probability?<br><b>a.</b> P(A) &gt; 1<br><b>b.</b> P(A) ≥ 0<br><b>c.</b> P(A) &lt; 0<br><b>d.</b> P(A) = 1 for every event</td><td><b>b</b><br>Axiom 1 (non-negativity).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">25 Sep set, Q7</span><br>What is meant by a random experiment?<br><b>a.</b> An experiment whose exact outcome cannot be predicted with certainty<br><b>b.</b> An experiment with no possible outcomes<br><b>c.</b> An experiment whose outcome is always known<br><b>d.</b> An experiment conducted only once</td><td><b>a</b><br>All outcomes are known in advance, but not which one will occur.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">25 Sep set, Q8</span><br>In a random arrangement of the letters of the word “COMMERCE”, find the probability that all the vowels come together.<br><b>a.</b> 4/25<br><b>b.</b> 3/27<br><b>c.</b> 2/27<br><b>d.</b> 3/28</td><td><b>d</b><br>Total = 8!/(2!2!2!) = 5040 (C, M, E each twice). Vowels O, E, E as one block: 6 units with C and M repeated → 6!/(2!2!) = 180; inside the block 3!/2! = 3. Favourable = 540. P = 540/5040 = 3/28.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">25 Sep set, Q9</span><br>A die is rolled once. A = even number, B = number greater than 3. Which statement is correct?<br><b>a.</b> A and B are not mutually exclusive<br><b>b.</b> A and B are complementary<br><b>c.</b> A and B are mutually exclusive<br><b>d.</b> A ∪ B = ∅</td><td><b>a</b><br>A ∩ B = {4, 6} ≠ ∅.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">25 Sep set, Q10</span><br>Probability of getting 9 cards of the same suit in one hand at bridge?<br><b>a.</b> 13C9 · 39C4 · 4 / 52C13<br><b>b.</b> 13C4 · 39C9 · 4 / 52C13<br><b>c.</b> 13C9 · 39C4 / 52C13<br><b>d.</b> 13C9 · 39C9 · 4 / 52C13</td><td><b>a</b><br>Choose the suit (4 ways), 9 of its 13 cards, and the other 4 cards from the 39 of other suits. Two suits cannot both have 9 in 13 cards, so nothing is double-counted.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q2</span><br>Two events are said to be independent if:<br><b>a.</b> each outcome has equal chance of occurrence<br><b>b.</b> one does not affect the occurrence of the other<br><b>c.</b> both the events have only one point<br><b>d.</b> there is no common point in between them</td><td><b>b</b><br>Formally P(A ∩ B) = P(A)P(B). d describes mutually exclusive events.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q4</span><br>If P(A|B) = P(A), what does this imply about A and B?<br><b>a.</b> A is a subset of B<br><b>b.</b> They are independent<br><b>c.</b> They are mutually exclusive<br><b>d.</b> They are dependent</td><td><b>b</b><br>Knowing B does not change the chance of A.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q11</span><br>Classical probability is measured in terms of:<br><b>a.</b> absolute value and ratio both<br><b>b.</b> an absolute value<br><b>c.</b> none of the above<br><b>d.</b> a ratio</td><td><b>d</b><br>Favourable / total outcomes.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q12</span><br>Probability is expressed as:<br><b>a.</b> all of the above<br><b>b.</b> proportion<br><b>c.</b> percentage<br><b>d.</b> ratio</td><td><b>a</b><br>0.25, 25% and 1 : 4 all express the same probability.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q16</span><br>Bayes’ theorem is particularly useful for:<br><b>a.</b> Determining independence of events<br><b>b.</b> Calculating variance<br><b>c.</b> Finding the expected value of a function<br><b>d.</b> Updating probabilities based on new evidence</td><td><b>d</b><br>Prior → posterior.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q17</span><br>The limiting relative frequency approach of probability is known as:<br><b>a.</b> classical probability<br><b>b.</b> all the above<br><b>c.</b> mathematical probability<br><b>d.</b> statistical probability</td><td><b>d</b><br>Also called empirical or frequency probability. Classical = mathematical (a priori).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q21</span><br>The outcome of tossing a coin is a:<br><b>a.</b> complementary event<br><b>b.</b> compound event<br><b>c.</b> mutually exclusive event<br><b>d.</b> simple event</td><td><b>d</b><br>A single outcome (H or T) is a simple (elementary) event.<br><span class="small" style="color:#b3261e">Heads and tails are also mutually exclusive of each other, but the question asks what one outcome is: a simple event.</span></td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q5</span><br>Bayes’ theorem relates which of the following?<br><b>a.</b> Expectations and variances<br><b>b.</b> Discrete and continuous variables<br><b>c.</b> Conditional and marginal probabilities<br><b>d.</b> Random and fixed variables</td><td><b>c</b><br>P(A|B) = P(B|A)P(A)/P(B).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q21</span><br>If two events A and B are independent, then:<br><b>a.</b> P(A ∪ B) = 1<br><b>b.</b> P(A | B) = 0<br><b>c.</b> P(A | B) = P(B | A)<br><b>d.</b> P(A ∩ B) = P(A)P(B)</td><td><b>d</b><br>Definition of independence.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q23</span><br>The law of total probability is useful for:<br><b>a.</b> Decomposing conditional probabilities<br><b>b.</b> Predicting variances<br><b>c.</b> Calculating marginal probabilities<br><b>d.</b> Normalizing distributions</td><td><b>c</b><br>P(B) = Σ P(B | Aᵢ)P(Aᵢ): a marginal from conditionals.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q24</span><br>If P(A ∩ B) = 0.2 and P(B) = 0.5, what is P(A | B)?<br><b>a.</b> 0.1<br><b>b.</b> 0.4<br><b>c.</b> 0.6<br><b>d.</b> 0.2</td><td><b>b</b><br>0.2/0.5 = 0.4.</td></tr>
 </table>
 </section>
 

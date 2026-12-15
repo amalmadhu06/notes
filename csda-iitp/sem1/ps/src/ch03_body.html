@@ -54,6 +54,7 @@
     <li>Normal approximation to the binomial</li>
     <li>Choosing the right distribution</li>
     <li>Revision sheet</li>
+    <li>From your past quizzes</li>
     <li>Workbook and answer key</li>
   </ol>
 </section>
@@ -613,6 +614,16 @@ Gamma: α/λ, α/λ²
   <tr><td>“mean = variance” for counts</td><td>Poisson</td></tr>
   <tr><td>large n, binomial probability asked</td><td>normal approx with continuity correction</td></tr>
   <tr><td>“top 5%”, “cut-off”, “percentile” for a normal</td><td>x = μ + zσ</td></tr>
+</table>
+</section>
+
+<!-- ============================ PAST QUIZZES ============================ -->
+<section class="page-break">
+<h2>12. From your past quizzes (answers checked)</h2>
+<p class="small">Questions recovered from your earlier Probability and Statistics quizzes, with the answer checked here against the notes, standard texts and (for Python) the library documentation. Calculations were redone. Text in red flags a question whose wording is loose or has more than one defensible answer.</p>
+<table>
+<tr><th style="width:56%">Question (as recovered)</th><th>Correct answer and why</th></tr>
+<tr><td><span class="small" style="color:#5b6575">7 Nov set, Q5</span><br>In scipy.stats, which function gives the probability of exactly k successes in a binomial distribution with n trials and success probability p?<br><b>a.</b> binom.cdf(k, n, p)<br><b>b.</b> binom.pdf(k, n, p)<br><b>c.</b> binom.pmf(n, p, k)<br><b>d.</b> binom.pmf(k, n, p)</td><td><b>d</b><br>Discrete distributions use pmf, with arguments (k, n, p). cdf gives P(X ≤ k).</td></tr>
 </table>
 </section>
 

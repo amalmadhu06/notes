@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR Ch6 – Contextual Classification: HMMs and Random Fields</title>
+<link rel="stylesheet" href="../../../assets/notes.css"><link rel="stylesheet" href="../../../assets/web.css">
+</head><body data-quiz="csda-iitp/sem1/pr/ch06"><nav class="topnav"><a href="../../../index.html">Home</a><a href="index.html">PR chapters</a><a href="ch05.html">← Chapter 5</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch07.html">Chapter 7 →</a></nav><!-- ============================ COVER ============================ -->
+<section class="cover" style="height:245mm;">
+<div class="tag">IIT Patna · M.S. Computer Science &amp; Data Analytics · Semester 1 · ESD 6102 (Elective I)</div>
+<h1>Pattern Recognition</h1>
+<div style="font-size:20pt;color:#13306b;margin:6px 0 4px;"><b>Chapter 6: Contextual Classification: HMMs and Random Fields</b></div>
+<div style="font-size:12pt;color:#5b6575;margin-bottom:16px;">Markov chains, hidden Markov models, the forward and Viterbi algorithms, Baum–Welch, Markov random fields and conditional random fields</div>
+<div>
+<span class="pill">Plain-English explanations</span><span class="pill">Diagrams</span>
+<span class="pill">Exam traps</span><span class="pill">36-question workbook</span><span class="pill">Answer key</span>
+</div>
+<h3 style="margin-top:22px;">Where this chapter sits in the course</h3>
+<svg height="120" viewbox="0 0 680 120" width="680">
+<g font-size="10.5" text-anchor="middle">
+<text fill="#a05e00" font-size="11" font-weight="bold" x="116" y="14">FOUNDATIONS</text>
+<text fill="#1b7f4b" font-size="11" font-weight="bold" x="341" y="14">CLASSIFIERS</text>
+<text fill="#5b6575" font-size="11" font-weight="bold" x="528" y="14">CLUSTER · FEATURES</text>
+<text fill="#b3261e" font-size="11" font-weight="bold" x="641" y="14">APPS</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="5" y="24"></rect><text x="41" y="44">Ch 1 ✓</text><text x="41" y="60">Intro</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="80" y="24"></rect><text x="116" y="44">Ch 2 ✓</text><text x="116" y="60">Bayes</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="155" y="24"></rect><text x="191" y="44">Ch 3 ✓</text><text x="191" y="60">Estimation</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="230" y="24"></rect><text x="266" y="44">Ch 4 ✓</text><text x="266" y="60">Linear · kNN</text>
+<rect fill="#e6f4ec" height="48" rx="6" stroke="#1b7f4b" width="72" x="305" y="24"></rect><text x="341" y="44">Ch 5 ✓</text><text x="341" y="60">SVM · NN</text>
+<rect fill="#1f5fbf" height="48" rx="6" width="72" x="380" y="24"></rect><text fill="#fff" font-weight="bold" x="416" y="44">Ch 6</text><text fill="#fff" font-weight="bold" x="416" y="60">HMM · MRF</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="455" y="24"></rect><text x="491" y="44">Ch 7</text><text x="491" y="60">Clustering</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="530" y="24"></rect><text x="566" y="44">Ch 8</text><text x="566" y="60">Features</text>
+<rect fill="#f1f3f7" height="48" rx="6" stroke="#c9d2df" width="72" x="605" y="24"></rect><text x="641" y="44">Ch 9</text><text x="641" y="60">Image · Text</text>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="227.5" x2="227.5" y1="22" y2="76"></line>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="452.5" x2="452.5" y1="22" y2="76"></line>
+<line stroke="#c9d2df" stroke-dasharray="3 3" x1="602.5" x2="602.5" y1="22" y2="76"></line>
+<text fill="#5b6575" font-size="10.5" x="340" y="100">Syllabus: contextual classification, hidden Markov models, random fields</text>
+</g></svg>
+<div class="box oneline" style="margin-top:14px;">
+<b class="lbl">What you will be able to answer after this chapter</b>
+<ul>
+<li>Explain why <b>context</b> (neighbouring labels) improves classification.</li>
+<li>Work with <b>Markov chains</b>: transitions, multi-step and stationary probabilities.</li>
+<li>Define an <b>HMM</b> (π, A, B) and state its <b>three basic problems</b>.</li>
+<li>Run the <b>forward</b> and <b>Viterbi</b> algorithms by hand on a small example.</li>
+<li>Explain <b>Baum–Welch</b> training as EM.</li>
+<li>Describe <b>Markov random fields</b>, the Ising prior and <b>CRFs</b>.</li>
+</ul>
+</div>
+<h3>What is inside</h3>
+<ol class="toc" style="columns:2;">
+<li>Why context matters</li>
+<li>Markov chains</li>
+<li>Hidden Markov models</li>
+<li>The three HMM problems</li>
+<li>The forward algorithm</li>
+<li>The Viterbi algorithm</li>
+<li>Baum–Welch training</li>
+<li>HMMs in practice</li>
+<li>Markov random fields</li>
+<li>Conditional random fields</li>
+<li>Revision sheet</li>
+<li>From your past quizzes</li>
+<li>Workbook and answer key</li>
+</ol>
+</section>
+<!-- ============================ 1. CONTEXT ============================ -->
+<section class="page-break">
+<h2>1. Why context matters</h2>
+<p>Earlier chapters classified each pattern <b>on its own</b>. But in speech, handwriting, DNA, sentences and images, labels of neighbours are strongly related. <b>Contextual classification</b> decides all the labels together, using both each item’s own features and how labels tend to follow one another.</p>
+<figure>
+<svg height="170" viewbox="0 0 680 170" width="680">
+<g font-family="Georgia, serif" font-size="40" text-anchor="middle">
+<rect fill="#f6f8fb" height="70" stroke="#c9d2df" width="60" x="40" y="30"></rect><text x="70" y="80">C</text>
+<rect fill="#fff3dc" height="70" stroke="#a05e00" width="60" x="110" y="30"></rect><text fill="#a05e00" x="140" y="80">?</text>
+<rect fill="#f6f8fb" height="70" stroke="#c9d2df" width="60" x="180" y="30"></rect><text x="210" y="80">T</text>
+</g>
+<g font-size="11.5">
+<text text-anchor="middle" x="140" y="124">smudged letter: looks like A or H</text>
+<text text-anchor="middle" x="140" y="142">P(A | pixels) = 0.5, P(H | pixels) = 0.5</text>
+<text font-weight="bold" x="290" y="50">Alone: a coin toss.</text>
+<text x="290" y="74">With context: “CAT” is a word, “CHT” is not.</text>
+<text x="290" y="96">A language model says P(A | C _ T) ≫ P(H | C _ T).</text>
+<text fill="#1b7f4b" x="290" y="128">Contextual classifier: combine the letter’s own</text>
+<text fill="#1b7f4b" x="290" y="146">evidence with how letters follow one another.</text>
+</g>
+</svg>
+<figcaption>Figure 6.1 – When an item is ambiguous on its own, its neighbours often settle the decision.</figcaption>
+</figure>
+<table>
+<tr><th style="width:30%">Structure of the context</th><th>Model</th><th>Typical use</th></tr>
+<tr><td>1-D sequence, labels in a chain</td><td>Markov chain, HMM, linear-chain CRF</td><td>speech, handwriting, POS tagging, gene finding</td></tr>
+<tr><td>2-D grid or graph</td><td>Markov random field, CRF</td><td>image segmentation, denoising, texture</td></tr>
+</table>
+</section>
+<!-- ============================ 2. MARKOV ============================ -->
+<section>
+<h2>2. Markov chains</h2>
+<p>A sequence of states z₁, z₂, … is a (first-order) <b>Markov chain</b> if the next state depends only on the current one: P(zₜ₊₁ | zₜ, zₜ₋₁, …) = P(zₜ₊₁ | zₜ). It is described by the initial probabilities π and the <b>transition matrix</b> A with aᵢⱼ = P(zₜ₊₁ = j | zₜ = i). Each row of A sums to 1.</p>
+<figure>
+<svg height="180" viewbox="0 0 680 180" width="680">
+<defs><marker id="r6a1" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<circle cx="110" cy="100" fill="#fff3dc" r="34" stroke="#a05e00" stroke-width="2"></circle><text font-size="13" font-weight="bold" text-anchor="middle" x="110" y="105">Sunny</text>
+<circle cx="290" cy="100" fill="#e8f0fc" r="34" stroke="#1f5fbf" stroke-width="2"></circle><text font-size="13" font-weight="bold" text-anchor="middle" x="290" y="105">Rainy</text>
+<path d="M138,82 Q200,45 262,82" fill="none" marker-end="url(#r6a1)" stroke="#5b6575" stroke-width="1.8"></path><text font-size="12" text-anchor="middle" x="200" y="52">0.2</text>
+<path d="M262,118 Q200,155 138,118" fill="none" marker-end="url(#r6a1)" stroke="#5b6575" stroke-width="1.8"></path><text font-size="12" text-anchor="middle" x="200" y="158">0.4</text>
+<path d="M90,72 C60,20 140,15 118,67" fill="none" marker-end="url(#r6a1)" stroke="#5b6575" stroke-width="1.8"></path><text font-size="12" text-anchor="middle" x="110" y="24">0.8</text>
+<path d="M310,72 C340,20 260,15 282,67" fill="none" marker-end="url(#r6a1)" stroke="#5b6575" stroke-width="1.8"></path><text font-size="12" text-anchor="middle" x="290" y="24">0.6</text>
+<g font-size="11.5">
+<text font-weight="bold" x="380" y="40">A = [ 0.8  0.2 ; 0.4  0.6 ]   (rows: from)</text>
+<text x="380" y="66">Two days ahead from Sunny:</text>
+<text x="380" y="84">P(S → S → S) + P(S → R → S) = 0.64 + 0.08 = 0.72</text>
+<text x="380" y="110">Long run (stationary π, with πA = π):</text>
+<text x="380" y="128">π_S = 0.4/(0.2 + 0.4) = 2/3,  π_R = 1/3</text>
+<text fill="#5b6575" x="380" y="154">Probability of the path S, S, R from Sunny:</text>
+<text fill="#5b6575" x="380" y="172">0.8 × 0.2 = 0.16</text>
+</g>
+</svg>
+<figcaption>Figure 6.2 – A two-state weather chain: arrows carry transition probabilities.</figcaption>
+</figure>
+<div class="box tip"><b class="lbl">Exam tip</b>
+k-step transition probabilities are the entries of Aᵏ. For two states with switching probabilities p (1→2) and q (2→1), the stationary distribution is π₁ = q/(p + q), π₂ = p/(p + q).</div>
+</section>
+<!-- ============================ 3. HMM ============================ -->
+<section class="page-break">
+<h2>3. Hidden Markov models</h2>
+<p>In an <b>HMM</b> the Markov chain of states is <b>hidden</b>; we only see an observation emitted from each state. Example: you cannot see the weather in another city, but you can see daily umbrella sales there.</p>
+<div class="formula">λ = (π, A, B)
+π_i  = P(z₁ = i)                   initial state probabilities
+a_ij = P(zₜ₊₁ = j | zₜ = i)         transition probabilities
+b_j(o) = P(xₜ = o | zₜ = j)         emission probabilities (table or Gaussian/GMM)
+Joint:  P(x, z) = π_(z₁) b_(z₁)(x₁) Πₜ a_(zₜ₋₁ zₜ) b_(zₜ)(xₜ)</div>
+<figure>
+<svg height="170" viewbox="0 0 680 170" width="680">
+<defs><marker id="r6a2" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#13306b"></path></marker></defs>
+<g font-size="13" text-anchor="middle">
+<circle cx="90" cy="50" fill="#fff" r="24" stroke="#13306b" stroke-width="2"></circle><text x="90" y="55">z₁</text>
+<circle cx="210" cy="50" fill="#fff" r="24" stroke="#13306b" stroke-width="2"></circle><text x="210" y="55">z₂</text>
+<circle cx="330" cy="50" fill="#fff" r="24" stroke="#13306b" stroke-width="2"></circle><text x="330" y="55">z₃</text>
+<circle cx="450" cy="50" fill="#fff" r="24" stroke="#13306b" stroke-width="2"></circle><text x="450" y="55">z₄</text>
+<circle cx="90" cy="130" fill="#c9d2df" r="22" stroke="#13306b"></circle><text x="90" y="135">x₁</text>
+<circle cx="210" cy="130" fill="#c9d2df" r="22" stroke="#13306b"></circle><text x="210" y="135">x₂</text>
+<circle cx="330" cy="130" fill="#c9d2df" r="22" stroke="#13306b"></circle><text x="330" y="135">x₃</text>
+<circle cx="450" cy="130" fill="#c9d2df" r="22" stroke="#13306b"></circle><text x="450" y="135">x₄</text>
+</g>
+<g marker-end="url(#r6a2)" stroke="#13306b" stroke-width="1.8"><line x1="114" x2="184" y1="50" y2="50"></line><line x1="234" x2="304" y1="50" y2="50"></line><line x1="354" x2="424" y1="50" y2="50"></line>
+<line x1="90" x2="90" y1="74" y2="106"></line><line x1="210" x2="210" y1="74" y2="106"></line><line x1="330" x2="330" y1="74" y2="106"></line><line x1="450" x2="450" y1="74" y2="106"></line></g>
+<g font-size="11"><text fill="#a05e00" text-anchor="middle" x="150" y="42">A</text><text fill="#1b7f4b" x="98" y="94">B</text></g>
+<g font-size="11.5"><text x="500" y="54">hidden states (white)</text><text x="500" y="134">observations (grey)</text><text fill="#5b6575" x="500" y="90">x depends only on its</text><text fill="#5b6575" x="500" y="106">own z</text></g>
+</svg>
+<figcaption>Figure 6.3 – The HMM as a graphical model: a hidden chain, each state emitting one observation.</figcaption>
+</figure>
+<div class="formula">Running example (used in Sections 5 and 6):
+States R (rainy), S (sunny).  π = (0.5, 0.5)
+A:  R→R 0.7, R→S 0.3,  S→R 0.3, S→S 0.7
+B:  P(H | R) = 0.8, P(L | R) = 0.2;   P(H | S) = 0.1, P(L | S) = 0.9
+(H / L = high / low umbrella sales)
+Observed: H, H, L</div>
+</section>
+<!-- ============================ 4. THREE PROBLEMS ============================ -->
+<section>
+<h2>4. The three basic HMM problems (Rabiner)</h2>
+<table>
+<tr><th style="width:24%">Problem</th><th style="width:34%">Question</th><th>Algorithm</th></tr>
+<tr><td>1. Evaluation</td><td>How likely is x under model λ? P(x | λ)</td><td><b>Forward</b> (or backward) algorithm, O(N²T)</td></tr>
+<tr><td>2. Decoding</td><td>Which single state sequence best explains x?</td><td><b>Viterbi</b> algorithm, O(N²T)</td></tr>
+<tr><td>3. Learning</td><td>Which λ maximises P(x | λ)?</td><td><b>Baum–Welch</b> (EM using forward–backward)</td></tr>
+</table>
+<div class="box trap"><b class="lbl">Common trap</b>
+Summing over every state sequence directly costs about N^T terms: N = 3 states and T = 10 steps already gives 3¹⁰ = 59,049 paths, and T = 100 is hopeless. The forward algorithm reuses shared prefixes and needs only N²T multiplications.</div>
+<div class="box analogy"><b class="lbl">Think of it like</b>
+Evaluation: “How typical is this week’s sales pattern for Mumbai’s weather?” Decoding: “What was the weather each day?” Learning: “From a year of sales data alone, what are Mumbai’s weather patterns?”</div>
+</section>
+<!-- ============================ 5. FORWARD ============================ -->
+<section class="page-break">
+<h2>5. The forward algorithm</h2>
+<div class="formula">α_t(j) = P(x₁ … x_t, z_t = j)
+Start:     α₁(j) = π_j b_j(x₁)
+Recursion: α_(t+1)(j) = [ Σᵢ α_t(i) a_ij ] b_j(x_(t+1))
+End:       P(x | λ) = Σⱼ α_T(j)</div>
+<figure>
+<svg height="230" viewbox="0 0 680 230" width="680">
+<g stroke="#c9d2df" stroke-width="1.5"><line x1="120" x2="300" y1="60" y2="60"></line><line x1="120" x2="300" y1="60" y2="160"></line><line x1="120" x2="300" y1="160" y2="60"></line><line x1="120" x2="300" y1="160" y2="160"></line>
+<line x1="300" x2="480" y1="60" y2="60"></line><line x1="300" x2="480" y1="60" y2="160"></line><line x1="300" x2="480" y1="160" y2="60"></line><line x1="300" x2="480" y1="160" y2="160"></line></g>
+<g fill="#e8f0fc" stroke="#1f5fbf"><circle cx="120" cy="60" r="26"></circle><circle cx="300" cy="60" r="26"></circle><circle cx="480" cy="60" r="26"></circle></g>
+<g fill="#fff3dc" stroke="#a05e00"><circle cx="120" cy="160" r="26"></circle><circle cx="300" cy="160" r="26"></circle><circle cx="480" cy="160" r="26"></circle></g>
+<g font-size="11.5" text-anchor="middle"><text x="120" y="64">0.400</text><text x="300" y="64">0.236</text><text x="480" y="64">0.0340</text><text x="120" y="164">0.050</text><text x="300" y="164">0.0155</text><text x="480" y="164">0.0735</text></g>
+<g font-size="12" font-weight="bold"><text fill="#1f5fbf" x="50" y="64">R</text><text fill="#a05e00" x="50" y="164">S</text></g>
+<g fill="#5b6575" font-size="11" text-anchor="middle"><text x="120" y="210">t = 1 (H)</text><text x="300" y="210">t = 2 (H)</text><text x="480" y="210">t = 3 (L)</text></g>
+<g font-size="11">
+<text x="530" y="40">t=1: 0.5 × 0.8 = 0.4</text>
+<text x="530" y="56">        0.5 × 0.1 = 0.05</text>
+<text x="530" y="80">t=2, R:</text>
+<text x="530" y="96">(0.4×0.7 + 0.05×0.3)×0.8</text>
+<text x="530" y="112">= 0.295 × 0.8 = 0.236</text>
+<text font-weight="bold" x="530" y="136">P(H,H,L) = 0.0340 + 0.0735</text>
+<text font-weight="bold" x="530" y="152">         = 0.1075</text>
+</g>
+</svg>
+<figcaption>Figure 6.4 – Forward trellis for H, H, L: each circle holds α, the total probability of all paths reaching it.</figcaption>
+</figure>
+<div class="formula">Posterior at the last step (filtering): P(z₃ = S | x) = 0.0735/0.1075 ≈ 0.68
+The backward variable β_t(i) = P(x_(t+1) … x_T | z_t = i) gives smoothing:
+P(z_t = i | x) = α_t(i) β_t(i) / P(x)</div>
+</section>
+<!-- ============================ 6. VITERBI ============================ -->
+<section>
+<h2>6. The Viterbi algorithm</h2>
+<p>Viterbi is the forward algorithm with <b>max in place of sum</b>, plus back-pointers to remember the best predecessor.</p>
+<div class="formula">δ₁(j) = π_j b_j(x₁)
+δ_(t+1)(j) = [ maxᵢ δ_t(i) a_ij ] b_j(x_(t+1)),    ψ_(t+1)(j) = argmaxᵢ δ_t(i) a_ij
+Best path: pick argmax_j δ_T(j), then follow ψ backward</div>
+<figure>
+<svg height="230" viewbox="0 0 680 230" width="680">
+<g stroke="#c9d2df" stroke-width="1.5"><line x1="120" x2="300" y1="160" y2="60"></line><line x1="120" x2="300" y1="160" y2="160"></line><line x1="300" x2="480" y1="160" y2="60"></line><line x1="300" x2="480" y1="160" y2="160"></line><line x1="300" x2="480" y1="60" y2="60"></line></g>
+<g stroke="#b3261e" stroke-width="3.5"><line x1="120" x2="300" y1="60" y2="60"></line><line x1="300" x2="480" y1="60" y2="160"></line></g>
+<line stroke="#c9d2df" stroke-width="1.5" x1="120" x2="300" y1="60" y2="160"></line>
+<g fill="#e8f0fc" stroke="#1f5fbf"><circle cx="120" cy="60" r="26"></circle><circle cx="300" cy="60" r="26"></circle><circle cx="480" cy="60" r="26"></circle></g>
+<g fill="#fff3dc" stroke="#a05e00"><circle cx="120" cy="160" r="26"></circle><circle cx="300" cy="160" r="26"></circle><circle cx="480" cy="160" r="26"></circle></g>
+<g font-size="11.5" text-anchor="middle"><text x="120" y="64">0.400</text><text x="300" y="64">0.224</text><text x="480" y="64">0.0314</text><text x="120" y="164">0.050</text><text x="300" y="164">0.012</text><text x="480" y="164">0.0605</text></g>
+<g font-size="12" font-weight="bold"><text fill="#1f5fbf" x="50" y="64">R</text><text fill="#a05e00" x="50" y="164">S</text></g>
+<g fill="#5b6575" font-size="11" text-anchor="middle"><text x="120" y="210">t = 1 (H)</text><text x="300" y="210">t = 2 (H)</text><text x="480" y="210">t = 3 (L)</text></g>
+<g font-size="11">
+<text x="530" y="40">t=2, R: max(0.4×0.7,</text>
+<text x="530" y="56">  0.05×0.3) × 0.8 = 0.224</text>
+<text x="530" y="80">t=3, S: max(0.224×0.3,</text>
+<text x="530" y="96">  0.012×0.7) × 0.9 = 0.0605</text>
+<text fill="#b3261e" font-weight="bold" x="530" y="124">Best path: R, R, S</text>
+<text fill="#b3261e" x="530" y="140">probability 0.0605</text>
+</g>
+</svg>
+<figcaption>Figure 6.5 – Viterbi trellis for the same data: δ keeps only the best path into each state (red).</figcaption>
+</figure>
+<div class="box trap"><b class="lbl">Common trap</b>
+The Viterbi path (best <b>whole sequence</b>) need not match the sequence of individually most likely states from forward–backward. Also, multiplying many probabilities underflows: real implementations work with <b>log probabilities</b> (Viterbi becomes sums of logs) or scale α at each step.</div>
+</section>
+<!-- ============================ 7. BAUM-WELCH ============================ -->
+<section class="page-break">
+<h2>7. Baum–Welch training</h2>
+<p>When the state sequence is unknown, learn λ by <b>EM</b> (Chapter 3), known for HMMs as the Baum–Welch algorithm:</p>
+<figure>
+<svg height="170" viewbox="0 0 680 170" width="680">
+<defs><marker id="r6a3" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<rect fill="#e8f0fc" height="60" rx="8" stroke="#1f5fbf" width="160" x="30" y="50"></rect><text font-size="12" font-weight="bold" text-anchor="middle" x="110" y="76">Current λ</text><text font-size="11" text-anchor="middle" x="110" y="94">(π, A, B)</text>
+<rect fill="#fff3dc" height="60" rx="8" stroke="#a05e00" width="180" x="260" y="10"></rect><text font-size="12" font-weight="bold" text-anchor="middle" x="350" y="34">E-step</text><text font-size="10.5" text-anchor="middle" x="350" y="52">forward–backward → γ, ξ</text>
+<rect fill="#e8f7ee" height="60" rx="8" stroke="#1b7f4b" width="180" x="260" y="95"></rect><text font-size="12" font-weight="bold" text-anchor="middle" x="350" y="119">M-step</text><text font-size="10.5" text-anchor="middle" x="350" y="137">re-estimate from expected counts</text>
+<path d="M190,70 L258,40" fill="none" marker-end="url(#r6a3)" stroke="#5b6575" stroke-width="1.8"></path>
+<path d="M350,70 L350,93" fill="none" marker-end="url(#r6a3)" stroke="#5b6575" stroke-width="1.8"></path>
+<path d="M258,125 L192,92" fill="none" marker-end="url(#r6a3)" stroke="#5b6575" stroke-width="1.8"></path>
+<g font-size="11">
+<text x="465" y="30">γ_t(i) = P(z_t = i | x)</text>
+<text x="465" y="48">ξ_t(i, j) = P(z_t = i, z_(t+1) = j | x)</text>
+<text x="465" y="80">â_ij = Σ_t ξ_t(i, j) / Σ_t γ_t(i)</text>
+<text x="465" y="98">b̂_j(o) = Σ_(t: x_t = o) γ_t(j) / Σ_t γ_t(j)</text>
+<text fill="#5b6575" x="465" y="130">Likelihood never decreases;</text>
+<text fill="#5b6575" x="465" y="148">only a local maximum is guaranteed.</text>
+</g>
+</svg>
+<figcaption>Figure 6.6 – Baum–Welch: soft-count the hidden transitions and emissions, then normalise the counts.</figcaption>
+</figure>
+<p>If labelled state sequences are available (for example, POS-tagged sentences), no EM is needed: estimate A and B by simple counting and normalising, which is the MLE (add Laplace smoothing for unseen pairs).</p>
+<div class="formula">Counting example: NOUN is followed by VERB 300 times out of 1,000 NOUNs
+â(NOUN → VERB) = 300/1000 = 0.3</div>
+</section>
+<!-- ============================ 8. PRACTICE ============================ -->
+<section>
+<h2>8. HMMs in practice</h2>
+<ul>
+<li><b>Isolated word recognition</b>: train one HMM per word; for a new utterance compute P(x | λ_w) for every word with the forward algorithm and pick the largest (times the word prior). That is Bayes’ rule from Chapter 2.</li>
+<li><b>Left-right (Bakis) topology</b> for speech and handwriting: states only move forward or stay, matching time flow.</li>
+<li><b>Continuous observations</b>: b_j(x) is a Gaussian or a GMM (classic speech systems used MFCC features with GMM emissions).</li>
+<li><b>Higher order</b>: a second-order HMM conditions on two previous states; it can be rewritten as first order on pairs of states.</li>
+</ul>
+<figure>
+<svg height="130" viewbox="0 0 680 130" width="680">
+<defs><marker id="r6a4" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#5b6575"></path></marker></defs>
+<g font-size="12" text-anchor="middle">
+<circle cx="80" cy="80" fill="#e8f0fc" r="24" stroke="#1f5fbf"></circle><text x="80" y="85">1</text>
+<circle cx="200" cy="80" fill="#e8f0fc" r="24" stroke="#1f5fbf"></circle><text x="200" y="85">2</text>
+<circle cx="320" cy="80" fill="#e8f0fc" r="24" stroke="#1f5fbf"></circle><text x="320" y="85">3</text>
+<circle cx="440" cy="80" fill="#e8f0fc" r="24" stroke="#1f5fbf"></circle><text x="440" y="85">4</text>
+</g>
+<g fill="none" marker-end="url(#r6a4)" stroke="#5b6575" stroke-width="1.6">
+<line x1="104" x2="174" y1="80" y2="80"></line><line x1="224" x2="294" y1="80" y2="80"></line><line x1="344" x2="414" y1="80" y2="80"></line>
+<path d="M66,60 C55,20 105,20 94,58"></path><path d="M186,60 C175,20 225,20 214,58"></path><path d="M306,60 C295,20 345,20 334,58"></path><path d="M426,60 C415,20 465,20 454,58"></path>
+<path d="M100,96 Q200,130 300,96"></path>
+</g>
+<text fill="#5b6575" font-size="10.5" text-anchor="middle" x="200" y="125">skip</text>
+<g font-size="11.5"><text x="490" y="60">Left-right HMM for one word:</text><text x="490" y="78">stay (self-loop) or move right;</text><text x="490" y="96">never go back. The A matrix is</text><text x="490" y="114">upper triangular.</text></g>
+</svg>
+<figcaption>Figure 6.7 – The left-right topology used for speech and handwriting.</figcaption>
+</figure>
+</section>
+<!-- ============================ 9. MRF ============================ -->
+<section class="page-break">
+<h2>9. Markov random fields</h2>
+<p>For images, context is 2-D and has no natural direction. A <b>Markov random field</b> (MRF) is an undirected graph over the labels where each label depends only on its <b>neighbours</b>: P(zᵢ | all others) = P(zᵢ | neighbours of i). By the <b>Hammersley–Clifford theorem</b>, a positive MRF has a Gibbs distribution:</p>
+<div class="formula">P(z) = (1/Z) exp(−E(z)),    E(z) = Σ_cliques V_c(z_c)
+Z = Σ over all labellings of exp(−E)   (partition function: usually intractable)
+Potts smoothness prior:  E(z) = −β Σ_(i~j) [zᵢ = zⱼ]   (neighbours like to agree)</div>
+<figure>
+<svg height="200" viewbox="0 0 680 200" width="680">
+<g stroke="#c9d2df" stroke-width="1.5">
+<line x1="40" x2="280" y1="30" y2="30"></line><line x1="40" x2="280" y1="90" y2="90"></line><line x1="40" x2="280" y1="150" y2="150"></line>
+<line x1="40" x2="40" y1="30" y2="150"></line><line x1="100" x2="100" y1="30" y2="150"></line><line x1="160" x2="160" y1="30" y2="150"></line><line x1="220" x2="220" y1="30" y2="150"></line><line x1="280" x2="280" y1="30" y2="150"></line>
+</g>
+<g stroke="#b3261e" stroke-width="3"><line x1="160" x2="100" y1="90" y2="90"></line><line x1="160" x2="220" y1="90" y2="90"></line><line x1="160" x2="160" y1="90" y2="30"></line><line x1="160" x2="160" y1="90" y2="150"></line></g>
+<g fill="#e8f0fc" stroke="#1f5fbf"><circle cx="40" cy="30" r="9"></circle><circle cx="100" cy="30" r="9"></circle><circle cx="220" cy="30" r="9"></circle><circle cx="280" cy="30" r="9"></circle><circle cx="40" cy="90" r="9"></circle><circle cx="280" cy="90" r="9"></circle><circle cx="40" cy="150" r="9"></circle><circle cx="100" cy="150" r="9"></circle><circle cx="220" cy="150" r="9"></circle><circle cx="280" cy="150" r="9"></circle></g>
+<g fill="#fff3dc" stroke="#a05e00" stroke-width="2"><circle cx="100" cy="90" r="11"></circle><circle cx="220" cy="90" r="11"></circle><circle cx="160" cy="30" r="11"></circle><circle cx="160" cy="150" r="11"></circle></g>
+<circle cx="160" cy="90" fill="#b3261e" r="13"></circle>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="160" y="186">4-neighbourhood of a pixel (red)</text>
+<g font-size="11.5">
+<text font-weight="bold" x="320" y="40">Image labelling as MAP inference</text>
+<text x="320" y="64">posterior energy = data term + smoothness term</text>
+<text x="320" y="84">E(z | x) = Σᵢ −ln p(xᵢ | zᵢ) − β Σ_(i~j) [zᵢ = zⱼ]</text>
+<text x="320" y="110">Minimise with ICM, Gibbs sampling + simulated</text>
+<text x="320" y="128">annealing, belief propagation, or graph cuts</text>
+<text x="320" y="146">(exact for two labels with this prior).</text>
+<text fill="#5b6575" x="320" y="174">β = 0: each pixel alone (Chapter 2).</text>
+<text fill="#5b6575" x="320" y="192">Large β: smooth regions, fine detail lost.</text>
+</g>
+</svg>
+<figcaption>Figure 6.8 – In a grid MRF each pixel label talks only to its four neighbours.</figcaption>
+</figure>
+<figure>
+<svg height="160" viewbox="0 0 680 160" width="680">
+<g transform="translate(40,10)">
+<rect fill="#13306b" height="120" width="120"></rect>
+<rect fill="#e8f0fc" height="120" width="60" x="0" y="0"></rect>
+<g fill="#13306b"><rect height="10" width="10" x="15" y="20"></rect><rect height="10" width="10" x="35" y="70"></rect><rect height="10" width="10" x="5" y="95"></rect></g>
+<g fill="#e8f0fc"><rect height="10" width="10" x="80" y="30"></rect><rect height="10" width="10" x="95" y="85"></rect><rect height="10" width="10" x="70" y="100"></rect></g>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="60" y="140">noisy pixel-wise labels</text>
+</g>
+<text fill="#5b6575" font-size="22" text-anchor="middle" x="200" y="74">→</text>
+<g transform="translate(240,10)">
+<rect fill="#13306b" height="120" width="120"></rect><rect fill="#e8f0fc" height="120" width="60" x="0" y="0"></rect>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="60" y="140">MRF smoothing</text>
+</g>
+<g font-size="11.5">
+<text x="400" y="40">A lone dark pixel in a light region has</text>
+<text x="400" y="58">4 disagreeing neighbours. With β = 1, flipping</text>
+<text x="400" y="76">it removes 4 disagreements, multiplying the prior</text>
+<text x="400" y="94">by e⁴ ≈ 55. Unless its data evidence is very</text>
+<text x="400" y="112">strong, the MAP labelling flips it.</text>
+</g>
+</svg>
+<figcaption>Figure 6.9 – A smoothness prior removes isolated speckle errors.</figcaption>
+</figure>
+<div class="formula">Two neighbours, β = 1, Potts prior: P(agree)/P(disagree) = e^β / e⁰ = e ≈ 2.72
+With an Ising energy −β zᵢzⱼ (z = ±1) the same ratio is e^β / e^(−β) = e^(2β) ≈ 7.39</div>
+</section>
+<!-- ============================ 10. CRF ============================ -->
+<section>
+<h2>10. Conditional random fields</h2>
+<p>An HMM is <b>generative</b>: it models P(x, z), so it must explain the observations and usually assumes each xₜ depends only on zₜ. A <b>conditional random field</b> (Lafferty et al., 2001) is <b>discriminative</b>: it models P(z | x) directly, so features can look at the <b>whole</b> input (neighbouring words, suffixes, capitalisation) without modelling how x was generated.</p>
+<div class="formula">Linear-chain CRF:  P(z | x) = (1/Z(x)) exp( Σₜ Σₖ λₖ fₖ(zₜ₋₁, zₜ, x, t) )
+Train: maximise conditional log-likelihood (convex); decode: Viterbi</div>
+<figure>
+<svg height="160" viewbox="0 0 680 160" width="680">
+<defs><marker id="r6a5" markerheight="6" markerwidth="6" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#13306b"></path></marker></defs>
+<g>
+<g font-size="11" text-anchor="middle">
+<circle cx="60" cy="40" fill="#fff" r="17" stroke="#13306b" stroke-width="2"></circle><circle cx="150" cy="40" fill="#fff" r="17" stroke="#13306b" stroke-width="2"></circle><circle cx="240" cy="40" fill="#fff" r="17" stroke="#13306b" stroke-width="2"></circle>
+<circle cx="60" cy="110" fill="#c9d2df" r="15" stroke="#13306b"></circle><circle cx="150" cy="110" fill="#c9d2df" r="15" stroke="#13306b"></circle><circle cx="240" cy="110" fill="#c9d2df" r="15" stroke="#13306b"></circle>
+</g>
+<g marker-end="url(#r6a5)" stroke="#13306b" stroke-width="1.6"><line x1="77" x2="131" y1="40" y2="40"></line><line x1="167" x2="221" y1="40" y2="40"></line><line x1="60" x2="60" y1="57" y2="93"></line><line x1="150" x2="150" y1="57" y2="93"></line><line x1="240" x2="240" y1="57" y2="93"></line></g>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="150" y="150">HMM: directed, generative P(x, z)</text>
+</g>
+<g transform="translate(340,0)">
+<rect fill="#c9d2df" height="30" rx="6" stroke="#13306b" width="240" x="30" y="95"></rect><text font-size="11" text-anchor="middle" x="150" y="115">whole input x</text>
+<g fill="#fff" stroke="#13306b" stroke-width="2"><circle cx="60" cy="40" r="17"></circle><circle cx="150" cy="40" r="17"></circle><circle cx="240" cy="40" r="17"></circle></g>
+<g stroke="#13306b" stroke-width="1.6"><line x1="77" x2="133" y1="40" y2="40"></line><line x1="167" x2="223" y1="40" y2="40"></line><line x1="60" x2="60" y1="57" y2="95"></line><line x1="150" x2="150" y1="57" y2="95"></line><line x1="240" x2="240" y1="57" y2="95"></line><line x1="60" x2="150" y1="57" y2="95"></line><line x1="240" x2="150" y1="57" y2="95"></line></g>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="150" y="150">CRF: undirected, conditional P(z | x)</text>
+</g>
+</svg>
+<figcaption>Figure 6.10 – HMM versus linear-chain CRF: same chain of labels, different direction of modelling.</figcaption>
+</figure>
+<table>
+<tr><th style="width:22%"></th><th>HMM</th><th>CRF</th></tr>
+<tr><td>Models</td><td>P(x, z) (generative)</td><td>P(z | x) (discriminative)</td></tr>
+<tr><td>Features</td><td>xₜ depends on zₜ only</td><td>any overlapping features of the whole x</td></tr>
+<tr><td>Training</td><td>counting / Baum–Welch; works with unlabelled data</td><td>needs labelled sequences; gradient methods</td></tr>
+<tr><td>Use</td><td>speech (classic), gene finding</td><td>NER, POS tagging, segmentation (often on top of neural features)</td></tr>
+</table>
+</section>
+<!-- ============================ 11. REVISION ============================ -->
+<section class="page-break">
+<h2>11. One-page revision sheet</h2>
+<div class="two">
+<div>
+<h3>Remember</h3>
+<ul>
+<li>Context: decide labels jointly, not one by one.</li>
+<li>Markov: future depends only on the present state.</li>
+<li>Rows of A sum to 1; k-step = Aᵏ.</li>
+<li>HMM λ = (π, A, B); states hidden.</li>
+<li>Evaluation → forward; decoding → Viterbi; learning → Baum–Welch.</li>
+<li>Forward: sum; Viterbi: max + back-pointers.</li>
+<li>Both are O(N²T); brute force is O(Nᵀ).</li>
+<li>Use logs or scaling to avoid underflow.</li>
+<li>Baum–Welch = EM; local optimum only.</li>
+<li>MRF: neighbours only; Gibbs form exp(−E)/Z.</li>
+<li>β controls smoothness of the labelling.</li>
+<li>CRF: discriminative P(z | x); rich features.</li>
+</ul>
+</div>
+<div>
+<h3>Formulas</h3>
+<div class="formula">π₁ = q/(p + q)
+α₁(j) = π_j b_j(x₁)
+α_(t+1)(j) = [Σᵢ α_t(i) a_ij] b_j(x_(t+1))
+P(x|λ) = Σ_j α_T(j)
+δ_(t+1)(j) = [maxᵢ δ_t(i) a_ij] b_j(x_(t+1))
+P(z_t=i|x) = α_t(i)β_t(i)/P(x)
+â_ij = Σ ξ_t(i,j) / Σ γ_t(i)
+P(z) = exp(−E(z))/Z
+E = Σ data − β Σ [zᵢ = zⱼ]</div>
+</div>
+</div>
+<h3>Symptom → answer map</h3>
+<table>
+<tr><th>If the question says …</th><th>The answer is about …</th></tr>
+<tr><td>“probability of the observation sequence”</td><td>forward algorithm (evaluation)</td></tr>
+<tr><td>“most likely hidden state sequence”</td><td>Viterbi (decoding)</td></tr>
+<tr><td>“estimate parameters from unlabelled sequences”</td><td>Baum–Welch (EM)</td></tr>
+<tr><td>products of probabilities become 0 for long sequences</td><td>underflow; use logs or scaling</td></tr>
+<tr><td>one model per word, pick the most likely</td><td>isolated word recognition with HMMs</td></tr>
+<tr><td>salt-and-pepper errors in a segmentation</td><td>MRF smoothness prior</td></tr>
+<tr><td>tagging with many overlapping word features</td><td>CRF</td></tr>
+<tr><td>speech states only move forward</td><td>left-right (Bakis) HMM</td></tr>
+</table>
+</section>
+<!-- ============================ PAST QUIZZES ============================ -->
+<section class="page-break">
+<h2>12. From your past quizzes (answers checked)</h2>
+<p class="small">Questions recovered from your earlier Pattern Recognition quizzes and assignments, with the answer checked here against the notes and the standard texts (Duda–Hart–Stork, Bishop). Statement letters A–D are the recovered labels; where the exam screen used a different order, the matching exam buttons are shown. Numbers were recomputed. Text in red flags a question whose recovered wording is incomplete or ambiguous.</p>
+<table>
+<tr><th style="width:56%">Question (as recovered)</th><th>Correct answer and why</th></tr>
+<tr><td><span class="small" style="color:#5b6575">21–24 Oct set</span><br/>Which of the following are the main components of an HMM?<br/><b>A.</b> Hidden states<br/><b>B.</b> Transition probabilities<br/><b>C.</b> Emission probabilities<br/><b>D.</b> Learning rate</td><td><b>A, B, C</b> <span class="small">(exam buttons: a, c, d)</span><br/>λ = (π, A, B) over a set of hidden states. A learning rate is not part of an HMM.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">21–24 Oct set</span><br/>Which algorithms are associated with HMM?<br/><b>A.</b> Viterbi algorithm<br/><b>B.</b> Forward algorithm<br/><b>C.</b> Baum–Welch algorithm<br/><b>D.</b> K-means algorithm</td><td><b>A, B, C</b><br/>Decoding, evaluation and learning (Section 4).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">21–24 Oct set</span><br/>Which assumptions are NOT commonly used in a standard HMM?<br/><b>A.</b> The next state depends only on the current state<br/><b>B.</b> The current observation depends on the current hidden state<br/><b>C.</b> The entire future state sequence must be known in advance<br/><b>D.</b> Observations are generated according to state-dependent probability distributions</td><td><b>C</b><br/>A, B and D are the standard HMM assumptions; states are hidden, never known in advance.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">21–24 Oct set</span><br/>Which statements about the Viterbi algorithm are NOT correct?<br/><b>A.</b> It finds the most likely sequence of hidden states<br/><b>B.</b> It uses dynamic programming<br/><b>C.</b> It is used for decoding<br/><b>D.</b> It directly removes noise from images</td><td><b>D</b><br/>A–C are true.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">21–24 Oct set</span><br/>Which statements about the Markov property are NOT correct?<br/><b>A.</b> The next state depends on the current state in a first-order Markov model.<br/><b>B.</b> The complete history is not required to predict the next state.<br/><b>C.</b> The next state is always completely random and independent of the current state.<br/><b>D.</b> The Markov property simplifies sequential modeling.</td><td><b>C</b> <span class="small">(exam buttons: a)</span><br/>C contradicts the Markov property.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">21–24 Oct set</span><br/>Which are NOT limitations of a standard HMM?<br/><b>A.</b> It commonly assumes that the next state depends only on the current state.<br/><b>B.</b> It may have difficulty modeling long-range dependencies.<br/><b>C.</b> It always requires deep neural networks.<br/><b>D.</b> Its performance depends on the suitability of its assumptions.</td><td><b>C</b> <span class="small">(exam buttons: a)</span><br/>HMMs need no neural network. A (the first-order assumption), B and D are genuine limitations.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">21–24 Oct set</span><br/>In a weather HMM, which could be observations?<br/><b>A.</b> Umbrella carried by a person<br/><b>B.</b> Whether people wear raincoats<br/><b>C.</b> Whether the weather is hidden or observable as a model state<br/><b>D.</b> Number of people carrying umbrellas</td><td><b>A, B, D</b> <span class="small">(exam buttons: a, c, d)</span><br/>The weather is the hidden state; umbrellas and raincoats are what we observe.</td></tr>
+</table>
+</section>
+<!-- ============================ WORKBOOK ============================ -->
+<section class="page-break">
+<h1 id="workbook">Workbook – Chapter 6: Contextual Classification: HMMs and Random Fields</h1>
+<p class="small">36 questions · Single correct answer · Try to finish in 40 minutes · Don’t look back at the notes.</p>
+<div class="sec-head">Section A – Concept check (Q1–Q10)</div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="1"><div class="stem"><span class="num">Q1.</span>The first-order Markov property says:</div>
+<div class="opts one"><label><input name="q1" type="radio" value="a"/><span>(a) all states are equally likely</span></label><label><input name="q1" type="radio" value="b"/><span>(b) observations are independent of states</span></label><label><input name="q1" type="radio" value="c"/><span>(c) the next state depends only on the current state</span></label><label><input name="q1" type="radio" value="d"/><span>(d) the chain never repeats a state</span></label></div><div class="verdict"><b class="tag"></b> Memory of one step only.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="2"><div class="stem"><span class="num">Q2.</span>In an HMM, what is hidden?</div>
+<div class="opts"><label><input name="q2" type="radio" value="a"/><span>(a) The state sequence</span></label><label><input name="q2" type="radio" value="b"/><span>(b) The observations</span></label><label><input name="q2" type="radio" value="c"/><span>(c) The number of observations</span></label><label><input name="q2" type="radio" value="d"/><span>(d) The time index</span></label></div><div class="verdict"><b class="tag"></b> We see x, not z.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="3"><div class="stem"><span class="num">Q3.</span>Which algorithm computes P(x | λ) efficiently?</div>
+<div class="opts"><label><input name="q3" type="radio" value="a"/><span>(a) Viterbi</span></label><label><input name="q3" type="radio" value="b"/><span>(b) k-means</span></label><label><input name="q3" type="radio" value="c"/><span>(c) Baum–Welch</span></label><label><input name="q3" type="radio" value="d"/><span>(d) Forward</span></label></div><div class="verdict"><b class="tag"></b> Evaluation problem.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="4"><div class="stem"><span class="num">Q4.</span>The Viterbi algorithm finds:</div>
+<div class="opts one"><label><input name="q4" type="radio" value="a"/><span>(a) the parameters that maximise the likelihood</span></label><label><input name="q4" type="radio" value="b"/><span>(b) the single most probable hidden state sequence</span></label><label><input name="q4" type="radio" value="c"/><span>(c) the stationary distribution</span></label><label><input name="q4" type="radio" value="d"/><span>(d) the total probability of the observations</span></label></div><div class="verdict"><b class="tag"></b> Decoding problem.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="5"><div class="stem"><span class="num">Q5.</span>Baum–Welch is a special case of:</div>
+<div class="opts"><label><input name="q5" type="radio" value="a"/><span>(a) gradient boosting</span></label><label><input name="q5" type="radio" value="b"/><span>(b) the perceptron rule</span></label><label><input name="q5" type="radio" value="c"/><span>(c) the EM algorithm</span></label><label><input name="q5" type="radio" value="d"/><span>(d) k-nearest neighbours</span></label></div><div class="verdict"><b class="tag"></b> E-step = forward–backward, M-step = normalised counts.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="6"><div class="stem"><span class="num">Q6.</span>The time complexity of the forward algorithm for N states and T observations is:</div>
+<div class="opts"><label><input name="q6" type="radio" value="a"/><span>(a) O(N^T)</span></label><label><input name="q6" type="radio" value="b"/><span>(b) O(T²)</span></label><label><input name="q6" type="radio" value="c"/><span>(c) O(N T²)</span></label><label><input name="q6" type="radio" value="d"/><span>(d) O(N² T)</span></label></div><div class="verdict"><b class="tag"></b> N² transitions per step, T steps.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="7"><div class="stem"><span class="num">Q7.</span>In a Markov random field, each label is conditionally independent of the rest given:</div>
+<div class="opts"><label><input name="q7" type="radio" value="a"/><span>(a) its neighbours</span></label><label><input name="q7" type="radio" value="b"/><span>(b) all other labels</span></label><label><input name="q7" type="radio" value="c"/><span>(c) the first label</span></label><label><input name="q7" type="radio" value="d"/><span>(d) the partition function</span></label></div><div class="verdict"><b class="tag"></b> Local Markov property.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="8"><div class="stem"><span class="num">Q8.</span>The Hammersley–Clifford theorem connects positive MRFs with:</div>
+<div class="opts one"><label><input name="q8" type="radio" value="a"/><span>(a) Gaussian mixtures</span></label><label><input name="q8" type="radio" value="b"/><span>(b) Gibbs distributions P(z) ∝ exp(−E(z)) over cliques</span></label><label><input name="q8" type="radio" value="c"/><span>(c) linear discriminants</span></label><label><input name="q8" type="radio" value="d"/><span>(d) decision trees</span></label></div><div class="verdict"><b class="tag"></b> Gibbs form over cliques.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="9"><div class="stem"><span class="num">Q9.</span>A conditional random field models:</div>
+<div class="opts"><label><input name="q9" type="radio" value="a"/><span>(a) P(x, z)</span></label><label><input name="q9" type="radio" value="b"/><span>(b) P(x)</span></label><label><input name="q9" type="radio" value="c"/><span>(c) P(x | z)</span></label><label><input name="q9" type="radio" value="d"/><span>(d) P(z | x)</span></label></div><div class="verdict"><b class="tag"></b> Discriminative.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="10"><div class="stem"><span class="num">Q10.</span>In a left-right (Bakis) HMM:</div>
+<div class="opts one"><label><input name="q10" type="radio" value="a"/><span>(a) every state can reach every other state</span></label><label><input name="q10" type="radio" value="b"/><span>(b) there are no self-loops</span></label><label><input name="q10" type="radio" value="c"/><span>(c) states can only stay or move forward, never back</span></label><label><input name="q10" type="radio" value="d"/><span>(d) emissions must be discrete</span></label></div><div class="verdict"><b class="tag"></b> Upper-triangular A.</div></div>
+<div class="sec-head">Section B – Scenario questions (Q11–Q19)</div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="11"><div class="stem"><span class="num">Q11.</span>An isolated-digit recogniser has one trained HMM per spoken digit. How should a new recording be classified?</div>
+<div class="opts one"><label><input name="q11" type="radio" value="a"/><span>(a) Compute P(x | λ_d) with the forward algorithm for each digit d and pick the largest (times its prior)</span></label><label><input name="q11" type="radio" value="b"/><span>(b) Run k-means on the recording</span></label><label><input name="q11" type="radio" value="c"/><span>(c) Pick the digit whose HMM has the most states</span></label><label><input name="q11" type="radio" value="d"/><span>(d) Use only the first frame</span></label></div><div class="verdict"><b class="tag"></b> Bayes rule with likelihoods from the forward algorithm.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="12"><div class="stem"><span class="num">Q12.</span>An HMM tagger works for short sentences but returns probability 0 for long ones, though no transition has probability 0. Why?</div>
+<div class="opts one"><label><input name="q12" type="radio" value="a"/><span>(a) The Markov property fails for long sentences</span></label><label><input name="q12" type="radio" value="b"/><span>(b) Viterbi only works for T &lt; 10</span></label><label><input name="q12" type="radio" value="c"/><span>(c) Numerical underflow from multiplying many small numbers; use log probabilities or scaling</span></label><label><input name="q12" type="radio" value="d"/><span>(d) The emission matrix is not square</span></label></div><div class="verdict"><b class="tag"></b> Products of many probabilities fall below the smallest float.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="13"><div class="stem"><span class="num">Q13.</span>You have a year of unlabelled sensor sequences and want to fit an HMM. Which algorithm?</div>
+<div class="opts"><label><input name="q13" type="radio" value="a"/><span>(a) Viterbi</span></label><label><input name="q13" type="radio" value="b"/><span>(b) Baum–Welch</span></label><label><input name="q13" type="radio" value="c"/><span>(c) Forward only</span></label><label><input name="q13" type="radio" value="d"/><span>(d) Perceptron</span></label></div><div class="verdict"><b class="tag"></b> Learning without labels.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="14"><div class="stem"><span class="num">Q14.</span>A pixel-wise classifier for satellite images produces many isolated wrong pixels inside large fields. What helps most?</div>
+<div class="opts one"><label><input name="q14" type="radio" value="a"/><span>(a) A larger learning rate</span></label><label><input name="q14" type="radio" value="b"/><span>(b) Removing the colour features</span></label><label><input name="q14" type="radio" value="c"/><span>(c) Using only one pixel per field</span></label><label><input name="q14" type="radio" value="d"/><span>(d) An MRF smoothness prior on the labels, solved by MAP inference (e.g. graph cuts or ICM)</span></label></div><div class="verdict"><b class="tag"></b> Neighbours pull isolated errors back.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="15"><div class="stem"><span class="num">Q15.</span>A named-entity tagger should use features like capital letters, the next word and word suffixes together. Which model fits best?</div>
+<div class="opts one"><label><input name="q15" type="radio" value="a"/><span>(a) A linear-chain CRF</span></label><label><input name="q15" type="radio" value="b"/><span>(b) A plain Markov chain</span></label><label><input name="q15" type="radio" value="c"/><span>(c) A first-order HMM with discrete emissions only</span></label><label><input name="q15" type="radio" value="d"/><span>(d) A single Gaussian</span></label></div><div class="verdict"><b class="tag"></b> Overlapping features of the whole input.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="16"><div class="stem"><span class="num">Q16.</span>With an MRF prior, the segmentation becomes so smooth that thin roads disappear. Which parameter should be lowered?</div>
+<div class="opts"><label><input name="q16" type="radio" value="a"/><span>(a) The number of labels</span></label><label><input name="q16" type="radio" value="b"/><span>(b) The image size</span></label><label><input name="q16" type="radio" value="c"/><span>(c) The smoothness weight β</span></label><label><input name="q16" type="radio" value="d"/><span>(d) The data term</span></label></div><div class="verdict"><b class="tag"></b> β too large over-smooths.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="17"><div class="stem"><span class="num">Q17.</span>You have POS-tagged sentences (each word with its true tag). How do you estimate the HMM transition probabilities?</div>
+<div class="opts one"><label><input name="q17" type="radio" value="a"/><span>(a) Baum–Welch from random starts is required</span></label><label><input name="q17" type="radio" value="b"/><span>(b) Count tag-to-tag transitions and normalise each row (with smoothing)</span></label><label><input name="q17" type="radio" value="c"/><span>(c) Set all transitions equal</span></label><label><input name="q17" type="radio" value="d"/><span>(d) Use Viterbi on the training data</span></label></div><div class="verdict"><b class="tag"></b> Labelled data: MLE is counting.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="18"><div class="stem"><span class="num">Q18.</span>Baum–Welch from two different random starts gives two different models. Why?</div>
+<div class="opts one"><label><input name="q18" type="radio" value="a"/><span>(a) A bug, since EM has a unique solution</span></label><label><input name="q18" type="radio" value="b"/><span>(b) The data must be labelled</span></label><label><input name="q18" type="radio" value="c"/><span>(c) The forward algorithm is random</span></label><label><input name="q18" type="radio" value="d"/><span>(d) EM converges only to a local maximum of the likelihood</span></label></div><div class="verdict"><b class="tag"></b> Non-convex likelihood.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="19"><div class="stem"><span class="num">Q19.</span>A student labels each word of a sentence independently with a classifier and gets “the/DET run/VERB was/VERB …”. What is missing?</div>
+<div class="opts one"><label><input name="q19" type="radio" value="a"/><span>(a) Context: a sequence model (HMM or CRF) that scores tag transitions</span></label><label><input name="q19" type="radio" value="b"/><span>(b) More hidden units</span></label><label><input name="q19" type="radio" value="c"/><span>(c) A larger vocabulary only</span></label><label><input name="q19" type="radio" value="d"/><span>(d) Feature scaling</span></label></div><div class="verdict"><b class="tag"></b> DET is rarely followed by VERB; a sequence model knows this.</div></div>
+<div class="sec-head">Section C – True or False (Q20–Q27)</div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="20"><div class="stem"><span class="num">Q20.</span>In an HMM the observations at each time are emitted from the previous state.</div><div class="tfopts"><label><input name="q20" type="radio" value="T"/><span>True</span></label><label><input name="q20" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> xₜ comes from zₜ.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="21"><div class="stem"><span class="num">Q21.</span>Each row of a transition matrix sums to 1.</div><div class="tfopts"><label><input name="q21" type="radio" value="T"/><span>True</span></label><label><input name="q21" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Each row is a distribution over the next state.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="22"><div class="stem"><span class="num">Q22.</span>Viterbi uses sums where the forward algorithm uses maxima.</div><div class="tfopts"><label><input name="q22" type="radio" value="T"/><span>True</span></label><label><input name="q22" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> The other way round.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="23"><div class="stem"><span class="num">Q23.</span>The partition function Z of an MRF is usually intractable to compute exactly.</div><div class="tfopts"><label><input name="q23" type="radio" value="T"/><span>True</span></label><label><input name="q23" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Sum over exponentially many labellings.</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="24"><div class="stem"><span class="num">Q24.</span>Baum–Welch never decreases the likelihood from one iteration to the next.</div><div class="tfopts"><label><input name="q24" type="radio" value="T"/><span>True</span></label><label><input name="q24" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> EM property.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="25"><div class="stem"><span class="num">Q25.</span>A CRF is a generative model of the observations.</div><div class="tfopts"><label><input name="q25" type="radio" value="T"/><span>True</span></label><label><input name="q25" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> It models P(z | x).</div></div>
+<div class="q" data-ans="T" data-ans-label="True" data-n="26"><div class="stem"><span class="num">Q26.</span>The Viterbi path can differ from the sequence of individually most probable states.</div><div class="tfopts"><label><input name="q26" type="radio" value="T"/><span>True</span></label><label><input name="q26" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Best sequence ≠ sequence of best states.</div></div>
+<div class="q" data-ans="F" data-ans-label="False" data-n="27"><div class="stem"><span class="num">Q27.</span>Summing over all N^T state sequences directly is the efficient way to evaluate an HMM.</div><div class="tfopts"><label><input name="q27" type="radio" value="T"/><span>True</span></label><label><input name="q27" type="radio" value="F"/><span>False</span></label></div><div class="verdict"><b class="tag"></b> Exponential; use forward.</div></div>
+<div class="sec-head">Section D – Number-based MCQs (Q28–Q36)</div>
+<p class="small">Q28–Q30 use A = [0.8 0.2 ; 0.4 0.6] (Sunny, Rainy). Q31–Q34 use the running HMM: π = (0.5, 0.5); R→R 0.7, R→S 0.3, S→R 0.3, S→S 0.7; P(H|R) = 0.8, P(H|S) = 0.1; observations H, H, L.</p>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="28"><div class="stem"><span class="num">Q28.</span>Today is Sunny. What is the probability it is Sunny two days later?</div>
+<div class="opts"><label><input name="q28" type="radio" value="a"/><span>(a) 0.64</span></label><label><input name="q28" type="radio" value="b"/><span>(b) 0.72</span></label><label><input name="q28" type="radio" value="c"/><span>(c) 0.80</span></label><label><input name="q28" type="radio" value="d"/><span>(d) 0.56</span></label></div><div class="verdict"><b class="tag"></b> 0.8×0.8 + 0.2×0.4 = 0.64 + 0.08. (a) misses the Rainy route.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="29"><div class="stem"><span class="num">Q29.</span>What is the long-run (stationary) probability of Sunny?</div>
+<div class="opts"><label><input name="q29" type="radio" value="a"/><span>(a) 0.5</span></label><label><input name="q29" type="radio" value="b"/><span>(b) 0.8</span></label><label><input name="q29" type="radio" value="c"/><span>(c) 1/3</span></label><label><input name="q29" type="radio" value="d"/><span>(d) 2/3</span></label></div><div class="verdict"><b class="tag"></b> 0.4/(0.2 + 0.4).</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="30"><div class="stem"><span class="num">Q30.</span>Starting Sunny, what is the probability of the next two days being Sunny then Rainy?</div>
+<div class="opts"><label><input name="q30" type="radio" value="a"/><span>(a) 0.16</span></label><label><input name="q30" type="radio" value="b"/><span>(b) 0.20</span></label><label><input name="q30" type="radio" value="c"/><span>(c) 0.32</span></label><label><input name="q30" type="radio" value="d"/><span>(d) 0.08</span></label></div><div class="verdict"><b class="tag"></b> 0.8 × 0.2.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="31"><div class="stem"><span class="num">Q31.</span>What is α₁(R)?</div>
+<div class="opts"><label><input name="q31" type="radio" value="a"/><span>(a) 0.5</span></label><label><input name="q31" type="radio" value="b"/><span>(b) 0.8</span></label><label><input name="q31" type="radio" value="c"/><span>(c) 0.4</span></label><label><input name="q31" type="radio" value="d"/><span>(d) 0.05</span></label></div><div class="verdict"><b class="tag"></b> 0.5 × 0.8.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="32"><div class="stem"><span class="num">Q32.</span>What is α₂(R)?</div>
+<div class="opts"><label><input name="q32" type="radio" value="a"/><span>(a) 0.224</span></label><label><input name="q32" type="radio" value="b"/><span>(b) 0.236</span></label><label><input name="q32" type="radio" value="c"/><span>(c) 0.295</span></label><label><input name="q32" type="radio" value="d"/><span>(d) 0.280</span></label></div><div class="verdict"><b class="tag"></b> (0.4×0.7 + 0.05×0.3) × 0.8 = 0.295 × 0.8.</div></div>
+<div class="q" data-ans="d" data-ans-label="(d)" data-n="33"><div class="stem"><span class="num">Q33.</span>What is δ₂(R) in the Viterbi recursion?</div>
+<div class="opts"><label><input name="q33" type="radio" value="a"/><span>(a) 0.236</span></label><label><input name="q33" type="radio" value="b"/><span>(b) 0.280</span></label><label><input name="q33" type="radio" value="c"/><span>(c) 0.012</span></label><label><input name="q33" type="radio" value="d"/><span>(d) 0.224</span></label></div><div class="verdict"><b class="tag"></b> max(0.28, 0.015) × 0.8.</div></div>
+<div class="q" data-ans="a" data-ans-label="(a)" data-n="34"><div class="stem"><span class="num">Q34.</span>What is the Viterbi path for H, H, L?</div>
+<div class="opts"><label><input name="q34" type="radio" value="a"/><span>(a) R, R, S</span></label><label><input name="q34" type="radio" value="b"/><span>(b) R, R, R</span></label><label><input name="q34" type="radio" value="c"/><span>(c) S, S, S</span></label><label><input name="q34" type="radio" value="d"/><span>(d) S, R, S</span></label></div><div class="verdict"><b class="tag"></b> δ₃(S) = 0.0605 &gt; δ₃(R) = 0.0314; back-pointers give R, R.</div></div>
+<div class="q" data-ans="c" data-ans-label="(c)" data-n="35"><div class="stem"><span class="num">Q35.</span>How many state sequences would brute-force evaluation sum over for N = 3 and T = 10?</div>
+<div class="opts"><label><input name="q35" type="radio" value="a"/><span>(a) 30</span></label><label><input name="q35" type="radio" value="b"/><span>(b) 1,000</span></label><label><input name="q35" type="radio" value="c"/><span>(c) 59,049</span></label><label><input name="q35" type="radio" value="d"/><span>(d) 90</span></label></div><div class="verdict"><b class="tag"></b> 3¹⁰.</div></div>
+<div class="q" data-ans="b" data-ans-label="(b)" data-n="36"><div class="stem"><span class="num">Q36.</span>In tagged text, NOUN appears 1,000 times as a non-final tag and is followed by VERB 300 times. What is the MLE of P(VERB | NOUN)?</div>
+<div class="opts"><label><input name="q36" type="radio" value="a"/><span>(a) 0.03</span></label><label><input name="q36" type="radio" value="b"/><span>(b) 0.30</span></label><label><input name="q36" type="radio" value="c"/><span>(c) 0.70</span></label><label><input name="q36" type="radio" value="d"/><span>(d) 3.33</span></label></div><div class="verdict"><b class="tag"></b> 300/1000.</div></div>
+<div class="quizbar"><span class="status" id="quiz-status"></span><button id="quiz-reset" type="button">Reset</button><button class="primary" id="quiz-submit" type="button">Submit and show answers</button></div></section>
+<!-- ============================ ANSWER KEY ============================ -->
+<section class="page-break" id="results"><div class="result" id="quiz-result"><h1>Your result</h1><p>You scored <span class="scorebig" id="quiz-score"></span>. Each question above now shows the right answer and a short explanation. Press <b>Reset</b> to try again.</p><div class="box tip"><b class="lbl">How did you do?</b>
+<b>32–36:</b> ready for Chapter 7 (Unsupervised Classification: Clustering). <b>26–31:</b> redo Sections 5, 6 and 9. <b>Below 26:</b> reread the chapter; forward and Viterbi by hand carry most of the marks.</div></div><details class="keywrap"><summary>Show the full answer key (spoiler)</summary><table class="key" style="break-inside:auto;">
+<tr><th>Q</th><th>Ans</th><th>Why</th></tr>
+<tr><td>1</td><td>c</td><td>Memory of one step only.</td></tr>
+<tr><td>2</td><td>a</td><td>We see x, not z.</td></tr>
+<tr><td>3</td><td>d</td><td>Evaluation problem.</td></tr>
+<tr><td>4</td><td>b</td><td>Decoding problem.</td></tr>
+<tr><td>5</td><td>c</td><td>E-step = forward–backward, M-step = normalised counts.</td></tr>
+<tr><td>6</td><td>d</td><td>N² transitions per step, T steps.</td></tr>
+<tr><td>7</td><td>a</td><td>Local Markov property.</td></tr>
+<tr><td>8</td><td>b</td><td>Gibbs form over cliques.</td></tr>
+<tr><td>9</td><td>d</td><td>Discriminative.</td></tr>
+<tr><td>10</td><td>c</td><td>Upper-triangular A.</td></tr>
+<tr><td>11</td><td>a</td><td>Bayes rule with likelihoods from the forward algorithm.</td></tr>
+<tr><td>12</td><td>c</td><td>Products of many probabilities fall below the smallest float.</td></tr>
+<tr><td>13</td><td>b</td><td>Learning without labels.</td></tr>
+<tr><td>14</td><td>d</td><td>Neighbours pull isolated errors back.</td></tr>
+<tr><td>15</td><td>a</td><td>Overlapping features of the whole input.</td></tr>
+<tr><td>16</td><td>c</td><td>β too large over-smooths.</td></tr>
+<tr><td>17</td><td>b</td><td>Labelled data: MLE is counting.</td></tr>
+<tr><td>18</td><td>d</td><td>Non-convex likelihood.</td></tr>
+<tr><td>19</td><td>a</td><td>DET is rarely followed by VERB; a sequence model knows this.</td></tr>
+<tr><td>20</td><td>F</td><td>xₜ comes from zₜ.</td></tr>
+<tr><td>21</td><td>T</td><td>Each row is a distribution over the next state.</td></tr>
+<tr><td>22</td><td>F</td><td>The other way round.</td></tr>
+<tr><td>23</td><td>T</td><td>Sum over exponentially many labellings.</td></tr>
+<tr><td>24</td><td>T</td><td>EM property.</td></tr>
+<tr><td>25</td><td>F</td><td>It models P(z | x).</td></tr>
+<tr><td>26</td><td>T</td><td>Best sequence ≠ sequence of best states.</td></tr>
+<tr><td>27</td><td>F</td><td>Exponential; use forward.</td></tr>
+<tr><td>28</td><td>b</td><td>0.8×0.8 + 0.2×0.4 = 0.64 + 0.08. (a) misses the Rainy route.</td></tr>
+<tr><td>29</td><td>d</td><td>0.4/(0.2 + 0.4).</td></tr>
+<tr><td>30</td><td>a</td><td>0.8 × 0.2.</td></tr>
+<tr><td>31</td><td>c</td><td>0.5 × 0.8.</td></tr>
+<tr><td>32</td><td>b</td><td>(0.4×0.7 + 0.05×0.3) × 0.8 = 0.295 × 0.8.</td></tr>
+<tr><td>33</td><td>d</td><td>max(0.28, 0.015) × 0.8.</td></tr>
+<tr><td>34</td><td>a</td><td>δ₃(S) = 0.0605 &gt; δ₃(R) = 0.0314; back-pointers give R, R.</td></tr>
+<tr><td>35</td><td>c</td><td>3¹⁰.</td></tr>
+<tr><td>36</td><td>b</td><td>300/1000.</td></tr>
+</table></details></section>
+<nav class="topnav bottom"><a href="../../../index.html">Home</a><a href="index.html">PR chapters</a><a href="ch05.html">← Chapter 5</a><a href="#workbook">Jump to workbook</a><span class="sp"></span><a href="ch07.html">Chapter 7 →</a></nav><script src="../../../assets/quiz.js"></script></body></html>

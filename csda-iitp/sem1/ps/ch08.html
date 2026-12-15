@@ -58,6 +58,7 @@
 <li>Sample size determination</li>
 <li>One-sided bounds and the link to tests</li>
 <li>Revision sheet</li>
+<li>From your past quizzes</li>
 <li>Workbook and answer key</li>
 </ol>
 </section>
@@ -207,7 +208,7 @@ For small samples or p̂ near 0 or 1, the Wald interval behaves badly (it can ev
 <!-- ============================ 6. VARIANCE ============================ -->
 <h2>6. A variance: the χ² interval</h2>
 <div class="formula">( (n − 1)s² / χ²_{α/2, n−1} ,  (n − 1)s² / χ²_{1−α/2, n−1} )
-where χ²_{α/2} is the UPPER α/2 point (the larger number) — so it goes in
+where χ²_{α/2} is the UPPER α/2 point (the larger number), so it goes in
 the denominator of the LOWER limit</div>
 <figure>
 <svg height="200" viewbox="0 0 680 200" width="680">
@@ -390,6 +391,16 @@ t_{.025}: df9 2.262, df15 2.131
 <tr><td>interval for a difference contains 0</td><td>no significant difference at that level</td></tr>
 <tr><td>“halve the margin of error”</td><td>4 × the sample</td></tr>
 <tr><td>only a maximum/minimum matters</td><td>one-sided bound with z_α</td></tr>
+</table>
+</section>
+<!-- ============================ PAST QUIZZES ============================ -->
+<section class="page-break">
+<h2>12. From your past quizzes (answers checked)</h2>
+<p class="small">Questions recovered from your earlier Probability and Statistics quizzes, with the answer checked here against the notes, standard texts and (for Python) the library documentation. Calculations were redone. Text in red flags a question whose wording is loose or has more than one defensible answer.</p>
+<table>
+<tr><th style="width:56%">Question (as recovered)</th><th>Correct answer and why</th></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q8</span><br/>A confidence interval gives a range for:<br/><b>a.</b> The population parameter<br/><b>b.</b> The error<br/><b>c.</b> The test statistic<br/><b>d.</b> The sample statistic</td><td><b>a</b><br/>The interval is built from the sample to cover the parameter.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q16</span><br/>In a 95% confidence interval, 95% means:<br/><b>a.</b> True value is within interval with 95% probability<br/><b>b.</b> Interval is always correct<br/><b>c.</b> Data lies within the interval<br/><b>d.</b> Estimator is unbiased</td><td><b>a (intended)</b><br/>Among the options, a is the intended answer.<br/><span class="small" style="color:#b3261e">Precise meaning (Section 1): 95% of intervals built this way contain the true value. Once one interval is computed, it either contains it or not.</span></td></tr>
 </table>
 </section>
 <!-- ============================ WORKBOOK ============================ -->

@@ -1,0 +1,17 @@
+{
+  "title": "Pattern Recognition",
+  "short": "PR",
+  "tag": "IIT Patna · M.S. Computer Science & Data Analytics · Semester 1 · ESD 6102 (Elective I)",
+  "blurb": "Plain-English study notes with diagrams, exam tips and a 36-question practice workbook in every chapter.",
+  "chapters": [
+    {"id": "ch01", "title": "Introduction: Features, Classifiers and Generalisation"},
+    {"id": "ch02", "title": "Bayesian Decision Theory and Discriminant Functions"},
+    {"id": "ch03", "title": "Parameter Estimation: MLE, Bayesian Estimation and EM"},
+    {"id": "ch04", "title": "Linear Classifiers and Non-parametric Methods"},
+    {"id": "ch05", "title": "SVMs, Neural Networks and Multi-classifier Systems"},
+    {"id": "ch06", "title": "Contextual Classification: HMMs and Random Fields"},
+    {"id": "ch07", "title": "Unsupervised Classification: Clustering"},
+    {"id": "ch08", "title": "Feature Selection, Normalisation, Invariants and Benchmarking"},
+    {"id": "ch09", "title": "Image Analysis and Synthesis; Text and Healthcare Applications"}
+  ]
+}

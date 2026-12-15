@@ -55,6 +55,7 @@
     <li>Moment generating functions</li>
     <li>Median, mode and quantiles</li>
     <li>Revision sheet</li>
+    <li>From your past quizzes</li>
     <li>Workbook and answer key</li>
   </ol>
 </section>
@@ -528,6 +529,31 @@ f=2x on [0,1]: E = 2/3, Var = 1/18</div>
   <tr><td>MGF of the form exp(at + bt²)</td><td>normal with μ = a, σ² = 2b</td></tr>
   <tr><td>“fair price”, “break-even premium”</td><td>expected value</td></tr>
   <tr><td>“95% within …”</td><td>95th percentile, F(x) = 0.95</td></tr>
+</table>
+</section>
+
+<!-- ============================ PAST QUIZZES ============================ -->
+<section class="page-break">
+<h2>12. From your past quizzes (answers checked)</h2>
+<p class="small">Questions recovered from your earlier Probability and Statistics quizzes, with the answer checked here against the notes, standard texts and (for Python) the library documentation. Calculations were redone. Text in red flags a question whose wording is loose or has more than one defensible answer.</p>
+<table>
+<tr><th style="width:56%">Question (as recovered)</th><th>Correct answer and why</th></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q1</span><br>The outcomes of tossing a coin three times are a variable of the type:<br><b>a.</b> discrete as well as continuous random variable<br><b>b.</b> continuous random variable<br><b>c.</b> discrete random variable<br><b>d.</b> neither discrete nor continuous random variable</td><td><b>c</b><br>Finitely many values (e.g. number of heads 0–3).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q5</span><br>The cumulative distribution function (CDF) is given by:<br><b>a.</b> F(x) = P(X ≥ x)<br><b>b.</b> F(x) = P(X = x)<br><b>c.</b> F(x) = P(X &gt; x)<br><b>d.</b> F(x) = P(X ≤ x)</td><td><b>d</b><br>Section 3.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q6</span><br>The derivative of the CDF of a continuous random variable is:<br><b>a.</b> The probability density function<br><b>b.</b> The variance<br><b>c.</b> The probability mass function<br><b>d.</b> The expectation</td><td><b>a</b><br>f(x) = F′(x).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q8</span><br>The moment-generating function (MGF) helps in:<br><b>a.</b> Determining all moments of the random variable<br><b>b.</b> Determining independence<br><b>c.</b> Finding probabilities<br><b>d.</b> Checking if the variable is discrete or continuous</td><td><b>a</b><br>E[Xⁿ] = M⁽ⁿ⁾(0).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q9</span><br>A probability mass function (PMF) is used for:<br><b>a.</b> Continuous random variables<br><b>b.</b> Discrete random variables<br><b>c.</b> Both<br><b>d.</b> None of the above</td><td><b>b</b><br>Continuous variables use a PDF.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q10</span><br>If E[X] = 4, what is E[3X + 2]?<br><b>a.</b> 6<br><b>b.</b> 10<br><b>c.</b> 12<br><b>d.</b> 14</td><td><b>d</b><br>Linearity: 3 × 4 + 2.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q13</span><br>The probability that a continuous random variable takes any single value is:<br><b>a.</b> 0<br><b>b.</b> 1<br><b>c.</b> Undefined<br><b>d.</b> Between 0 and 1</td><td><b>a</b><br>The integral over a single point is 0.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q14</span><br>The height of persons in a country is a random variable of the type:<br><b>a.</b> neither discrete nor continuous<br><b>b.</b> continuous random variable<br><b>c.</b> continuous as well as discrete<br><b>d.</b> discrete random variable</td><td><b>b</b><br>Height can take any value in an interval.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q15</span><br>Expectation is also known as:<br><b>a.</b> Cumulative probability function<br><b>b.</b> Mean<br><b>c.</b> Probability density function<br><b>d.</b> Variance</td><td><b>b</b><br>E[X] = μ.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q18</span><br>A random variable is:<br><b>a.</b> Always continuous<br><b>b.</b> Always discrete<br><b>c.</b> A function mapping outcomes to real numbers<br><b>d.</b> A deterministic quantity</td><td><b>c</b><br>X : S → ℝ.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q22</span><br>If X has PDF f(x), E(X) is called the:<br><b>a.</b> arithmetic mean<br><b>b.</b> harmonic mean<br><b>c.</b> geometric mean<br><b>d.</b> first quartile</td><td><b>a</b><br>E(X) = ∫ x f(x) dx is the (arithmetic) mean of the distribution.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q23</span><br>If X is a random variable, E(e^(tX)) is known as the:<br><b>a.</b> probability generating function<br><b>b.</b> characteristic function<br><b>c.</b> all the above<br><b>d.</b> moment generating function</td><td><b>d</b><br>The characteristic function is E(e^(itX)); the PGF is E(s^X).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q24</span><br>If X has mean μ, E(X − μ)^r is called the:<br><b>a.</b> rth central moment<br><b>b.</b> none of the above<br><b>c.</b> variance<br><b>d.</b> rth raw moment</td><td><b>a</b><br>Raw moments are E(X^r); r = 2 gives the variance.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q4</span><br>Which of the following defines a discrete random variable?<br><b>a.</b> Can take any real value<br><b>b.</b> Is always continuous<br><b>c.</b> Has a probability density function<br><b>d.</b> Can only take countable values</td><td><b>d</b><br>Finite or countably infinite set of values.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q13</span><br>The variance of a random variable X is:<br><b>a.</b> E[X²] − E[X]²<br><b>b.</b> √E[X²]<br><b>c.</b> E[X²] + E[X]²<br><b>d.</b> E[X]²</td><td><b>a</b><br>Shortcut formula (Section 7).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q18</span><br>Cumulative distribution function (CDF) of X is:<br><b>a.</b> The first derivative of PDF<br><b>b.</b> P(X ≤ x)<br><b>c.</b> Always linear<br><b>d.</b> P(X ≥ x)</td><td><b>b</b><br>The PDF is the derivative of the CDF, not the other way round.</td></tr>
 </table>
 </section>
 

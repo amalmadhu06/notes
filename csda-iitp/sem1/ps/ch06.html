@@ -57,7 +57,9 @@
 <li>Student’s t distribution</li>
 <li>The F distribution</li>
 <li>Which distribution when</li>
+<li>Python for statistics</li>
 <li>Revision sheet</li>
+<li>From your past quizzes</li>
 <li>Workbook and answer key</li>
 </ol>
 </section>
@@ -349,9 +351,49 @@ Useful facts:  1/F_{a,b} ~ F_{b,a},    T ~ t_k  ⇒  T² ~ F_{1,k}</div>
 <figcaption>Figure 6.9 – Pick the distribution from the quantity and from what you know about σ.</figcaption>
 </figure>
 </section>
+<!-- ============================ PYTHON ============================ -->
+<section class="page-break">
+<h2>11. Python for statistics (lab quick reference)</h2>
+<table>
+<tr><th style="width:34%">Task</th><th>Code</th></tr>
+<tr><td>list: add at the start / end; length</td><td><code>xs.insert(0, v)</code>, <code>xs.append(v)</code>, <code>len(xs)</code> (<code>xs.count(v)</code> counts occurrences of v)</td></tr>
+<tr><td>summary statistics</td><td><code>np.mean</code>, <code>np.median</code>, <code>np.var(x, ddof=1)</code> (sample), <code>np.percentile(x, [25, 50, 75])</code>, <code>np.cumsum(x)</code></td></tr>
+<tr><td>pandas</td><td><code>df.describe()</code>, <code>df.corr()</code> (correlation matrix), <code>df.cov()</code></td></tr>
+<tr><td>distributions (<code>scipy.stats</code>)</td><td><code>binom.pmf(k, n, p)</code> = P(X = k); <code>binom.cdf(k, n, p)</code> = P(X ≤ k); <code>norm.cdf(x, mu, sd)</code>; <code>norm.ppf(0.975)</code> = 1.96; <code>t.ppf(0.975, df)</code>; <code>.rvs(size=n)</code> to sample. Discrete: pmf; continuous: pdf</td></tr>
+<tr><td>normality check</td><td><code>stats.probplot(x, dist="norm", plot=plt)</code> draws a <b>Q-Q</b> plot</td></tr>
+</table>
+<figure>
+<svg height="170" viewbox="0 0 680 170" width="680">
+<g>
+<line stroke="#5b6575" x1="20" x2="200" y1="130" y2="130"></line>
+<polyline fill="none" points="30,100 70,60 110,80 150,40 190,70" stroke="#1f5fbf" stroke-width="2.5"></polyline>
+<g fill="#1f5fbf"><circle cx="30" cy="100" r="3.5"></circle><circle cx="70" cy="60" r="3.5"></circle><circle cx="110" cy="80" r="3.5"></circle><circle cx="150" cy="40" r="3.5"></circle><circle cx="190" cy="70" r="3.5"></circle></g>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="110" y="155">plot: straight lines join points</text>
+</g>
+<g>
+<line stroke="#5b6575" x1="250" x2="430" y1="130" y2="130"></line>
+<g stroke="#a05e00" stroke-width="2"><line x1="260" x2="260" y1="130" y2="100"></line><line x1="300" x2="300" y1="130" y2="60"></line><line x1="340" x2="340" y1="130" y2="80"></line><line x1="380" x2="380" y1="130" y2="40"></line><line x1="420" x2="420" y1="130" y2="70"></line></g>
+<g fill="#a05e00"><circle cx="260" cy="100" r="4"></circle><circle cx="300" cy="60" r="4"></circle><circle cx="340" cy="80" r="4"></circle><circle cx="380" cy="40" r="4"></circle><circle cx="420" cy="70" r="4"></circle></g>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="340" y="155">stem: vertical line from baseline</text>
+</g>
+<g>
+<line stroke="#5b6575" x1="480" x2="660" y1="130" y2="130"></line>
+<polyline fill="none" points="490,100 530,100 530,60 570,60 570,80 610,80 610,40 650,40" stroke="#1b7f4b" stroke-width="2.5"></polyline>
+<text font-size="11" font-weight="bold" text-anchor="middle" x="570" y="155">step: stair steps (good for CDFs)</text>
+</g>
+</svg>
+<figcaption>Figure 6.11 – The same five values as a line plot, a stem plot (good for PMFs) and a step plot.</figcaption>
+</figure>
+<table>
+<tr><th style="width:22%">Plot</th><th>Axes</th><th>Reading</th></tr>
+<tr><td>Q-Q plot</td><td>sample quantiles vs theoretical quantiles</td><td>points on a straight line → the data follow that distribution; curves show skew or heavy tails</td></tr>
+<tr><td>P-P plot</td><td>empirical CDF vs theoretical CDF</td><td>points near y = x → the data match the distribution (most sensitive in the middle)</td></tr>
+<tr><td>Box plot</td><td>Q1, median (line in the box), Q3, whiskers</td><td>outliers beyond 1.5 × IQR (Section 5)</td></tr>
+</table>
+</section>
 <!-- ============================ 11. REVISION ============================ -->
 <section class="page-break">
-<h2>11. One-page revision sheet</h2>
+<h2>12. One-page revision sheet</h2>
 <div class="two">
 <div>
 <h3>Remember</h3>
@@ -393,6 +435,23 @@ t_9: 2.262   t_∞: 1.960</div>
 <tr><td>about one population variance</td><td>χ² with n − 1 df</td></tr>
 <tr><td>comparing two variances</td><td>F</td></tr>
 <tr><td>t vs z for small df</td><td>t has heavier tails and a larger critical value</td></tr>
+</table>
+</section>
+<!-- ============================ PAST QUIZZES ============================ -->
+<section class="page-break">
+<h2>13. From your past quizzes (answers checked)</h2>
+<p class="small">Questions recovered from your earlier Probability and Statistics quizzes, with the answer checked here against the notes, standard texts and (for Python) the library documentation. Calculations were redone. Text in red flags a question whose wording is loose or has more than one defensible answer.</p>
+<table>
+<tr><th style="width:56%">Question (as recovered)</th><th>Correct answer and why</th></tr>
+<tr><td><span class="small" style="color:#5b6575">7 Nov set, Q1</span><br/>Which statement correctly distinguishes step, stem and line plots in matplotlib?<br/><b>a.</b> All three are only for categorical data.<br/><b>b.</b> A line plot uses vertical lines only; stem and step plots are continuous lines.<br/><b>c.</b> A step plot uses vertical lines; a stem plot is a continuous curve; a line plot shows bars.<br/><b>d.</b> A stem plot uses vertical lines from a baseline to data points; a step plot shows stair steps; a line plot connects points with straight lines.</td><td><b>d</b><br/>See the Python section.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">7 Nov set, Q2</span><br/>How do you insert an element at the beginning of a list in Python?<br/><b>a.</b> mylist.insert(0, element)<br/><b>b.</b> mylist.add(element)<br/><b>c.</b> None<br/><b>d.</b> mylist.append(0, element)</td><td><b>a</b><br/>insert(index, value); append takes one argument and adds at the end.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">7 Nov set, Q3</span><br/>Which function returns the number of elements in a list?<br/><b>a.</b> count()<br/><b>b.</b> length()<br/><b>c.</b> len()<br/><b>d.</b> size()</td><td><b>c</b><br/>list.count(x) counts occurrences of x.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">7 Nov set, Q4</span><br/>In a box plot, the line inside the box represents the:<br/><b>a.</b> Median<br/><b>b.</b> Q1<br/><b>c.</b> Mode<br/><b>d.</b> Mean</td><td><b>a</b><br/>Section 5.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">7 Nov set, Q6</span><br/>In a P-P plot, points close to the line y = x indicate:<br/><b>a.</b> The dataset closely matches the specified distribution<br/><b>b.</b> The dataset is uniform<br/><b>c.</b> The two datasets differ significantly<br/><b>d.</b> Outliers</td><td><b>a</b><br/>Empirical CDF ≈ theoretical CDF.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">7 Nov set, Q7</span><br/>Is df.correlation() a correct way to get the correlation matrix of a DataFrame?<br/><b>a.</b> Yes<br/><b>b.</b> No, use df.corr_matrix()<br/><b>c.</b> No, the correct method is df.corr()<br/><b>d.</b> No, the data format is wrong</td><td><b>c</b><br/>DataFrame.corr() (Pearson by default).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">7 Nov set, Q8</span><br/>What does stats.probplot(data, dist="norm", plot=plt) do?<br/><b>a.</b> Plots a histogram<br/><b>b.</b> Plots a line plot<br/><b>c.</b> Plots a P-P plot<br/><b>d.</b> Plots a Q-Q plot</td><td><b>d</b><br/>probplot plots sample quantiles against theoretical normal quantiles.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">7 Nov set, Q9</span><br/>Which NumPy function computes the cumulative sum of an array?<br/><b>a.</b> np.cumsum()<br/><b>b.</b> np.sum()<br/><b>c.</b> np.cumulative_sum()<br/><b>d.</b> np.diff()</td><td><b>a</b><br/>np.cumsum is the standard function and the expected answer.<br/><span class="small" style="color:#b3261e">NumPy 2.1 and later also provide np.cumulative_sum, so on a new NumPy option c works too.</span></td></tr>
+<tr><td><span class="small" style="color:#5b6575">7 Nov set, Q10</span><br/>Which Python module is used for statistical distributions?<br/><b>a.</b> random<br/><b>b.</b> numpy.random<br/><b>c.</b> scipy.stats<br/><b>d.</b> matplotlib</td><td><b>c</b><br/>scipy.stats has pmf/pdf, cdf, ppf, rvs and fitting for each distribution; numpy.random only samples.</td></tr>
 </table>
 </section>
 <!-- ============================ WORKBOOK ============================ -->

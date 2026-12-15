@@ -55,6 +55,7 @@
     <li>Sample size: Chebyshev vs CLT</li>
     <li>What the laws do not say</li>
     <li>Revision sheet</li>
+    <li>From your past quizzes</li>
     <li>Workbook and answer key</li>
   </ol>
 </section>
@@ -454,6 +455,20 @@ n_Cheb = 1/(4E²α)</div>
   <tr><td>“weakest mode of convergence”</td><td>in distribution</td></tr>
   <tr><td>“implies convergence in probability”</td><td>a.s. or mean square</td></tr>
   <tr><td>“due for a win”</td><td>gambler’s fallacy; trials are independent</td></tr>
+</table>
+</section>
+
+<!-- ============================ PAST QUIZZES ============================ -->
+<section class="page-break">
+<h2>12. From your past quizzes (answers checked)</h2>
+<p class="small">Questions recovered from your earlier Probability and Statistics quizzes, with the answer checked here against the notes, standard texts and (for Python) the library documentation. Calculations were redone. Text in red flags a question whose wording is loose or has more than one defensible answer.</p>
+<table>
+<tr><th style="width:56%">Question (as recovered)</th><th>Correct answer and why</th></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q1</span><br>The Central Limit Theorem applies to:<br><b>a.</b> Skewed distributions<br><b>b.</b> Non-random data<br><b>c.</b> Small samples only<br><b>d.</b> Large samples of i.i.d. random variables</td><td><b>d</b><br>Any shape with finite variance, as n grows. Skewed parents are covered too, but d states the condition.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q2</span><br>The weak law of large numbers implies:<br><b>a.</b> Convergence in mean<br><b>b.</b> No convergence<br><b>c.</b> Convergence in probability<br><b>d.</b> Convergence almost surely</td><td><b>c</b><br>The strong law gives almost-sure convergence.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q12</span><br>Chebyshev’s inequality gives:<br><b>a.</b> Approximate mean<br><b>b.</b> Lower bound<br><b>c.</b> Exact probability<br><b>d.</b> Upper bound</td><td><b>d</b><br>P(|X − μ| ≥ kσ) ≤ 1/k²: an upper bound on the tail.<br><span class="small" style="color:#b3261e">Equivalently P(|X − μ| &lt; kσ) ≥ 1 − 1/k² is a lower bound; quizzes usually mean the tail form.</span></td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q19</span><br>Which convergence implies convergence in probability?<br><b>a.</b> Convergence in distribution<br><b>b.</b> Mean square convergence<br><b>c.</b> Almost sure convergence<br><b>d.</b> None</td><td><b>b and c</b><br>Both mean-square and almost-sure convergence imply convergence in probability; convergence in distribution does not (Section 5).<br><span class="small" style="color:#b3261e">If only one answer is allowed, the question is flawed; check which the quiz accepted.</span></td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q25</span><br>Markov’s inequality is valid for:<br><b>a.</b> Negative random variables<br><b>b.</b> Non-negative random variables<br><b>c.</b> Independent variables only<br><b>d.</b> Any variable</td><td><b>b</b><br>P(X ≥ a) ≤ E[X]/a needs X ≥ 0.</td></tr>
 </table>
 </section>
 

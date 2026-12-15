@@ -58,6 +58,7 @@
 <li>Covariance and correlation</li>
 <li>Sums of random variables</li>
 <li>Revision sheet</li>
+<li>From your past quizzes</li>
 <li>Workbook and answer key</li>
 </ol>
 </section>
@@ -791,6 +792,23 @@ E[X̄]=μ, Var(X̄)=σ²/n</div>
 <tr><td>“uncorrelated, so independent?”</td><td>no, unless jointly normal</td></tr>
 <tr><td>units changed (°C → °F, ₹ → $)</td><td>correlation unchanged; covariance scales</td></tr>
 <tr><td>portfolio / sum of two quantities</td><td>Var + Var + 2Cov</td></tr>
+</table>
+</section>
+<!-- ============================ PAST QUIZZES ============================ -->
+<section class="page-break">
+<h2>12. From your past quizzes (answers checked)</h2>
+<p class="small">Questions recovered from your earlier Probability and Statistics quizzes, with the answer checked here against the notes, standard texts and (for Python) the library documentation. Calculations were redone. Text in red flags a question whose wording is loose or has more than one defensible answer.</p>
+<table>
+<tr><th style="width:56%">Question (as recovered)</th><th>Correct answer and why</th></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q3</span><br/>Covariance between aX + b and cY + d in terms of Cov(X, Y):<br/><b>a.</b> ac Cov(X,Y) + bd<br/><b>b.</b> abcd Cov(X,Y)<br/><b>c.</b> Cov(X,Y)<br/><b>d.</b> ac Cov(X,Y)</td><td><b>d</b><br/>Constants shift both variables but do not change covariance; scales multiply it.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q7</span><br/>The marginal distribution of X is obtained by:<br/><b>a.</b> Using Bayes’ theorem<br/><b>b.</b> Summing or integrating out Y in the joint distribution<br/><b>c.</b> None of the above<br/><b>d.</b> Taking the derivative of the cumulative distribution</td><td><b>b</b><br/>Section 4.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q19</span><br/>The joint probability function describes:<br/><b>a.</b> The probability of two or more random variables occurring together<br/><b>b.</b> The conditional probability of one event given another<br/><b>c.</b> The probability of one event occurring independently<br/><b>d.</b> The sum of individual probabilities</td><td><b>a</b><br/>p(x, y) = P(X = x, Y = y).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q20</span><br/>Two random variables X and Y are said to be independent if:<br/><b>a.</b> E(XY) = 0<br/><b>b.</b> E(XY) = E(X)E(Y)<br/><b>c.</b> E(XY) = 1<br/><b>d.</b> E(XY) = any constant</td><td><b>b</b><br/>Intended answer: independence gives E(XY) = E(X)E(Y).<br/><span class="small" style="color:#b3261e">Careful: this is a consequence, not a full definition. E(XY) = E(X)E(Y) means only that X and Y are uncorrelated; independence needs f(x, y) = f(x)f(y).</span></td></tr>
+<tr><td><span class="small" style="color:#5b6575">22 Oct set, Q25</span><br/>If X and Y are independent, then Cov(X, Y) is:<br/><b>a.</b> Undefined<br/><b>b.</b> 0<br/><b>c.</b> 1<br/><b>d.</b> E[XY] − E[X]E[Y]</td><td><b>b</b><br/>Cov = E[XY] − E[X]E[Y] = 0 under independence. Option d is the general formula, which here equals 0.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q7</span><br/>If X and Y are independent, then:<br/><b>a.</b> E[XY] = E[X] + E[Y]<br/><b>b.</b> Var(X + Y) = 0<br/><b>c.</b> P(X, Y) = P(X)P(Y)<br/><b>d.</b> P(X|Y) = 0</td><td><b>c</b><br/>The joint factorises.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q9</span><br/>A joint PDF integrated over the entire domain gives:<br/><b>a.</b> 0<br/><b>b.</b> E[X]<br/><b>c.</b> Var(X)<br/><b>d.</b> 1</td><td><b>d</b><br/>Total probability.</td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q11</span><br/>Covariance between independent variables is:<br/><b>a.</b> Undefined<br/><b>b.</b> 1<br/><b>c.</b> 0<br/><b>d.</b> Maximum</td><td><b>c</b><br/>Independence ⇒ uncorrelated (but not the reverse).</td></tr>
+<tr><td><span class="small" style="color:#5b6575">1 Dec set, Q15</span><br/>The marginal probability of X is obtained by:<br/><b>a.</b> None of the above<br/><b>b.</b> Integrating/summing over Y in the joint distribution<br/><b>c.</b> Dividing joint by conditional<br/><b>d.</b> Multiplying all probabilities</td><td><b>b</b><br/>Same idea as the 22 Oct question.<br/><span class="small" style="color:#b3261e">Option c also gives the marginal algebraically: f(x, y)/f(y | x) = f(x). The standard answer is b.</span></td></tr>
 </table>
 </section>
 <!-- ============================ WORKBOOK ============================ -->
